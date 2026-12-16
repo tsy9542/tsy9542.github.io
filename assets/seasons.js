@@ -1,0 +1,78 @@
+// A single lightweight canvas owns all four scenes. No animation library required.
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const scenes = {spring:'春・櫻花',summer:'夏・小風車',autumn:'秋・銀杏',winter:'冬・雪景',off:'關閉背景'};
+let scene='winter';
+try { const saved=localStorage.getItem('tsy-season');if(Object.hasOwn(scenes,saved))scene=saved;else if(localStorage.getItem('tsy-winter')==='off')scene='off'; } catch {}
+const controls=document.createElement('div');controls.className='season-controls';
+const icons={
+ spring:Array.from({length:5},(_,i)=>`<path transform="rotate(${72*i} 12 12)" d="M12 12Q5 4 10 2L12 4 14 2Q19 4 12 12Z"/>`).join(''),
+ summer:'<path d="M12 12V2L5 5 12 12H2L5 19 12 12V22L19 19 12 12H22L19 5Z"/>',
+ autumn:'<path d="M12 17Q7 11 2 10Q3 3 10 3L12 8 14 3Q21 3 22 10Q17 11 12 17L14 22M12 17 7 7M12 17 17 7"/>',
+ winter:[0,60,120].map(a=>`<path transform="rotate(${a} 12 12)" d="M12 2V22M9 4L12 7 15 4M9 20L12 17 15 20"/>`).join(''),
+ off:'<circle cx="12" cy="12" r="9"/><path d="M6 6L18 18"/>'
+}
+const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">${icons[k]}</svg>`
+controls.innerHTML=`<button class="season-trigger" type="button" aria-expanded="false" aria-controls="season-panel"></button><section class="season-panel" id="season-panel" aria-label="切換四季背景" hidden><div class="season-options" role="group" aria-label="背景景色">${Object.entries(scenes).map(([key,label])=>`<button type="button" data-season="${key}" aria-label="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}</div></section>`;
+document.body.append(controls);
+const trigger=controls.querySelector('.season-trigger'),panel=controls.querySelector('.season-panel');
+function closePanel(){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}
+function updateControl(){
+  document.documentElement.dataset.season=scene;
+  trigger.innerHTML=icon(scene);
+  trigger.setAttribute('aria-label',`背景：${scenes[scene]}，切換景色`);
+  controls.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.season===scene)));
+}
+trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden))});
+controls.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();trigger.focus()}});
+document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))closePanel()},{passive:true});
+document.addEventListener('focusin',e=>{if(!controls.contains(e.target))closePanel()});
+const canvas=document.createElement('canvas');canvas.className='season-canvas';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
+const ctx=canvas.getContext('2d');
+let width=0,height=0,particles=[],frame=0,last=0,clock=0,scroll=scrollY;
+let pointer={x:-1000,y:-1000};
+const orbit=document.querySelector('.hero-side');
+function resetParticles(){particles=Array.from({length:scene==='summer'?(width<600?6:10):(width<600?16:30)},()=>({x:Math.random()*width,y:Math.random()*(height+60),size:scene==='winter'?2+Math.random()*2:7+Math.random()*6,depth:.35+Math.random()*.65,phase:Math.random()*Math.PI*2,rotation:0,spin:Math.random()>.5?1:-1}));}
+function resize(){width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.width=width+'px';canvas.style.height=height+'px';ctx?.setTransform(dpr,0,0,dpr,0,0);resetParticles();schedule()}
+function petal(size){
+  ctx.fillStyle='#dcafc4';ctx.beginPath();ctx.moveTo(0,size);ctx.bezierCurveTo(-size*1.1,size*.1,-size*.7,-size,0,-size*.5);ctx.bezierCurveTo(size*.7,-size,size*1.1,size*.1,0,size);ctx.fill();
+  ctx.strokeStyle='#f0cddc';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(0,size*.6);ctx.lineTo(0,-size*.2);ctx.stroke();
+}
+function ginkgo(size){
+  ctx.fillStyle='#d5b874';ctx.beginPath();ctx.moveTo(0,size*.8);ctx.quadraticCurveTo(-size*.6,0,-size,-size*.6);ctx.quadraticCurveTo(-size*.6,-size*1.25,-size*.1,-size*.8);ctx.lineTo(0,-size*.4);ctx.lineTo(size*.1,-size*.8);ctx.quadraticCurveTo(size*.6,-size*1.25,size,-size*.6);ctx.quadraticCurveTo(size*.6,0,0,size*.8);ctx.fill();
+  ctx.strokeStyle='#f1d39a';ctx.lineWidth=.6;for(const x of [-.6,0,.6]){ctx.beginPath();ctx.moveTo(0,size*.7);ctx.lineTo(size*x,-size*.55);ctx.stroke()}ctx.beginPath();ctx.moveTo(0,size*.7);ctx.lineTo(size*.15,size*1.3);ctx.stroke();
+}
+function snow(size){ctx.strokeStyle='#9ac1f0';ctx.lineWidth=.9;ctx.beginPath();for(let n=0;n<3;n++){const angle=n*Math.PI/3,x=Math.cos(angle)*size,y=Math.sin(angle)*size;ctx.moveTo(-x,-y);ctx.lineTo(x,y)}ctx.stroke()}
+function pinwheel(size,rotation){
+  ctx.strokeStyle='#9ac1f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,size*2.4);ctx.stroke();ctx.save();ctx.rotate(rotation);
+  for(let n=0;n<4;n++){ctx.rotate(Math.PI/2);ctx.fillStyle=n%2?'#c6d8ef':'#9ac1f0';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(size,-size*.25);ctx.lineTo(size*.6,-size);ctx.quadraticCurveTo(-size*.2,-size*.7,0,0);ctx.fill()}ctx.fillStyle='#202024';ctx.beginPath();ctx.arc(0,0,1.6,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function render(time=0){
+  frame=0;if(!ctx)return;
+  const active=!motion.matches&&!document.hidden&&scene!=='off';
+  const delta=active?Math.min((time-last)||16,48):0;last=time;
+  if(active)clock+=delta;
+  ctx.clearRect(0,0,width,height);
+  if(orbit){const offset=motion.matches||scene==='off'?0:Math.min(scroll,innerHeight)*.045;orbit.style.setProperty('--parallax-y',`${offset.toFixed(1)}px`)}
+  if(scene!=='off')for(const p of particles){
+    if(active&&scene!=='summer'){
+      p.y+=delta*(scene==='winter'?.016:.022)*p.depth;p.x+=Math.sin(clock*.00035+p.phase)*delta*.014;
+      const dx=p.x-pointer.x,dy=((p.y-scroll*p.depth*.10)%(height+60)+(height+60))%(height+60)-30-pointer.y,d=Math.hypot(dx,dy);if(d>0&&d<100){p.x+=dx/d*(1-d/100)*delta*.035;p.y+=dy/d*(1-d/100)*delta*.01}
+      if(p.y>height+40){p.y=-25;p.x=Math.random()*width}if(p.x>width+25)p.x=-25;if(p.x< -25)p.x=width+25;
+    }
+    const shift=motion.matches?0:scroll*p.depth*.10;
+    const y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30;
+    ctx.save();ctx.translate(p.x,y);ctx.globalAlpha=scene==='winter'?.35+p.depth*.35:.35+p.depth*.27;
+    if(scene==='summer'){const near=Math.hypot(pointer.x-p.x,pointer.y-y)<110;if(active)p.rotation+=delta*(near?.00125:.00045)*p.spin;pinwheel(p.size,p.rotation+p.phase)}
+    else{ctx.rotate(p.phase+Math.sin(clock*.0006+p.phase)*.5);if(scene==='spring')petal(p.size);else if(scene==='autumn')ginkgo(p.size);else snow(p.size)}ctx.restore();
+  }
+  if(active)frame=requestAnimationFrame(render);
+}
+function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;if(document.hidden)return;frame=requestAnimationFrame(render)}
+controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{scene=button.dataset.season;try{localStorage.setItem('tsy-season',scene)}catch{}updateControl();resetParticles();schedule();closePanel();trigger.focus()}));
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer={x:e.clientX,y:e.clientY}},{passive:true});
+document.addEventListener('pointerleave',()=>{pointer={x:-1000,y:-1000}});
+window.addEventListener('scroll',()=>{scroll=scrollY;if(motion.matches||scene==='off')return;if(!frame)schedule()},{passive:true});
+window.addEventListener('resize',resize,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;last=0}else schedule()});
+motion.addEventListener('change',()=>{updateControl();schedule()});
+updateControl();resize();

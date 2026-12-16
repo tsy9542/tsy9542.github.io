@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>金融研究 · tsy</title>
+  <meta name="description" content="美日台韓財經日曆、台美股日線訊號與比特幣基本面。">
+  <link rel="canonical" href="https://tsy9542.github.io/finance/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="金融研究 · tsy">
+  <meta property="og:description" content="美日台韓財經日曆、台美股日線訊號與比特幣基本面。">
+  <meta property="og:url" content="https://tsy9542.github.io/finance/">
+
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/finance.css">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-finance"><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a aria-current="page" href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main">
+<section class="finance-intro shell">
+  <div><p class="section-kicker">MARKET RESEARCH</p><h1>金融研究<span class="heading-period">.</span></h1><p>從事件到價格，把市場變化放回脈絡裡。</p></div>
+  <div class="finance-actions"><a id="owner-login" class="text-link" target="_top" href="https://tsy-personal-site.aptmarmot.chatgpt.site/signin-with-chatgpt?return_to=%2Ffinance%2F">站主登入</a><button hidden id="refresh-finance" class="quiet-button" type="button">更新資料</button><span id="refresh-status" role="status"></span></div>
+</section>
+<section class="shell market-strip" id="market-strip" aria-label="市場概況"><p class="loading-state">正在讀取最近一個完整交易日的市場資料…</p></section>
+<div class="shell finance-tabs" role="tablist" aria-label="金融研究分頁">
+  <button role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="true" data-tab="calendar">財經日曆</button>
+  <button role="tab" id="tab-signals" aria-controls="panel-signals" aria-selected="false" tabindex="-1" data-tab="signals">個股訊號</button>
+  <button role="tab" id="tab-bitcoin" aria-controls="panel-bitcoin" aria-selected="false" tabindex="-1" data-tab="bitcoin">比特幣</button>
+  <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1" data-tab="notes">研究筆記</button>
+</div>
+<div class="shell finance-body">
+<section id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
+  <div class="calendar-toolbar"><div class="calendar-heading"><h2 id="calendar-title">財經日曆</h2><p id="calendar-subtitle">聚焦美國、日本、台灣、韓國；時間以台北時區顯示。</p></div>
+    <div class="calendar-navigation"><button class="icon-button" id="calendar-prev" aria-label="上一期">‹</button><button class="quiet-button" id="calendar-today">今天</button><button class="icon-button" id="calendar-next" aria-label="下一期">›</button></div>
+    <div class="segmented" role="group" aria-label="日曆檢視"><button data-view="week" aria-pressed="true">七天</button><button data-view="month" aria-pressed="false">月</button><button data-view="year" aria-pressed="false">年</button></div>
+  </div>
+  <div class="calendar-filters">
+    <label>跳至日期<input id="calendar-date" type="date"></label>
+    <label>地區<select id="calendar-region"><option value="all">美・日・台・韓</option><option value="USD">美國</option><option value="JPY">日本</option><option value="TWD">台灣</option><option value="KRW">韓國</option></select></label>
+    <label>事件<select id="calendar-kind"><option value="all">經濟事件與財報</option><option value="macro">經濟事件</option><option value="earnings">公司財報</option><option value="saved">已關注事件</option></select></label>
+    <label>時區<select id="calendar-zone"><option value="Asia/Taipei">台北 UTC+8</option><option value="America/New_York">美東時間</option><option value="UTC">UTC</option></select></label>
+  </div>
+  <p id="calendar-status" class="data-status" aria-live="polite">正在讀取日曆…</p>
+  <div id="calendar-grid" class="calendar-grid" aria-label="財經事件"></div>
+  <div class="source-row"><p id="calendar-coverage">正在確認來源涵蓋期間…</p><span class="calendar-scope">美國 · 日本 · 台灣 · 韓國</span></div>
+  <details class="coverage-details"><summary>四國資料來源與涵蓋範圍</summary><p>僅蒐集美國、日本、台灣、韓國的財經時程。美日經濟事件來自 Forex Factory 當週資料，美國另補充 BLS 官方發布表；台灣採統計資訊網的物價、就業、國民所得、外銷訂單、工業生產、景氣及金融統計；韓國採韓國央行的國民所得、國際收支、物價及信心指數等發布表。歷次取得的資料會保留，來源日期未確定的事件不推估。</p><p>公司財報目前涵蓋 Nasdaq 提供的美國市場上市公司（含海外企業 ADR），依上市市場分類；日、台、韓當地上市公司財報尚未串接。同日財報合併為一張卡片，可點開搜尋完整公司清單。切換週或月查詢該期間美股財報，年檢視呈現已取得資料。</p><p>官方發布表提供時程，未提供市場共識或即時數值時，預期、前值與實際欄位顯示「未提供」。資料範圍依上方各來源日期為準。</p><div class="calendar-source-links"><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">美日當週事件</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">美國 BLS</a><a href="https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717" target="_blank" rel="noopener noreferrer">台灣官方時程</a><a href="https://www.bok.or.kr/eng/stats/statsPublictSchdul/listCldr.do?menuNo=400359" target="_blank" rel="noopener noreferrer">韓國央行時程</a></div></details>
+  <div class="research-prompts"><article><span class="prompt-icon">◎</span><h3>經濟數據</h3><p>先比較預期與實際，再觀察利率、美元與股市的反應。</p></article><article><span class="prompt-icon">▤</span><h3>財報與法說會</h3><p>營收、利潤率與管理層展望，分別對照市場原先的假設。</p></article><article><span class="prompt-icon">⌁</span><h3>價格確認</h3><p>事件之後回看走勢與成交量，記錄市場是否接受這個訊息。</p></article></div>
+</section>
+<section id="panel-signals" role="tabpanel" aria-labelledby="tab-signals" hidden>
+  <div class="panel-heading"><div><h2>價格正在說什麼</h2><p>每日觀察台美股 18 檔標的，從完整日線找出值得進一步研究的變化。</p></div><select id="signal-filter" aria-label="篩選個股訊號"><option value="all">全部觀察名單</option><option value="high">252 日收盤新高</option><option value="low">252 日收盤新低</option><option value="trend">站上 20 與 60 日均線</option><option value="美股">美股</option><option value="台股">台股</option></select></div>
+  <p id="signals-status" class="data-status" aria-live="polite">讀取中…</p><div id="signals-summary" class="signal-summary"></div><div id="signals-grid" class="signals-grid"></div>
+  <details class="coverage-details"><summary>篩選規則與資料範圍</summary><p>新高與新低以最新完整交易日的收盤價，比較前 252 個交易日收盤價。均線為簡單移動平均線（SMA），量比為當日成交量除以前 20 日平均量。資料包含拆股調整，現金股利可能造成價格缺口。資料不足 253 根日線時不判定年度新高低。</p><p>範圍是頁面列出的 18 檔台美股，更新時間與個股交易日分別顯示。價格訊號與相關新聞供研究比對，因果關係需要進一步驗證。</p></details>
+</section>
+<section id="panel-bitcoin" role="tabpanel" aria-labelledby="tab-bitcoin" hidden>
+  <div class="panel-heading"><div><h2>比特幣基本面</h2><p>一起看價格、網路安全、區塊需求與市場情緒。</p></div><a href="https://mempool.space/" target="_blank" rel="noopener noreferrer">開啟區塊瀏覽器</a></div>
+  <p id="bitcoin-status" class="data-status" aria-live="polite">讀取中…</p><div id="bitcoin-grid" class="bitcoin-grid"></div>
+  <div class="btc-context"><div><h3>供給與需求的觀察框架</h3><p>比特幣供給上限約 2,100 萬枚，每 210,000 個區塊調整一次區塊補貼。觀察長期需求時，可一起追蹤現貨 ETF 的資金流、流動性環境與持有者行為。</p><a href="https://bitcoin.org/en/faq#how-are-bitcoins-created" target="_blank" rel="noopener noreferrer">Bitcoin.org 說明</a></div><div><h3>延伸查證</h3><a href="https://farside.co.uk/btc/" target="_blank" rel="noopener noreferrer">美國現貨 ETF 每日資金流</a><a href="https://mempool.space/graphs/mining/hashrate-difficulty" target="_blank" rel="noopener noreferrer">算力與難度歷史</a><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">情緒指數方法與來源</a></div></div>
+</section>
+<section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+  <div class="panel-heading"><div><h2>把觀點寫成可以驗證的假設</h2><p>每個問題保留一份證據，也寫下什麼情況會讓你改變想法。</p></div></div>
+  <div class="notes-layout"><form id="research-form"><label>研究標的<input name="subject" placeholder="例如 NVDA、台積電或比特幣"></label><label>商業模式與成長來源<textarea name="business" rows="3" placeholder="收入從哪裡來？競爭優勢在哪？增加收入需要同比例增加成本嗎？"></textarea></label><label>財務驗證與估值假設<textarea name="evidence" rows="3" placeholder="交叉看三張報表：毛利與費用率、存貨與應收應付、營業現金流與淨利。估值使用哪些成長假設？附上日期與來源。"></textarea></label><label>市場反應與催化事件<textarea name="catalyst" rows="3" placeholder="財報、產品發布、政策變化之後，價格與成交量如何反應？"></textarea></label><label>反證與重新評估條件<textarea name="risk" rows="3" placeholder="什麼證據出現時，原先的判斷需要修正？"></textarea></label><div class="notes-actions"><button type="button" id="export-notes" class="button button-dark">匯出研究筆記</button><span id="notes-status" role="status">筆記儲存在目前裝置的瀏覽器。</span></div></form>
+  <aside class="reference-cards"><article><h3>三張報表，交叉驗證</h3><p>損益表：毛利與費用結構是否合理？資產負債表：存貨、應收與應付占用了多少資金？現金流量表：帳面獲利有沒有轉成現金？</p></article><article><h3>成長能否持續</h3><p>新增營收需要多少額外成本與資本？競爭優勢、客戶續約與管理層策略，是否支持原先的成長假設？</p></article><article><h3>從節目延伸研究</h3><p>依〈博音 EP253〉字幕，把選題、財務驗證與決策拆成幾個可以反覆檢查的問題。</p><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=129" target="_blank" rel="noopener noreferrer">02:09 選股與估值方法</a><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=639" target="_blank" rel="noopener noreferrer">10:39 財報分析實戰</a><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=1099" target="_blank" rel="noopener noreferrer">18:19 財報看不到的事</a><p class="secondary">已依影片字幕整理研究問題；以下為本站的功能設計，非節目推薦標的。</p></article><article><h3>股癌 Gooaye</h3><p>聽到值得追蹤的公司或產業時，記下集數、時間與原始論點，再用財報、公司公告及價格資料逐項驗證。</p><a href="https://podcasts.apple.com/tw/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292" target="_blank" rel="noopener noreferrer">開啟節目</a></article></aside></div>
+</section>
+</div>
+<dialog id="finance-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker"></p><button id="dialog-close" class="icon-button" aria-label="關閉詳細資訊">×</button></div><div id="dialog-content"></div></dialog>
+</main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><span><a href="https://github.com/tsy9542">GitHub</a>　 <a href="/feed.xml">訂閱筆記 RSS</a></span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" data-words="政大 資訊管理">關於我</a><a href="/#experience" data-words="台積電 台聚 實習 助教">經歷與方向</a><a href="/finance/" data-words="股票 比特幣 日曆 財報 金融">金融研究</a><a href="/projects/polymarket/" data-words="研究工具 Python SNA Data visualization 整理預測市場的市場資料、時間覆蓋與資料品質，逐步延伸到交易網絡與社群分析。">Polymarket 研究觀測站</a><a href="/projects/otoha/" data-words="互動作品 Japanese learning Web app Music 從喜歡的 J-POP 歌曲出發，結合歌曲、歌詞與逐句學習的日文練習網站。">音葉 OTOHA</a><a href="/projects/ai-interview/" data-words="專題作品 Flask Whisper DynamoDB 整合語音轉文字、對話生成與面試回饋，讓練習者可以反覆模擬面試情境。">AI 面試訓練系統</a><a href="/blog/shared-markets/" data-words="社會網絡分析  先分清楚兩種節點  假設錢包 A 和 B 都交易過市場 X、Y，錢包 C 只交易過 X。把錢包排在左邊，市場排在右邊，每次連線只跨越左右兩側。這就是雙模網絡（two-mode network）。  這裡的邊代表「曾經交易」。即使 A 在 X 成交一百次，A 和 X 之間也只記一條邊。若要衡量資金規模，就得另外保留成交金額。  把共同市場轉成權重  只留下錢包，計算每對錢包共有幾個市場，就得到加權單模投影（weighted one-mode projection）。在 NetworkX 中，對二分圖 G 執行  weighted_projected_graph(G, wallets) ，預設權重就是共同鄰居數。   A 和 B 共同參與 X、Y，權重為 2。  A 和 C 只共同參與 X，權重為 1。  B 和 C 也只共同參與 X，權重為 1。   如果改用共同市場數除以聯集大小，也就是 Jaccard 相似度（Jaccard similarity），三組分數依序是 1、0.5、0.5。NetworkX 的  ratio=True  使用另一側的全部節點數當分母。若多了一個三人都沒交易的市場 Z，A、B 的比值會降到 2/3，但兩人的 Jaccard 相似度仍是 1。  熱門市場會製造多少連線？  一個有 100 個錢包參與的市場，投影後能產生 100 × 99 ÷ 2，也就是 4,950 對關係。即使沒有任何人互相參考，圖也可能非常密集。  要判斷連結是否異常，可以保留每個錢包參與的市場數，以及各市場的參與人數，隨機重排連線，再比較觀察到的共同次數。檢查很多組錢包時，還需要處理多重檢定（multiple testing）。  共同參與也沒有告訴我們買賣方向、先後順序，或兩個地址是否由同一人控制。以上是教學算例，無法據此判定跟單或協同行為。   NetworkX 官方文件 · 加權投影  ">兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" data-words="資料工程  先寫下最常用的查詢  假設一個桌面工具把查詢紀錄存進 SQLite。每次打開某個專案，畫面只顯示最近十筆紀錄。以下範例可以在空白測試資料庫中執行。   CREATE TABLE logs (project TEXT, created_at INTEGER, message TEXT);    EXPLAIN QUERY PLAN SELECT message FROM logs WHERE project = &amp;#39;A&amp;#39; ORDER BY created_at DESC LIMIT 10;   限制回傳十筆，並不保證只讀十筆。若資料沒有合適的順序，資料庫仍可能要先找出 A 的所有紀錄，再決定哪十筆最新。  讀懂查詢計畫  看到  SCAN logs ，表示計畫採用掃描。若還看到  USE TEMP B-TREE FOR ORDER BY ，表示 SQLite 打算建立暫時的 B 樹（B-tree）來排序。  嘗試新增複合索引（composite index），再執行一次上面的查詢計畫。   CREATE INDEX logs_recent ON logs(project, created_at DESC);   索引先依專案分組，同一組內的時間由新到舊。如果計畫顯示  SEARCH logs USING INDEX logs_recent ，且不再出現暫存排序，就表示這個查詢能利用索引找到指定專案，並依需要的順序讀取。  怎麼知道值得保留？  用接近實際規模的資料測試，分別挑紀錄最多與最少的專案。確認查詢結果一致，再比較多次查詢的中位耗時，也量一次批次寫入的時間。  索引需要儲存空間，每次寫入也要維護。小表格採用掃描可能更快。執行計畫解釋查詢策略，實際耗時仍要另外測量。   SQLite 官方文件 · EXPLAIN QUERY PLAN  ">SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js"></script><script type="module" src="/assets/finance.js"></script><script type="module" src="/assets/seasons.js"></script></body>
+</html>
