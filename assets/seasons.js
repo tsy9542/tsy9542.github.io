@@ -33,7 +33,7 @@ let pointer={x:-1000,y:-1000};
 const panorama=document.querySelector('.panorama');
 let landscapeHeight=0;
 const orbit=document.querySelector('.hero-side');
-function resetParticles(){particles=Array.from({length:scene==='summer'?(width<600?8:17):(width<600?21:44)},()=>({x:Math.random()*width,y:Math.random()*(height+60),size:scene==='winter'?2+Math.random()*2:7+Math.random()*6,depth:.35+Math.random()*.65,phase:Math.random()*Math.PI*2,rotation:0,spin:Math.random()>.5?1:-1}));}
+function resetParticles(){particles=Array.from({length:scene==='summer'?(panorama?(width<600?8:17):(width<600?3:6)):(width<600?21:44)},()=>({x:Math.random()*width,y:Math.random()*(height+60),size:scene==='winter'?2+Math.random()*2:7+Math.random()*6,depth:.35+Math.random()*.65,phase:Math.random()*Math.PI*2,rotation:0,spin:Math.random()>.5?1:-1}));}
 function resize(){width=innerWidth;height=innerHeight;landscapeHeight=panorama?.offsetHeight||0;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.width=width+'px';canvas.style.height=height+'px';ctx?.setTransform(dpr,0,0,dpr,0,0);resetParticles();schedule()}
 function petal(size){
   ctx.scale(.72,1)
@@ -96,10 +96,28 @@ function render(time=0){
   if(active)frame=requestAnimationFrame(render);
 }
 function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;if(document.hidden)return;frame=requestAnimationFrame(render)}
-controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{scene=button.dataset.season;try{localStorage.setItem('tsy-season',scene)}catch{}updateControl();resetParticles();schedule();closePanel();trigger.focus()}));
+// Freeze only the scenery during the dissolve, keeping navigation interactive.
+function dissolve(){
+  if(!panorama || motion.matches || !Element.prototype.animate)return
+  const sky=panorama.querySelector('canvas.scenery')
+  if(!sky || !sky.width)return
+  panorama.querySelector('.previous-scene')?.remove()
+  const old=sky.cloneNode(false)
+  old.classList.add('previous-scene')
+  old.style.background=getComputedStyle(panorama).backgroundImage
+  old.style.pointerEvents='none'
+  old.getContext('2d').drawImage(sky,0,0)
+  sky.after(old)
+  const fade=old.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out'})
+  fade.onfinish=fade.oncancel=()=>old.remove()
+}
+controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{
+  if(scene===button.dataset.season){closePanel();trigger.focus();return}
+  dissolve()
+  scene=button.dataset.season;try{localStorage.setItem('tsy-season',scene)}catch{}updateControl();resetParticles();schedule();closePanel();trigger.focus()}));
 window.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer={x:e.clientX,y:e.clientY}},{passive:true});
 document.addEventListener('pointerleave',()=>{pointer={x:-1000,y:-1000}});
-window.addEventListener('scroll',()=>{scroll=scrollY;if(motion.matches||scene==='off')return;if(!frame)schedule()},{passive:true});
+window.addEventListener('scroll',()=>{scroll=scrollY;if(scene==='off'||(motion.matches&&scene!=='summer'))return;if(!frame)schedule()},{passive:true});
 if(panorama)new ResizeObserver(()=>{landscapeHeight=panorama.offsetHeight;schedule()}).observe(panorama)
 window.addEventListener('resize',resize,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;last=0}else schedule()});

@@ -2,8 +2,12 @@
 const sky=document.querySelector('.scenery')
 if(sky){
  const ctx=sky.getContext('2d')
+ let lastScene
  function draw(){
   const w=sky.clientWidth,h=sky.clientHeight,d=Math.min(devicePixelRatio,2)
+  const key=[w,h,d,document.documentElement.dataset.season].join('/')
+  if(!w||!h||key===lastScene)return
+  lastScene=key
   sky.width=w*d;sky.height=h*d;ctx.scale(d,d)
   let seed=894
   function random(){seed=(seed*16807)%2147483647;return seed/2147483647}

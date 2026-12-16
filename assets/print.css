@@ -25,3 +25,4 @@ html[data-season=autumn] .hero-side .orbit-center{background-color:#ffda93}
 html[data-season=off] .season-canvas{display:none}
 .hero-side .orbit-center{transition:background-color .65s}
 @media(max-width:800px){.hero{padding-bottom:145px}.hero-side .hero-orbit{width:min(66vw,275px)}}
+@media(max-width:800px){.hero-lead{text-wrap:balance}}
