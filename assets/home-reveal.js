@@ -1,26 +1,35 @@
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (!motionPreference.matches && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      if (motionPreference.matches) continue;
-      const lines = entry.target.querySelectorAll('.about-title-line');
-      if (lines.length) {
-        entry.target.classList.add('title-revealed');
-        lines.forEach((line,index)=>line.animate([
-          {opacity:0,transform:'translateY(28px) rotateX(12deg)',filter:'blur(3px)'},
-          {opacity:1,transform:'translateY(0) rotateX(0)',filter:'blur(0)'}
-        ],{duration:800,delay:index*130,easing:'cubic-bezier(.18,.72,.24,1)',fill:'backwards'}));
-      } else {
-        entry.target.animate([
-          {opacity:.15,transform:'translateY(16px)'},
-          {opacity:1,transform:'translateY(0)'}
-        ],{duration:550,easing:'cubic-bezier(.2,.65,.35,1)'});
-      }
-    }
-  }, {threshold:.25});
-  document.querySelectorAll('main .section h2, #about .about-copy > p, .experience-row h3').forEach(target=>observer.observe(target));
+// Keep all content visible at rest. Re-arm only when a block fully leaves the viewport.
+if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
+ const played=new WeakSet()
+ const running=new Set()
+ const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.section-heading,.project-card,.experience-row,.article-item,.close-grid')
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting,intersectionRatio} of entries){
+   if(!isIntersecting){
+    played.delete(target)
+    target.classList.remove('title-revealed')
+    continue
+   }
+   if(intersectionRatio<.075 || played.has(target) || motionPreference.matches)continue
+   played.add(target)
+   target.classList.add('title-revealed')
+   const lines=target.querySelectorAll('.about-title-line')
+   const parts=lines.length?lines:[target]
+   parts.forEach((part,i)=>{
+    const title=lines.length||part.matches('.section-heading')
+    const stagger=part.matches('.project-card:nth-child(2)')&&innerWidth>800?110:0
+    const animation=part.animate([
+     {opacity:.24,transform:title?'translateY(32px) rotate(-1.5deg)':'translateY(22px)'},
+     {opacity:1,transform:'translateY(0)'}
+    ],{duration:title?850:660,delay:i*145+stagger,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
+    running.add(animation)
+    animation.onfinish=animation.oncancel=()=>running.delete(animation)
+   })
+  }
+ },{threshold:[0,.075],rootMargin:'0px 0px -6% 0px'})
+ targets.forEach(el=>observer.observe(el))
+ motionPreference.addEventListener('change',()=>{if(motionPreference.matches)for(const animation of running)animation.cancel()})
 }
 
 // Touch has no hover: reveal first, follow on the next tap. Native links remain

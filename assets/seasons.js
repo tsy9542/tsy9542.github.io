@@ -61,6 +61,7 @@ function render(time=0){
   if(active)clock+=delta;
   ctx.clearRect(0,0,width,height);
   if(orbit){const offset=motion.matches||scene==='off'?0:Math.min(scroll,innerHeight)*.045;orbit.style.setProperty('--parallax-y',`${offset.toFixed(1)}px`)}
+  if(panorama){ctx.save();ctx.beginPath();ctx.rect(0,0,width,Math.max(0,landscapeHeight-scroll));ctx.clip()}
   if(active&&panorama&&scroll<landscapeHeight){
     const water=landscapeHeight*.86-scroll+scroll*.032
     const mid=width*(width<800?.59:.71)
@@ -96,7 +97,8 @@ function render(time=0){
       ctx.save();ctx.translate(x*k,y);ctx.scale(k,k);pinwheel(size,p.rotation);ctx.restore()
     }
   }
-  if(scene!=='off')for(const p of particles){
+  if(scene!=='off'&&(!panorama||scroll<landscapeHeight))for(const p of particles){
+    if(!panorama&&p.x>width*.045&&p.x<width*.955)continue
     if(active&&scene!=='summer'){
       p.y+=delta*(scene==='winter'?.016:.022)*p.depth;p.x+=Math.sin(clock*.00035+p.phase)*delta*.014;
       const dx=p.x-pointer.x,dy=((p.y-scroll*p.depth*.10)%(height+60)+(height+60))%(height+60)-30-pointer.y,d=Math.hypot(dx,dy);if(d>0&&d<128){
@@ -135,7 +137,8 @@ function render(time=0){
     if(scene==='summer'){const near=Math.hypot(pointer.x-p.x,pointer.y-y)<110;if(active)p.rotation+=delta*(near?.00125:.00045)*p.spin;pinwheel(p.size,p.rotation+p.phase)}
     else{ctx.rotate(p.phase+p.rotation+Math.sin(breeze)*.84);ctx.scale(scene==="winter"?1:.62+.38*Math.sin(breeze*1.6+p.rotation),1);if(scene==='spring')petal(p.size);else if(scene==='autumn')ginkgo(p.size);else snow(p.size)}ctx.restore();
   }
-  if(active)frame=requestAnimationFrame(render);
+  if(panorama)ctx.restore();
+  if(active&&(!panorama||scroll<landscapeHeight))frame=requestAnimationFrame(render);
 }
 function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;if(document.hidden)return;frame=requestAnimationFrame(render)}
 // Freeze only the scenery during the dissolve, keeping navigation interactive.
