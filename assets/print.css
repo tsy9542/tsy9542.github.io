@@ -26,3 +26,25 @@ html[data-season=off] .season-canvas{display:none}
 .hero-side .orbit-center{transition:background-color .65s}
 @media(max-width:800px){.hero{padding-bottom:145px}.hero-side .hero-orbit{width:min(66vw,275px)}}
 @media(max-width:800px){.hero-lead{text-wrap:balance}}
+.footer-inner{align-items:center;padding-right:58px;color:#aec1d4;font-size:13px}
+.footer-inner .visits{font-variant-numeric:tabular-nums;white-space:nowrap}
+.visits b{color:#d9eaff;font-weight:400}
+.shoji{position:fixed;inset:0;width:100%;height:100%;z-index:9999;display:flex;align-items:stretch;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;animation:entry 1.44s both}
+.shoji i{position:relative;flex:1;box-sizing:border-box;border:clamp(6px,.8vw,14px) solid #223447;background:linear-gradient(90deg,#223447ad 3px,transparent 3px) center/20% 100%,linear-gradient(#223447ad 3px,transparent 3px) center/100% 12.5%,radial-gradient(ellipse at 100% 46%,#ffefcc,#dfebec 50%,#91aec4 100%);animation:slide 1.08s .25s cubic-bezier(.7,0,.18,1) both}
+.shoji i:after{content:'';position:absolute;top:53%;right:6%;width:10px;height:52px;border-radius:9px;background:#192b40;outline:2px solid #b8a47c}
+.shoji i+i{scale:-1 1;animation-name:slide}
+.shoji span{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#172a40;color:#ffedcc;border:1px solid #dfcc9f;outline:5px solid #172a40;border-radius:50%;display:grid;place-items:center;width:68px;height:68px;font-size:21px;letter-spacing:.08em;animation:seal .3s .19s both}
+@keyframes slide{to{transform:translateX(-102%)}}
+@keyframes seal{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@keyframes entry{0%,93%{opacity:1}100%{opacity:0;visibility:hidden}}
+html{--porcelain:#dae6f4;--ink:#6480a1;--sand:#e1cba1}
+html[data-season=spring]{--porcelain:#ffe1ed;--ink:#ac789c;--sand:#efbbbc}
+html[data-season=summer]{--porcelain:#ccece2;--ink:#458988;--sand:#f0dda8}
+html[data-season=autumn]{--porcelain:#ffe5bc;--ink:#b0775e;--sand:#efb560}
+.hero-orbit .orbit-finance .orbit-planet{background:radial-gradient(circle at 30% 32%,var(--ink) 0 9%,transparent 10%),radial-gradient(circle at 57% 69%,var(--ink) 0 15%,transparent 16%),radial-gradient(circle at 76% 34%,var(--ink) 0 5%,transparent 6%),var(--porcelain)}
+.hero-orbit .orbit-projects .orbit-planet{background:linear-gradient(150deg,var(--sand) 40%,var(--porcelain) 41% 50%,var(--sand) 51%)}
+.hero-orbit .orbit-projects .orbit-planet:after{border-color:var(--porcelain);box-shadow:0 2px 0 -1px var(--sand)}
+.hero-orbit .orbit-notes .orbit-planet{background:repeating-linear-gradient(155deg,var(--porcelain) 0 7px,var(--sand) 7px 9px,var(--porcelain) 9px 13px)}
+.hero-orbit .orbit-notes .orbit-planet:before{background:var(--ink)}
+.hero-orbit .orbit-entry:is(:focus-visible,:hover,.is-revealed) .orbit-planet{transform:scale(1.14) rotate(14deg);outline:1px solid var(--porcelain);outline-offset:6px}
+@media(prefers-reduced-motion:reduce){.shoji{display:none}.hero-orbit .orbit-planet,.hero-side .orbit-center{transition:none}}

@@ -1,14 +1,34 @@
 // Reproducible paper-cut ridgelines. Only the small airborne elements move continuously.
 const sky=document.querySelector('.scenery')
 if(sky){
- const ctx=sky.getContext('2d')
+ const shore=sky.cloneNode(false),near=sky.cloneNode(false)
+ shore.classList.add('shore')
+ near.classList.add('near')
+ sky.after(shore,near)
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ function parallax(){
+  const y=reduce.matches||document.documentElement.dataset.season==='off'?0:Math.min(scrollY,sky.clientHeight)
+  sky.style.transform='translateY('+y*.095+'px)'
+  shore.style.transform='translateY('+y*.032+'px)'
+  near.style.transform='scale('+(1+y*.00016)+')'
+ }
+ near.style.transformOrigin='left bottom'
+ addEventListener('scroll',parallax,{passive:true})
+ reduce.addEventListener('change',parallax)
  let lastScene
  function draw(){
   const w=sky.clientWidth,h=sky.clientHeight,d=Math.min(devicePixelRatio,2)
   const key=[w,h,d,document.documentElement.dataset.season].join('/')
   if(!w||!h||key===lastScene)return
   lastScene=key
-  sky.width=w*d;sky.height=h*d;ctx.scale(d,d)
+  function layer(canvas){
+   canvas.width=w*d;canvas.height=h*d
+   const context=canvas.getContext('2d')
+   context.scale(d,d)
+   return context
+  }
+  let ctx=layer(sky)
+  parallax()
   let seed=894
   function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
   const theme=document.documentElement.dataset.season
@@ -24,6 +44,7 @@ if(sky){
   for(let i=0;i<90;i++){let x=random()*125-62,y=Math.abs(x)*.73+random()*35+12;polygon([[x,y],[x*2.7,Math.min(153,y+random()*70+10)],[x+random()*6,y]],i%2?'#243a552d':'#ffffff24')}
   ctx.restore()
   for(let i=0;i<24;i++)line(cx+(random()-.55)*unit*1.9,peak+random()*(horizon-peak),random()*unit*.37,.23)
+  ctx=layer(shore)
   const water=ctx.createLinearGradient(0,horizon,0,h);water.addColorStop(0,colors[0]);water.addColorStop(1,'#25374d');ctx.fillStyle=water;ctx.fillRect(0,horizon,w,h-horizon)
   ctx.save()
   ctx.globalAlpha=.29
@@ -76,6 +97,7 @@ if(sky){
    ctx.fillStyle=warm?'#ffe0a67d':'#f5ecda75'
    ctx.fillRect(x,horizon+t*(h-horizon),1+random()*(5+12*t),.3+random()*.95)
   }
+  ctx=layer(near)
   ctx.save();ctx.translate(0,h);const k=Math.min(w/1100,h/710,1.45)
   ctx.scale(k,k)
   function flower(x,y,size){
