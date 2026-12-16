@@ -131,3 +131,15 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
  .view-home .section-heading .section-link{font-size:13px}
  .view-home .section-heading .section-link:after{margin-left:4px}
 }
+
+/* A short introduction set at reading size beside the landscape. */
+.hero-content .eyebrow{margin:0 0 17px;color:var(--accent);letter-spacing:.1em}
+.hero-content .eyebrow-line{background:currentColor}
+.hero-content h1.intro-line,.hero-content .hero-lead{margin:0;font-size:clamp(17px,1.52vw,22px);font-weight:400;line-height:1.9;letter-spacing:.045em;white-space:normal;color:#f0f4fa;text-wrap:pretty}
+.hero-content .hero-actions{margin-top:26px}
+@media(max-width:800px){
+ .hero .hero-content{width:min(100%,440px)}
+ .hero-content .eyebrow{margin-bottom:12px}
+ .hero-content .hero-actions{margin-top:20px}
+ .hero-content h1.intro-line,.hero-content .hero-lead{font-size:clamp(16px,4.55vw,19px);letter-spacing:.015em}
+}
