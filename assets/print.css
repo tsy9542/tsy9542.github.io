@@ -16,3 +16,12 @@
 @media(max-width:960px){.header-inner{gap:16px}.hero-lead br{display:none}.hero-lead{font-size:16px}.hero{gap:12px}}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding:122px 0 85px;min-height:0;gap:10px}.hero-side{margin-top:0}.hero-side .hero-orbit{width:min(72vw,300px)}.hero-content{max-width:485px;margin:auto}.hero h1{font-size:38px;margin:18px 0}.hero-actions{margin-top:20px}.hero-lead{line-height:1.85}.site-header{height:68px}.site-header nav a{font-size:14px}.section{padding-block:58px}.section .article-item,.article-item{grid-template-columns:1fr}.article-item>span br{display:none}.article-item h2{font-size:19px}.season-controls{right:14px;bottom:14px}.wordmark:before{display:none}.wordmark{font-size:21px}.header-inner{gap:9px}.site-header nav{gap:13px}.hero-side .orbit-center{inset:34%}.eyebrow{font-size:13px}}
 @media(max-width:390px){.site-header nav a{font-size:13px}.site-header nav{gap:9px}.hero h1{font-size:33px}.hero-actions{gap:18px}.hero-actions .button{padding:11px 18px}}
+html[data-season=spring] .panorama{background:linear-gradient(#201f39,#494365 52%,#c395aa 84%,#725e7b)}
+html[data-season=summer] .panorama{background:linear-gradient(#0b2035,#174259 55%,#70acab 86%,#184655)}
+html[data-season=autumn] .panorama{background:linear-gradient(#1d1e34,#4c3849 51%,#d89664 85%,#74554b)}
+html[data-season=spring] .hero-side .orbit-center{background-color:#fff0f2}
+html[data-season=summer] .hero-side .orbit-center{background-color:#dcf4ef}
+html[data-season=autumn] .hero-side .orbit-center{background-color:#ffda93}
+html[data-season=off] .season-canvas{display:none}
+.hero-side .orbit-center{transition:background-color .65s}
+@media(max-width:800px){.hero{padding-bottom:145px}.hero-side .hero-orbit{width:min(66vw,275px)}}
