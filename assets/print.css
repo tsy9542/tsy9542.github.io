@@ -143,3 +143,12 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
  .hero-content .hero-actions{margin-top:20px}
  .hero-content h1.intro-line,.hero-content .hero-lead{font-size:clamp(16px,4.55vw,19px);letter-spacing:.015em}
 }
+.art-kyushu{background:#edd4bd}
+.art-coast{background:#a8d4e4}
+.art-invest{background:#bdcce0}
+.project-card .card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.project-card .card-bottom a{display:inline-flex;align-items:center;min-height:34px}
+.project-card .card-bottom a.live-site{color:#f3f7fd}
+.view-home .card-bottom a.live-site:after{content:none}
+.project-card .card-bottom a:hover{text-decoration:underline;text-underline-offset:5px}
+.project-grid .project-art{flex:none}.project-card .card-meta{line-height:1.5}
