@@ -15,7 +15,7 @@
   <meta property="og:title" content="時間 GNN 如何預測走路的下一步？ · tsy">
   <meta property="og:description" content="從手肘的下一個位置出發，比較 GRU、時空圖與神經關係推論（NRI），看模型如何利用過去的動作和關節之間的關係。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/temporal-gnn/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時間 GNN 如何預測走路的下一步？","description":"從手肘的下一個位置出發，比較 GRU、時空圖與神經關係推論（NRI），看模型如何利用過去的動作和關節之間的關係。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/temporal-gnn/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時間 GNN 如何預測走路的下一步？","description":"從手肘的下一個位置出發，比較 GRU、時空圖與神經關係推論（NRI），看模型如何利用過去的動作和關節之間的關係。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT7M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/temporal-gnn/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css">
@@ -100,7 +100,7 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a></nav>
     <h1>時間 GNN 如何預測走路的下一步？</h1><p>從手肘的下一個位置出發，比較 GRU、時空圖與神經關係推論（NRI），看模型如何利用過去的動作和關節之間的關係。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
    <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一張照片少了什麼？</a><a href="#part-2"><span>02</span>把一段步伐寫成圖</a><a href="#part-3"><span>03</span>時間資訊要放在哪裡？</a><a href="#part-4"><span>04</span>如果沒有骨架圖，NRI 怎麼做？</a><a href="#part-5"><span>05</span>預測一格和四十格，該怎麼比？</a><a href="#part-6"><span>06</span>參考來源</a></nav></details>
    <div class="note-keywords"><a href="/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/blog/?q=GAT">#GAT</a><a href="/blog/?q=GRU">#GRU</a><a href="/blog/?q=NRI">#NRI</a><a href="/blog/?q=%E5%9C%96%E7%A5%9E%E7%B6%93%E7%B6%B2%E8%B7%AF">#圖神經網路</a></div></aside>
@@ -181,6 +181,47 @@ window.tsyMotion = (() => {
 <p>展開 10 格會得到 310 個節點，展開 100 格就有 3,100 個。若要看很長的歷史，可以改用循環模型逐步更新隱藏狀態。代價是過去的細節必須壓縮進有限的記憶裡。</p>
 <h2 id="part-4">如果沒有骨架圖，NRI 怎麼做？</h2>
 <p>走路時，右手與左腳常有規律地一起擺動。它們之間沒有直接的骨骼連接，但左腳的軌跡可能有助於預測右手。這正好說明了為什麼值得讓模型自己推斷關係。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="NRI 的兩條輸入路徑。解碼器同時需要節點間的關係與當前的動作狀態" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.61 404.5" width="369.61" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:370px;max-width:437px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92,50.900000000000006 195.92,74.9 109.07499999999999,74.9 109.07499999999999,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="109.07499999999999,135.8 109.07499999999999,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92,50.900000000000006 195.92,74.9 282.765,74.9 282.765,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="109.07499999999999,220.70000000000002 109.07499999999999,244.70000000000005 195.92,244.70000000000005 195.92,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="282.765,220.70000000000002 282.765,244.70000000000005 195.92,244.70000000000005 195.92,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92000000000002,305.6 195.92000000000002,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="node" data-id="A" data-label="已觀察的關節軌跡" data-shape="rectangle">
+  <rect x="115.66499999999999" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">已觀察的關節軌跡</text>
+</g>
+<g class="node" data-id="B" data-label="編碼器估計邊類型機率" data-shape="rectangle">
+  <rect x="14" y="98.9" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="109.07499999999999" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">編碼器估計邊類型機率</text>
+</g>
+<g class="node" data-id="C" data-label="取樣得到潛在圖" data-shape="rectangle">
+  <rect x="36.22999999999999" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="109.07499999999999" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">取樣得到潛在圖</text>
+</g>
+<g class="node" data-id="D" data-label="當前位置與速度" data-shape="rectangle">
+  <rect x="209.92000000000002" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="282.765" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">當前位置與速度</text>
+</g>
+<g class="node" data-id="E" data-label="解碼器依邊類型傳遞訊息" data-shape="rectangle">
+  <rect x="93.435" y="268.70000000000005" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">解碼器依邊類型傳遞訊息</text>
+</g>
+<g class="node" data-id="F" data-label="預測下一格的關節狀態" data-shape="rectangle">
+  <rect x="100.845" y="353.6" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">預測下一格的關節狀態</text>
+</g>
+</svg></div><figcaption><span>圖 02</span>NRI 的兩條輸入路徑。解碼器同時需要節點間的關係與當前的動作狀態</figcaption></figure><p><strong>圖 02 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3">圖 3，PDF 第 3 頁</a> 的模型架構改繪。這裡用人體關節取代一般物體，省略重複的訊息傳遞步驟。編碼器與解碼器一起訓練。</p>
 <ol>
 <li><strong>編碼器估計連線機率。</strong> 先把不同感測器之間的有向連線都列為候選，再透過節點與邊之間的訊息傳遞，估計每條邊存在或不存在的機率。</li>
 <li><strong>用 Gumbel-Softmax 學習離散選擇。</strong> 訓練時用連續近似，讓預測誤差能透過取樣步驟回傳到編碼器。</li>
@@ -189,11 +230,49 @@ window.tsyMotion = (() => {
 <p>訓練時，負對數概似衡量模型對觀測資料的擬合程度，KL 散度則衡量推斷出的邊類型分布與先驗分布相差多遠。書中這個版本假設一段動作內的連線固定，隨時間更新的是節點狀態（第 218–237 頁）。即使模型學到右手與左腳之間有邊，也只能說這條關係有助於預測，還不能據此推論因果。</p>
 <h2 id="part-5">預測一格和四十格，該怎麼比？</h2>
 <p>作者報告 NRI 預測下一格的均方誤差（MSE）為 0.00008，往後預測 40 格時則報告 94% 的準確率（第 235–236 頁，圖 6.15）。這兩個數字使用不同尺度。書中沒有清楚交代如何從誤差換算百分比，基準模型的名稱也在 GRU 與 LSTM 之間變動，因此很難用這些百分比重建公平的排名。</p>
+<p><strong>表 1　走路時，固定關係和逐格更新關係差多少？</strong></p>
+<p>Kipf 等人的原論文用 CMU 第 35 號受試者的步行紀錄，分成 11 段訓練、4 段驗證、7 段測試。下表選取四種 NRI 設定，在相同的預測步數下比較測試集均方誤差（MSE）。數值越小，預測越接近實際動作。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>關節間的連線方式</th>
+<th style="text-align:right">10 步</th>
+<th style="text-align:right">20 步</th>
+<th style="text-align:right">40 步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依人體骨架連線</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0012</td>
+<td style="text-align:right">0.0052</td>
+</tr>
+<tr>
+<td>所有關節彼此相連</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0009</td>
+<td style="text-align:right">0.0028</td>
+</tr>
+<tr>
+<td>學出關係後固定</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0010</td>
+<td style="text-align:right">0.0033</td>
+</tr>
+<tr>
+<td>每一步重新推斷關係</td>
+<td style="text-align:right">0.0003</td>
+<td style="text-align:right">0.0008</td>
+<td style="text-align:right">0.0022</td>
+</tr>
+</tbody>
+</table></div><p><strong>表 1 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">圖 6 左圖及第 5.2 節，PDF 第 7 頁</a> 整理。各值由原圖曲線讀取，四捨五入至小數點後四位，未列陰影區間。這些近似值來自論文的步行實驗，不能直接換算成書中的準確率。</p>
+<p>預測 10 步時，四種設定的誤差很接近。到 40 步時，逐步更新關係的誤差約為 0.0022，固定學到的關係則約為 0.0033。為什麼重新推斷可能有用？<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">原論文圖 7（PDF 第 8 頁）</a> 顯示，隨著擺臂階段改變，某一類連線會把其他肢端的訊息集中到不同的手。骨架可以維持不變，有助於預測的關係卻會改變。這項觀察來自單一受試者，還需要更多人的資料才能判斷是否普遍成立。</p>
 <p>要重做這個比較，可以固定同一組測試片段、觀察長度和座標尺度，分別列出第 1、10、20、40 格的關節位置誤差。再加入一個簡單基準，讓每個關節按最後觀察到的速度繼續移動。當手臂擺到最高點、準備反向時，哪個模型能先預測出轉折？這比只看整段平均值更容易看出時間記憶的作用。</p>
 <h2 id="part-6">參考來源</h2>
 <ul>
 <li>Keita Broadwater、Namid Stillman，<a href="https://www.manning.com/books/graph-neural-networks-in-action">Graph Neural Networks in Action</a>，Manning，第 6 章〈Dynamic graphs: Spatiotemporal GNNs〉，第 199–243 頁。<a href="https://github.com/keitabroadwater/gnns_in_action">作者隨書程式碼</a></li>
-<li>Thomas Kipf 等人，<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML 2018。潛在關係推論與動態預測。</li>
+<li>Thomas Kipf、Ethan Fetaya、Kuan-Chieh Wang、Max Welling、Richard Zemel，<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML 2018，PMLR 80，頁 2688–2697。本文圖 02、表 1 及擺臂案例分別參照原論文圖 3、6、7。</li>
 <li>Petar Veličković 等人，<a href="https://arxiv.org/abs/1710.10903">Graph Attention Networks</a>，ICLR 2018。圖上鄰居的注意力權重。</li>
 <li>Eric Jang、Shixiang Gu、Ben Poole，<a href="https://arxiv.org/abs/1611.01144">Categorical Reparameterization with Gumbel-Softmax</a>，ICLR 2017。離散取樣的可微分近似。</li>
 <li>Carnegie Mellon University，<a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>。人體動作捕捉資料。</li>
