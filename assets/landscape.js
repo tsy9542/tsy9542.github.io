@@ -5,24 +5,27 @@ if(sky){
  shore.classList.add('shore')
  near.classList.add('near')
  sky.after(shore,near)
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const motion=window.tsyMotion
  function parallax(){
-  const y=reduce.matches||document.documentElement.dataset.season==='off'?0:Math.min(scrollY,sky.clientHeight)
+  const y=motion.reduced||document.documentElement.dataset.season==='off'?0:Math.min(scrollY,sky.clientHeight)
   sky.style.transform='translateY('+y*.095+'px)'
   shore.style.transform='translateY('+y*.032+'px)'
   near.style.transform='scale('+(1+y*.00016)+')'
  }
  near.style.transformOrigin='left bottom'
  addEventListener('scroll',parallax,{passive:true})
- reduce.addEventListener('change',parallax)
+ window.addEventListener('tsy-motion',parallax)
  let lastScene
  function draw(){
-  const w=sky.clientWidth,h=sky.clientHeight,d=Math.min(devicePixelRatio,2)
-  const key=[w,h,d,document.documentElement.dataset.season].join('/')
+  const w=sky.clientWidth,h=sky.clientHeight,d=motion.scale(w,h)
+  const css=getComputedStyle(sky.parentElement)
+  const peakX=Number(css.getPropertyValue('--peak-x'))||.71
+  const peakY=Number(css.getPropertyValue('--peak-y'))||.676
+  const key=[w,h,d,peakX,peakY,document.documentElement.dataset.season].join('/')
   if(!w||!h||key===lastScene)return
   lastScene=key
   function layer(canvas){
-   canvas.width=w*d;canvas.height=h*d
+   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
    const context=canvas.getContext('2d')
    context.scale(d,d)
    return context
@@ -37,7 +40,7 @@ if(sky){
   function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);ctx.closePath();ctx.fill()}
   function line(x,y,end,alpha){ctx.fillStyle='rgba(213,231,252,'+alpha+')';ctx.fillRect(x,y,end,random()*1.2+.4)}
   for(let i=0;i<w*.13;i++){const x=random()*w,y=random()*h*.77;ctx.fillStyle='rgba(213,230,255,'+random()*.68+')';ctx.beginPath();ctx.arc(x,y,random()*.95+.25,0,7);ctx.fill()}
-  const cx=w*(w<800?.59:.71),peak=h*(w<800?.743:.676),unit=Math.min(w*.32,h*.64)
+  const cx=w*peakX,peak=h*peakY,unit=Math.min(w*.32,h*.64)
   ctx.save();ctx.translate(cx,peak);ctx.scale(unit/400,(horizon-peak)/172)
   polygon([[-435,172],[-252,128],[-150,91],[-78,51],[-32,5],[-16,6],[-8,1],[9,4],[26,0],[43,15],[72,46],[155,98],[266,139],[420,172]],colors[0])
   if(theme!=="summer")polygon([[-151,92],[-76,50],[-32,5],[-16,6],[-8,1],[9,4],[26,0],[43,15],[72,46],[155,98],[56,53],[77,78],[24,38],[31,60],[5,24],[-9,42],[-10,26],[-50,62],[-36,36],[-101,82],[-66,49]],theme==='autumn'?'#f5d8b7':theme==='spring'?'#f4dce7':'#d5e3ef')
@@ -175,10 +178,25 @@ if(sky){
    }
   }
   ctx.restore()
-  // Fine print grain
-  for(let i=0;i<w*h/10;i++){ctx.fillStyle=random()>.5?'#ffffff0d':'#08152814';ctx.fillRect(random()*w,random()*h,1,1)}
+  // Tile a small paper grain instead of issuing hundreds of thousands of
+  // fillRect calls on the main thread while the opening doors are moving.
+  const grain=document.createElement('canvas')
+  grain.width=grain.height=192
+  const grainCtx=grain.getContext('2d')
+  for(let i=0;i<3686;i++){
+   grainCtx.fillStyle=random()>.5?'#ffffff0d':'#08152814'
+   grainCtx.fillRect(random()*192,random()*192,1,1)
+  }
+  ctx.fillStyle=ctx.createPattern(grain,'repeat')
+  ctx.fillRect(0,0,w,h)
  }
- new ResizeObserver(draw).observe(sky)
- new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-season']})
- draw()
+ let pending=0
+ function redraw(){
+  if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw();parallax()})
+ }
+ new ResizeObserver(redraw).observe(sky)
+ addEventListener('resize',redraw,{passive:true})
+ addEventListener('pageshow',redraw)
+ new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-season']})
+ redraw()
 }

@@ -17,24 +17,95 @@
   <meta property="og:url" content="https://tsy9542.github.io/finance/">
 
   <link rel="stylesheet" href="/assets/style.css">
-  <link rel="stylesheet" href="/assets/finance.css">
-  <link rel="stylesheet" href="/assets/theme.css">
-  <link rel="stylesheet" href="/assets/print.css?v=c8bcebf1c88b">
+  <link rel="stylesheet" href="/assets/finance.css?v=3d24013904f5">
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
   
   <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
-<body class="view-finance"><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a aria-current="page" href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main">
+<body class="view-finance"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a aria-current="page" href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main">
 <section class="finance-intro shell">
   <div><p class="section-kicker">MARKET RESEARCH</p><h1>金融研究<span class="heading-period">.</span></h1><p>從事件到價格，把市場變化放回脈絡裡。</p></div>
-  <div class="finance-actions"><a id="owner-login" class="text-link" target="_top" href="https://tsy-personal-site.aptmarmot.chatgpt.site/signin-with-chatgpt?return_to=%2Ffinance%2F">站主登入</a><button hidden id="refresh-finance" class="quiet-button" type="button">更新資料</button><span id="refresh-status" role="status"></span></div>
 </section>
 <section class="shell market-strip" id="market-strip" aria-label="市場概況"><p class="loading-state">正在讀取最近一個完整交易日的市場資料…</p></section>
 <div class="shell finance-tabs" role="tablist" aria-label="金融研究分頁">
   <button role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="true" data-tab="calendar">財經日曆</button>
   <button role="tab" id="tab-signals" aria-controls="panel-signals" aria-selected="false" tabindex="-1" data-tab="signals">個股訊號</button>
   <button role="tab" id="tab-bitcoin" aria-controls="panel-bitcoin" aria-selected="false" tabindex="-1" data-tab="bitcoin">比特幣</button>
-  <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1" data-tab="notes">研究筆記</button>
 </div>
 <div class="shell finance-body">
 <section id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
@@ -64,12 +135,7 @@
   <p id="bitcoin-status" class="data-status" aria-live="polite">讀取中…</p><div id="bitcoin-grid" class="bitcoin-grid"></div>
   <div class="btc-context"><div><h3>供給與需求的觀察框架</h3><p>比特幣供給上限約 2,100 萬枚，每 210,000 個區塊調整一次區塊補貼。觀察長期需求時，可一起追蹤現貨 ETF 的資金流、流動性環境與持有者行為。</p><a href="https://bitcoin.org/en/faq#how-are-bitcoins-created" target="_blank" rel="noopener noreferrer">Bitcoin.org 說明</a></div><div><h3>延伸查證</h3><a href="https://farside.co.uk/btc/" target="_blank" rel="noopener noreferrer">美國現貨 ETF 每日資金流</a><a href="https://mempool.space/graphs/mining/hashrate-difficulty" target="_blank" rel="noopener noreferrer">算力與難度歷史</a><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">情緒指數方法與來源</a></div></div>
 </section>
-<section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
-  <div class="panel-heading"><div><h2>把觀點寫成可以驗證的假設</h2><p>每個問題保留一份證據，也寫下什麼情況會讓你改變想法。</p></div></div>
-  <div class="notes-layout"><form id="research-form"><label>研究標的<input name="subject" placeholder="例如 NVDA、台積電或比特幣"></label><label>商業模式與成長來源<textarea name="business" rows="3" placeholder="收入從哪裡來？競爭優勢在哪？增加收入需要同比例增加成本嗎？"></textarea></label><label>財務驗證與估值假設<textarea name="evidence" rows="3" placeholder="交叉看三張報表：毛利與費用率、存貨與應收應付、營業現金流與淨利。估值使用哪些成長假設？附上日期與來源。"></textarea></label><label>市場反應與催化事件<textarea name="catalyst" rows="3" placeholder="財報、產品發布、政策變化之後，價格與成交量如何反應？"></textarea></label><label>反證與重新評估條件<textarea name="risk" rows="3" placeholder="什麼證據出現時，原先的判斷需要修正？"></textarea></label><div class="notes-actions"><button type="button" id="export-notes" class="button button-dark">匯出研究筆記</button><span id="notes-status" role="status">筆記儲存在目前裝置的瀏覽器。</span></div></form>
-  <aside class="reference-cards"><article><h3>三張報表，交叉驗證</h3><p>損益表：毛利與費用結構是否合理？資產負債表：存貨、應收與應付占用了多少資金？現金流量表：帳面獲利有沒有轉成現金？</p></article><article><h3>成長能否持續</h3><p>新增營收需要多少額外成本與資本？競爭優勢、客戶續約與管理層策略，是否支持原先的成長假設？</p></article><article><h3>從節目延伸研究</h3><p>依〈博音 EP253〉字幕，把選題、財務驗證與決策拆成幾個可以反覆檢查的問題。</p><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=129" target="_blank" rel="noopener noreferrer">02:09 選股與估值方法</a><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=639" target="_blank" rel="noopener noreferrer">10:39 財報分析實戰</a><a href="https://www.youtube.com/watch?v=Qhbya7Gxv_Q&t=1099" target="_blank" rel="noopener noreferrer">18:19 財報看不到的事</a><p class="secondary">已依影片字幕整理研究問題；以下為本站的功能設計，非節目推薦標的。</p></article><article><h3>股癌 Gooaye</h3><p>聽到值得追蹤的公司或產業時，記下集數、時間與原始論點，再用財報、公司公告及價格資料逐項驗證。</p><a href="https://podcasts.apple.com/tw/podcast/gooaye-%E8%82%A1%E7%99%8C/id1500839292" target="_blank" rel="noopener noreferrer">開啟節目</a></article></aside></div>
-</section>
 </div>
 <dialog id="finance-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker"></p><button id="dialog-close" class="icon-button" aria-label="關閉詳細資訊">×</button></div><div id="dialog-content"></div></dialog>
-</main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/finance.js"></script><script type="module" src="/assets/seasons.js?v=c8bcebf1c88b"></script></body>
+</main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/finance.js?v=3d24013904f5"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

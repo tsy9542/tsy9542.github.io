@@ -18,18 +18,91 @@
 
   <link rel="stylesheet" href="/assets/style.css">
   
-  <link rel="stylesheet" href="/assets/theme.css">
-  <link rel="stylesheet" href="/assets/print.css?v=c8bcebf1c88b">
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
   
   <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
-<body class="view-projects"><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a aria-current="page" href="/projects/">作品</a><a  href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="article-body shell"><a class="back-link" href="/projects/">所有作品</a><p class="section-kicker">旅行工具　/　2026</p><h1>金廈小三通旅遊企劃</h1><p class="article-summary">依停留時間和興趣探索廈門、漳州與泉州，收藏想去的店家，再從船班時間倒推出門時間。</p><div class="project-art art-coast" aria-hidden="true"><svg viewBox="0 0 520 190" preserveAspectRatio="xMidYMid slice">
+<body class="view-projects"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a aria-current="page" href="/projects/">作品</a><a  href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="article-body shell"><a class="back-link" href="/projects/">所有作品</a><p class="section-kicker">旅行工具　/　2026</p><h1>金廈小三通旅遊企劃</h1><p class="article-summary">依停留時間和興趣探索廈門、漳州與泉州，收藏想去的店家，再從船班時間倒推出門時間。</p><div class="project-art art-coast" aria-hidden="true"><svg viewBox="0 0 520 190" preserveAspectRatio="xMidYMid slice">
    <circle cx="165" cy="66" r="39" fill="#fff2ce"/>
    <path fill="#72959a" d="M0 92 Q62 55 122 101 T260 92 T390 84 T540 70 V155 H0Z"/>
    <path fill="#426773" d="M0 121 Q72 69 145 117 Q197 141 281 104 T450 110 L520 93V160H0Z"/>
    <path fill="#2a5362" d="M0 124H520V190H0Z"/>
    <path d="M0 130h14" stroke="#d4efe9" opacity=".36"/><path d="M137 143h20" stroke="#d4efe9" opacity=".36"/><path d="M274 156h26" stroke="#d4efe9" opacity=".36"/><path d="M411 169h32" stroke="#d4efe9" opacity=".36"/><path d="M28 182h38" stroke="#d4efe9" opacity=".36"/><path d="M165 137h14" stroke="#d4efe9" opacity=".36"/><path d="M302 150h20" stroke="#d4efe9" opacity=".36"/><path d="M439 163h26" stroke="#d4efe9" opacity=".36"/><path d="M56 176h32" stroke="#d4efe9" opacity=".36"/><path d="M193 131h38" stroke="#d4efe9" opacity=".36"/><path d="M330 144h14" stroke="#d4efe9" opacity=".36"/><path d="M467 157h20" stroke="#d4efe9" opacity=".36"/><path d="M84 170h26" stroke="#d4efe9" opacity=".36"/><path d="M221 183h32" stroke="#d4efe9" opacity=".36"/><path d="M358 138h38" stroke="#d4efe9" opacity=".36"/><path d="M495 151h14" stroke="#d4efe9" opacity=".36"/><path d="M112 164h20" stroke="#d4efe9" opacity=".36"/><path d="M249 177h26" stroke="#d4efe9" opacity=".36"/><path d="M386 132h32" stroke="#d4efe9" opacity=".36"/><path d="M3 145h38" stroke="#d4efe9" opacity=".36"/><path d="M140 158h14" stroke="#d4efe9" opacity=".36"/><path d="M277 171h20" stroke="#d4efe9" opacity=".36"/><path d="M414 184h26" stroke="#d4efe9" opacity=".36"/><path d="M31 139h32" stroke="#d4efe9" opacity=".36"/><path d="M168 152h38" stroke="#d4efe9" opacity=".36"/><path d="M305 165h14" stroke="#d4efe9" opacity=".36"/><path d="M442 178h20" stroke="#d4efe9" opacity=".36"/><path d="M59 133h26" stroke="#d4efe9" opacity=".36"/><path d="M196 146h32" stroke="#d4efe9" opacity=".36"/><path d="M333 159h38" stroke="#d4efe9" opacity=".36"/><path d="M470 172h14" stroke="#d4efe9" opacity=".36"/><path d="M87 185h20" stroke="#d4efe9" opacity=".36"/><path d="M224 140h26" stroke="#d4efe9" opacity=".36"/><path d="M361 153h32" stroke="#d4efe9" opacity=".36"/><path d="M498 166h38" stroke="#d4efe9" opacity=".36"/>
    <g transform="translate(224 68)"><path fill="#f7e6cc" d="M16 40V16H89L110 40Z"/><path fill="#162f47" d="M0 37H143L116 63H20Z"/><path stroke="#b75f48" stroke-width="6" d="M9 51H127"/><path stroke="#162f47" stroke-width="4" stroke-dasharray="8 5" d="M24 26H89"/><path stroke="#162f47" stroke-width="3" d="M53 16V0"/></g>
-  </svg></div><div class="article-content"><h2>遇到的問題</h2><p>旅行中臨時多出半天，光看熱門景點排名，很難知道哪裡來得及去、附近又有什麼可以吃。</p><h2>怎麼做</h2><p>用「只剩一下午」、「市場挖寶」或「看海」快速挑選，再用地區、停留時間與價格篩選，從卡片接到地圖搜尋。</p><h2>使用時要注意什麼</h2><p>輸入船班、車程和通關預留時間，就能試算何時出門。價格僅供估算。跨海交通與店家營業狀況要再向營運單位確認。</p></div><div class="tags"><span class="tag">JavaScript</span><span class="tag">條件篩選</span><span class="tag">行動介面</span></div><p><a class="text-link" href="https://tsy9542.github.io/yunxiao-xiamen-trip-planner/">開啟網站</a>　<small>GitHub Pages</small>　<a class="text-link" href="https://github.com/tsy9542/yunxiao-xiamen-trip-planner">GitHub 原始碼 ↗</a></p></article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=c8bcebf1c88b"></script></body>
+  </svg></div><div class="article-content"><h2>遇到的問題</h2><p>旅行中臨時多出半天，光看熱門景點排名，很難知道哪裡來得及去、附近又有什麼可以吃。</p><h2>怎麼做</h2><p>用「只剩一下午」、「市場挖寶」或「看海」快速挑選，再用地區、停留時間與價格篩選，從卡片接到地圖搜尋。</p><h2>使用時要注意什麼</h2><p>輸入船班、車程和通關預留時間，就能試算何時出門。價格僅供估算。跨海交通與店家營業狀況要再向營運單位確認。</p></div><div class="tags"><span class="tag">JavaScript</span><span class="tag">條件篩選</span><span class="tag">行動介面</span></div><p><a class="text-link" href="https://tsy9542.github.io/yunxiao-xiamen-trip-planner/">開啟網站</a>　<small>GitHub Pages</small>　<a class="text-link" href="https://github.com/tsy9542/yunxiao-xiamen-trip-planner">GitHub 原始碼 ↗</a></p></article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

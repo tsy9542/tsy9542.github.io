@@ -1,8 +1,7 @@
 // A single lightweight canvas owns all four scenes. No animation library required.
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const motion = window.tsyMotion;
 const scenes = {spring:'春・櫻花',summer:'夏・小風車',autumn:'秋・銀杏',winter:'冬・雪景',off:'關閉背景'};
-let scene='winter';
-try { const saved=localStorage.getItem('tsy-season');if(Object.hasOwn(scenes,saved))scene=saved;else if(localStorage.getItem('tsy-winter')==='off')scene='off'; } catch {}
+let scene=document.documentElement.dataset.season;
 const controls=document.createElement('div');controls.className='season-controls';
 const icons={
  spring:Array.from({length:5},(_,i)=>`<path transform="rotate(${72*i} 12 12)" d="M12 12Q5 4 10 2L12 4 14 2Q19 4 12 12Z"/>`).join(''),
@@ -12,16 +11,45 @@ const icons={
  off:'<circle cx="12" cy="12" r="9"/><path d="M6 6L18 18"/>'
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">${icons[k]}</svg>`
-controls.innerHTML=`<button class="season-trigger" type="button" aria-expanded="false" aria-controls="season-panel"></button><section class="season-panel" id="season-panel" aria-label="切換四季背景" hidden><div class="season-options" role="group" aria-label="背景景色">${Object.entries(scenes).map(([key,label])=>`<button type="button" data-season="${key}" aria-label="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}</div></section>`;
+controls.innerHTML=`
+  <button class="season-trigger" type="button" aria-expanded="false" aria-controls="season-panel"></button>
+  <section class="season-panel" id="season-panel" aria-label="四季與動畫" hidden>
+    <div class="scene-heading"><strong>四季背景</strong><span id="season-name"></span></div>
+    <div class="season-options" role="group" aria-label="背景景色">
+      ${Object.entries(scenes).map(([key,label])=>`<button type="button" data-season="${key}" aria-label="${label}" title="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}
+    </div>
+    <div class="scene-heading"><strong>動畫</strong><span id="play-status" role="status"></span></div>
+    <div class="motion-options" role="group" aria-label="動畫播放">
+      <button type="button" data-mode="auto">跟隨系統</button>
+      <button type="button" data-mode="on">開啟</button>
+      <button type="button" data-mode="off">暫停</button>
+    </div>
+    ${motion.home?'<button type="button" class="replay-intro"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>重播開場</button>':''}
+  </section>`;
 document.body.append(controls);
 const trigger=controls.querySelector('.season-trigger'),panel=controls.querySelector('.season-panel');
 function closePanel(){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}
 function updateControl(){
   document.documentElement.dataset.season=scene;
   trigger.innerHTML=icon(scene);
+  controls.querySelector('#season-name').textContent=scenes[scene];
+  controls.querySelector('#play-status').textContent=motion.reduced
+    ?motion.mode==='auto'?'系統已減少動態':'已暫停'
+    :scene==='off'?'背景已關閉':'已開啟';
+  controls.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===motion.mode)));
+  if(motion.home)controls.querySelector('.replay-intro').disabled=motion.reduced;
   trigger.setAttribute('aria-label',`背景：${scenes[scene]}，切換景色`);
   controls.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.season===scene)));
 }
+controls.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+  // Explicitly restarting a hidden scene should visibly bring it back.
+  if(button.dataset.mode==='on' && scene==='off')setScene('winter');
+  motion.select(button.dataset.mode);
+}));
+controls.querySelector('.replay-intro')?.addEventListener('click',()=>{
+  closePanel();trigger.focus({preventScroll:true});
+  motion.play();
+});
 trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden))});
 controls.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();trigger.focus()}});
 document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))closePanel()},{passive:true});
@@ -33,8 +61,53 @@ let pointer={x:-1000,y:-1000};
 const panorama=document.querySelector('.panorama');
 let landscapeHeight=0;
 const orbit=document.querySelector('.hero-side');
-function resetParticles(){particles=Array.from({length:scene==='summer'?(panorama?(width<600?8:17):(width<600?3:6)):(width<600?21:44)},()=>({x:Math.random()*width,y:Math.random()*(height+60),size:scene==='winter'?2+Math.random()*2:7+Math.random()*6,depth:.35+Math.random()*.65,phase:Math.random()*Math.PI*2,rotation:0,vx:0,vy:0,spin:Math.random()>.5?1:-1}));}
-function resize(){width=innerWidth;height=innerHeight;landscapeHeight=panorama?.offsetHeight||0;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.width=width+'px';canvas.style.height=height+'px';ctx?.setTransform(dpr,0,0,dpr,0,0);resetParticles();schedule()}
+let copyBox=null, peakX=.71, resolution=0, sceneScale=1;
+const copy=document.querySelector('.hero-content');
+function particleCount(w,h,season,home){
+  if(season==='off')return 0;
+  if(!home){
+    const edgeCount=Math.max(3,Math.min(16,Math.round(h/120)));
+    return season==='summer'?Math.min(6,edgeCount):edgeCount*2;
+  }
+  const area=w*h;
+  if(season==='summer')return Math.max(9,Math.min(52,Math.round(area/55000)));
+  return Math.max(22,Math.min(190,Math.round(area/15000)));
+}
+function resetParticles(){
+  const count=particleCount(width,height,scene,!!panorama);
+  const random=Math.random;
+  particles=Array.from({length:count},(_,i)=>({
+    x:random()*width,side:i%2,
+    // Stagger starting heights to avoid a bare sky after wide-screen resizes.
+    y:(i+random())*(height+60)/count,
+    size:(scene==='winter'?2.25+random()*2.4:7+random()*6)*sceneScale,
+    depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,
+    vx:0,vy:0,spin:random()>.5?1:-1
+  }));
+}
+function resize(){
+  scroll=Math.max(0,window.scrollY);
+  landscapeHeight=panorama?.offsetHeight||0;
+  // Canvas pixels map to the visible sky, not the entire physical display.
+  const w=document.documentElement.clientWidth||innerWidth;
+  const h=panorama?Math.min(innerHeight,landscapeHeight):innerHeight;
+  if(!w||!h)return;
+  if(panorama)peakX=Number(getComputedStyle(panorama).getPropertyValue('--peak-x'))||.71;
+  if(copy){
+    const r=copy.getBoundingClientRect();
+    copyBox={left:r.left-12,right:r.right+12,top:r.top+scroll-12,bottom:r.bottom+scroll+12};
+  }
+  const dpr=motion.scale(w,h);
+  if(w!==width||h!==height||resolution!==dpr){
+    width=w;height=h;resolution=dpr;
+    sceneScale=panorama?Math.max(.93,Math.min(1.52,Math.sqrt(width*height/1030000))):1;
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+'px';canvas.style.height=height+'px';
+    ctx?.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+    resetParticles();
+  }
+  schedule();
+}
 function petal(size){
   ctx.scale(.7,1)
 
@@ -56,15 +129,15 @@ function pinwheel(size,rotation){
 }
 function render(time=0){
   frame=0;if(!ctx)return;
-  const active=!motion.matches&&!document.hidden&&scene!=='off';
-  const delta=active?Math.min((time-last)||16,48):0;last=time;
+  const active=!motion.reduced&&!document.hidden&&scene!=='off';
+  const delta=active?Math.min(last?time-last:16,80):0;last=time;
   if(active)clock+=delta;
   ctx.clearRect(0,0,width,height);
-  if(orbit){const offset=motion.matches||scene==='off'?0:Math.min(scroll,innerHeight)*.045;orbit.style.setProperty('--parallax-y',`${offset.toFixed(1)}px`)}
+  if(orbit){const offset=motion.reduced||scene==='off'?0:Math.min(scroll,innerHeight)*.045;orbit.style.setProperty('--parallax-y',`${offset.toFixed(1)}px`)}
   if(panorama){ctx.save();ctx.beginPath();ctx.rect(0,0,width,Math.max(0,landscapeHeight-scroll));ctx.clip()}
   if(active&&panorama&&scroll<landscapeHeight){
     const water=landscapeHeight*.86-scroll+scroll*.032
-    const mid=width*(width<800?.59:.71)
+    const mid=width*peakX
     ctx.save();ctx.strokeStyle='#ffecca'
     for(let j=0;j<28;j++){
       const t=(j*.381966)%1
@@ -87,7 +160,7 @@ function render(time=0){
     ctx.restore()
   }
   if(scene==='summer'&&panorama){
-    const k=Math.min(width/1100,landscapeHeight/710,1.45)*(1+(motion.matches?0:Math.min(scroll,landscapeHeight)*.00016))
+    const k=Math.min(width/1100,landscapeHeight/710,1.45)*(1+(motion.reduced?0:Math.min(scroll,landscapeHeight)*.00016))
     for(const [x,b,size] of [[52,188,27],[157,136,19],[236,85,14]]){
       const y=landscapeHeight-scroll-b*k
       if(y < -120 || y>height+90)continue
@@ -98,9 +171,16 @@ function render(time=0){
     }
   }
   if(scene!=='off'&&(!panorama||scroll<landscapeHeight))for(const p of particles){
-    if(!panorama&&p.x>width*.045&&p.x<width*.955)continue
+    // Keep the inner pages alive without letting a particle cross the text.
+    // Skipping particles which drifted into the content used to freeze them.
+    if(!panorama){
+      const margin=Math.min(width*.065,Math.max(14,(width-1120)*.4));
+      const inset=margin*(.5+.32*Math.sin(clock*.00046+p.phase));
+      p.x=p.side?width-inset:inset;
+    }
     if(active&&scene!=='summer'){
-      p.y+=delta*(scene==='winter'?.016:.022)*p.depth;p.x+=Math.sin(clock*.00035+p.phase)*delta*.014;
+      p.y+=delta*(scene==='winter'?.034:.037)*p.depth*sceneScale;
+      if(panorama)p.x+=Math.sin(clock*.00062+p.phase)*delta*.021*sceneScale;
       const dx=p.x-pointer.x,dy=((p.y-scroll*p.depth*.10)%(height+60)+(height+60))%(height+60)-30-pointer.y,d=Math.hypot(dx,dy);if(d>0&&d<128){
         const force=(1-d/128)**2*delta*.002
         p.vx+=(dx-dy*.62*p.spin)/d*force
@@ -108,12 +188,13 @@ function render(time=0){
       }
       const drag=Math.exp(-delta/275)
       p.vx*=drag;p.vy*=drag
-      p.x+=p.vx*delta;p.y+=p.vy*delta
+      if(panorama)p.x+=p.vx*delta;
+      p.y+=p.vy*delta
       p.rotation+=delta*p.spin*((scene==='winter'?.00022:.00045)+Math.hypot(p.vx,p.vy)*.018)
       if(p.y< -29)p.y=-29
-      if(p.y>height+40){p.y=-25;p.x=Math.random()*width}if(p.x>width+25)p.x=-25;if(p.x< -25)p.x=width+25;
+      if(p.y>height+40){p.y=-25;if(panorama)p.x=Math.random()*width}if(p.x>width+25)p.x=-25;if(p.x< -25)p.x=width+25;
     }
-    const shift=motion.matches?0:scroll*p.depth*.10;
+    const shift=motion.reduced?0:scroll*p.depth*.10;
     let y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30;
     const breeze=clock*.00063+p.phase
     if(scene==='summer'&&panorama){
@@ -131,21 +212,22 @@ function render(time=0){
       ctx.fillStyle=glow;ctx.fillRect(x-10,y-10,20,20);ctx.restore();continue
     }
     ctx.save();ctx.translate(p.x,y)
-    const overCopy=panorama&&y+scroll<landscapeHeight*.7&&(width<800||p.x<width*.56)&&p.x>width*.065
-    ctx.globalAlpha=(scene==='winter'?.25+p.depth*.47:.29+p.depth*.48)*(overCopy?.25:panorama&&y+scroll<landscapeHeight?1:.48)
+    const overCopy=copyBox&&p.x>copyBox.left&&p.x<copyBox.right&&y+scroll>copyBox.top&&y+scroll<copyBox.bottom
+    ctx.globalAlpha=(scene==='winter'?.38+p.depth*.51:.32+p.depth*.52)*(overCopy?.25:panorama&&y+scroll<landscapeHeight?1:.48)
 
     if(scene==='summer'){const near=Math.hypot(pointer.x-p.x,pointer.y-y)<110;if(active)p.rotation+=delta*(near?.00125:.00045)*p.spin;pinwheel(p.size,p.rotation+p.phase)}
     else{ctx.rotate(p.phase+p.rotation+Math.sin(breeze)*.84);ctx.scale(scene==="winter"?1:.62+.38*Math.sin(breeze*1.6+p.rotation),1);if(scene==='spring')petal(p.size);else if(scene==='autumn')ginkgo(p.size);else snow(p.size)}ctx.restore();
   }
   if(panorama)ctx.restore();
   if(active&&(!panorama||scroll<landscapeHeight))frame=requestAnimationFrame(render);
+  else last=0;
 }
 function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;if(document.hidden)return;frame=requestAnimationFrame(render)}
 // Freeze only the scenery during the dissolve, keeping navigation interactive.
 function dissolve(){
-  if(!panorama || motion.matches || !Element.prototype.animate)return
+  if(!panorama || motion.reduced || !Element.prototype.animate)return
   const sky=panorama.querySelector('canvas.scenery')
-  if(!sky || !sky.width)return
+  if(!sky || !sky.width || !sky.clientWidth || !sky.clientHeight)return
   panorama.querySelector('.previous-scene')?.remove()
   const old=sky.cloneNode(false)
   old.classList.add('previous-scene')
@@ -163,13 +245,20 @@ function dissolve(){
   const fade=old.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out'})
   fade.onfinish=fade.oncancel=()=>old.remove()
 }
+function setScene(next){
+  if(scene===next)return;
+  dissolve();
+  scene=next;
+  try{localStorage.setItem('tsy-season',scene)}catch{}
+  updateControl();resetParticles();schedule();
+}
 controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{
-  if(scene===button.dataset.season){closePanel();trigger.focus();return}
-  dissolve()
-  scene=button.dataset.season;try{localStorage.setItem('tsy-season',scene)}catch{}updateControl();resetParticles();schedule();closePanel();trigger.focus()}));
+  setScene(button.dataset.season);
+  closePanel();trigger.focus({preventScroll:true});
+}));
 let ripple={time:-Infinity}
 function stir(e){
-  if(motion.matches||scene==='off')return
+  if(motion.reduced||scene==='off')return
   const x=e.clientX,y=e.clientY
   pointer={x,y}
   const lakeY=y+scroll*.968-landscapeHeight*.86
@@ -183,11 +272,25 @@ function release(e){if(e.pointerType!=='mouse')pointer={x:-1000,y:-1000}}
 window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 document.addEventListener('pointerleave',()=>{pointer={x:-1000,y:-1000}});
-window.addEventListener('scroll',()=>{scroll=scrollY;if(scene==='off'||(motion.matches&&scene!=='summer'))return;if(!frame)schedule()},{passive:true});
-if(panorama)new ResizeObserver(()=>{landscapeHeight=panorama.offsetHeight;schedule()}).observe(panorama)
+window.addEventListener('scroll',()=>{
+  const wasVisible=!panorama||scroll<landscapeHeight;
+  scroll=Math.max(0,scrollY);
+  if(!frame && (wasVisible||!panorama||scroll<landscapeHeight))schedule();
+},{passive:true});
+if(panorama){
+  const observer=new ResizeObserver(resize);
+  observer.observe(panorama);
+  if(copy)observer.observe(copy);
+}
+function suspend(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;last=0;pointer={x:-1000,y:-1000};
+}
 window.addEventListener('resize',resize,{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;last=0}else schedule()});
-motion.addEventListener('change',()=>{updateControl();schedule()});
+window.addEventListener('pagehide',suspend);
+window.addEventListener('pageshow',resize);
+document.addEventListener('visibilitychange',()=>document.hidden?suspend():resize());
+window.addEventListener('tsy-motion',()=>{suspend();updateControl();resize()});
 updateControl();resize();
 
 // Count sessions on Pages, never previews or prerendered tabs.

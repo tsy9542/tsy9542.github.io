@@ -7,7 +7,18 @@ const signed = value => typeof value==='number' && Number.isFinite(value)?`${val
 const formatTime = value => value?new Date(value).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'未提供';
 function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function saveLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
-async function api(path,options){const response=await fetch((location.hostname==='tsy9542.github.io'?'https://tsy-personal-site.aptmarmot.chatgpt.site':'')+'/api/finance/'+path,options);const data=await response.json();if(!response.ok)throw new Error(data.error||'目前無法取得資料');return data}
+async function api(path){
+  const base=location.hostname==='tsy9542.github.io'?'https://tsy-personal-site.aptmarmot.chatgpt.site':'';
+  let response,data;
+  try{
+    response=await fetch(base+'/api/finance/'+path,{credentials:'omit'});
+    data=await response.json();
+  }catch{
+    throw new Error('暫時無法讀取市場資料，請稍後重新整理。');
+  }
+  if(!response.ok)throw new Error(data.error||'目前無法取得資料');
+  return data;
+}
 const dateKey = (date,zone='Asia/Taipei') => new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 const dayDate = key => new Date(key+'T12:00:00Z');
 const addDays = (key,count) => {const date=dayDate(key);date.setUTCDate(date.getUTCDate()+count);return date.toISOString().slice(0,10)};
@@ -188,13 +199,4 @@ async function loadBitcoin(){
 const tabButtons=[...document.querySelectorAll('[data-tab]')];
 function selectTab(button){state.tab=button.dataset.tab;tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
 tabButtons.forEach((button,index)=>{button.addEventListener('click',()=>selectTab(button));button.addEventListener('keydown',event=>{let target=index;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index-1+tabButtons.length)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();selectTab(tabButtons[target]);tabButtons[target].focus()})});
-const form=$('#research-form'),savedNotes=readLocal('tsy-research-notes',{});
-for(const input of form.elements){if(input.name)input.value=savedNotes[input.name]||''}
-form.addEventListener('submit',event=>event.preventDefault());
-form.addEventListener('input',()=>{const data=Object.fromEntries(new FormData(form));const ok=saveLocal('tsy-research-notes',data);$('#notes-status').textContent=ok?'已儲存在目前瀏覽器。':'瀏覽器無法儲存，請匯出筆記保留內容。'});
-$('#export-notes').addEventListener('click',()=>{const data=Object.fromEntries(new FormData(form));download('金融研究筆記.md',`# ${data.subject||'研究筆記'}\n\n${[['business','商業模式與成長來源'],['evidence','財務驗證與估值假設'],['catalyst','市場反應與催化事件'],['risk','反證與重新評估條件']].map(([key,title])=>`## ${title}\n\n${data[key]||''}`).join('\n\n')}\n`)});
-api('access').then(({owner})=>{
-  if(owner){$('#owner-login').hidden=true;$('#refresh-finance').hidden=false}
-}).catch(()=>{})
-$('#refresh-finance').addEventListener('click',async()=>{const button=$('#refresh-finance');button.disabled=true;$('#refresh-status').textContent='更新資料中…';const sections=state.tab==='calendar'?['calendar','markets']:state.tab==='signals'?['screen','markets']:state.tab==='bitcoin'?['bitcoin','markets']:['markets'];try{const results=await Promise.all(sections.map(section=>api(`refresh?section=${section}`,{method:'POST',headers:{'X-Finance-Write':'1'}})));await loadMarkets();if(state.tab==='calendar'){await loadEconomic();await loadCalendarPeriod()}if(state.tab==='signals')await loadSignals();if(state.tab==='bitcoin')await loadBitcoin();$('#refresh-status').textContent=results.some(r=>r.stale)?'部分來源無法更新，保留先前資料。':'已更新可取得的資料。'}catch(error){$('#refresh-status').textContent=error.message}finally{button.disabled=false}});
 renderCalendar();loadMarkets();loadEconomic();loadCalendarPeriod();

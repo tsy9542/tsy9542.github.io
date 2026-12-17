@@ -1,4 +1,4 @@
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionPreference = window.tsyMotion;
 // Keep all content visible at rest. Re-arm only when a block fully leaves the viewport.
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  const played=new WeakSet()
@@ -11,7 +11,7 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
     target.classList.remove('title-revealed')
     continue
    }
-   if(intersectionRatio<.075 || played.has(target) || motionPreference.matches)continue
+   if(intersectionRatio<.075 || played.has(target) || motionPreference.reduced)continue
    played.add(target)
    target.classList.add('title-revealed')
    const lines=target.querySelectorAll('.about-title-line')
@@ -29,7 +29,13 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
   }
  },{threshold:[0,.075],rootMargin:'0px 0px -6% 0px'})
  targets.forEach(el=>observer.observe(el))
- motionPreference.addEventListener('change',()=>{if(motionPreference.matches)for(const animation of running)animation.cancel()})
+ window.addEventListener('tsy-motion',()=>{
+  if(motionPreference.reduced) {
+   for(const animation of running)animation.cancel()
+  } else {
+   for(const el of targets){played.delete(el);observer.unobserve(el);observer.observe(el)}
+  }
+ })
 }
 
 // Touch has no hover: reveal first, follow on the next tap. Native links remain

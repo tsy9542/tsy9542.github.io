@@ -47,7 +47,7 @@ html[data-season=autumn]{--porcelain:#ffe5bc;--planet-ink:#b0775e;--sand:#efb560
 .hero-orbit .orbit-notes .orbit-planet{background:repeating-linear-gradient(155deg,var(--porcelain) 0 7px,var(--sand) 7px 9px,var(--porcelain) 9px 13px)}
 .hero-orbit .orbit-notes .orbit-planet:before{background:var(--planet-ink)}
 .hero-orbit .orbit-entry:is(:focus-visible,:hover,.is-revealed) .orbit-planet{transform:scale(1.14) rotate(14deg);outline:1px solid var(--porcelain);outline-offset:6px}
-@media(prefers-reduced-motion:reduce){.shoji{display:none}.hero-orbit .orbit-planet,.hero-side .orbit-center{transition:none}}
+html[data-motion=off] .shoji{display:none}
 
 /* A stable reading surface. Only the accents borrow colour from the sky. */
 .view-home{--accent:#abcef5;--paper:#172637;--rule:#35485c}
@@ -164,3 +164,96 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
 .article-body pre code{font-family:ui-monospace,monospace;white-space:pre;color:inherit;background:transparent;padding:0;font-size:inherit}
 .article-body li a[href^="https"]{text-decoration:underline;text-underline-offset:.22em;overflow-wrap:anywhere}
 .article-body p code{overflow-wrap:anywhere}
+
+/* Match the lake, reflection and floating layers to one set of breakpoints. */
+.panorama{--peak-x:.71;--peak-y:.676}
+.view-home .header-inner,.view-home .hero{
+  width:min(calc(100% - 64px),clamp(1120px,73vw,1680px));
+}
+.view-home .hero{
+  min-height:max(620px,90svh);
+  padding-block:clamp(88px,10svh,172px) clamp(130px,18svh,310px);
+  grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);
+  gap:clamp(16px,3vw,70px);
+}
+.view-home .hero-content h1.intro-line,.view-home .hero-content .hero-lead{
+  font-size:clamp(17px,1.5vw,26px);line-height:1.8;
+}
+.hero-content .eyebrow{font-size:clamp(14px,.96vw,17px)}
+.hero-content .hero-actions>a{font-size:clamp(15px,1vw,17px)}
+.hero-side .orbit-navigation{
+  width:min(100%,clamp(320px,min(32vw,49svh),710px));
+  aspect-ratio:1;align-self:center;
+}
+.orbit-navigation .orbit-planet{width:clamp(28px,7.3%,48px);height:auto;aspect-ratio:1}
+.orbit-navigation .orbit-entry{width:clamp(58px,16%,95px);height:auto;aspect-ratio:1}
+.orbit-navigation .orbit-finance .orbit-planet{width:46%}
+.orbit-navigation .orbit-projects .orbit-planet{width:40%}
+.orbit-navigation .orbit-notes .orbit-planet{width:52%}
+.orbit-navigation .orbit-label{top:calc(78% + 5px);z-index:1}
+html[data-motion=on]:not([data-season=off]) .orbit-planet{animation:planet-sway 6s ease-in-out infinite}
+html[data-motion=on]:not([data-season=off]) .orbit-projects .orbit-planet{animation-delay:-2s;animation-duration:7s}
+html[data-motion=on]:not([data-season=off]) .orbit-notes .orbit-planet{animation-delay:-4s;animation-duration:8s}
+html[data-motion=on]:not([data-season=off]) .orbit-entry:is(:hover,:focus-visible,.is-revealed) .orbit-planet{animation-play-state:paused}
+@keyframes planet-sway{0%,100%{translate:0 -3px}50%{translate:1px 4px}}
+@media(min-width:1600px){
+  .view-home .site-header{height:clamp(84px,8.6svh,114px)}
+  .view-home .site-header nav a,.view-home .header-cta,.view-home #search-open{font-size:17px}
+  .hero-content .hero-actions{margin-top:32px}
+  .hero-content .hero-actions .button{padding:15px 30px}
+}
+@media(max-width:800px),(max-width:1024px) and (max-aspect-ratio:4/5){
+  .panorama{--peak-x:.59;--peak-y:.754}
+  .view-home .header-inner{width:min(calc(100% - 32px),750px)}
+  .view-home .hero{
+    width:min(calc(100% - 32px),660px);grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;align-content:center;
+    min-height:clamp(580px,88svh,1160px);gap:clamp(14px,2.5svh,32px);
+    padding-block:clamp(100px,13svh,164px) clamp(133px,18svh,270px);
+  }
+  .view-home .hero-side{margin:0;align-self:center}
+  .view-home .hero-content{width:min(100%,480px);margin-inline:auto}
+  .view-home .hero-content h1.intro-line,.view-home .hero-content .hero-lead{font-size:clamp(16px,4.55vw,21px);letter-spacing:.015em}
+  .hero-side .orbit-navigation{width:min(68vw,37svh,380px)}
+  .hero-content .hero-actions{gap:clamp(14px,4vw,22px);flex-wrap:wrap}
+}
+@media(max-width:410px){
+  .view-home .header-inner{width:calc(100% - 24px)}
+  .view-home .hero-actions .button{padding:11px 16px}
+  .orbit-navigation .orbit-entry{width:54px}
+}
+@media(min-width:550px) and (max-height:540px) and (orientation:landscape){
+  .panorama{--peak-x:.73;--peak-y:.74}
+  .view-home .header-inner,.view-home .hero{width:min(calc(100% - 52px),980px)}
+  .view-home .site-header{height:55px}
+  .view-home .hero{min-height:max(370px,100svh);grid-template-columns:1.15fr 1fr;grid-template-rows:auto;padding-block:65px 80px;gap:18px}
+  .hero-side .orbit-navigation{width:min(32vw,52svh)}
+  .view-home .hero-content h1.intro-line,.view-home .hero-content .hero-lead{font-size:16px;line-height:1.6}
+  .hero-content .eyebrow{margin-bottom:8px}
+  .hero-content .hero-actions{margin-top:14px;gap:14px}
+  .hero-content .hero-actions .button{padding:9px 13px}
+  .orbit-navigation .orbit-entry{width:50px}
+}
+
+/* The season picker is also a way to restore motion on a desktop that
+   inherits a system preference for reduced motion. */
+.season-controls .season-panel{
+  width:min(292px,calc(100vw - 32px));padding:16px;border-radius:20px;
+  max-height:calc(100dvh - 94px);overflow-y:auto;overscroll-behavior:contain;
+  background:#142437f7;border:1px solid #829bbc7d;box-shadow:0 12px 40px #07152566;
+}
+.scene-heading,.motion-options,.replay-intro{display:flex;align-items:center}
+.scene-heading{justify-content:space-between;font-size:15px;color:#f4f7fe;margin:0 3px 9px}
+.scene-heading span{font-size:14px;color:#b3cce7}
+.season-options{gap:0;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #9ac1f02b;margin-bottom:14px}
+.season-options button[aria-pressed=true]{background:#bddafa;color:#132437}
+.motion-options{border-radius:11px;background:#0b192ab0;padding:3px;gap:3px}
+.motion-options button,.replay-intro{border:0;background:none;color:#dce9fa;font-size:14px;min-height:40px;border-radius:9px;cursor:pointer}
+.motion-options button{flex:1;padding:0 3px}
+.motion-options button:first-child{flex:1.55}
+.motion-options button:hover,.replay-intro:hover:enabled{background:#354d68}
+.motion-options button[aria-pressed=true]{background:#c8e1fa;color:#16273c}
+.replay-intro{gap:8px;justify-content:center;width:100%;margin-top:10px;border:1px solid #86a4c557}
+.replay-intro:disabled{opacity:.55;cursor:default}
+@media(max-width:410px){.season-controls .season-panel{padding:13px}}
+@media(max-height:410px){.season-controls{right:12px;bottom:12px}.season-controls .season-panel{padding-block:12px}.season-options{margin-bottom:9px;padding-bottom:9px}}
