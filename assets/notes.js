@@ -115,3 +115,34 @@ if(one('.reader')){
     run()
   }
 }
+
+// Build a concrete acceptance prompt locally, without an AI service.
+for (const lab of document.querySelectorAll('.signup-lab')) {
+  const get = selector => lab.querySelector(selector)
+  const answer = get('[data-answer]')
+  function render() {
+    const separate = get('[name="sl-key"]:checked').value === 'event'
+    const flag = get('[name="sl-change"]:checked').value === 'flag'
+    const count = separate ? 2 : 1
+    get('[data-second]').textContent = separate ? '新增' : '略過下午場'
+    get('[data-third]').textContent = flag ? '待確認' : '略過餐點變更'
+    get('[data-issued]').textContent = `保留 ${count} 筆報名　·　待確認 ${Number(flag)} 筆`
+    answer.textContent = `請為 CSV 匯入器寫驗收測試。從空名單開始，同一信箱依序報名「上午場素食、下午場素食、上午場葷食」。依${separate ? '活動與信箱的組合' : '信箱'}去重。第二列應${separate ? '獨立保留' : '視為重複並略過'}，第三列應${flag ? '新增一筆待確認紀錄' : '略過'}。檢查最後保留 ${count} 筆報名，上午場仍是素食，待確認共 ${Number(flag)} 筆。分別列出輸入、預期結果及能讓測試失敗的錯誤實作。先不要改程式。`
+    get('[role=status]').textContent = ''
+  }
+  get('[data-copy-brief]').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(answer.textContent)
+      get('[role=status]').textContent = '已複製'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(answer)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      get('[role=status]').textContent = '已選取，可手動複製'
+    }
+  }
+  lab.addEventListener('change',render)
+  render()
+  lab.hidden = false
+}
