@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>AI 寫程式解對八成題目，能幫你省幾小時？ · tsy</title>
+  <meta name="description" content="從一個跨日時間的錯誤，讀懂程式評測怎麼計分。再對照企業和開源專案的實驗，分清楚解題率、每週產量與單件工時。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/ai-coding-evidence/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="AI 寫程式解對八成題目，能幫你省幾小時？ · tsy">
+  <meta property="og:description" content="從一個跨日時間的錯誤，讀懂程式評測怎麼計分。再對照企業和開源專案的實驗，分清楚解題率、每週產量與單件工時。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/ai-coding-evidence/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 寫程式解對八成題目，能幫你省幾小時？","description":"從一個跨日時間的錯誤，讀懂程式評測怎麼計分。再對照企業和開源專案的實驗，分清楚解題率、每週產量與單件工時。","datePublished":"2026-12-17","articleSection":"AI 趨勢","keywords":["SWE-bench","軟體工程","研究方法","生產力"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/ai-coding-evidence/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%B6%A8%E5%8B%A2">AI 趨勢</a></nav>
+    <h1>AI 寫程式解對八成題目，能幫你省幾小時？</h1><p>從一個跨日時間的錯誤，讀懂程式評測怎麼計分。再對照企業和開源專案的實驗，分清楚解題率、每週產量與單件工時。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>AI 工具與趨勢<span>5 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/mcp-server-first-tool/"><span>01</span>MCP 是什麼？讓 AI 助理學會使用一個工具</a><a  href="/blog/grok-bot-tools/"><span>02</span>做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a  href="/blog/ai-agent-workflows/"><span>03</span>AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a  href="/blog/ai-inference-cost/"><span>04</span>AI 變便宜了，為什麼做一份報告可能更貴？</a><a aria-current="page" href="/blog/ai-coding-evidence/"><span>05</span>AI 寫程式解對八成題目，能幫你省幾小時？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個晚上能修完幾個問題？</a><a href="#part-2"><span>02</span>先看看考卷長什麼樣</a><a href="#part-3"><span>03</span>重讀一則 2026 年的評測消息</a><a href="#part-4"><span>04</span>公司每週多交件，開源開發者卻多花時間？</a><a href="#part-5"><span>05</span>小練習，替專題排一次時間</a><a href="#part-6"><span>06</span>延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=SWE-bench">#SWE-bench</a><a href="/blog/?q=%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B">#軟體工程</a><a href="/blog/?q=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">#研究方法</a><a href="/blog/?q=%E7%94%9F%E7%94%A2%E5%8A%9B">#生產力</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一個晚上能修完幾個問題？</h2>
+<p>假設你和同學正在做畢業專題，週五要展示，還有十個程式錯誤。這時看到一款人工智慧（artificial intelligence，AI）工具的廣告，說它在某份軟體工程評測中解對了 80% 的題目。把十個問題交給它，你就能放心只排兩題的工時嗎？</p>
+<p>先把 80% 當成假設數字。要拿它排進度，你得知道那份考卷跟自己的專題有多像，還得知道誰負責看答案、怎麼判分，以及這段時間有沒有算進工作量。</p>
+<h2 id="part-2">先看看考卷長什麼樣</h2>
+<p>基準測試（benchmark）用一套共同的任務和評分規則比較不同系統。其中拿來評分的題目稱為測試集（test set）。以 <a href="https://arxiv.org/abs/2310.06770">Jimenez 等人的 SWE-bench 論文</a>為例，原始版本從 12 個 Python 開源專案整理出 2,294 題。每題提供當時的程式碼和一則真實的問題回報（issue），請受測系統交出一份程式修改。</p>
+<p>把<a href="/blog/mcp-server-first-tool/">船班時間試算</a>改成一道練習題。船在 1 月 2 日凌晨 1 點開，車程加上報到要 100 分鐘。畫面顯示「1 月 2 日 23 點 20 分出門」，這會讓你整整晚一天。</p>
+<p>一份好的自動化測試（automated test）得檢查修正前會出錯的情況，也要確認本來就對的情況沒有被改壞。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>測試輸入</th>
+<th>預期出門時間</th>
+<th>能抓到什麼問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 月 2 日 01 時開船，提前 100 分鐘</td>
+<td>1 月 1 日 23 時 20 分</td>
+<td>只改時鐘，日期沒變</td>
+</tr>
+<tr>
+<td>1 月 2 日 15 時開船，提前 100 分鐘</td>
+<td>1 月 2 日 13 時 20 分</td>
+<td>每一筆都硬減一天</td>
+</tr>
+</tbody>
+</table></div><p>若只核對時、分，原本的錯誤也能過關。反過來，若題目允許任何寫法，測試卻堅持程式裡一定要出現某個函式名稱，另一份算對日期的解答也可能被判錯。<strong>解題率（resolution rate）是符合這套評分規則的題數除以總題數。</strong> 讀排行榜時還得確認每題能試幾次、可用哪些工具，這些條件都會影響結果。</p>
+<h2 id="part-3">重讀一則 2026 年的評測消息</h2>
+<p>SWE-bench Verified 是經人工篩選的 500 題版本。<a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI 在 2026 年 2 月 23 日公布複查結果</a>，挑出旗下 o3 模型在 64 次獨立嘗試中無法穩定解出的 138 題，發現其中至少 59.4% 的題目有測試缺陷，會把功能正確的提交判錯。</p>
+<p>這裡最值得圈起來的是「其中」。研究團隊刻意挑了模型容易失手的題目，沒有從 500 題隨機抽樣。把標題寫成「近六成題庫有問題」，就把分母換掉了。</p>
+<p>另一個疑慮叫資料污染（data contamination）。公開專案的修正紀錄有機會進入模型的訓練資料。OpenAI 發現受測模型能重現部分原始解答或題目細節。這讓人更難判斷高分有多少來自解決陌生問題的能力，也無法據此斷言每一道答對的題目都曾經看過。</p>
+<h2 id="part-4">公司每週多交件，開源開發者卻多花時間？</h2>
+<p>假設你今天完成兩件小修正，明天花整天才完成一次資料庫搬遷。單看件數，今天的產量高一倍。至於哪一天解決的問題比較棘手，還得看工作內容。讀以下兩份研究時，先注意各自計算的單位。</p>
+<p><strong>每人每週完成幾件。</strong> <a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.00535">Cui 等人的研究</a>於 2026 年 2 月 27 日在《管理科學》（Management Science）線上發表。微軟、埃森哲（Accenture）和另一家企業早在 2022 至 2023 年間就陸續隨機分配 GitHub Copilot 的使用機會。研究合併分析 4,867 名開發者，以每週完成的程式碼合併請求（pull request，PR）數量衡量產出，估計採用工具後增加 26.08%。一個 PR 可以只改一個錯字，也可能包含整頁功能。三家企業的個別估計也有差異。</p>
+<p><strong>每件花多少時間。</strong> <a href="https://arxiv.org/abs/2507.09089">研究機構 METR 的實驗</a>觀察的是 2025 年 2 至 6 月，16 名開源開發者在熟悉的專案中處理 246 件工作。研究人員隨機指定每件能否使用當時的 AI 工具，允許使用時平均多花了 19% 的時間。<a href="https://www.reuters.com/business/ai-slows-down-some-experienced-software-developers-study-finds-2025-07-10/">路透社訪問研究團隊</a>時也提到，參與者做完後仍以為自己省了約 20% 的時間。</p>
+<p>兩個百分比無法直接相減。工具世代、工作內容、參與者和測量單位都變了。即使想重做相同實驗，願意參加的人也會變。<a href="https://metr.org/blog/2026-02-24-uplift-update/">METR 在 2026 年 2 月 24 日說明</a>，後續招募時，有些人不願意在半數任務中停用 AI。若特別受益的人較常拒絕，留下來的樣本就可能低估節省的時間。這種偏差叫選擇偏誤（selection bias）。</p>
+<h2 id="part-5">小練習，替專題排一次時間</h2>
+<p>假設自己寫要 40 分鐘，檢查要 20 分鐘。用 AI 後，描述需求和等待只花 10 分鐘，看懂改動花 25 分鐘，修正跨日錯誤再測一次花 30 分鐘。這次省了多少？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div>自己完成共 60 分鐘，使用 AI 共 65 分鐘，這一題多花 5 分鐘。若只計到第一份程式碼出現，帳面上卻會省下 30 分鐘。</div></details><p>下次專題可以先把相近難度的工作配對，每對抽籤決定哪一件可用 AI。兩邊用相同標準驗收，記下撰寫、檢查、修正各花多久，以及一週內有幾件得重做。哪個步驟最耗時，會比排行榜更直接告訴你下週該留多少時間。</p>
+<h2 id="part-6">延伸閱讀</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.06770">Jimenez 等人，SWE-bench</a>　了解開源專案的問題回報如何變成考題。</li>
+<li><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI，SWE-bench Verified 複查</a>　對照抽題條件與測試判錯的案例。</li>
+<li><a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.00535">Cui 等人，三家企業的現地實驗</a>　查看合併估計和各企業的差異。</li>
+<li><a href="https://arxiv.org/abs/2507.09089">Becker 等人，開源開發者實驗</a>　比較參與者的時間估計和實際紀錄。</li>
+<li><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR，後續研究設計調整</a>　了解招募和多項工作同時進行帶來的測量困難。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-agent-workflows/"><span>AI 代理和固定流程差在哪裡？從替讀書會找教室談起</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/ai-inference-cost/"><span>AI 變便宜了，為什麼做一份報告可能更貴？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

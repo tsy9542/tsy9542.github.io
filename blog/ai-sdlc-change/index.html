@@ -7,21 +7,21 @@
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
   <title>AI 參與軟體開發後，誰決定一個功能可以上線？ · tsy</title>
-  <meta name="description" content="把移除私人行程拆成需求、實作、驗收和發布四個決策，練習替 AI 產出的變更留下證據。">
+  <meta name="description" content="從公開一份旅遊指南開始，學會分辨功能寫完、測試通過和可以公開，三個階段各需要哪些證據。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/ai-sdlc-change/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="AI 參與軟體開發後，誰決定一個功能可以上線？ · tsy">
-  <meta property="og:description" content="把移除私人行程拆成需求、實作、驗收和發布四個決策，練習替 AI 產出的變更留下證據。">
+  <meta property="og:description" content="從公開一份旅遊指南開始，學會分辨功能寫完、測試通過和可以公開，三個階段各需要哪些證據。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/ai-sdlc-change/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 參與軟體開發後，誰決定一個功能可以上線？","description":"把移除私人行程拆成需求、實作、驗收和發布四個決策，練習替 AI 產出的變更留下證據。","datePublished":"2026-12-17","articleSection":"AI 與開發","keywords":["AI SDLC","軟體工程","QA","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/ai-sdlc-change/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 參與軟體開發後，誰決定一個功能可以上線？","description":"從公開一份旅遊指南開始，學會分辨功能寫完、測試通過和可以公開，三個階段各需要哪些證據。","datePublished":"2026-12-17","articleSection":"AI 與開發","keywords":["AI SDLC","軟體工程","QA","JavaScript"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/ai-sdlc-change/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,14 +99,43 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
-    <h1>AI 參與軟體開發後，誰決定一個功能可以上線？</h1><p>把移除私人行程拆成需求、實作、驗收和發布四個決策，練習替 AI 產出的變更留下證據。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>AI 參與軟體開發後，誰決定一個功能可以上線？</h1><p>從公開一份旅遊指南開始，學會分辨功能寫完、測試通過和可以公開，三個階段各需要哪些證據。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>需求只有一句話</a><a href="#part-2"><span>02</span>需求階段先寫出不該出現的結果</a><a href="#part-3"><span>03</span>實作時把資料和畫面拆開</a><a href="#part-4"><span>04</span>把規格變成一個會失敗的測試</a><a href="#part-5"><span>05</span>驗收與發布各留一份證據</a><a href="#part-6"><span>06</span>如果清單變少，要從哪裡查？</a><a href="#part-7"><span>07</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=AI%20SDLC">#AI SDLC</a><a href="/blog/?q=%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B">#軟體工程</a><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></aside>
-   <div class="article-content"><h2 id="part-1">需求只有一句話</h2>
+   <aside class="outline"><details class="series"><summary>需求與測試<span>3 / 3</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/qa-example-mapping/"><span>01</span>「半小時內算一次」怎麼驗收？用範例釐清需求</a><a  href="/blog/qa-pirate-tco/"><span>02</span>收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a aria-current="page" href="/blog/ai-sdlc-change/"><span>03</span>AI 參與軟體開發後，誰決定一個功能可以上線？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先看一次網站改版要經過哪些人</a><a href="#part-2"><span>02</span>需求只有一句話</a><a href="#part-3"><span>03</span>需求階段先寫出不該出現的結果</a><a href="#part-4"><span>04</span>實作時把資料和畫面拆開</a><a href="#part-5"><span>05</span>把規格變成一個會失敗的測試</a><a href="#part-6"><span>06</span>驗收與發布各留一份證據</a><a href="#part-7"><span>07</span>如果清單變少，要從哪裡查？</a><a href="#part-8"><span>08</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=AI%20SDLC">#AI SDLC</a><a href="/blog/?q=%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B">#軟體工程</a><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">先看一次網站改版要經過哪些人</h2>
+<p>你想把和朋友一起用的旅行網站分享給同學。餐廳和交通資訊很實用，訂位姓名與日期卻只該留在自己的裝置上。要判斷能不能分享，最先要回答的是「陌生人可以拿到哪些東西？」</p>
+<p>從決定要解決的問題、設計、寫程式、測試，到推出新版並持續維護，這一整段過程叫<strong>軟體開發生命週期</strong>（Software Development Life Cycle，SDLC）。小專案可能全由一個人負責，仍可以分三個角度想。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>此刻的角色</th>
+<th>要回答的問題</th>
+<th>可以拿來檢查的東西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求提出者</td>
+<td>哪些資訊能讓陌生人看到？</td>
+<td>一筆該保留、一筆該移除的例子</td>
+</tr>
+<tr>
+<td>開發與測試者</td>
+<td>最後交給瀏覽器的檔案包含什麼？</td>
+<td>匯出結果和可重跑的測試</td>
+</tr>
+<tr>
+<td>發布負責人</td>
+<td>現在公開是否合適？萬一出問題怎麼辦？</td>
+<td>驗收結果、已知限制與可回復的版本</td>
+</tr>
+</tbody>
+</table></div><p><strong>驗收</strong>（Acceptance）是依原先說好的條件判斷成果是否符合需求。<strong>部署</strong>（Deployment）是把程式放到執行環境。即使 AI 把前面幾步做得很快，能決定資料公開範圍的人仍要確認這次發布。</p>
+<h2 id="part-2">需求只有一句話</h2>
 <p>「把私人旅行工具改成大家都能用的版本。」如果直接交給 AI 寫程式，它可能把行程分頁藏起來。畫面變乾淨了，但瀏覽器仍會下載包含原資料的檔案。</p>
-<p>軟體開發生命週期（Software Development Life Cycle，SDLC）涵蓋需求到維運。AWS 的 AI 驅動開發流程（AI-DLC）提供一種依任務調整工作步驟的做法。以下是借用這個想法設計的小型網站審查流程。</p>
+<p>AWS 的 AI 驅動開發生命週期（AI-Driven Development Life Cycle，AI-DLC）提供一種依任務調整工作步驟的做法。以下是借用這個想法設計的小型網站審查流程。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="每次交付都有可檢查的產物，驗收失敗就回到修改步驟" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 313.275 646.03" width="313.275" height="646.03" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:314px;max-width:370px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -155,7 +184,7 @@ window.tsyMotion = (() => {
   <rect x="95.8575" y="595.13" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
   <text x="153.8825" y="613.58" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">正式站抽查</text>
 </g>
-</svg></div><figcaption><span>圖 01</span>每次交付都有可檢查的產物，驗收失敗就回到修改步驟</figcaption></figure><h2 id="part-2">需求階段先寫出不該出現的結果</h2>
+</svg></div><figcaption><span>圖 01</span>每次交付都有可檢查的產物，驗收失敗就回到修改步驟</figcaption></figure><h2 id="part-3">需求階段先寫出不該出現的結果</h2>
 <p>我會先列出三個使用情境，請 AI 找出歧義，再由人決定界線。</p>
 <ul>
 <li>第一次造訪時能選地區，沒有預設出發日。</li>
@@ -163,10 +192,10 @@ window.tsyMotion = (() => {
 <li>打開舊書籤時能回到可用的入口，網址不會還原先前的私人資料。</li>
 </ul>
 <p>這裡最容易誤刪的是公共資訊。博物館的開放時間有用，旅客預約入館的時間則屬於個人安排。同樣是日期，處理方式不同。</p>
-<h2 id="part-3">實作時把資料和畫面拆開</h2>
-<p>先讓 AI 列出頁面、資料檔、地圖標記、搜尋索引與說明文件各自讀取什麼。再定義公開欄位，例如地點名稱、分類與地區。新增欄位預設不匯出，確認用途後才開放。</p>
+<h2 id="part-4">實作時把資料和畫面拆開</h2>
+<p>把原始資料整理成訪客會下載的網頁和檔案，這一步叫建置（Build）。先讓 AI 列出頁面、資料檔、地圖標記、搜尋索引與說明文件各自讀取什麼。再定義公開欄位，例如地點名稱、分類與地區。新增欄位預設不匯出，確認用途後才開放。</p>
 <p>程式碼審查（Code Review）可以從一筆資料反向追查。點選任一地標，檢查定位連結、卡片文字和複製結果，確認三者都來自允許公開的欄位。</p>
-<h2 id="part-4">把規格變成一個會失敗的測試</h2>
+<h2 id="part-5">把規格變成一個會失敗的測試</h2>
 <p>先用虛構的資料做兩筆紀錄。第一筆有店休日，也有訂位備註。第二筆只有名稱和地區。需要確認的是第一筆仍能被看見、兩筆都不會把內部欄位帶進公開檔。</p>
 <figure class="snippet"><figcaption><span>JavaScript</span><span class="filename">public-places.mjs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#0DB9D7"> assert</span><span style="color:#7DCFFF"> from</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">node:assert/strict</span><span style="color:#89DDFF">"</span></span>
 <span class="line"></span>
@@ -216,22 +245,22 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>我會要求 AI 同時列出「已驗證」和「沒驗證」的範圍。若它只跑了匯出函式的測試，就不能在發布紀錄中寫「已確認全站無私人資料」。這個差別對後來接手的人很重要。</p>
-<h2 id="part-5">驗收與發布各留一份證據</h2>
+<h2 id="part-6">驗收與發布各留一份證據</h2>
 <ul>
 <li>問題一，功能能不能用？用乾淨的瀏覽器測搜尋、收藏、重整和分享。</li>
 <li>問題二，資料有沒有跟著出去？掃描實際發布的 HTML、JavaScript、JSON，再抽查文字和圖片。測試用虛構資料，避免把私人字串寫進公開測試。</li>
 <li>問題三，訪客拿到哪一版？記錄提交識別碼，發布後重新讀取公開網址，確認舊快取沒有蓋過新版。</li>
 </ul>
 <p>若新版故障，回復版本也要通過相同的公開資料檢查。直接回到最近一次能跑的舊版，可能讓剛移除的資訊重新出現。</p>
-<h2 id="part-6">如果清單變少，要從哪裡查？</h2>
+<h2 id="part-7">如果清單變少，要從哪裡查？</h2>
 <p>只比前後總數會漏掉一種情況。假設原本有 100 張卡，改版後少了三家店，又加了三張重複資料，總數仍然是 100。這時應比較穩定的地點識別碼，分別列出新增、移除、改名與改分類的項目。</p>
 <p>例如一家旅館從景點移到住宿類，識別碼可以保持不變。這樣在差異報告裡會顯示「分類變更」，且能繼續沿用收藏。這個例子也可以拿去練習<a href="/blog/qa-example-mapping/">範例對照法</a>，先讓大家對什麼算「遺失」有共同定義。</p>
-<h2 id="part-7">參考資料</h2>
+<details class="self-check"><summary><span>如果搜尋頁已經找不到訂位姓名，但下載的資料檔仍有姓名，可以發布嗎？</span></summary><div>還不行。這次的驗收條件涵蓋所有公開檔案。要調整匯出或建置流程，重新產生網站，再用乾淨的瀏覽器檢查實際收到的內容。</div></details><h2 id="part-8">參考資料</h2>
 <ul>
 <li><a href="https://github.com/awslabs/aidlc-workflows">AWS Labs，AI-DLC Workflows 原始碼與工作流程</a></li>
 <li><a href="https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/">AWS，Adopt AI in software development practices</a></li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/qa-example-mapping/">「半小時內算一次」怎麼驗收？三叔公的需求澄清術<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/mcp-server-first-tool/">第一個 MCP Server：把搭船時間試算做成工具<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/qa-example-mapping/"><span>「半小時內算一次」怎麼驗收？用範例釐清需求</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/mcp-server-first-tool/"><span>MCP 是什麼？讓 AI 助理學會使用一個工具</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

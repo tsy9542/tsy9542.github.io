@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
-  <title>海盜派測試分析實作：一張收藏清單要測到哪裡？ · tsy</title>
+  <title>收藏按鈕亮了就算成功嗎？從零練習測試分析 · tsy</title>
   <meta name="description" content="用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/qa-pirate-tco/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="海盜派測試分析實作：一張收藏清單要測到哪裡？ · tsy">
+  <meta property="og:title" content="收藏按鈕亮了就算成功嗎？從零練習測試分析 · tsy">
   <meta property="og:description" content="用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/qa-pirate-tco/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"海盜派測試分析實作：一張收藏清單要測到哪裡？","description":"用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。","datePublished":"2026-12-17","articleSection":"品質保證","keywords":["QA","測試設計","TCO","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/qa-pirate-tco/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"收藏按鈕亮了就算成功嗎？從零練習測試分析","description":"用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。","datePublished":"2026-12-17","articleSection":"品質保證","keywords":["QA","測試設計","TCO","JavaScript"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/qa-pirate-tco/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,24 +99,27 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E5%93%81%E8%B3%AA%E4%BF%9D%E8%AD%89">品質保證</a></nav>
-    <h1><span>海盜派測試分析實作：</span><span>一張收藏清單要測到哪裡？</span></h1><p>用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>收藏按鈕亮了就算成功嗎？從零練習測試分析</h1><p>用測試覆蓋大綱整理重複收藏、資料隔離和寫入失敗，再設計可重現的測試。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個容易漏掉的情境</a><a href="#part-2"><span>02</span>從任務到範圍</a><a href="#part-3"><span>03</span>把一條分支變成可執行的案例</a><a href="#part-4"><span>04</span>從一個失敗畫面推回原因</a><a href="#part-5"><span>05</span>下一輪加入多分頁競爭</a><a href="#part-6"><span>06</span>只有十分鐘怎麼取捨</a><a href="#part-7"><span>07</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=%E6%B8%AC%E8%A9%A6%E8%A8%AD%E8%A8%88">#測試設計</a><a href="/blog/?q=TCO">#TCO</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></aside>
-   <div class="article-content"><h2 id="part-1">一個容易漏掉的情境</h2>
+   <aside class="outline"><details class="series"><summary>需求與測試<span>2 / 3</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/qa-example-mapping/"><span>01</span>「半小時內算一次」怎麼驗收？用範例釐清需求</a><a aria-current="page" href="/blog/qa-pirate-tco/"><span>02</span>收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a  href="/blog/ai-sdlc-change/"><span>03</span>AI 參與軟體開發後，誰決定一個功能可以上線？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一次「收藏成功」有三個觀察點</a><a href="#part-2"><span>02</span>從任務到範圍</a><a href="#part-3"><span>03</span>把一條分支變成可執行的案例</a><a href="#part-4"><span>04</span>從一個失敗畫面推回原因</a><a href="#part-5"><span>05</span>下一輪加入多分頁競爭</a><a href="#part-6"><span>06</span>只有十分鐘怎麼取捨</a><a href="#part-7"><span>07</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=%E6%B8%AC%E8%A9%A6%E8%A8%AD%E8%A8%88">#測試設計</a><a href="/blog/?q=TCO">#TCO</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一次「收藏成功」有三個觀察點</h2>
 <p>旅客把一家咖啡店存進清單，畫面顯示「已收藏」。走到車站後重新整理，清單卻是空的。若測試只看到按鈕變色就結束，這個問題很容易被放過。</p>
-<p>海盜派測試分析中的測試覆蓋大綱（Testing Coverage Outline，TCO）可以先列出要確認的能力，再決定用哪些資料和操作去驗證。下面是一份練習用的測試設計。</p>
+<p>先追一次資料。按鈕變色，代表<strong>現在的畫面</strong>有反應。程式還要把地點編號寫進<strong>瀏覽器的本機儲存空間</strong>（Local Storage），下次開頁再<strong>讀回並對應到正確的分店</strong>。這三步可以各自出錯。</p>
+<p><strong>測試分析</strong>（Test Analysis）要找出哪些行為值得檢查。比方說「重開後能找回原店」是一個檢查重點。把它寫成「清單原本是空的，加入 A 店，重整後只顯示 A 店」，才有可以逐步操作、核對預期結果的測試案例（Test Case）。</p>
+<p>海盜派測試分析是一套從使用者任務整理測試範圍的方法。本文用其中的<strong>測試覆蓋大綱</strong>（Testing Coverage Outline，TCO）列出待查的問題。這裡的「覆蓋」指哪些使用情境已經納入考量，和量測程式執行過幾行的程式碼覆蓋率（Code Coverage）用途不同。</p>
 <h2 id="part-2">從任務到範圍</h2>
 <p>先釐清測試任務（Know Your Mission，KYM）。旅客希望在同一台手機上找回稍早存的地點，而且匯出的內容能讓旅伴辨識是哪一家分店。這次只測瀏覽器本機收藏。</p>
 <ul>
 <li>地點身分　不同分店同名，或從地圖與搜尋結果進入同一間店，如何判斷重複？</li>
 <li>狀態保存　加入、取消、重新整理、關閉後重開，畫面和保存內容是否一致？</li>
-<li>資料隔離　兩個旅遊網站共用同一個網域，在九州加一筆後，金廈清單是否仍保持原狀？</li>
+<li>資料隔離　兩個旅遊網站共用同一個來源（通訊協定、主機和連接埠都相同），在九州加一筆後，金廈清單是否仍保持原狀？</li>
 <li>失敗回饋　儲存空間不足、剪貼簿拒絕寫入，畫面是否讓人知道哪些操作沒有成功？</li>
 </ul>
-<figure class="diagram"><div class="mindtree"><ul><li><span>再次找到同一間店</span><ul><li><span>地點身分</span><ul><li><span>同名分店</span></li><li><span>多個入口</span></li></ul></li><li><span>保存狀態</span><ul><li><span>重整與重開</span></li><li><span>取消收藏</span></li></ul></li><li><span>操作失敗</span><ul><li><span>寫入被拒</span></li><li><span>匯出失敗</span></li></ul></li></ul></li></ul></div><figcaption><span>圖 01</span>收藏功能的測試覆蓋大綱，從使用者任務展開</figcaption></figure><h2 id="part-3">把一條分支變成可執行的案例</h2>
-<p>建模（Modeling）時，把清單想成集合。假設 A、B 是同名但地址不同的分店。先約定收藏以分店為單位，再設計測試（Test Design）。</p>
+<figure class="diagram"><div class="mindtree"><ul><li><span>再次找到同一間店</span><ul><li><span>地點身分</span><ul><li><span>同名分店</span></li><li><span>多個入口</span></li></ul></li><li><span>保存狀態</span><ul><li><span>重整與重開</span></li><li><span>取消收藏</span></li></ul></li><li><span>資料隔離</span><ul><li><span>不同指南</span></li></ul></li><li><span>操作失敗</span><ul><li><span>寫入被拒</span></li><li><span>匯出失敗</span></li></ul></li></ul></li></ul></div><figcaption><span>圖 01</span>收藏功能的測試覆蓋大綱，從使用者任務展開</figcaption></figure><h2 id="part-3">把一條分支變成可執行的案例</h2>
+<p>建模（Modeling）時，把清單想成集合（Set），同一個分店編號最多出現一次。假設 A、B 是同名但地址不同的分店。先約定收藏以分店為單位，再設計測試（Test Design）。</p>
 <ul>
 <li>空清單加入 A，重新整理後應留下 A。</li>
 <li>從搜尋再次找到 A，按鈕應顯示已收藏。此時按下取消，清單應回到空集合。</li>
@@ -161,7 +164,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">function</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">store</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> before</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> id</span><span style="color:#9ABDF5">)</span><span style="color:#9ABDF5"> {</span></span>
 <span class="line"><span style="color:#9D7CD8;font-style:italic">  const</span><span style="color:#BB9AF7"> after</span><span style="color:#89DDFF"> =</span><span style="color:#9ABDF5"> [</span><span style="color:#F7768E;font-weight:bold">...</span><span style="color:#89DDFF">new</span><span style="color:#7AA2F7"> Set</span><span style="color:#9ABDF5">([</span><span style="color:#F7768E;font-weight:bold">...</span><span style="color:#7DCFFF">before</span><span style="color:#89DDFF">,</span><span style="color:#7DCFFF"> id</span><span style="color:#9ABDF5">])]</span></span>
 <span class="line"><span style="color:#BB9AF7">  try</span><span style="color:#9ABDF5"> {</span></span>
-<span class="line"><span style="color:#C0CAF5">    store</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">setItem</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">guide:places</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> JSON</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">stringify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">after</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#C0CAF5">    store</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">setItem</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">kyushu:places</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> JSON</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">stringify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">after</span><span style="color:#9ABDF5">))</span></span>
 <span class="line"><span style="color:#BB9AF7;font-style:italic">    return</span><span style="color:#9ABDF5"> { </span><span style="color:#73DACA">saved</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> true</span><span style="color:#89DDFF">,</span><span style="color:#73DACA"> places</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5"> after</span><span style="color:#9ABDF5"> }</span></span>
 <span class="line"><span style="color:#9ABDF5">  } </span><span style="color:#BB9AF7">catch</span><span style="color:#9ABDF5"> {</span></span>
 <span class="line"><span style="color:#BB9AF7;font-style:italic">    return</span><span style="color:#9ABDF5"> { </span><span style="color:#73DACA">saved</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> false</span><span style="color:#89DDFF">,</span><span style="color:#73DACA"> places</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5"> before</span><span style="color:#9ABDF5"> }</span></span>
@@ -181,19 +184,14 @@ window.tsyMotion = (() => {
 <p>先問產品要採「最後寫入者優先」還是「合併兩次新增」。接著再問更棘手的情況，第一頁已取消 A，第二頁新增 C 時，是否允許把 A 一起加回？只做集合聯集會讓已刪除的資料復活。</p>
 <h2 id="part-6">只有十分鐘怎麼取捨</h2>
 <p>我會先測重新整理後是否還在，再測兩站是否互相覆蓋。這兩種失敗都可能讓旅客在離開原頁後才發現資料不見。最後把尚未測到的多分頁競爭和無痕模式列出，讓下一輪知道從哪裡接手。</p>
-<h2 id="part-7">參考資料</h2>
+<details class="self-check"><summary><span>重開後清單有兩筆同名店，匯出的文字只有兩行相同店名。應該先檢查哪裡？</span></summary><div>先比對儲存的分店編號。若兩筆編號正確，接著查匯出文字有沒有帶上地址或分店名稱。只檢查筆數，這個問題會被漏掉。</div></details><h2 id="part-7">參考資料</h2>
 <ul>
-<li>
-<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem">MDN，Storage.setItem 的例外與寫入行為</a></p>
-</li>
-<li>
-<p><a href="https://www.msup.com.cn/course/18258">MSUP，海盜派測試分析課程大綱</a></p>
-</li>
-<li>
-<p><a href="https://vocus.cc/article/66fbb2dcfd89780001800923">Yang，〈海盜派測試分析：TCO 測試覆蓋大綱〉讀書筆記</a></p>
-</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">MDN，localStorage 的保存範圍與限制</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem">MDN，Storage.setItem 的例外與寫入行為</a></li>
+<li><a href="https://www.msup.com.cn/course/18258">MSUP，海盜派測試分析課程大綱</a></li>
+<li><a href="https://vocus.cc/article/66fbb2dcfd89780001800923">Yang，〈海盜派測試分析：TCO 測試覆蓋大綱〉讀書筆記</a></li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/qa-example-mapping/">「半小時內算一次」怎麼驗收？三叔公的需求澄清術<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/ai-sdlc-change/">AI 參與軟體開發後，誰決定一個功能可以上線？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-sdlc-change/"><span><small>系列下一篇</small>AI 參與軟體開發後，誰決定一個功能可以上線？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/qa-example-mapping/"><span>「半小時內算一次」怎麼驗收？用範例釐清需求</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

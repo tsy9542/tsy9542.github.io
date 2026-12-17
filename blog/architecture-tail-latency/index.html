@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>平均只要 59 毫秒，為什麼還是有人等了一秒？ · tsy</title>
+  <meta name="description" content="把一百次等待時間排成一列，讀懂 p50、p95 和 p99。再動手調整一頁要等幾個服務，觀察慢請求的影響。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-tail-latency/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="平均只要 59 毫秒，為什麼還是有人等了一秒？ · tsy">
+  <meta property="og:description" content="把一百次等待時間排成一列，讀懂 p50、p95 和 p99。再動手調整一頁要等幾個服務，觀察慢請求的影響。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-tail-latency/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"平均只要 59 毫秒，為什麼還是有人等了一秒？","description":"把一百次等待時間排成一列，讀懂 p50、p95 和 p99。再動手調整一頁要等幾個服務，觀察慢請求的影響。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["p99","百分位數","尾端延遲","SRE","Fan-out"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-tail-latency/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>平均只要 59 毫秒，為什麼還是有人等了一秒？</h1><p>把一百次等待時間排成一列，讀懂 p50、p95 和 p99。再動手調整一頁要等幾個服務，觀察慢請求的影響。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>系統架構<span>4 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/architecture-request-path/"><span>01</span>網頁打開了，為什麼還看不到剩餘名額？</a><a  href="/blog/architecture-cache/"><span>02</span>快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a  href="/blog/architecture-queue/"><span>03</span>報名只按一次，為什麼系統可能發兩張票？</a><a aria-current="page" href="/blog/architecture-tail-latency/"><span>04</span>平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a  href="/blog/system-design-trade-pipeline/"><span>05</span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同一場講座，兩種等待時間</a><a href="#part-2"><span>02</span>p99 的 99 指的是位置</a><a href="#part-3"><span>03</span>一個頁面要等十個服務呢？</a><a href="#part-4"><span>04</span>報名頁應該先顯示什麼？</a><a href="#part-5"><span>05</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=p99">#p99</a><a href="/blog/?q=%E7%99%BE%E5%88%86%E4%BD%8D%E6%95%B8">#百分位數</a><a href="/blog/?q=%E5%B0%BE%E7%AB%AF%E5%BB%B6%E9%81%B2">#尾端延遲</a><a href="/blog/?q=SRE">#SRE</a><a href="/blog/?q=Fan-out">#Fan-out</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">同一場講座，兩種等待時間</h2>
+<p>講座報名結束後，同學說名額查詢有時要等整整一秒。你打開監控圖，平均卻只有 59 毫秒。一秒等於 1,000 毫秒，兩邊差了十幾倍。要相信誰？</p>
+<p>先對好起點與終點。<strong>延遲</strong>（Latency）是從發出請求到拿到結果所花的時間。瀏覽器還得處理網路傳輸和畫面更新，伺服器內部的計時可能只包含其中一段。這裡先假設大家都從按下查詢開始，量到名額顯示為止。</p>
+<p>把一百次查詢拆開看。以下是為了算得清楚而設計的數字。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>由快排到慢</th>
+<th style="text-align:right">這一組有幾次</th>
+<th style="text-align:right">每次等待</th>
+<th style="text-align:right">加總</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 至 98 筆</td>
+<td style="text-align:right">98</td>
+<td style="text-align:right">40 毫秒</td>
+<td style="text-align:right">3,920 毫秒</td>
+</tr>
+<tr>
+<td>第 99 至 100 筆</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1,000 毫秒</td>
+<td style="text-align:right">2,000 毫秒</td>
+</tr>
+</tbody>
+</table></div><p>合計 5,920 毫秒，平均每次 59.2 毫秒。那兩次一秒的等待確實存在，而且這一百次裡，<strong>沒有任何一次真的等了 59.2 毫秒</strong>。</p>
+<h2 id="part-2">p99 的 99 指的是位置</h2>
+<p>把等待時間由短到長排好，在某個百分比的位置讀取數值，就是百分位數（Percentile）。這裡用最接近秩法（Nearest Rank），先把樣本數乘上百分比，再無條件進位。不同統計工具也可能在兩筆之間做內插，實作前要對一下定義。</p>
+<ul>
+<li><strong>p50</strong> 看第 50 筆，是 40 毫秒。可以用來描述典型體驗。</li>
+<li><strong>p95</strong> 看第 95 筆，仍是 40 毫秒。只盯這個數字，這次會漏看那兩筆。</li>
+<li><strong>p99</strong> 看第 99 筆，跳到 1,000 毫秒。它量到的是一段等待時間。</li>
+</ul>
+<p>分布靠近最慢那一端的等待稱為<strong>尾端延遲</strong>（Tail Latency）。如果關心的是「超過半秒的查詢占幾成」，直接數超過 500 毫秒的筆數即可。這組資料是 2%。p99 也無法告訴你兩次慢查詢是否發生在同一個人身上。</p>
+<h2 id="part-3">一個頁面要等十個服務呢？</h2>
+<p>現在把問題換成活動總覽。它會同時向十個系所查詢，等十個系所都回覆才顯示。我們把一次請求分給多個下游服務的做法稱為扇出（Fan-out）。並行查詢時，最後一份必要資料決定何時能收齊。</p>
+<p>這是 <a href="https://research.google/pubs/the-tail-at-scale/">Dean 與 Barroso 在〈The Tail at Scale〉討論的問題</a>。下面另設一組假想條件，讓每一次下游查詢超過 500 毫秒的機率都是 1%，而且彼此獨立，先忽略整合和傳輸的額外時間。</p>
+<p>一個系所準時的機率是 0.99。兩個都準時就是 0.99 × 0.99，等於 0.9801。從 1 扣掉它，就得到至少一個慢下來的機率 1.99%。等 n 個服務時，把 0.99 連乘 n 次即可。</p>
+<section class="latency-demo" aria-label="多個服務的等待時間試算" hidden>
+ <fieldset><legend>同一頁，要等幾個服務？</legend>
+   <label>同時查詢 <b data-fanout>10</b> 個服務<input type="range" aria-label="服務數量" min="1" max="100" step="1" value="10"></label>
+   <label>單次查詢超過半秒的機率<select aria-label="單次超過半秒的機率"><option value=".001">0.1%</option><option value=".01" selected>1%</option><option value=".02">2%</option><option value=".05">5%</option></select></label>
+ </fieldset>
+ <div class="latency-result"><span>整頁超過半秒的機率</span><output>9.56%</output></div>
+ <div class="probability" aria-hidden="true"><i></i></div>
+ <small>假設各次查詢彼此獨立，頁面必須收齊全部結果。</small>
+</section><p>等十個服務時，整頁超過半秒的機率約 9.56%。等一百個時，機率約 63.40%。<strong>這裡改變的是一頁必須等齊的查詢數量</strong>，單次查詢的速度完全沒變。</p>
+<p>如果十個系所都讀同一台資料庫，可能同時卡住。極端情況下，十個永遠一起快、一起慢，整頁超時率就和單一服務相同。這時不能套用剛才的獨立假設，得記錄同一頁的各個查詢來檢查。</p>
+<h2 id="part-4">報名頁應該先顯示什麼？</h2>
+<p>先把「可以晚點顯示」和「一定要確認」分開。海報、其他場次的推薦可以各自載入。送出報名後，最終名額和是否成功則需要等報名系統確認。確認逾時可以顯示「結果確認中」並提供查詢入口，避免讓同學重複送出。</p>
+<p>要驗證這個改動，我會分別記錄<strong>第一個可用名額出現</strong>和<strong>全部系所顯示完成</strong>的時間。比較改版前後相似時段的樣本數、p50、p99、逾時率與錯誤率。如果慢請求都變成了快速失敗，只看成功請求的延遲會讓改版看起來太樂觀。</p>
+<details class="self-check"><summary><span>如果只改成各系所一回覆就顯示，哪一項時間最可能縮短？</span></summary><div>第一個可用名額會更早出現。全部資料收齊仍得等最慢的系所。若要判斷改版對學生有沒有幫助，可以再量「找到想報的場次」要花多久。</div></details><h2 id="part-5">參考資料</h2>
+<ul>
+<li><a href="https://research.google/pubs/the-tail-at-scale/">Jeffrey Dean 與 Luiz André Barroso（2013），The Tail at Scale</a> 討論大規模服務裡，個別慢請求如何影響整體體驗。</li>
+<li><a href="https://sre.google/sre-book/service-level-objectives/">Google，服務水準目標（Service Level Objectives）</a> 說明如何選測量位置與百分位數。</li>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google，監控分散式系統（Monitoring Distributed Systems）</a> 分開討論延遲、流量、錯誤與飽和程度。</li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm">NIST，百分位數的不同估計方式</a> 可對照不同工具的計算慣例。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/system-design-trade-pipeline/"><span><small>系列下一篇</small>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a><a href="/blog/architecture-request-path/"><span>網頁打開了，為什麼還看不到剩餘名額？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

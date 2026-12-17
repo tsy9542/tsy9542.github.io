@@ -33,7 +33,7 @@ if(one('#entries')){
   addEventListener('pageshow',init);init()
 }
 if(one('.reader')){
-  const sections=many('.article-content h2'), links=many('.outline nav a'), panel=one('.outline details')
+  const sections=many('.article-content h2'), links=many('.contents nav a'), panel=one('.contents')
   const compact=matchMedia('(max-width: 900px)')
   function layout(){panel.open=!compact.matches}
   layout();compact.addEventListener('change',layout)
@@ -64,6 +64,43 @@ if(one('.reader')){
       clearTimeout(timer)
       timer=setTimeout(()=>{label.textContent='複製'},2200)
     }
+  }
+  for(const demo of many('.ferry-demo')){
+    const list=demo.querySelector('[data-list]'),form=demo.querySelector('form'),result=form.querySelector('output')
+    list.onclick=()=>{
+      form.hidden=!form.hidden
+      list.setAttribute('aria-expanded',String(!form.hidden))
+    }
+    form.oninput=()=>{result.textContent=''}
+    form.onreset=()=>{form.oninput();form.hidden=true;list.setAttribute('aria-expanded','false');list.focus()}
+    form.onsubmit=e=>{
+      e.preventDefault()
+      const {boat,ride,buffer}=form.elements
+      const [h,m]=boat.value.split(':').map(Number)
+      const minutes=h*60+m,travel=ride.valueAsNumber,checkin=buffer.valueAsNumber
+      const total=minutes-travel-checkin,day=Math.floor(total/1440),clock=total-day*1440
+      const pad=n=>String(n).padStart(2,'0')
+      const date=day===0?'當天':day===-1?'前一天':`前 ${-day} 天`
+      const time=`${pad(Math.floor(clock/60))}:${pad(clock%60)}`
+      result.textContent=`${date} ${time} 出門
+輸入　${minutes} − ${travel} − ${checkin} ＝ ${total} 分鐘
+回傳　day_offset = ${day}，time = ${time}`
+    }
+    demo.hidden=false
+  }
+  for(const demo of many('.latency-demo')){
+    const count=demo.querySelector('input'),chance=demo.querySelector('select')
+    function calculate(){
+      const n=count.valueAsNumber,p=Number(chance.value)
+      // Complement of the event that every independent request finishes in time.
+      const pct=100*(1-(1-p)**n)
+      demo.querySelector('[data-fanout]').textContent=n
+      demo.querySelector('output').value=pct.toFixed(2)+'%'
+      demo.querySelector('.probability i').style.width=pct+'%'
+    }
+    count.oninput=chance.onchange=calculate
+    calculate()
+    demo.hidden=false
   }
   for(const demo of many('.replay')){
     let attempts=0,raw=[],unique=new Set()

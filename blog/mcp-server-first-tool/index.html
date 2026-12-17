@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
-  <title>第一個 MCP Server：把搭船時間試算做成工具 · tsy</title>
-  <meta name="description" content="從一個跨日案例認識工具介面、Python SDK、標準輸入輸出與 MCP Inspector。">
+  <title>MCP 是什麼？讓 AI 助理學會使用一個工具 · tsy</title>
+  <meta name="description" content="為什麼 AI 能幫你算出門時間，卻查不到船班？先看懂模型和程式怎麼分工，再用 Python 寫一個能在電腦上測試的工具。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/mcp-server-first-tool/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="第一個 MCP Server：把搭船時間試算做成工具 · tsy">
-  <meta property="og:description" content="從一個跨日案例認識工具介面、Python SDK、標準輸入輸出與 MCP Inspector。">
+  <meta property="og:title" content="MCP 是什麼？讓 AI 助理學會使用一個工具 · tsy">
+  <meta property="og:description" content="為什麼 AI 能幫你算出門時間，卻查不到船班？先看懂模型和程式怎麼分工，再用 Python 寫一個能在電腦上測試的工具。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/mcp-server-first-tool/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"第一個 MCP Server：把搭船時間試算做成工具","description":"從一個跨日案例認識工具介面、Python SDK、標準輸入輸出與 MCP Inspector。","datePublished":"2026-12-17","articleSection":"AI 與開發","keywords":["MCP","Python","AI Agent","工具開發"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/mcp-server-first-tool/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MCP 是什麼？讓 AI 助理學會使用一個工具","description":"為什麼 AI 能幫你算出門時間，卻查不到船班？先看懂模型和程式怎麼分工，再用 Python 寫一個能在電腦上測試的工具。","datePublished":"2026-12-17","articleSection":"AI 與開發","keywords":["MCP","Python","AI Agent","工具開發"],"timeRequired":"PT9M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/mcp-server-first-tool/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,14 +99,44 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
-    <h1>第一個 MCP Server：把搭船時間試算做成工具</h1><p>從一個跨日案例認識工具介面、Python SDK、標準輸入輸出與 MCP Inspector。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>MCP 是什麼？讓 AI 助理學會使用一個工具</h1><p>為什麼 AI 能幫你算出門時間，卻查不到船班？先看懂模型和程式怎麼分工，再用 Python 寫一個能在電腦上測試的工具。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先選一個答案算得出來的問題</a><a href="#part-2"><span>02</span>把輸入和輸出訂清楚</a><a href="#part-3"><span>03</span>為什麼要回傳日期偏移量</a><a href="#part-4"><span>04</span>先測算式，再接 AI</a><a href="#part-5"><span>05</span>用 Inspector 單獨驗證</a><a href="#part-6"><span>06</span>能力邊界寫進工具說明</a><a href="#part-7"><span>07</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=MCP">#MCP</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=%E5%B7%A5%E5%85%B7%E9%96%8B%E7%99%BC">#工具開發</a></div></aside>
-   <div class="article-content"><h2 id="part-1">先選一個答案算得出來的問題</h2>
-<p>船班 01:00 開，車程 70 分鐘，預留 30 分鐘報到。最晚幾點出門？這題適合拿來練習模型上下文協定（Model Context Protocol，MCP），因為答案能用算式獨立驗證，也不需要外部帳號。</p>
-<p>主機應用程式（Host）管理對話。用戶端（Client）和伺服器（Server）建立連線，查詢可用工具，並在需要時發出呼叫。這個伺服器只做時間運算，沒有查即時船班的能力。</p>
+   <aside class="outline"><details class="series"><summary>AI 工具與趨勢<span>1 / 5</span></summary>
+    <nav aria-label="系列文章"><a aria-current="page" href="/blog/mcp-server-first-tool/"><span>01</span>MCP 是什麼？讓 AI 助理學會使用一個工具</a><a  href="/blog/grok-bot-tools/"><span>02</span>做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a  href="/blog/ai-agent-workflows/"><span>03</span>AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a  href="/blog/ai-inference-cost/"><span>04</span>AI 變便宜了，為什麼做一份報告可能更貴？</a><a  href="/blog/ai-coding-evidence/"><span>05</span>AI 寫程式解對八成題目，能幫你省幾小時？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同一句問題，助理能做到哪一步？</a><a href="#part-2"><span>02</span>誰在用工具，誰在做事？</a><a href="#part-3"><span>03</span>觀察一次工具呼叫</a><a href="#part-4"><span>04</span>把輸入和輸出訂清楚</a><a href="#part-5"><span>05</span>為什麼要回傳日期偏移量</a><a href="#part-6"><span>06</span>先測算式，再接 AI</a><a href="#part-7"><span>07</span>用 Inspector 單獨驗證</a><a href="#part-8"><span>08</span>能力邊界寫進工具說明</a><a href="#part-9"><span>09</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=MCP">#MCP</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=%E5%B7%A5%E5%85%B7%E9%96%8B%E7%99%BC">#工具開發</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">同一句問題，助理能做到哪一步？</h2>
+<p>「我明天要搭最早一班船，最晚幾點出門？」先把這件事拆開。你得先<strong>查</strong>到哪一班最早，再用開船時間扣掉車程和報到時間，才能<strong>算</strong>出答案。即使對話很流暢，也要分別確認這兩件事有沒有做。</p>
+<p>大型語言模型（Large Language Model，LLM）可以讀懂你的問題、提出要查什麼。要取得今天的班表，聊天應用程式還得有管道讀取資料。開發者可以把「查船班」或「算時間」各寫成一個能被呼叫的程式，這裡稱為<strong>工具</strong>（Tool）。</p>
+<p>如果換了另一個聊天軟體，要怎麼讓它也知道工具叫什麼、該填哪些欄位、怎麼取回結果？<strong>模型上下文協定</strong>（Model Context Protocol，MCP）讓不同軟體可以用同一套規則找到和使用工具。「上下文」指模型這一次回答可參考的資訊，「協定」是兩端共同遵守的訊息格式和操作規則。</p>
+<h2 id="part-2">誰在用工具，誰在做事？</h2>
+<p>假設你已經確認船班是 01:00，車程 70 分鐘，報到要預留 30 分鐘。助理目前只接了試算工具。沿著這一句話，看看<a href="https://modelcontextprotocol.io/docs/learn/architecture">官方架構中的三個角色</a>各做哪一步。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>角色</th>
+<th>在這次對話裡做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主機應用程式（Host）</td>
+<td>就是你開啟的 AI 助理。它管理對話，取得模型建議，依權限決定能否執行。</td>
+</tr>
+<tr>
+<td>用戶端（Client）</td>
+<td>助理內負責溝通的元件。它詢問有哪些工具，再把三個數字送去試算。</td>
+</tr>
+<tr>
+<td>伺服器（Server）</td>
+<td>提供工具的程式。它執行減法，回傳「前一天 23:20」。這裡可直接在你的電腦上執行。</td>
+</tr>
+</tbody>
+</table></div><p>換句話說，模型可以提議「請使用出門時間試算」，真正執行算式的是伺服器裡的函式。若你只說「最早那班」，助理此時應該追問船班。</p>
+<h3>已經有 API，為什麼還會用到 MCP？</h3>
+<p>應用程式介面（Application Programming Interface，API）規定程式如何使用另一個程式的功能。船公司可以有自己的班表 API，要求填航線和日期。開發者可以寫一個 MCP 伺服器，在內部呼叫那個 API，對外則讓不同助理用共同的方式探索、呼叫工具。</p>
+<p>只想自己寫一個固定的查詢頁面，直接串接班表 API 就夠了。希望多個支援 MCP 的應用程式共用這個工具時，再考慮多做這一層。無論選哪種方式，船公司的資料來源和存取權限仍要另外取得。</p>
+<h2 id="part-3">觀察一次工具呼叫</h2>
+<p>先看懂中間兩個動作就好。<code>tools/list</code> 是「你有什麼工具？」，<code>tools/call</code> 是「請用這組資料執行」。圖中的 <code>initialize</code> 是這套舊版範例先確認雙方能力的步驟。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="列出工具與呼叫工具是兩次不同的操作" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 347.222 400" width="347.222" height="400" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:348px;max-width:410px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -155,24 +185,43 @@ window.tsyMotion = (() => {
   <rect x="179.53199999999998" y="30" width="137.69" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
   <text x="248.37699999999998" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">船班試算伺服器</text>
 </g>
-</svg></div><figcaption><span>圖 01</span>列出工具與呼叫工具是兩次不同的操作</figcaption></figure><p>在這個例子裡，我先讓用戶端知道有一個工具可以做什麼，再提交一組實際數字。如果工具名稱列得出來，呼叫卻失敗，通常可以先從參數格式和函式邏輯查起，省去反覆重裝整個環境的時間。</p>
-<h2 id="part-2">把輸入和輸出訂清楚</h2>
+</svg></div><figcaption><span>圖 01</span>列出工具與呼叫工具是兩次不同的操作</figcaption></figure><blockquote>
+<p><strong>對照版本時看這裡</strong>　圖中採用 <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">2025-11-25 版</a>的初始化流程。<a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">2026-07-28 版</a>改在每次請求附帶版本資訊。閱讀新版紀錄時，不一定會看到開頭三行。</p>
+</blockquote>
+<section class="ferry-demo" aria-label="工具呼叫模擬" hidden>
+ <small>互動練習　／　瀏覽器模擬</small>
+ <h3>從清單到出門時間</h3>
+ <p>先問有哪些工具，再送出自己的數字。這裡只在本機試算，不連接模型或查詢班表。</p>
+ <button type="button" data-list aria-expanded="false">1　列出工具</button>
+ <form hidden>
+  <p><code>departure</code> 出門時間試算，需要以下三項資料。</p>
+  <div class="ferry-fields">
+   <label>開船時間<input name="boat" type="time" value="01:00" required></label>
+   <label>車程（分鐘）<input name="ride" type="number" inputmode="numeric" min="0" max="10080" value="70" required></label>
+   <label>報到（分鐘）<input name="buffer" type="number" inputmode="numeric" min="0" max="10080" value="30" required></label>
+  </div>
+  <button type="submit">2　呼叫工具</button><button type="reset">重設</button>
+  <output aria-live="polite"></output>
+ </form>
+</section><details class="self-check"><summary><span>只看見工具清單中的 departure，表示助理已經算過時間了嗎？</span></summary><div>還沒有。清單只說明可用的功能。要確認這一次算了什麼，還要看到呼叫時的參數，以及伺服器回傳的結果。</div></details><h2 id="part-4">把輸入和輸出訂清楚</h2>
 <p>工具取名 <code>departure</code>。開船時間用當天午夜起算的分鐘數，車程和緩衝也用分鐘。三個輸入都採同一個當地時區，暫不處理跨時區與日光節約時間。</p>
-<p>把下面的程式存為 <code>server.py</code>。示例使用 Python SDK 第一版的介面，在獨立環境安裝 <code>python -m pip install &quot;mcp&gt;=1.28,&lt;2&quot;</code>。若專案使用其他主要版本，請核對對應的 SDK 文件。</p>
+<p>把 01:00 寫成 60，這次呼叫的三個參數就會長這樣。冒號左邊是欄位名稱，右邊是填入的值。</p>
+<figure class="snippet"><figcaption><span>JSON</span><span class="filename">這次試算的輸入</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#9ABDF5">{</span><span style="color:#89DDFF">"</span><span style="color:#7AA2F7">boat</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 60</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#7AA2F7">ride</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 70</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#7AA2F7">buffer</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 30</span><span style="color:#9ABDF5">}</span></span></code></pre></figure><p>接下來是選讀實作。軟體開發套件（Software Development Kit，SDK）已經把收發訊息的細節寫好。以下固定使用 <a href="https://py.sdk.modelcontextprotocol.io/v1/">Python SDK 1.x</a>，在獨立的 Python 環境安裝 <code>python -m pip install &quot;mcp&gt;=1.28,&lt;2&quot;</code>，把程式存為 <code>server.py</code>。</p>
+<p><code>@app.tool()</code> 會把下一個函式登記成工具。最後的 <code>stdio</code> 表示用標準輸入輸出（Standard Input/Output）傳遞訊息。用戶端負責啟動這支程式，兩端在同一台電腦上交談，無須架設公開網站。</p>
 <figure class="snippet"><figcaption><span>Python</span><span class="filename">server.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> mcp</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">server</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">fastmcp </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> FastMCP</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A9B1D6">app </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> FastMCP</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Ferry</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#89DDFF">@</span><span style="color:#7AA2F7">app</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">tool</span><span style="color:#9ABDF5">()</span></span>
 <span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> departure</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">boat</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> ride</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> buffer</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF"> -></span><span style="color:#A9B1D6"> dict</span><span style="color:#9ABDF5">[</span><span style="color:#0DB9D7">str</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> int</span><span style="color:#BB9AF7"> |</span><span style="color:#0DB9D7"> str</span><span style="color:#9ABDF5">]:</span></span>
-<span class="line"><span style="color:#51597D;font-style:italic">    """依當地午夜起算的船班分鐘數、車程與緩衝分鐘數，計算出門時間。"""</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    """用已知船班時間試算出門時間，不查班表。boat 從當地午夜起算，三個欄位皆用分鐘。"""</span></span>
 <span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#BB9AF7"> not</span><span style="color:#FF9E64"> 0</span><span style="color:#BB9AF7"> &#x3C;=</span><span style="color:#A9B1D6"> boat </span><span style="color:#BB9AF7">&#x3C;</span><span style="color:#FF9E64"> 1440</span><span style="color:#BB9AF7"> or</span><span style="color:#0DB9D7"> min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ride</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> buffer</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &#x3C;</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#BB9AF7">        raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">船班須在 0 至 1439 之間，所需時間不可為負</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#A9B1D6">    day</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> minute </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> divmod</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">boat </span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5"> ride </span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5"> buffer</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1440</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">day_offset</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#A9B1D6"> day</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">time</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">minute </span><span style="color:#89DDFF">//</span><span style="color:#FF9E64"> 60</span><span style="color:#BB9AF7">:02d}</span><span style="color:#9ECE6A">:</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">minute </span><span style="color:#89DDFF">%</span><span style="color:#FF9E64"> 60</span><span style="color:#BB9AF7">:02d}</span><span style="color:#9ECE6A">"</span><span style="color:#89DDFF">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#BB9AF7">if</span><span style="color:#C0CAF5"> __name__</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">__main__</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span></span>
-<span class="line"><span style="color:#A9B1D6">    app</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">run</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">transport</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">stdio</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><h2 id="part-3">為什麼要回傳日期偏移量</h2>
+<span class="line"><span style="color:#A9B1D6">    app</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">run</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">transport</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">stdio</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><h2 id="part-5">為什麼要回傳日期偏移量</h2>
 <p>用 60 減掉 70 和 30 得到負 40。Python 的 <code>divmod(-40, 1440)</code> 回傳 <code>(-1, 1400)</code>。餘數 1400 換算為 23:20，商數 −1 說明這是前一天。只回覆時刻會讓人差整整一天。</p>
 <h3>先確認「最晚」的定義</h3>
 <p>計算結果是假設交通和報到時間都能照輸入值完成的理論值。若還需要從停車場走到報到櫃檯，必須把這段時間加進緩衝。工具說明應當寫清楚它已經扣掉什麼，避免用戶端再扣一次。</p>
@@ -205,7 +254,7 @@ window.tsyMotion = (() => {
 <td>看見 23:20 就當成當天晚上</td>
 </tr>
 </tbody>
-</table></div><h2 id="part-4">先測算式，再接 AI</h2>
+</table></div><h2 id="part-6">先測算式，再接 AI</h2>
 <p>把下面程式存成同一個目錄的 <code>test_departure.py</code>，在該環境執行 <code>python -m unittest test_departure</code>。這樣測試不需要模型，也不需要啟動聊天介面。</p>
 <figure class="snippet"><figcaption><span>Python</span><span class="filename">test_departure.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> unittest</span></span>
 <span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> server </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> departure</span></span>
@@ -213,6 +262,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">class</span><span style="color:#C0CAF5"> DepartureTests</span><span style="color:#89DDFF">(</span><span style="color:#BB9AF7">unittest</span><span style="color:#89DDFF">.</span><span style="color:#BB9AF7">TestCase</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">:</span></span>
 <span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#7AA2F7"> test_midnight</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
 <span class="line"><span style="color:#BB9AF7">        for</span><span style="color:#A9B1D6"> boat</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> expected </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> [</span></span>
+<span class="line"><span style="color:#89DDFF">            (</span><span style="color:#FF9E64">60</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (-</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">23:20</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)),</span></span>
 <span class="line"><span style="color:#89DDFF">            (</span><span style="color:#FF9E64">99</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (-</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">23:59</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)),</span></span>
 <span class="line"><span style="color:#89DDFF">            (</span><span style="color:#FF9E64">100</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">00:00</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)),</span></span>
 <span class="line"><span style="color:#89DDFF">            (</span><span style="color:#FF9E64">101</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">00:01</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)),</span></span>
@@ -226,36 +276,29 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#7AA2F7"> test_invalid_ride</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
 <span class="line"><span style="color:#BB9AF7">        with</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">assertRaises</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">ValueError</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#7AA2F7">            departure</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">60</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> -</span><span style="color:#FF9E64">5</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 30</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>只差一分鐘的三組輸入能檢查兩件事。第一，跨過午夜時日期偏移量要同步改變。第二，小時和分鐘都要補成兩位數，否則後續介面若按文字排序，可能把 9 點排在 12 點後面。</p>
-<h2 id="part-5">用 Inspector 單獨驗證</h2>
-<p>執行 <code>npx @modelcontextprotocol/inspector</code>，選擇標準輸入輸出（stdio），命令填入安裝 SDK 的 Python 執行檔，參數填入 server.py 的完整路徑。連線後在 Tools 列出工具，找到 departure，依次送出下列資料。</p>
+<h2 id="part-7">用 Inspector 單獨驗證</h2>
+<p>MCP Inspector 是測試用戶端，可以直接列出與呼叫工具。先準備好 Node.js，確認終端機能使用 <code>npx</code>。在終端機執行 <code>npx @modelcontextprotocol/inspector</code>，選擇標準輸入輸出（stdio），命令填入安裝 SDK 的 Python 執行檔，參數填入 server.py 的完整路徑。連線後在 Tools 列出工具，找到 departure，依次送出下列資料。</p>
 <ul>
 <li>跨日案例　輸入 60、70、30，應得到前一天 23:20。</li>
 <li>午夜邊界　輸入 100、70、30，應得到當天 00:00。</li>
 <li>無效資料　輸入 1440、70、30，應回報錯誤，避免默默換成隔天。</li>
 </ul>
+<p>這次以 Python 3.12、MCP 套件 1.29.0 和本機的標準輸入輸出用戶端實測，協定為 <code>2025-11-25</code>。第一組回傳 <code>{&quot;day_offset&quot;: -1, &quot;time&quot;: &quot;23:20&quot;}</code>，第二組回傳當天午夜，第三組標為工具執行錯誤。</p>
 <p>若連工具清單都讀不到，先查 Python 路徑和相依套件。若能列出工具但跨日錯誤，直接測試計算函式。這樣就能分開處理連線問題與運算問題。</p>
-<h2 id="part-6">能力邊界寫進工具說明</h2>
+<h2 id="part-8">能力邊界寫進工具說明</h2>
 <p>如果有人問「明天最早一班船幾點」，這個工具缺少班表資料。較好的互動是先請對方提供已確認的開船時間。將來要查班表，可以新增一個獨立的查詢工具，讓它回傳航線、日期、時區和資料來源，再把選定的時間交給試算工具。</p>
+<p>想再往下走，可以看<a href="/blog/grok-bot-tools/">助理怎麼處理過期的查詢結果</a>，以及<a href="/blog/security-prompt-injection/">讀到外部文件時，誰能授權下一步</a>。</p>
 <p>使用標準輸入輸出時，協定訊息需要透過標準輸出傳遞。除錯訊息可用 Python 的 <code>logging</code> 輸出到標準錯誤，避免一般文字混進協定訊息。</p>
-<h2 id="part-7">參考資料</h2>
+<h2 id="part-9">參考資料</h2>
 <ul>
-<li>
-<p><a href="https://docs.python.org/3/library/functions.html#divmod">Python，divmod 內建函式</a></p>
-</li>
-<li>
-<p><a href="https://modelcontextprotocol.io/specification/latest/basic/lifecycle">MCP，生命週期與初始化</a></p>
-</li>
-<li>
-<p><a href="https://modelcontextprotocol.io/specification/latest/basic/transports">MCP，傳輸方式與標準輸入輸出</a></p>
-</li>
-<li>
-<p><a href="https://py.sdk.modelcontextprotocol.io/v1/">MCP Python SDK v1，FastMCP 與傳輸方式</a></p>
-</li>
-<li>
-<p><a href="https://modelcontextprotocol.io/docs/tools/inspector">Model Context Protocol，MCP Inspector 操作文件</a></p>
-</li>
+<li><a href="https://docs.python.org/3/library/functions.html#divmod">Python，divmod 內建函式</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP，架構與工具探索</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">MCP，版本與相容性</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/latest/basic/transports">MCP，傳輸方式與標準輸入輸出</a></li>
+<li><a href="https://py.sdk.modelcontextprotocol.io/v1/">MCP Python SDK v1，FastMCP 與傳輸方式</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/tools/inspector">Model Context Protocol，MCP Inspector 操作文件</a></li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/grok-bot-tools/">做一個 Grok Bot，怎麼讓它知道自己查不到資料？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/ai-sdlc-change/">AI 參與軟體開發後，誰決定一個功能可以上線？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/grok-bot-tools/"><span><small>系列下一篇</small>做一個 Grok Bot，怎麼讓它知道自己查不到資料？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/ai-sdlc-change/"><span>AI 參與軟體開發後，誰決定一個功能可以上線？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>AI 變便宜了，為什麼做一份報告可能更貴？ · tsy</title>
+  <meta name="description" content="從史丹佛 AI Index 的價格資料開始，拆解詞元、推論和多次查詢的成本，算出一份通過查核的摘要要花多少錢。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/ai-inference-cost/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="AI 變便宜了，為什麼做一份報告可能更貴？ · tsy">
+  <meta property="og:description" content="從史丹佛 AI Index 的價格資料開始，拆解詞元、推論和多次查詢的成本，算出一份通過查核的摘要要花多少錢。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/ai-inference-cost/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 變便宜了，為什麼做一份報告可能更貴？","description":"從史丹佛 AI Index 的價格資料開始，拆解詞元、推論和多次查詢的成本，算出一份通過查核的摘要要花多少錢。","datePublished":"2026-12-17","articleSection":"AI 趨勢","keywords":["AI Index","詞元","Token","推論成本","多代理系統","MMLU"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/ai-inference-cost/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%B6%A8%E5%8B%A2">AI 趨勢</a></nav>
+    <h1>AI 變便宜了，為什麼做一份報告可能更貴？</h1><p>從史丹佛 AI Index 的價格資料開始，拆解詞元、推論和多次查詢的成本，算出一份通過查核的摘要要花多少錢。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>AI 工具與趨勢<span>4 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/mcp-server-first-tool/"><span>01</span>MCP 是什麼？讓 AI 助理學會使用一個工具</a><a  href="/blog/grok-bot-tools/"><span>02</span>做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a  href="/blog/ai-agent-workflows/"><span>03</span>AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a aria-current="page" href="/blog/ai-inference-cost/"><span>04</span>AI 變便宜了，為什麼做一份報告可能更貴？</a><a  href="/blog/ai-coding-evidence/"><span>05</span>AI 寫程式解對八成題目，能幫你省幾小時？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同一句「幫我整理這篇論文」</a><a href="#part-2"><span>02</span>模型怎麼計算「讀了多少」？</a><a href="#part-3"><span>03</span>怎麼讀史丹佛報告裡的價格降幅？</a><a href="#part-4"><span>04</span>單價減半，總價怎麼反而上升？</a><a href="#part-5"><span>05</span>用能交付的成果當分母</a><a href="#part-6"><span>06</span>來源與延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=AI%20Index">#AI Index</a><a href="/blog/?q=%E8%A9%9E%E5%85%83">#詞元</a><a href="/blog/?q=Token">#Token</a><a href="/blog/?q=%E6%8E%A8%E8%AB%96%E6%88%90%E6%9C%AC">#推論成本</a><a href="/blog/?q=%E5%A4%9A%E4%BB%A3%E7%90%86%E7%B3%BB%E7%B5%B1">#多代理系統</a><a href="/blog/?q=MMLU">#MMLU</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">同一句「幫我整理這篇論文」</h2>
+<p>第一種工具讀一次摘要，列出三個重點。第二種工具分頭閱讀方法、表格和附錄，回頭核對樣本數，再整合成三個重點。你看到的都是三行文字，背後讀過的內容和執行次數卻可能差很多。</p>
+<p>要比較兩者，先分清楚<strong>模型處理一單位資料的價格</strong>和<strong>拿到一份可用成果的代價</strong>。這兩個數字可能往不同方向變動。</p>
+<h2 id="part-2">模型怎麼計算「讀了多少」？</h2>
+<p>訓練（Training）是利用資料調整模型內部的參數。推論（Inference）則是讓已訓練好的模型根據輸入產生結果。請模型讀一篇文章並回答問題，就是一次推論的例子。</p>
+<p>許多文字模型會先把輸入切成小片段，稱為<strong>詞元</strong>（Token）。一個片段可能是整個英文單字、單字的一部分，或一個標點。中文也不一定一個字恰好算一個詞元。同一篇文章交給兩種模型，計數可能不同。要估用量，可以先看<a href="https://ai.google.dev/gemini-api/docs/tokens">模型提供的計數工具</a>。</p>
+<ul>
+<li><strong>輸入詞元</strong>包含這次送進模型的指示、原文、對話紀錄與查詢結果。</li>
+<li><strong>輸出詞元</strong>包含模型產生的內容。部分服務還會另外說明推理用量、重複內容的折扣或工具費。</li>
+</ul>
+<p>若只是想知道「摘要從五百字變兩百字可以省多少」，還要看輸入。原文有幾十頁時，縮短最後幾行能省下的費用可能很有限。</p>
+<h2 id="part-3">怎麼讀史丹佛報告裡的價格降幅？</h2>
+<p><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development">史丹佛大學 2025 年 AI Index 報告</a>把能力門檻固定在一項測驗約 64.8% 的正確率，比較達標模型的查詢價格。2022 年 11 月每百萬詞元約 20 美元，2024 年 10 月約 0.07 美元。用 0.07 除以 20，後者是前者的 0.35%。</p>
+<p>這個門檻來自大規模多任務語言理解測驗（Massive Multitask Language Understanding，MMLU）。<a href="https://arxiv.org/abs/2009.03300">原始論文</a>涵蓋 57 項任務，從數學到法律都有。固定一個分數，方便比較不同年份要花多少錢才能達到相近的答題表現。</p>
+<p>這組數字有明確的觀察期間。它比較的是不同時點達到門檻的選項，無法讀成某款模型今天的報價，也沒有測試它能否從你的論文附錄找到正確的樣本數。</p>
+<h2 id="part-4">單價減半，總價怎麼反而上升？</h2>
+<p>下面全部是假設價格，單位為美元，刻意只計文字輸入和輸出。甲只讀摘要，乙分四次執行。每次都要讀相同的規則和部分重複資料。表中的詞元已將各次加總。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>每篇論文</th>
+<th style="text-align:right">甲，單次摘要</th>
+<th style="text-align:right">乙，分段查核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每百萬輸入詞元</td>
+<td style="text-align:right">2 元</td>
+<td style="text-align:right">1 元</td>
+</tr>
+<tr>
+<td>每百萬輸出詞元</td>
+<td style="text-align:right">8 元</td>
+<td style="text-align:right">4 元</td>
+</tr>
+<tr>
+<td>輸入總量</td>
+<td style="text-align:right">10,000</td>
+<td style="text-align:right">40,000</td>
+</tr>
+<tr>
+<td>輸出總量</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">4,000</td>
+</tr>
+<tr>
+<td>輸入費加輸出費</td>
+<td style="text-align:right">0.020 ＋ 0.008</td>
+<td style="text-align:right">0.040 ＋ 0.016</td>
+</tr>
+<tr>
+<td>每篇費用</td>
+<td style="text-align:right">0.028 元</td>
+<td style="text-align:right">0.056 元</td>
+</tr>
+</tbody>
+</table></div><p>以甲為例，讀入一萬詞元是百萬的百分之一，乘以 2 美元就是 0.020 美元。乙的兩種單價都減半，但用量變成四倍，合計仍是兩倍。</p>
+<p>為什麼值得留意這種變化？<a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic 的多代理研究系統紀錄</a>提到，在他們觀察的系統裡，代理通常用掉一般聊天約四倍的詞元，多代理系統約十五倍。這是特定產品和任務的觀察，沒有理由直接把自己的月費乘以十五。想看一次問題怎麼變成多次查詢，可以接著看<a href="/blog/ai-agent-workflows/">讀書會借教室的例子</a>。</p>
+<h2 id="part-5">用能交付的成果當分母</h2>
+<p>假設整理一百篇論文，交付標準是研究問題、樣本數和資料期間都正確，且能指出所在頁碼。甲花 2.8 美元，通過 40 篇。乙花 5.6 美元，通過 90 篇。先猜猜看，哪一種做法每份合格摘要的模型費較低？</p>
+<details class="self-check"><summary><span>算一算每份合格摘要的費用</span></summary><div>甲是 2.8 ÷ 40，等於 0.070 美元。乙是 5.6 ÷ 90，約 0.062 美元。這組假設下，乙的總支出較高，每份合格成果的模型費反而較低。若乙只通過 80 篇，兩者就會打平。</div></details><p>如果一百篇都得交，還有 60 篇和 10 篇分別需要補做。實際試用時，我會抽同一批論文，先訂好核對方式，逐篇記錄模型費、人工修訂分鐘數和錯誤類型。若錯誤集中在表格，下一步可以先改善表格擷取，再決定是否要換更昂貴的模型。</p>
+<h2 id="part-6">來源與延伸閱讀</h2>
+<ul>
+<li><a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development">Stanford HAI，2025 AI Index 第一章</a> 對照能力門檻、價格與觀察日期。</li>
+<li><a href="https://arxiv.org/abs/2009.03300">Hendrycks 等人，Measuring Massive Multitask Language Understanding</a> 了解測驗涵蓋的範圍。</li>
+<li><a href="https://ai.google.dev/gemini-api/docs/tokens">Google，Understand and count tokens</a> 查看輸入與輸出的計數方式。</li>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic，How we built our multi-agent research system</a> 比較研究任務與一般對話的用量。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-coding-evidence/"><span><small>系列下一篇</small>AI 寫程式解對八成題目，能幫你省幾小時？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/ai-agent-workflows/"><span>AI 代理和固定流程差在哪裡？從替讀書會找教室談起</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

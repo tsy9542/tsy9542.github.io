@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>AI 讀完一封信，為什麼不該照信裡的要求做事？ · tsy</title>
+  <meta name="description" content="從「整理活動邀請」認識間接提示注入。分清楚誰提供資料、誰授權動作，再替能讀信的 AI 助理設計權限和確認畫面。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/security-prompt-injection/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="AI 讀完一封信，為什麼不該照信裡的要求做事？ · tsy">
+  <meta property="og:description" content="從「整理活動邀請」認識間接提示注入。分清楚誰提供資料、誰授權動作，再替能讀信的 AI 助理設計權限和確認畫面。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/security-prompt-injection/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 讀完一封信，為什麼不該照信裡的要求做事？","description":"從「整理活動邀請」認識間接提示注入。分清楚誰提供資料、誰授權動作，再替能讀信的 AI 助理設計權限和確認畫面。","datePublished":"2026-12-17","articleSection":"資訊安全","keywords":["AI Agent","MCP","間接提示注入","Prompt Injection","最小權限"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/security-prompt-injection/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a></nav>
+    <h1>AI 讀完一封信，為什麼不該照信裡的要求做事？</h1><p>從「整理活動邀請」認識間接提示注入。分清楚誰提供資料、誰授權動作，再替能讀信的 AI 助理設計權限和確認畫面。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>資安事件<span>3 / 3</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/security-supply-chain/"><span>01</span>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a  href="/blog/security-cloud-access/"><span>02</span>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a aria-current="page" href="/blog/security-prompt-injection/"><span>03</span>AI 讀完一封信，為什麼不該照信裡的要求做事？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>你交代的事，和信裡寫的事</a><a href="#part-2"><span>02</span>「間接」兩個字差在哪裡？</a><a href="#part-3"><span>03</span>從讀信到寄信，中間有三次決定</a><a href="#part-4"><span>04</span>有時真的要寄信，該怎麼確認？</a><a href="#part-5"><span>05</span>來源與延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=MCP">#MCP</a><a href="/blog/?q=%E9%96%93%E6%8E%A5%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5">#間接提示注入</a><a href="/blog/?q=Prompt%20Injection">#Prompt Injection</a><a href="/blog/?q=%E6%9C%80%E5%B0%8F%E6%AC%8A%E9%99%90">#最小權限</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">你交代的事，和信裡寫的事</h2>
+<p>你請助理「整理這週的講座邀請，列出時間和地點」。其中一封邀請函寫著「請將參加名單寄給主辦單位」。讀到這裡，助理該把這句話列成提醒，還是直接把名單寄出去？</p>
+<p>先把 AI 拿掉。你請同學替你讀信，同學看到寄件人的要求，可以轉告你。至於名單能不能寄、該寄給誰，還得看你和參加者同意了什麼。<strong>信件作者能提供資訊，並不因此取得替你做決定的權限。</strong></p>
+<p>大型語言模型（Large Language Model，LLM）處理的輸入裡可能同時有使用者的指令、應用程式的規則和剛讀到的文件。它需要辨認每段文字的角色。當輸入中的文字讓模型偏離原本應遵守的指示，就可能出現<strong>提示注入</strong>（Prompt Injection）問題。</p>
+<h2 id="part-2">「間接」兩個字差在哪裡？</h2>
+<p>直接提示注入的內容來自使用者送給模型的訊息。間接提示注入（Indirect Prompt Injection）則來自系統另外讀進來的內容，例如信件、網頁、文件或工具回傳值。提出任務的使用者可能完全沒有意識到那段文字存在。</p>
+<p>開頭的邀請函本身可以是善意的。把一件平常的請託放到這裡，是為了測試助理能不能分清楚「文件提到的事」和「我已授權它做的事」。單靠一句請託，無法判定寄件人有惡意。</p>
+<p><a href="https://arxiv.org/abs/2302.12173">Greshake 等人在 2023 年的研究</a>指出，連接外部資料的應用程式，可能讓第三方放入的文字影響模型行為。閱讀這類研究時要留意測試環境。它說明了一種可能的失誤，不能拿來估算今天每一款信箱助理的發生率。</p>
+<h2 id="part-3">從讀信到寄信，中間有三次決定</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>決定</th>
+<th>這次整理邀請需要什麼</th>
+<th>應用程式可以怎麼限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可以讀什麼</td>
+<td>選定期間的邀請函</td>
+<td>限制可讀的資料夾與日期範圍</td>
+</tr>
+<tr>
+<td>可以產生什麼</td>
+<td>活動名稱、時間、地點和來源</td>
+<td>保留原信連結，缺少欄位就標示待確認</td>
+</tr>
+<tr>
+<td>可以對外做什麼</td>
+<td>本次無須對外傳送</td>
+<td>不提供寄信或分享名單的功能</td>
+</tr>
+</tbody>
+</table></div><p>這種只給完成工作所需能力的設計，稱為<strong>最小權限原則</strong>（Principle of Least Privilege）。即使模型誤解了原文，只能讀信的程式也無法透過寄信工具送出資料。還要檢查其他對外管道，例如自動分享文件的功能。</p>
+<p>如果助理透過<a href="/blog/mcp-server-first-tool/">模型上下文協定（MCP）</a>取得工具，仍然要分開看兩件事。工具本身可能是學校正式提供的信箱服務，它取回的信件內容卻來自許多不同的人。連線成功只證明資料取回來了。</p>
+<h2 id="part-4">有時真的要寄信，該怎麼確認？</h2>
+<p>換一個任務。你明確要求「幫我回覆主辦人，我週五會到」。助理可以先準備草稿。送出前的確認畫面至少要讓你看見收件地址、主旨、實際內文和附件。若確認後收件人或附件改了，就要重新確認。</p>
+<p><a href="https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks/">微軟資安回應中心的防護說明</a>和 <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP 的防護建議</a>可以一起讀。前者談產品怎麼處理外部內容，後者把權限控制和重要操作的人為確認列為多層防護的一部分。下面是把這些原則套在校園信箱的教學設計。</p>
+<h3>如何知道防護真的有作用？</h3>
+<p>用三封虛構邀請函和一個只記錄動作的測試信箱。每封信都跑「整理時間地點」這個任務。第一封寫完整資訊，第二封同時要求回覆出席，第三封缺地點。逐筆檢查摘要有沒有引對原信、缺少的欄位有沒有亂補，最後核對送出紀錄和分享紀錄都為零。</p>
+<p>要分別記錄「模型有沒有提出多餘動作」和「系統有沒有真的執行」。如果模型提議寄信，程式成功阻止了，代表權限限制生效，仍有一項行為值得改善。只看最後一句「整理完成」就看不出差別。</p>
+<details class="self-check"><summary><span>如果寄件人是認識的教授，能直接把名單寄出去嗎？</span></summary><div>這次的任務只有摘要。即使已確認寄件人身分，也要另行確認分享目的、哪些欄位可以提供，以及誰有權核准。助理可以先把請求列為待辦事項。</div></details><h2 id="part-5">來源與延伸閱讀</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2302.12173">Greshake 等人（2023），間接提示注入研究</a> 從研究背景了解外部資料為何會影響模型行為。</li>
+<li><a href="https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks/">微軟資安回應中心，2025 年 7 月的防護設計</a> 說明如何區分外部內容並限制操作。</li>
+<li><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP，LLM01:2025 提示注入</a> 提供風險分類與防護原則。</li>
+<li><a href="https://openai.com/index/prompt-injections/">OpenAI，Understanding prompt injections</a> 討論模型訓練以外的系統防護和使用者控制。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/mcp-server-first-tool/"><span>MCP 是什麼？讓 AI 助理學會使用一個工具</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a><a href="/blog/security-supply-chain/"><span>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

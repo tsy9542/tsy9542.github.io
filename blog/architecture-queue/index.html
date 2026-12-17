@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>報名只按一次，為什麼系統可能發兩張票？ · tsy</title>
+  <meta name="description" content="用一張講座入場券追蹤訊息佇列的重送過程。找出程式在哪個瞬間中斷會多發一張票，再用資料庫約束守住一筆報名一張票的規則。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-queue/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="報名只按一次，為什麼系統可能發兩張票？ · tsy">
+  <meta property="og:description" content="用一張講座入場券追蹤訊息佇列的重送過程。找出程式在哪個瞬間中斷會多發一張票，再用資料庫約束守住一筆報名一張票的規則。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-queue/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"報名只按一次，為什麼系統可能發兩張票？","description":"用一張講座入場券追蹤訊息佇列的重送過程。找出程式在哪個瞬間中斷會多發一張票，再用資料庫約束守住一筆報名一張票的規則。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["訊息佇列","冪等性","PostgreSQL","Transactional Outbox"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-queue/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>報名只按一次，為什麼系統可能發兩張票？</h1><p>用一張講座入場券追蹤訊息佇列的重送過程。找出程式在哪個瞬間中斷會多發一張票，再用資料庫約束守住一筆報名一張票的規則。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>系統架構<span>3 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/architecture-request-path/"><span>01</span>網頁打開了，為什麼還看不到剩餘名額？</a><a  href="/blog/architecture-cache/"><span>02</span>快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a aria-current="page" href="/blog/architecture-queue/"><span>03</span>報名只按一次，為什麼系統可能發兩張票？</a><a  href="/blog/architecture-tail-latency/"><span>04</span>平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a  href="/blog/system-design-trade-pipeline/"><span>05</span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>收到兩封信，真的有兩個座位嗎？</a><a href="#part-2"><span>02</span>為什麼製作入場券要排隊？</a><a href="#part-3"><span>03</span>票已經做好，佇列怎麼還會再送一次？</a><a href="#part-4"><span>04</span>讓重做的結果和做一次相同</a><a href="#part-5"><span>05</span>還有兩個地方會出錯</a><a href="#part-6"><span>06</span>小練習｜兩次點擊拿到兩個報名編號呢？</a><a href="#part-7"><span>07</span>延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E8%A8%8A%E6%81%AF%E4%BD%87%E5%88%97">#訊息佇列</a><a href="/blog/?q=%E5%86%AA%E7%AD%89%E6%80%A7">#冪等性</a><a href="/blog/?q=PostgreSQL">#PostgreSQL</a><a href="/blog/?q=Transactional%20Outbox">#Transactional Outbox</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">收到兩封信，真的有兩個座位嗎？</h2>
+<p>你報名校園講座，畫面顯示「報名成功，編號 817」。一分鐘後收到兩封入場通知。先別急著把多的票送人，翻開兩封信看看，報名編號和票號各自相同嗎？</p>
+<p>如果兩封信都指向同一張票，可能是通知寄了兩次。如果同一筆報名對應兩個不同的有效票號，問題就出在發券流程。這裡先訂一條可以驗證的規則，<strong>每筆成功報名只能有一張入場券</strong>。假設活動不提供換票，報名編號也不會重複使用。</p>
+<h2 id="part-2">為什麼製作入場券要排隊？</h2>
+<p>報名時最急的是確認有沒有搶到座位。產生票券、寄送通知則可以晚幾秒完成。如果非得等郵件服務回覆才能顯示報名成功，郵件服務一慢，同學就可能以為沒報上，回頭再按一次。</p>
+<p>一種做法是把「替 817 發券」寫成一則訊息（message），交給訊息佇列（message queue）暫存。放入工作的一方稱為生產者（producer），取出工作並執行的一方稱為消費者（consumer）。兩邊不必同時完成，這種安排稱為非同步處理（asynchronous processing）。</p>
+<p>這樣可以讓報名頁提早回應，代價是畫面需要區分「已報名，製票中」和「票券已備妥」。維護者也要知道最早還沒處理的工作已經等了多久，才能察覺製票速度追不上報名速度。</p>
+<h2 id="part-3">票已經做好，佇列怎麼還會再送一次？</h2>
+<p>以 <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">Amazon SQS 標準佇列</a>為例。程式領到訊息時，訊息會暫時隱藏。這段時間叫做可見性逾時（visibility timeout）。處理成功後，程式要請佇列刪掉訊息，完成確認（acknowledgement）。如果時間到了仍沒刪掉，其他程式就有機會再次領到。</p>
+<p>下面假設隱藏時間設為 30 秒，時間點是教學情境。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>經過時間</th>
+<th>發券程式的動作</th>
+<th>佇列看到的狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 秒</td>
+<td>甲領取「替 817 發券」</td>
+<td>訊息暫時隱藏</td>
+</tr>
+<tr>
+<td>2 秒</td>
+<td>甲把票號 501 寫入資料庫並提交</td>
+<td>仍未收到刪除請求</td>
+</tr>
+<tr>
+<td>3 秒</td>
+<td>甲突然停止運作</td>
+<td>仍未收到刪除請求</td>
+</tr>
+<tr>
+<td>31 秒</td>
+<td>乙領到同一則訊息</td>
+<td>再次暫時隱藏</td>
+</tr>
+</tbody>
+</table></div><p>佇列無法從程式失聯推知票號 501 已經存在。若乙照常建立新票，就會多出一張。把順序倒過來，先刪訊息再製票，萬一中途斷線，又可能讓 817 永遠拿不到票。</p>
+<p>這就是至少一次傳遞（at-least-once delivery）需要考慮的情況。同一則訊息可能多次送達。SQS 標準佇列即使在隱藏期間也無法完全排除重複傳遞，單純把 30 秒調長仍有風險。</p>
+<h2 id="part-4">讓重做的結果和做一次相同</h2>
+<p>這項性質稱為冪等性（idempotency）。先問一句，兩次工作憑什麼算同一件事？這裡要看穩定的報名編號。若每次重送都產生新編號，拿新編號比對就認不出重複工作。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Amazon 的工程文章</a>也討論了如何用識別碼區分重試與新的操作意圖。</p>
+<p>接下來讓資料庫負責把關。以下範例可以在 PostgreSQL 的同一個連線裡操作。先建立暫存表，讓票號自動產生，並用唯一性約束（unique constraint）限制每個報名編號只能出現一次。</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">建立只在目前連線內使用的票券表</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#A9B1D6"> TEMP </span><span style="color:#89DDFF">TABLE</span><span style="color:#A9B1D6"> tickets (</span></span>
+<span class="line"><span style="color:#A9B1D6">  ticket_id </span><span style="color:#BB9AF7">bigint</span><span style="color:#89DDFF"> GENERATED</span><span style="color:#89DDFF"> ALWAYS</span><span style="color:#89DDFF"> AS</span><span style="color:#89DDFF"> IDENTITY</span><span style="color:#9D7CD8;font-style:italic"> PRIMARY KEY</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#A9B1D6">  registration_id </span><span style="color:#BB9AF7">bigint</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#89DDFF"> UNIQUE</span></span>
+<span class="line"><span style="color:#A9B1D6">);</span></span></code></pre></figure><p>接著把下面這段執行兩次。</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">重送同一筆製票工作</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> tickets (registration_id)</span></span>
+<span class="line"><span style="color:#7DCFFF">VALUES</span><span style="color:#A9B1D6"> (</span><span style="color:#FF9E64">817</span><span style="color:#A9B1D6">)</span></span>
+<span class="line"><span style="color:#89DDFF">ON</span><span style="color:#A9B1D6"> CONFLICT (registration_id) DO NOTHING</span></span>
+<span class="line"><span style="color:#A9B1D6">RETURNING ticket_id;</span></span></code></pre></figure><p>依照 <a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL 的 INSERT 文件</a>，第一次應回傳一筆新票號。第二次遇到相同的報名編號就略過，沒有新增列可回傳。用 <code>SELECT * FROM tickets;</code> 檢查，應只有一張票。這次用 PGlite 0.6.3（PostgreSQL 19）在同一連線實測。第一次拿到票號 1，第二次回傳零列。票號從幾號開始不影響判斷。</p>
+<p>若兩個程式都先查詢再決定要不要寫入，可能同時查到空白。資料庫的唯一性約束能在寫入時守住規則。程式確認資料庫已提交，且票券存在後，才刪除佇列中的訊息。</p>
+<h2 id="part-5">還有兩個地方會出錯</h2>
+<p><strong>報名成功，製票訊息卻沒送出。</strong> 可以採用<a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">交易式寄件匣（transactional outbox）</a>。把報名紀錄和待送工作寫進同一筆資料庫交易（transaction），兩筆一起成功或一起取消。另一支程式再把待送工作交給佇列。轉送仍可能重複，前面的唯一性約束仍有用途。</p>
+<p><strong>票只有一張，信卻寄了兩次。</strong> 資料庫無法撤回郵件服務已經寄出的信。若服務支援冪等鍵（idempotency key），可以用同一個通知識別碼重試，並確認供應商保留識別碼的期限。否則就得接受可能重寄，至少讓兩封信都能開啟同一張票。</p>
+<h2 id="part-6">小練習｜兩次點擊拿到兩個報名編號呢？</h2>
+<p>同一位同學報同一場講座，先後拿到 817 和 818。上面的程式能擋下第二張票嗎？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div><strong>擋不下來。</strong> 對票券表來說，這是兩筆不同的報名。若活動規定每人限報一次，就要把「場次編號加學生編號」的唯一性約束放在報名表，從建立報名的那一步開始檢查。</div></details><h2 id="part-7">延伸閱讀</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">Amazon SQS｜Visibility timeout</a> 說明領取、暫時隱藏與刪除訊息的時機。</li>
+<li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Amazon Builders’ Library｜Making retries safe with idempotent APIs</a> 說明相同參數為何未必代表同一個意圖。</li>
+<li><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL｜INSERT</a> 可查閱衝突處理與回傳欄位的語意。</li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS｜Transactional outbox pattern</a> 圖解資料庫更新與訊息發送分開執行時的失敗情境。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-tail-latency/"><span><small>系列下一篇</small>平均只要 59 毫秒，為什麼還是有人等了一秒？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/system-design-trade-pipeline/"><span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>網頁打開了，為什麼還看不到剩餘名額？ · tsy</title>
+  <meta name="description" content="跟著一張講座海報和一筆名額查詢，走過 DNS、HTTPS 和網站伺服器，再用瀏覽器找出哪一步讓人等最久。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-request-path/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="網頁打開了，為什麼還看不到剩餘名額？ · tsy">
+  <meta property="og:description" content="跟著一張講座海報和一筆名額查詢，走過 DNS、HTTPS 和網站伺服器，再用瀏覽器找出哪一步讓人等最久。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-request-path/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"網頁打開了，為什麼還看不到剩餘名額？","description":"跟著一張講座海報和一筆名額查詢，走過 DNS、HTTPS 和網站伺服器，再用瀏覽器找出哪一步讓人等最久。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["HTTP","DNS","CDN","網頁效能"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-request-path/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>網頁打開了，為什麼還看不到剩餘名額？</h1><p>跟著一張講座海報和一筆名額查詢，走過 DNS、HTTPS 和網站伺服器，再用瀏覽器找出哪一步讓人等最久。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>系統架構<span>1 / 5</span></summary>
+    <nav aria-label="系列文章"><a aria-current="page" href="/blog/architecture-request-path/"><span>01</span>網頁打開了，為什麼還看不到剩餘名額？</a><a  href="/blog/architecture-cache/"><span>02</span>快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a  href="/blog/architecture-queue/"><span>03</span>報名只按一次，為什麼系統可能發兩張票？</a><a  href="/blog/architecture-tail-latency/"><span>04</span>平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a  href="/blog/system-design-trade-pipeline/"><span>05</span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>海報都出來了，數字還在轉</a><a href="#part-2"><span>02</span>第一趟怎麼找到網站？</a><a href="#part-3"><span>03</span>海報和名額可能由誰回答？</a><a href="#part-4"><span>04</span>用瀏覽器查一次</a><a href="#part-5"><span>05</span>小練習｜先壓縮海報有幫助嗎？</a><a href="#part-6"><span>06</span>延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=HTTP">#HTTP</a><a href="/blog/?q=DNS">#DNS</a><a href="/blog/?q=CDN">#CDN</a><a href="/blog/?q=%E7%B6%B2%E9%A0%81%E6%95%88%E8%83%BD">#網頁效能</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">海報都出來了，數字還在轉</h2>
+<p>中午十二點，學校開放一場限額講座。你點開連結，講題、時間、海報都看得到，「剩餘名額」卻一直顯示載入中。朋友說學校主機可能撐不住了。手上只有一台筆電，怎麼判斷這個猜測合不合理？</p>
+<p>先把「開啟網頁」拆開。瀏覽器向網站索取一份東西，叫做請求（request）。網站回傳的結果叫做回應（response）。雙方依照超文字傳輸協定（Hypertext Transfer Protocol，HTTP）約定怎麼提問、怎麼表達結果。<strong>同一個畫面，可能要等好幾組問答才能湊齊。</strong></p>
+<p>這個例子假設學校把講座介紹直接寫在網頁裡，名額則等程式執行後再查。這樣安排的好處是講題可以先顯示，代價是讀者最想知道的數字得多等一趟。</p>
+<h2 id="part-2">第一趟怎麼找到網站？</h2>
+<p>假設第一次開啟 <code>https://events.example/talks/42</code>，電腦沒有留存舊資料，也沒有現成的連線。這是示意網址，可以把它分成三段來讀。</p>
+<ol>
+<li><strong>找到主機。</strong> 網域名稱系統（Domain Name System，DNS）把 <code>events.example</code> 這個名稱解析成可連線的網際網路協定位址（Internet Protocol address，IP 位址）。同一台主機上的其他講座可以共用這個位址。DNS 不負責找出第 42 場講座。</li>
+<li><strong>建立安全連線。</strong> <code>https</code> 表示要透過安全連線交換 HTTP 訊息。以常見的 HTTP/2 連線為例，瀏覽器先建立傳輸控制協定（Transmission Control Protocol，TCP）連線，再透過傳輸層安全性協定（Transport Layer Security，TLS）檢查網站憑證、協商加密方式。</li>
+<li><strong>指定要讀的內容。</strong> 瀏覽器用讀取方法 <code>GET</code> 索取路徑 <code>/talks/42</code>。回應裡有狀態碼（status code），例如 <code>200 OK</code> 代表這次請求成功。回應本文（body）則可以裝著網頁內容。</li>
+</ol>
+<p>如果第二次開啟時找不到 DNS 查詢時間，可能是先前的結果還能用。瀏覽器也能沿用既有連線。<a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work">MDN 對網頁載入的說明</a>涵蓋從查詢位址到繪出畫面的過程。</p>
+<h2 id="part-3">海報和名額可能由誰回答？</h2>
+<p>瀏覽器讀取超文字標記語言（HyperText Markup Language，HTML）文件，從中發現海報與 JavaScript 程式的位置。程式執行後，再向應用程式介面（Application Programming Interface，API）查詢名額。API 在這裡約定該用哪個網址查、回傳的數字放在哪個欄位。</p>
+<p>假設學校使用內容傳遞網路（Content Delivery Network，CDN），讓分布各地的節點替網站保留可重用的副本，也就是快取（cache）。海報有可用副本時，節點就能直接回覆。這個例子把名額查詢設成每次都轉交來源伺服器（origin server），由報名程式讀取資料庫。<a href="https://developers.cloudflare.com/reference-architecture/architectures/cdn/">Cloudflare 的架構圖</a>展示了節點有無副本時的路徑差異。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="在這個報名網站，海報和名額走哪條路？" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405.919 404.5" width="405.919" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:406px;max-width:479px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="202.77425,50.900000000000006 202.77425,74.9 108.70449999999998,74.9 108.70449999999998,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="202.77425,50.900000000000006 202.77425,74.9 296.84399999999994,74.9 296.84399999999994,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="108.70449999999998,220.70000000000002 108.70449999999998,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="296.84399999999994,135.8 296.844,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="296.844,220.70000000000002 296.844,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="296.844,305.6 296.844,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="A" data-label="瀏覽器讀到講座介紹" data-shape="rectangle">
+  <rect x="115.10924999999999" y="14" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="202.77425" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">瀏覽器讀到講座介紹</text>
+</g>
+<g class="node" data-id="B" data-label="請求海報" data-shape="rectangle">
+  <rect x="58.08949999999999" y="183.8" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="108.70449999999998" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">請求海報</text>
+</g>
+<g class="node" data-id="C" data-label="載入並執行程式" data-shape="rectangle">
+  <rect x="223.99899999999997" y="98.9" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="296.84399999999994" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">載入並執行程式</text>
+</g>
+<g class="node" data-id="D" data-label="CDN 直接回傳海報副本" data-shape="rectangle">
+  <rect x="14" y="268.70000000000005" width="189.40899999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="108.70449999999998" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CDN 直接回傳海報副本</text>
+</g>
+<g class="node" data-id="E" data-label="發出名額查詢" data-shape="rectangle">
+  <rect x="231.409" y="183.8" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="296.844" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">發出名額查詢</text>
+</g>
+<g class="node" data-id="F" data-label="CDN 轉交報名程式" data-shape="rectangle">
+  <rect x="216.9595" y="268.70000000000005" width="159.769" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="296.844" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CDN 轉交報名程式</text>
+</g>
+<g class="node" data-id="G" data-label="讀取資料庫並回傳名額" data-shape="rectangle">
+  <rect x="201.769" y="353.6" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="296.844" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">讀取資料庫並回傳名額</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>在這個報名網站，海報和名額走哪條路？</figcaption></figure><p>所以海報能開，只能證明海報這一趟順利。甚至連 HTML 文件的 <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1"><code>200 OK</code></a> 也無法保證查詢名額的程式有成功執行。</p>
+<h2 id="part-4">用瀏覽器查一次</h2>
+<p>在 Chrome 開啟開發人員工具（DevTools），切到「網路」（Network）分頁，再重新載入一個公開網頁。每一列對應一筆請求。可以照以下順序找線索。</p>
+<ol>
+<li>選 <code>Doc</code> 看主文件，再切到 <code>Fetch/XHR</code> 找程式發出的資料請求。點開「回應」（Response）確認內容。若找不到名額請求，先看數字是否已包含在主文件，再檢查程式有沒有出錯。</li>
+<li>找到請求後，看「發起者」（Initiator）是誰，再看「時間」（Timing）。若請求很晚才發出，先追前面那支程式何時載入、何時執行。</li>
+<li>若請求早就送出，卻等很久才收到第一個位元組，查看首位元組時間（Time to First Byte，TTFB）。<a href="https://developer.chrome.com/docs/devtools/network/reference#timing-explanation">Chrome 的欄位說明</a>指出，這段等待包含網路往返與伺服器準備回應的時間。要判定是哪段資料庫查詢拖慢，還得對照伺服器紀錄。</li>
+</ol>
+<h2 id="part-5">小練習｜先壓縮海報有幫助嗎？</h2>
+<p>假設主文件在第 150 毫秒收到。海報和程式同時開始下載，程式在第 300 毫秒開始查名額，第 750 毫秒收到數字。海報則到第 1,000 毫秒才載完。若只把海報完成時間提早到第 400 毫秒，數字會提前出現嗎？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div><strong>答案是仍要等到第 750 毫秒。</strong> 這組教學數字假設兩條路徑互不爭用頻寬，並忽略繪圖時間。名額查詢得等程式，無須等海報。這串決定某個結果最早何時出現的相依步驟，叫做關鍵路徑（critical path）。若目標是提早看見名額，下一次可以試著在主文件附上初始數字，再量一次。接著就得處理另一個問題，這個數字可以沿用多久？</div></details><h2 id="part-6">延伸閱讀</h2>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work">MDN｜How browsers work</a> 整理瀏覽器從連線到顯示內容的步驟。</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1">IETF｜RFC 9110 第 15.3.1 節</a> 說明不同請求方法收到成功回應時的意義。</li>
+<li><a href="https://developers.cloudflare.com/reference-architecture/architectures/cdn/">Cloudflare｜CDN Reference Architecture</a> 可對照有無 CDN 時，請求經過哪些節點。</li>
+<li><a href="https://developer.chrome.com/docs/devtools/network/reference">Chrome｜Network features reference</a> 查閱各項篩選條件與時間欄位的定義。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-cache/"><span><small>系列下一篇</small>快取只留 30 秒，為什麼一分鐘前的名額還在？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/architecture-queue/"><span>報名只按一次，為什麼系統可能發兩張票？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

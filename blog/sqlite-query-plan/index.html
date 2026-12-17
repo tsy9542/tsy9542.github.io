@@ -7,21 +7,21 @@
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
   <title>SQLite 查詢變慢，先看資料庫怎麼找資料 · tsy</title>
-  <meta name="description" content="用一個查詢最近十筆紀錄的例子，讀懂執行計畫裡的 SCAN、SEARCH 與排序成本。">
+  <meta name="description" content="畫面只顯示十筆，資料庫為什麼要讀一萬筆？用三列資料看懂索引，再用可重跑的實驗觀察查詢計畫。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/sqlite-query-plan/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="SQLite 查詢變慢，先看資料庫怎麼找資料 · tsy">
-  <meta property="og:description" content="用一個查詢最近十筆紀錄的例子，讀懂執行計畫裡的 SCAN、SEARCH 與排序成本。">
+  <meta property="og:description" content="畫面只顯示十筆，資料庫為什麼要讀一萬筆？用三列資料看懂索引，再用可重跑的實驗觀察查詢計畫。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/sqlite-query-plan/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"SQLite 查詢變慢，先看資料庫怎麼找資料","description":"用一個查詢最近十筆紀錄的例子，讀懂執行計畫裡的 SCAN、SEARCH 與排序成本。","datePublished":"2026-12-17","articleSection":"資料工程","keywords":["SQLite","SQL","查詢最佳化","資料工程"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/sqlite-query-plan/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"SQLite 查詢變慢，先看資料庫怎麼找資料","description":"畫面只顯示十筆，資料庫為什麼要讀一萬筆？用三列資料看懂索引，再用可重跑的實驗觀察查詢計畫。","datePublished":"2026-12-17","articleSection":"資料工程","keywords":["SQLite","SQL","查詢最佳化","資料工程"],"timeRequired":"PT7M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/sqlite-query-plan/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,18 +99,49 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">資料工程</a></nav>
-    <h1>SQLite 查詢變慢，先看資料庫怎麼找資料</h1><p>用一個查詢最近十筆紀錄的例子，讀懂執行計畫裡的 SCAN、SEARCH 與排序成本。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>SQLite 查詢變慢，先看資料庫怎麼找資料</h1><p>畫面只顯示十筆，資料庫為什麼要讀一萬筆？用三列資料看懂索引，再用可重跑的實驗觀察查詢計畫。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先寫下最常用的查詢</a><a href="#part-2"><span>02</span>讀懂查詢計畫</a><a href="#part-3"><span>03</span>用結果和計畫交叉檢查</a><a href="#part-4"><span>04</span>怎麼知道值得保留？</a><a href="#part-5"><span>05</span>實驗紀錄怎麼寫</a><a href="#part-6"><span>06</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=SQLite">#SQLite</a><a href="/blog/?q=SQL">#SQL</a><a href="/blog/?q=%E6%9F%A5%E8%A9%A2%E6%9C%80%E4%BD%B3%E5%8C%96">#查詢最佳化</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">#資料工程</a></div></aside>
-   <div class="article-content"><h2 id="part-1">先寫下最常用的查詢</h2>
+   <aside class="outline"><details class="series"><summary>資料與網絡<span>1 / 2</span></summary>
+    <nav aria-label="系列文章"><a aria-current="page" href="/blog/sqlite-query-plan/"><span>01</span>SQLite 查詢變慢，先看資料庫怎麼找資料</a><a  href="/blog/shared-markets/"><span>02</span>兩個錢包在同一市場交易，就代表有人跟單嗎？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>要找十筆，得先讀多少筆？</a><a href="#part-2"><span>02</span>先寫下最常用的查詢</a><a href="#part-3"><span>03</span>讀懂查詢計畫</a><a href="#part-4"><span>04</span>用結果和計畫交叉檢查</a><a href="#part-5"><span>05</span>怎麼知道值得保留？</a><a href="#part-6"><span>06</span>實驗紀錄怎麼寫</a><a href="#part-7"><span>07</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=SQLite">#SQLite</a><a href="/blog/?q=SQL">#SQL</a><a href="/blog/?q=%E6%9F%A5%E8%A9%A2%E6%9C%80%E4%BD%B3%E5%8C%96">#查詢最佳化</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">#資料工程</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">要找十筆，得先讀多少筆？</h2>
+<p>想在一萬筆工作紀錄中，找出專案 A 最新的十筆。若清單照輸入順序排列，A 和 B 混在一起，你得想個辦法篩選和排序。若手邊另有一份照專案分組、組內由新到舊的對照表，工作就簡單多了。這份額外維護的查找結構叫<strong>索引</strong>（Index）。</p>
+<p>SQLite 是一套能直接放在應用程式裡使用的資料庫引擎。資料可存在一個檔案裡。打開其中的資料表（Table），一列（Row）是一筆紀錄，一欄（Column）是一種屬性。先用三列練習。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>專案 project</th>
+<th>建立順序 created_at</th>
+<th>內容 message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>匯入</td>
+</tr>
+<tr>
+<td>B</td>
+<td>30</td>
+<td>比對</td>
+</tr>
+<tr>
+<td>A</td>
+<td>20</td>
+<td>匯出</td>
+</tr>
+</tbody>
+</table></div><p>如果只要 A 最新的一筆，答案是「匯出」。先留下 A，再把 20 排到 10 前面，最後取第一筆。這正好對應到結構化查詢語言（Structured Query Language，SQL）裡的 <code>WHERE</code>、<code>ORDER BY ... DESC</code> 和 <code>LIMIT 1</code>。</p>
+<p><strong>查詢計畫</strong>（Query Plan）描述資料庫打算怎麼取得這個答案。同樣的 SQL，可以先讀遍整張表再挑出結果，也可能沿著索引快速定位。下面把同一題放大到一萬列，改取最新十筆。</p>
+<h2 id="part-2">先寫下最常用的查詢</h2>
 <p>假設一個桌面工具把查詢紀錄存進 SQLite。每次打開某個專案，畫面只顯示最近十筆紀錄。以下範例可以在空白測試資料庫中執行。</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">logs.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> TABLE</span><span style="color:#7AA2F7"> logs</span><span style="color:#A9B1D6"> (</span></span>
 <span class="line"><span style="color:#A9B1D6">  project </span><span style="color:#BB9AF7">TEXT</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#A9B1D6">  created_at </span><span style="color:#BB9AF7">INTEGER</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#89DDFF">  message</span><span style="color:#BB9AF7"> TEXT</span><span style="color:#89DDFF"> NOT NULL</span></span>
-<span class="line"><span style="color:#A9B1D6">);</span></span></code></pre></figure><p>空資料表雖然可以看計畫，卻看不出排序過程的代價。先造一萬筆資料。每十筆中有一筆屬於專案 A，其他九筆屬於 B。時間用遞增整數，讓結果能直接心算。</p>
+<span class="line"><span style="color:#A9B1D6">);</span></span></code></pre></figure><p><code>CREATE TABLE</code> 建立空表，<code>TEXT</code> 代表文字，<code>INTEGER</code> 代表整數，<code>NOT NULL</code> 表示不能缺值。先造一萬筆資料。每十筆中有一筆屬於專案 A，其他九筆屬於 B。時間用遞增整數，讓結果能直接心算。</p>
+<p>以下 <code>WITH RECURSIVE</code> 負責從 1 數到 10000，<code>n % 10</code> 則取除以十的餘數。想先學看計畫，可以原樣執行這段造資料的程式。</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">seed.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">WITH</span><span style="color:#89DDFF"> RECURSIVE</span><span style="color:#A9B1D6"> seq(n) </span><span style="color:#89DDFF">AS</span><span style="color:#A9B1D6"> (</span></span>
 <span class="line"><span style="color:#7DCFFF">  VALUES</span><span style="color:#A9B1D6">(</span><span style="color:#FF9E64">1</span><span style="color:#A9B1D6">)</span></span>
 <span class="line"><span style="color:#7DCFFF">  UNION ALL</span></span>
@@ -119,17 +150,20 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> logs</span></span>
 <span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#89DDFF"> CASE</span><span style="color:#89DDFF"> WHEN</span><span style="color:#A9B1D6"> n % </span><span style="color:#FF9E64">10</span><span style="color:#BB9AF7"> =</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF"> THEN</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> ELSE</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> END</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#A9B1D6">       n, </span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">entry-</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> ||</span><span style="color:#A9B1D6"> n</span></span>
-<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> seq;</span></span></code></pre></figure><figure class="snippet"><figcaption><span>SQL</span><span class="filename">recent.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#A9B1D6">EXPLAIN QUERY PLAN</span></span>
+<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> seq;</span></span></code></pre></figure><p>把 <code>EXPLAIN QUERY PLAN</code> 放在查詢最前面，SQLite 會先列出打算採用的步驟。</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">recent.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#A9B1D6">EXPLAIN QUERY PLAN</span></span>
 <span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#89DDFF"> message</span></span>
 <span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> logs</span></span>
 <span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> project </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">'</span></span>
 <span class="line"><span style="color:#7DCFFF">ORDER BY</span><span style="color:#A9B1D6"> created_at </span><span style="color:#89DDFF">DESC</span></span>
 <span class="line"><span style="color:#7DCFFF">LIMIT</span><span style="color:#FF9E64"> 10</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>限制回傳十筆，並不保證只讀十筆。若資料沒有合適的順序，資料庫仍可能要先找出 A 的所有紀錄，再決定哪十筆最新。</p>
-<h2 id="part-2">讀懂查詢計畫</h2>
-<p>看到 <code>SCAN logs</code>，表示計畫採用掃描。若還看到 <code>USE TEMP B-TREE FOR ORDER BY</code>，表示 SQLite 打算建立暫時的 B 樹（B-tree）來排序。</p>
+<h2 id="part-3">讀懂查詢計畫</h2>
+<p>看到 <code>SCAN logs</code>，表示計畫採用掃描。若還看到 <code>USE TEMP B-TREE FOR ORDER BY</code>，表示 SQLite 需要額外的暫存結構來排序。這裡用到的 B 樹（B-tree）能按鍵值順序組織資料。</p>
 <p>嘗試新增複合索引（composite index），再執行一次上面的查詢計畫。</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">index.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> INDEX</span><span style="color:#7AA2F7"> logs_recent</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> logs(project, created_at </span><span style="color:#89DDFF">DESC</span><span style="color:#A9B1D6">);</span></span></code></pre></figure><p>索引先依專案分組，同一組內的時間由新到舊。如果計畫顯示 <code>SEARCH logs USING INDEX logs_recent</code>，且不再出現暫存排序，就表示這個查詢能利用索引找到指定專案，並依需要的順序讀取。</p>
-<h2 id="part-3">用結果和計畫交叉檢查</h2>
+<p>這次用 SQLite 3.55.0 跑上面的例子，建立索引前多了暫存排序，建立後只剩下依專案查找的一行。你可以只比對操作名稱，版本或資料分布改變時，計畫和文字格式也可能改變。</p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">第一次，還沒有索引</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>SCAN logs</span></span>
+<span class="line"><span>USE TEMP B-TREE FOR ORDER BY</span></span></code></pre></figure><figure class="snippet"><figcaption><span>純文字</span><span class="filename">第二次，已有索引</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>SEARCH logs USING INDEX logs_recent (project=?)</span></span></code></pre></figure><h2 id="part-4">用結果和計畫交叉檢查</h2>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="未建索引時需要挑出專案 A 再排序，有索引時能沿索引順序取值" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352.9375 319.6" width="352.9375" height="319.6" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:353px;max-width:417px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -206,17 +240,24 @@ window.tsyMotion = (() => {
 <blockquote>
 <p>真實紀錄常有相同時間戳。需要穩定的翻頁順序時，請再用唯一識別碼打破平手，並檢查索引是否支援新的排序條件。</p>
 </blockquote>
-<h2 id="part-4">怎麼知道值得保留？</h2>
+<h2 id="part-5">怎麼知道值得保留？</h2>
 <p>用接近實際規模的資料測試，分別挑紀錄最多與最少的專案。確認查詢結果一致，再比較多次查詢的中位耗時，也量一次批次寫入的時間。</p>
 <p>索引需要儲存空間，每次寫入也要維護。小表格採用掃描可能更快。執行計畫解釋查詢策略，實際耗時仍要另外測量。</p>
-<h2 id="part-5">實驗紀錄怎麼寫</h2>
+<h2 id="part-6">實驗紀錄怎麼寫</h2>
 <p>用同一份資料庫複本，先暖機，再分別跑 30 次。每次都把結果完整取出，避免量到的只有建立查詢物件的時間。記錄 SQLite 版本、資料列數、專案分布與索引定義，再報告耗時中位數以及較慢的尾端。這樣才能把「這次比較快」變成別人能重現的比較。</p>
-<h2 id="part-6">參考資料</h2>
+<details class="self-check"><summary><span>如果新需求是「全公司最新十筆」，原本的索引還能直接依時間取前十筆嗎？</span></summary><div>無法直接取。原索引先依專案分組，A 的舊紀錄可能排在 B 的新紀錄前面。先拿掉 WHERE 看新的查詢計畫，再判斷全站查詢是否值得另加時間索引。</div></details><h2 id="part-7">參考資料</h2>
 <ul>
-<li><a href="https://www.sqlite.org/queryplanner.html">SQLite，Query Planning</a></li>
-<li><a href="https://www.sqlite.org/eqp.html">SQLite 官方文件 · EXPLAIN QUERY PLAN</a></li>
+<li>
+<p><a href="https://www.sqlite.org/about.html">SQLite，嵌入式資料庫與單檔設計</a></p>
+</li>
+<li>
+<p><a href="https://www.sqlite.org/queryplanner.html">SQLite，Query Planning</a></p>
+</li>
+<li>
+<p><a href="https://www.sqlite.org/eqp.html">SQLite 官方文件 · EXPLAIN QUERY PLAN</a></p>
+</li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/system-design-trade-pipeline/">系統架構設計入門：交易資料抓到一半，怎麼接著跑？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span></a><a href="/blog/shared-markets/">兩個錢包買過同一個市場，就算有關聯嗎？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/"><span><small>系列下一篇</small>兩個錢包在同一市場交易，就代表有人跟單嗎？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a><a href="/blog/system-design-trade-pipeline/"><span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

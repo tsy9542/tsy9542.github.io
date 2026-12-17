@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>快取只留 30 秒，為什麼一分鐘前的名額還在？ · tsy</title>
+  <meta name="description" content="從一個已經額滿的講座，算出瀏覽器和報名程式各自保留了什麼，再看更新資料時為何會把舊值寫回去。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-cache/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="快取只留 30 秒，為什麼一分鐘前的名額還在？ · tsy">
+  <meta property="og:description" content="從一個已經額滿的講座，算出瀏覽器和報名程式各自保留了什麼，再看更新資料時為何會把舊值寫回去。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-cache/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"快取只留 30 秒，為什麼一分鐘前的名額還在？","description":"從一個已經額滿的講座，算出瀏覽器和報名程式各自保留了什麼，再看更新資料時為何會把舊值寫回去。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["HTTP","Cache-Control","Cache-Aside","資料一致性"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-cache/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>快取只留 30 秒，為什麼一分鐘前的名額還在？</h1><p>從一個已經額滿的講座，算出瀏覽器和報名程式各自保留了什麼，再看更新資料時為何會把舊值寫回去。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>系統架構<span>2 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/architecture-request-path/"><span>01</span>網頁打開了，為什麼還看不到剩餘名額？</a><a aria-current="page" href="/blog/architecture-cache/"><span>02</span>快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a  href="/blog/architecture-queue/"><span>03</span>報名只按一次，為什麼系統可能發兩張票？</a><a  href="/blog/architecture-tail-latency/"><span>04</span>平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a  href="/blog/system-design-trade-pipeline/"><span>05</span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>兩個人看到的最後一個名額</a><a href="#part-2"><span>02</span>瀏覽器和報名程式各留一份</a><a href="#part-3"><span>03</span>讓兩個計時器跑一次</a><a href="#part-4"><span>04</span>過期之後能不能繼續用？</a><a href="#part-5"><span>05</span>報名成功時就刪掉副本呢？</a><a href="#part-6"><span>06</span>小練習｜把 30 秒改成 0 呢？</a><a href="#part-7"><span>07</span>延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=HTTP">#HTTP</a><a href="/blog/?q=Cache-Control">#Cache-Control</a><a href="/blog/?q=Cache-Aside">#Cache-Aside</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E4%B8%80%E8%87%B4%E6%80%A7">#資料一致性</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">兩個人看到的最後一個名額</h2>
+<p>上午十點，講座還有一個名額。五秒後，小安報名成功。一分鐘後，小芸才打開活動頁，畫面卻還寫著「剩 1 位」。維護網站的同學很困惑，明明網頁回應只設定保留 30 秒，這個「1」怎麼活了這麼久？</p>
+<p>快取（cache）是留著下次再用的資料副本。如果一百個人同時看同一場講座，重複使用同一份數字就有機會少查好幾次資料庫。代價是資料庫裡的數字改了，其他地方的副本還可能留著。<strong>要估計讀者看到的資料有多舊，得沿途查清楚每一份副本何時產生。</strong></p>
+<h2 id="part-2">瀏覽器和報名程式各留一份</h2>
+<p>瀏覽器和網站透過超文字傳輸協定（Hypertext Transfer Protocol，HTTP）交換訊息。網站可以在回應標頭（response header）寫下 <code>Cache-Control: max-age=30</code>，表示這份回應的新鮮期限（freshness lifetime）是 30 秒。符合重用條件時，瀏覽器或網站前方的共用快取（shared cache）可以直接拿它回答相同的查詢。</p>
+<p>報名程式內部也能保留資料。例如以 <code>talk:42:remaining</code> 為索引鍵（key），查到就回傳數字，查不到才讀資料庫並把結果存起來。這種做法稱為旁路快取（cache-aside）。程式可以設定存活時間（time to live，TTL），例如寫入後 60 秒就讓這筆數字失效。<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside">微軟的架構文件</a>說明了這種讀取順序。</p>
+<p>前者存的是網站送出的回應，後者存的是組成回應的材料。兩者何時開始計時，取決於各自建立副本的時刻。</p>
+<h2 id="part-3">讓兩個計時器跑一次</h2>
+<p>以下是教學推演，忽略網路延遲。假設報名成功時只改資料庫，程式內部的副本等到期限才失效。共用快取只存公開名額，且到期後一定重新查證。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>時間</th>
+<th>發生什麼事</th>
+<th>哪裡還看得到 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:00:00</td>
+<td>程式讀到剩 1 位，保留 60 秒</td>
+<td>程式內部</td>
+</tr>
+<tr>
+<td>10:00:05</td>
+<td>小安報名成功，資料庫改成 0</td>
+<td>程式內部</td>
+</tr>
+<tr>
+<td>10:00:55</td>
+<td>另一位同學查詢，程式沿用 1，產生一份新回應</td>
+<td>程式內部、共用快取</td>
+</tr>
+<tr>
+<td>10:01:00</td>
+<td>程式內部的副本失效</td>
+<td>共用快取</td>
+</tr>
+<tr>
+<td>10:01:05</td>
+<td>小芸打開網頁，收到共用快取的回應</td>
+<td>小芸的畫面</td>
+</tr>
+<tr>
+<td>10:01:25</td>
+<td>那份回應滿 30 秒</td>
+<td>已開啟的畫面仍可能保留</td>
+</tr>
+</tbody>
+</table></div><p>小芸收到的 HTTP 回應只建立了 10 秒，裡面的數字卻來自 65 秒前。依 <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2">RFC 9111 的新鮮度規則</a>，回應年齡（age）達到期限就過期。若回應標頭 <code>Age: 10</code>，在這個簡化情境下，瀏覽器只剩約 20 秒可直接沿用。層層轉送同一份回應，年齡會接著算。表中真正讓計時重新開始的，是程式拿舊數字產生了新回應。</p>
+<p><strong>過期也不會自動改寫已經顯示的網頁。</strong> 想讓小芸知道數字的時效，可以顯示原始查詢時間，並提供更新按鈕。</p>
+<h2 id="part-4">過期之後能不能繼續用？</h2>
+<p>過期的副本仍有價值。網站可以替一份回應附上實體標籤（entity tag，ETag），例如 <code>&quot;v7&quot;</code>。瀏覽器再查時帶上 <code>If-None-Match: &quot;v7&quot;</code>。如果網站確認選定的版本仍相符，可以回 <code>304 Not Modified</code>，省去重傳內容的成本。這次往返仍然要花時間，而且網站若也沿用舊資料，查證後仍可能得到舊名額。</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">MDN 的 HTTP 快取指南</a>整理了幾個容易混用的回應指令。<code>no-cache</code> 允許儲存，每次重用前都要成功查證。<code>no-store</code> 要求快取不要儲存本次回應。<code>private</code> 禁止共用快取儲存，個人瀏覽器仍可能留存。公開名額和含有姓名的報名確認頁，應該分開決定政策。</p>
+<h2 id="part-5">報名成功時就刪掉副本呢？</h2>
+<p>可以先更新資料庫，再讓程式內的舊副本失效（invalidation）。但想像甲查到 1，尚未存進快取。乙完成報名，把資料庫改成 0 並刪掉副本。甲這時才把先前讀到的 1 寫回，舊值又出現了。</p>
+<p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf#page=4">Facebook 工程團隊在 NSDI 2013 發表的論文</a>描述了租約（lease）機制。讀取落空時先取得一個回填憑證，資料變更時可以撤銷它，讓晚到的舊寫入失敗。小型講座網站也可以簡化設計，讓熱門時段的名額直接查資料庫，接受查詢負擔增加的代價。真正送出報名時，還要讓資料庫在同一次不可分割的操作中檢查並扣減名額，避免兩個人同時取得最後一席。</p>
+<h2 id="part-6">小練習｜把 30 秒改成 0 呢？</h2>
+<p>若只把 HTTP 的 <code>max-age</code> 改為 0，10:00:55 的同學就一定看得到 0 嗎？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div><strong>仍可能看到 1。</strong> 這項設定讓 HTTP 回應立刻過期，程式內部的 60 秒期限仍在。要驗證這個推論，可以同時記錄程式讀取資料庫的時間與回應送出的時間，看看兩者差了多久。</div></details><h2 id="part-7">延伸閱讀</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9111.html">IETF｜RFC 9111</a> 第 4 節說明新鮮度與重新查證，第 5 節定義標頭。</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">MDN｜HTTP caching</a> 可對照瀏覽器送出的條件式請求與回應。</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside">Microsoft｜Cache-Aside Pattern</a> 討論更新順序、期限與資料一致性的取捨。</li>
+<li><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Nishtala 等人｜Scaling Memcache at Facebook</a> 第 3.2.1 節解釋舊值回填的成因與租約機制。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-queue/"><span><small>系列下一篇</small>報名只按一次，為什麼系統可能發兩張票？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/architecture-request-path/"><span>網頁打開了，為什麼還看不到剩餘名額？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

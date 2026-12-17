@@ -7,21 +7,21 @@
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
   <title>系統架構設計入門：交易資料抓到一半，怎麼接著跑？ · tsy</title>
-  <meta name="description" content="以預測市場為例，從一筆重複的交易開始，畫出資料流、估算容量，再用資料庫交易和檢查點設計一條可以中斷重跑的管線。">
+  <meta name="description" content="一個程式負責抓資料，另一個畫圖。從中間那份進度紀錄，學會怎麼讓程式斷線後接著跑，讓成交量不被重複計算。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/system-design-trade-pipeline/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="系統架構設計入門：交易資料抓到一半，怎麼接著跑？ · tsy">
-  <meta property="og:description" content="以預測市場為例，從一筆重複的交易開始，畫出資料流、估算容量，再用資料庫交易和檢查點設計一條可以中斷重跑的管線。">
+  <meta property="og:description" content="一個程式負責抓資料，另一個畫圖。從中間那份進度紀錄，學會怎麼讓程式斷線後接著跑，讓成交量不被重複計算。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/system-design-trade-pipeline/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"系統架構設計入門：交易資料抓到一半，怎麼接著跑？","description":"以預測市場為例，從一筆重複的交易開始，畫出資料流、估算容量，再用資料庫交易和檢查點設計一條可以中斷重跑的管線。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["System Design","PostgreSQL","預測市場","資料工程"],"timeRequired":"PT11M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/system-design-trade-pipeline/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"系統架構設計入門：交易資料抓到一半，怎麼接著跑？","description":"一個程式負責抓資料，另一個畫圖。從中間那份進度紀錄，學會怎麼讓程式斷線後接著跑，讓成交量不被重複計算。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["System Design","PostgreSQL","預測市場","資料工程"],"timeRequired":"PT13M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/system-design-trade-pipeline/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,19 +99,44 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
-    <h1><span>系統架構設計入門：</span><span>交易資料抓到一半，怎麼接著跑？</span></h1><p>以預測市場為例，從一筆重複的交易開始，畫出資料流、估算容量，再用資料庫交易和檢查點設計一條可以中斷重跑的管線。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1><span>系統架構設計入門：</span><span>交易資料抓到一半，怎麼接著跑？</span></h1><p>一個程式負責抓資料，另一個畫圖。從中間那份進度紀錄，學會怎麼讓程式斷線後接著跑，讓成交量不被重複計算。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>第 42 頁到底有沒有存進去？</a><a href="#part-2"><span>02</span>先定義不能出錯的事</a><a href="#part-3"><span>03</span>一天一百萬筆，需要幾台機器？</a><a href="#part-4"><span>04</span>第一版的讀取與寫入路徑</a><a href="#part-5"><span>05</span>設計可以安全重跑的寫入</a><a href="#part-6"><span>06</span>一張表有資料，不代表資料完整</a><a href="#part-7"><span>07</span>何時值得加入佇列？</a><a href="#part-8"><span>08</span>留給自己的設計練習</a><a href="#part-9"><span>09</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=System%20Design">#System Design</a><a href="/blog/?q=PostgreSQL">#PostgreSQL</a><a href="/blog/?q=%E9%A0%90%E6%B8%AC%E5%B8%82%E5%A0%B4">#預測市場</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">#資料工程</a></div></aside>
-   <div class="article-content"><h2 id="part-1">第 42 頁到底有沒有存進去？</h2>
+   <aside class="outline"><details class="series"><summary>系統架構<span>5 / 5</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/architecture-request-path/"><span>01</span>網頁打開了，為什麼還看不到剩餘名額？</a><a  href="/blog/architecture-cache/"><span>02</span>快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a  href="/blog/architecture-queue/"><span>03</span>報名只按一次，為什麼系統可能發兩張票？</a><a  href="/blog/architecture-tail-latency/"><span>04</span>平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a aria-current="page" href="/blog/system-design-trade-pipeline/"><span>05</span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一張成交量圖表，背後有幾份工作？</a><a href="#part-2"><span>02</span>第 42 頁到底有沒有存進去？</a><a href="#part-3"><span>03</span>先定義不能出錯的事</a><a href="#part-4"><span>04</span>一天一百萬筆，需要幾台機器？</a><a href="#part-5"><span>05</span>第一版的讀取與寫入路徑</a><a href="#part-6"><span>06</span>設計可以安全重跑的寫入</a><a href="#part-7"><span>07</span>一張表有資料，不代表資料完整</a><a href="#part-8"><span>08</span>何時值得加入佇列？</a><a href="#part-9"><span>09</span>留給自己的設計練習</a><a href="#part-10"><span>10</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=System%20Design">#System Design</a><a href="/blog/?q=PostgreSQL">#PostgreSQL</a><a href="/blog/?q=%E9%A0%90%E6%B8%AC%E5%B8%82%E5%A0%B4">#預測市場</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">#資料工程</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一張成交量圖表，背後有幾份工作？</h2>
+<p>預測市場裡，每次買賣配對成功，就多了一筆成交。網站要畫出每天的成交量，需要先取得原始紀錄、保存每筆成交，再依日期加總。這條從資料來源一路到圖表的處理過程稱為<strong>資料管線</strong>（Data Pipeline）。</p>
+<p><strong>系統架構</strong>（System Architecture）關心哪個部分做哪件事、彼此怎麼交換資料，以及其中一步失敗時，其他部分還能相信什麼。先想一個很小的版本。每天只有一個人在更新試算表，也會遇到相同的問題。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>自己整理試算表時</th>
+<th>寫成程式之後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>請平台交出下一批紀錄</td>
+<td>用應用程式介面（Application Programming Interface，API）下載一頁資料。把大量結果拆成多頁叫分頁（Pagination）。</td>
+</tr>
+<tr>
+<td>記下下次要從哪裡讀</td>
+<td>來源回傳游標（Cursor），也就是續讀位置。它可能是一串代碼，未必是頁碼。</td>
+</tr>
+<tr>
+<td>確認貼上成功，再存進度</td>
+<td>把可安全恢復的位置存成檢查點（Checkpoint），下次從這裡重新開始。</td>
+</tr>
+</tbody>
+</table></div><p>接下來有兩種「交易」。<strong>市場成交</strong>是被保存的資料。<strong>資料庫交易</strong>（Database Transaction）則把多個寫入動作包在一起，讓它們一起生效或一起取消。我們會用後者保護前者。</p>
+<h2 id="part-2">第 42 頁到底有沒有存進去？</h2>
 <p>假設我正在整理預測市場的歷史交易。第 42 頁有 500 筆資料，程式送出寫入請求，卻在收到資料庫回覆前斷線。重開之後，應該從第 42 頁繼續，還是直接抓第 43 頁？</p>
 <p>兩個選擇都有代價。跳到下一頁，可能漏掉 500 筆。再寫一次，成交量可能膨脹。更麻煩的是，圖表照樣畫得出來，讀者很難從外觀發現問題。</p>
 <blockquote>
 <p><strong>這篇的設計目標</strong>　同一批資料可以安全地重送，讀者能知道統計涵蓋到哪裡，維護者也能從紀錄找出哪一批需要補抓。</p>
 </blockquote>
-<p>以下使用虛構的來源介面和教學數字。每筆成交有穩定的事件識別碼，來源支援沿著游標（Cursor）查詢同一份歷史快照。真實交易平台是否提供這些保證，需要先查介面文件，再抽樣驗證。</p>
-<h2 id="part-2">先定義不能出錯的事</h2>
+<p>以下使用虛構的來源介面和教學數字。每筆成交有穩定的事件識別碼，來源支援沿著游標查詢同一份歷史快照（Snapshot），也就是翻頁時內容和順序都固定的資料版本。真實交易平台是否提供這些保證，需要先查介面文件，再抽樣驗證。</p>
+<h2 id="part-3">先定義不能出錯的事</h2>
 <p>我會先把系統拆成三個使用情境。研究者要重現上週的統計，讀者想快速打開圖表，維護者想在斷線後接著跑。這三個人對「可用」的定義不同。</p>
 <figure class="diagram"><div class="mindtree"><ul><li><span>交易資料系統</span><ul><li><span>研究者</span><ul><li><span>追溯原始資料</span></li><li><span>重現同一版本</span></li></ul></li><li><span>讀者</span><ul><li><span>快速載入</span></li><li><span>看懂資料時間</span></li></ul></li><li><span>維護者</span><ul><li><span>安全重跑</span></li><li><span>定位缺漏</span></li></ul></li></ul></li></ul></div><figcaption><span>圖 01</span>哪些需求會影響資料管線的設計？</figcaption></figure><p>把「快、準、穩」寫成能驗收的條件，接下來才知道該把時間花在哪裡。下表的門檻只是這次練習的假設。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
@@ -139,9 +164,9 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>這裡有個容易混淆的地方。假設最近一次成交在昨天，程式剛剛成功檢查過來源，市場可能只是沒人交易。把「最近成交時間」拿來判斷同步有沒有故障，冷門市場就會一直亮紅燈。</p>
-<h2 id="part-3">一天一百萬筆，需要幾台機器？</h2>
-<p>先估量級。假設每天有 100 萬筆，每筆序列化後約 600 位元組。用十進位容量計算，原始資料每天約 600 MB，一年約 219 GB。還沒算索引、備份、原始回應與資料庫本身的額外空間。</p>
-<p>平均寫入量只有每秒約 11.6 筆，但如果一次要補回 30 天，還要求兩小時內完成，吞吐量（Throughput）就得達到每秒約 4,167 筆。每頁 500 筆，理想情況仍需要每秒完成約 8.3 頁。</p>
+<h2 id="part-4">一天一百萬筆，需要幾台機器？</h2>
+<p>先估量級。假設每天有 100 萬筆，每筆轉成可以儲存或傳輸的格式後約 600 位元組。用十進位容量計算，原始資料每天約 600 MB，一年約 219 GB。還沒算索引、備份、原始回應與資料庫本身的額外空間。</p>
+<p>平均寫入量只有每秒約 11.6 筆，但如果一次要補回 30 天，還要求兩小時內完成，每秒處理的資料量，也就是吞吐量（Throughput），就得達到每秒約 4,167 筆。每頁 500 筆，理想情況仍需要每秒完成約 8.3 頁。</p>
 <figure class="snippet"><figcaption><span>Python</span><span class="filename">capacity.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> ceil</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A9B1D6">daily </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 1_000_000</span></span>
@@ -150,7 +175,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">                 # 60000</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages </span><span style="color:#89DDFF">/</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">2</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 3600</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">   # 每秒約 8.33 頁</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages </span><span style="color:#89DDFF">/</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF"> /</span><span style="color:#FF9E64"> 3600</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">     # 每秒限兩頁，至少 8.33 小時</span></span></code></pre></figure><p>假如來源規定整個帳號每秒最多查兩頁，兩小時的目標就不成立。增加背景工作程式（Worker）也無法縮短這個理論下限。此時可以改問有沒有批次匯出，或把近期增量和歷史回補排成不同優先順序。</p>
-<h2 id="part-4">第一版的讀取與寫入路徑</h2>
+<h2 id="part-5">第一版的讀取與寫入路徑</h2>
 <p>我先選一份程式碼、兩個執行入口和一個 PostgreSQL 資料庫。排程啟動擷取程式，查詢服務提供摘要。兩者共用事件定義和資料存取程式，日後仍可分開部署。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="寫入端負責同步，網頁只讀取已發布的摘要" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 347.38 486.80000000000007" width="347.38" height="486.80000000000007" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:348px;max-width:410px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
@@ -206,7 +231,7 @@ window.tsyMotion = (() => {
 <li><strong>讀取端</strong>只讀取通過檢查的摘要版本。來源中斷時，仍能顯示上一版及它的涵蓋範圍。</li>
 </ul>
 <p>如果每個開啟網頁的人都直接觸發抓取，十位讀者可能同時要求同一份資料。把同步與讀取分開，就能讓上游速率限制和頁面回應時間各自管理。</p>
-<h2 id="part-5">設計可以安全重跑的寫入</h2>
+<h2 id="part-6">設計可以安全重跑的寫入</h2>
 <p>冪等性（Idempotency）是指相同操作執行多次，對目標狀態的效果與執行一次相同。先用下面的小實驗看筆數，再看資料庫怎麼做。</p>
 <section class="replay" aria-label="重送實驗"><strong>重送同一批交易</strong><p>資料包內有 A、B、C 三筆交易。試著把同一包再送一次。</p>
 <div class="replay-results" aria-live="polite"><div>送出次數<b>1</b></div><div>直接累加<b>3</b></div><div>依識別碼去重<b>3</b></div></div>
@@ -241,7 +266,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> stream_id </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">demo:history</span><span style="color:#89DDFF">'</span></span>
 <span class="line"><span style="color:#7DCFFF">  AND</span><span style="color:#A9B1D6"> next_cursor </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">p42</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#89DDFF">COMMIT</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>執行一次後，三筆數量合計為 60。再跑一次，唯一鍵讓重複事件被略過，進度也不會倒退。現在回到開頭的斷線問題。</p>
+<span class="line"><span style="color:#89DDFF">COMMIT</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>執行一次後，三筆數量合計為 60。再跑一次，唯一鍵讓重複事件被略過，進度也不會倒退。這次在 PGlite 0.6.3（PostgreSQL 19）先把提交改為取消（<code>ROLLBACK</code>），確認資料仍為零筆、游標停在 p42。接著用上面的程式連跑三次，總量仍是 60，游標在 p43。這個小測試驗證了寫入規則，沒有模擬真實網路斷線。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
 <th>中斷的位置</th>
@@ -268,7 +293,7 @@ window.tsyMotion = (() => {
 </tbody>
 </table></div><p><strong>只保留第一次寫入的前提是事件不可變。</strong> 如果來源會修正數量，同一識別碼的新內容就不能直接丟掉。可以保存修訂版並標記生效時間，再重算受影響的摘要。</p>
 <p>如果未來有多個工作程式競爭同一條資料流，還要檢查更新筆數。進度更新為零列時，應回滾並重讀進度，或在寫入前鎖定這條資料流的檢查點。單靠唯一鍵無法保證多個分頁依序完成。</p>
-<h2 id="part-6">一張表有資料，不代表資料完整</h2>
+<h2 id="part-7">一張表有資料，不代表資料完整</h2>
 <p>假設第 42 頁缺了兩筆，第 43 頁卻正常寫入。這時最新時間仍然會往前走。儀表板如果只顯示「更新於剛剛」，讀者很難察覺中間有缺口。</p>
 <p>我會另存每批的起點、下一游標、來源筆數、有效筆數、重複筆數與拒收原因。每一列先被歸到一個互斥的狀態，才能核對總數。</p>
 <figure class="snippet"><figcaption><span>純文字</span><span class="filename">batch-42</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>來源回傳    500</span></span>
@@ -277,8 +302,8 @@ window.tsyMotion = (() => {
 <span class="line"><span>格式異常      2</span></span>
 <span class="line"><span>核對        491 + 7 + 2 = 500</span></span></code></pre></figure><p>這份紀錄只能說明 500 列都交代清楚。仍有 2 列尚未處理，我會保留原始回應、標記這批待修復，暫停推進完整覆蓋的界線。即使每批都核對成功，如果來源本身漏回資料，也要靠獨立總量或另一份可對照的快照才能發現。</p>
 <p>對共同交易網絡來說，少一筆成交的影響未必只是一個數字。若這剛好是某錢包唯一一次參與市場 X 的紀錄，投影時可能同時少掉它和其他多個錢包的連結。可以接著看<a href="/blog/shared-markets/">共同市場如何變成網絡邊</a>。</p>
-<h2 id="part-7">何時值得加入佇列？</h2>
-<p>當來源持續送出新資料、解析速度偶爾跟不上，又不能讓下載停下來，才有明確理由加入訊息佇列（Message Queue）。佇列可以吸收短期尖峰，長期平均處理量仍得高於流入量。</p>
+<h2 id="part-8">何時值得加入佇列？</h2>
+<p>當來源持續送出新資料、解析速度偶爾跟不上，又不能讓下載停下來，才有明確理由加入訊息佇列（Message Queue）。它讓工作先排隊，等程式有空再處理。可以先用<a href="/blog/architecture-queue/">講座重複出票的故事</a>理解重送。佇列可以吸收短期尖峰，長期平均處理量仍得高於流入量。</p>
 <p>假設每秒進來 100 個任務，工作程式每秒只能完成 80 個。十分鐘後會積壓 12,000 個。即使之後降到每秒 60 個，淨清理速度只有每秒 20 個，還要十分鐘才追得上。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
@@ -296,7 +321,7 @@ window.tsyMotion = (() => {
 <tr>
 <td>某些市場查詢慢</td>
 <td>檢查查詢計畫與索引</td>
-<td>相同資料量的高百分位延遲下降</td>
+<td>相同資料量的<a href="/blog/architecture-tail-latency/">尾端延遲</a>下降</td>
 </tr>
 <tr>
 <td>回補擠壓日常同步</td>
@@ -310,15 +335,15 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>我的第一版會先保留簡單部署，監看查詢延遲、錯誤率、最老待處理批次的年齡，以及最後完整覆蓋的位置。當某一項持續超標，才把它寫成下一個架構決策的理由。</p>
-<h2 id="part-8">留給自己的設計練習</h2>
+<h2 id="part-9">留給自己的設計練習</h2>
 <p>試著把「來源提供固定快照」這個假設拿掉。你查完第一頁後，最新交易又新增了十筆。若下一次只用列數位移（Offset）取第二頁，原本的分頁邊界已經移動。</p>
 <ol>
 <li>同一筆交易被讀到兩次，哪一層能處理？</li>
 <li>原本在第一頁的交易被移除，接下來可能漏讀哪一筆？</li>
 <li>如果能以成交時間和事件識別碼做穩定排序，該保存哪些進度欄位？</li>
 </ol>
-<p>可以先用六張紙卡、每頁三張重演一次。去重能解決第一題，卻無法補回從未抓到的資料。這也是我會先查清楚分頁契約，再選資料庫與排程工具的原因。</p>
-<h2 id="part-9">參考資料</h2>
+<p>先把六張紙卡排成 A、B、C、D、E、F，每頁讀三張。兩次練習都先讀完 A 到 C，再分別試著在最前面加一張，或移走 A。</p>
+<details class="self-check"><summary><span>接著略過三張，第二頁分別會讀到什麼？</span></summary><div>新增一張後，第二頁讀到 C、D、E，重複的 C 可以靠儲存端的唯一鍵排除。移走 A 後，第二頁只讀到 E、F，漏掉的 D 無法靠去重補回。若來源支援按鍵續查，保存最後一筆的成交時間與事件編號，下一批從這組值之後讀起。若會補登較早的交易，還需要回頭核對先前的區間。</div></details><h2 id="part-10">參考資料</h2>
 <ul>
 <li><a href="https://c4model.com/diagrams/container">Simon Brown，C4 模型的容器圖與系統邊界</a></li>
 <li><a href="https://martinfowler.com/bliki/MonolithFirst.html">Martin Fowler，Monolith First</a></li>
@@ -329,6 +354,6 @@ window.tsyMotion = (() => {
 <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE，Monitoring Distributed Systems</a></li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/">兩個錢包買過同一個市場，就算有關聯嗎？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/sqlite-query-plan/">SQLite 查詢變慢，先看資料庫怎麼找資料<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/"><span>兩個錢包在同一市場交易，就代表有人跟單嗎？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a><a href="/blog/architecture-queue/"><span>報名只按一次，為什麼系統可能發兩張票？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

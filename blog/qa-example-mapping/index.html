@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
-  <title>「半小時內算一次」怎麼驗收？三叔公的需求澄清術 · tsy</title>
+  <title>「半小時內算一次」怎麼驗收？用範例釐清需求 · tsy</title>
   <meta name="description" content="用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/qa-example-mapping/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="「半小時內算一次」怎麼驗收？三叔公的需求澄清術 · tsy">
+  <meta property="og:title" content="「半小時內算一次」怎麼驗收？用範例釐清需求 · tsy">
   <meta property="og:description" content="用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/qa-example-mapping/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"「半小時內算一次」怎麼驗收？三叔公的需求澄清術","description":"用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。","datePublished":"2026-12-17","articleSection":"品質保證","keywords":["QA","Example Mapping","需求分析","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/qa-example-mapping/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"「半小時內算一次」怎麼驗收？用範例釐清需求","description":"用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。","datePublished":"2026-12-17","articleSection":"品質保證","keywords":["QA","Example Mapping","需求分析","JavaScript"],"timeRequired":"PT6M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/qa-example-mapping/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,12 +99,17 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E5%93%81%E8%B3%AA%E4%BF%9D%E8%AD%89">品質保證</a></nav>
-    <h1>「半小時內算一次」怎麼驗收？三叔公的需求澄清術</h1><p>用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>「半小時內算一次」怎麼驗收？用範例釐清需求</h1><p>用網站造訪計數練習範例對照，找出「半小時」藏著的兩套規則。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>兩種寫法都能通過第一個測試</a><a href="#part-2"><span>02</span>把討論寫成四種卡片</a><a href="#part-3"><span>03</span>讓範例自己抓出錯誤</a><a href="#part-4"><span>04</span>將規則寫成可執行的範例</a><a href="#part-5"><span>05</span>數字要怎麼命名</a><a href="#part-6"><span>06</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=Example%20Mapping">#Example Mapping</a><a href="/blog/?q=%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">#需求分析</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></aside>
-   <div class="article-content"><h2 id="part-1">兩種寫法都能通過第一個測試</h2>
+   <aside class="outline"><details class="series"><summary>需求與測試<span>1 / 3</span></summary>
+    <nav aria-label="系列文章"><a aria-current="page" href="/blog/qa-example-mapping/"><span>01</span>「半小時內算一次」怎麼驗收？用範例釐清需求</a><a  href="/blog/qa-pirate-tco/"><span>02</span>收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a  href="/blog/ai-sdlc-change/"><span>03</span>AI 參與軟體開發後，誰決定一個功能可以上線？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>翻三頁，算幾次造訪？</a><a href="#part-2"><span>02</span>兩種寫法都能通過第一個測試</a><a href="#part-3"><span>03</span>把討論寫成四種卡片</a><a href="#part-4"><span>04</span>讓範例自己抓出錯誤</a><a href="#part-5"><span>05</span>將規則寫成可執行的範例</a><a href="#part-6"><span>06</span>數字要怎麼命名</a><a href="#part-7"><span>07</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=Example%20Mapping">#Example Mapping</a><a href="/blog/?q=%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">#需求分析</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">翻三頁，算幾次造訪？</h2>
+<p>看一篇筆記，接著點進另外兩篇。你可能會說「我今天來過一次」，網站卻可以記下三次頁面瀏覽（Page View）。要把連續的瀏覽歸在同一次造訪（Session），團隊得先約定這一次從何時開始、在何時結束。</p>
+<p><strong>需求</strong>（Requirement）描述想要的行為，例如「別讓連續翻頁把造訪次數灌高」。<strong>驗收條件</strong>（Acceptance Criteria）再說清楚，給定哪些起始狀態和操作，應該看到什麼結果。品質保證（Quality Assurance，QA）可以從這一步就參與，趁程式還沒寫，找出同一句話有哪些解讀。</p>
+<p>假設團隊先訂了「半小時內算一次」。先選你直覺的答案，再往下看兩種做法。這裡的 30 分鐘是產品自己的約定。</p>
+<h2 id="part-2">兩種寫法都能通過第一個測試</h2>
 <p>一位讀者在 09:00 打開首頁，09:20 讀了一篇筆記。產品說「半小時內算一次」，開發與測試都同意目前累計一次。接著他在 09:40 又開了一篇文章。現在是一次，還是兩次？</p>
 <p>若從第一頁開始算，09:30 已經到期。若從最近一頁開始算，讀者只離開了 20 分鐘。第三次開頁讓兩種解讀有了不同的答案。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
@@ -142,23 +147,24 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>這裡兩欄都採用「剛好滿 30 分鐘就另計」的約定。討論時，我會先遮住右邊兩欄，請產品、開發和測試各寫出四個數字。大家寫下的第一個不同答案，就是最值得討論的地方。</p>
-<h2 id="part-2">把討論寫成四種卡片</h2>
-<p>敏捷三叔公柯仁傑在《範例驅動的需求澄清術》介紹了範例對照法（Example Mapping）。以下用本站計數器做練習。</p>
+<h2 id="part-3">把討論寫成四種卡片</h2>
+<p>範例對照法（Example Mapping）把一句需求分成故事、規則、具體例子和未決問題。每看到一條規則，就試著寫出一個能分辨兩種解讀的例子。這個方法可參考 <a href="https://cucumber.io/blog/bdd/example-mapping-introduction/">Matt Wynne 的介紹</a>和敏捷三叔公柯仁傑的《範例驅動的需求澄清術》。</p>
+<p>以下選擇每次開頁重新計時，用本站計數器練習。</p>
 <ul>
 <li>故事（Story）　站主要知道網站大約被造訪幾次，讀者連續翻頁不該讓數字暴增。</li>
 <li>規則（Rule）　同一瀏覽器距上次開頁未滿 30 分鐘，沿用同一次造訪。每次開頁都更新計時起點。</li>
 <li>範例（Example）　09:00、09:20、09:40 累計一次。接著 10:10 再開，剛好相隔 30 分鐘，累計兩次。</li>
 <li>問題（Question）　如果瀏覽器停用本機儲存，寧可少算，還是接受每次重新整理都多算一次？</li>
 </ul>
-<h2 id="part-3">讓範例自己抓出錯誤</h2>
+<h2 id="part-4">讓範例自己抓出錯誤</h2>
 <p>把四個時間點交給可控制時間的測試，逐步核對累計值 <code>[1, 1, 1, 2]</code>。如果只測兩次開頁，可能抓不到「忘記更新計時起點」這個錯誤。接著把邊界拆成兩組。</p>
 <ul>
 <li>案例甲，清空狀態後依序開啟 09:00、09:29:59，預期一次。</li>
 <li>案例乙，重新清空後開啟 09:00、09:30:00，預期兩次。</li>
 </ul>
-<p>這兩組必須各自開始。把三個時間串在一起，中間那次開頁會延後到期時間。這也是撰寫驗收條件（Acceptance Criteria）時，值得明寫初始狀態的原因。</p>
-<h2 id="part-4">將規則寫成可執行的範例</h2>
-<p>先把時間輸入改成相對於 09:00 的秒數。這個函式不碰瀏覽器和伺服器，只回答一件事，給它一串依序發生的開頁紀錄，每一步應該累計幾次造訪？</p>
+<p>這兩組必須各自開始。把三個時間串在一起，中間那次開頁會延後到期時間。這也是撰寫驗收條件時，值得明寫初始狀態的原因。</p>
+<h2 id="part-5">將規則寫成可執行的範例</h2>
+<p>即使不熟 JavaScript，也可以把每行 <code>assert.deepEqual</code> 讀成「左邊實際算出的陣列，必須逐項等於右邊預期的陣列」。先把時間輸入改成相對於 09:00 的秒數。這個函式不碰瀏覽器和伺服器，只回答一件事，給它一串依序發生的開頁紀錄，每一步應該累計幾次造訪？</p>
 <figure class="snippet"><figcaption><span>JavaScript</span><span class="filename">visits.mjs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#0DB9D7"> assert</span><span style="color:#7DCFFF"> from</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">node:assert/strict</span><span style="color:#89DDFF">"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#BB9AF7">function</span><span style="color:#7AA2F7"> visits</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">times</span><span style="color:#9ABDF5">)</span><span style="color:#9ABDF5"> {</span></span>
@@ -232,14 +238,14 @@ window.tsyMotion = (() => {
   <text x="359.38" y="718.97" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">更新時間並送出計數</text>
 </g>
 </svg></div><figcaption><span>圖 01</span>只有頁面可見且能讀寫本機紀錄時，才判斷是否新增造訪</figcaption></figure><p>上面的單元測試（Unit Test）只涵蓋時間判斷。兩個分頁同時讀到舊時間、儲存失敗，或送出計數時網路中斷，都要另做整合測試。將它們列為未解問題，可以避免在一個測試通過後就以為整套流程都正確。</p>
-<h2 id="part-5">數字要怎麼命名</h2>
+<h2 id="part-6">數字要怎麼命名</h2>
 <p>本站遇到本機儲存不可用時只讀取總數。同一人換裝置可能多算，幾個人共用瀏覽器也可能少算。因此頁尾寫「累計造訪」，從這個數字無法推算有多少人看過履歷。</p>
-<h2 id="part-6">參考資料</h2>
+<details class="self-check"><summary><span>09:00、09:29、09:58 各開一頁，兩套規則各算幾次？</span></summary><div>固定從第一次起算會得到兩次，因為 09:58 已過 09:30。若每次開頁重新計時，兩段間隔都是 29 分鐘，三頁都算同一次。</div></details><h2 id="part-7">參考資料</h2>
 <ul>
 <li><a href="https://www.drmaster.com.tw/Bookinfo.asp?BookID=MP22612">柯仁傑，《範例驅動的需求澄清術》書介與章節</a></li>
 <li><a href="https://cucumber.io/blog/bdd/example-mapping-introduction/">Matt Wynne，Introducing Example Mapping</a></li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/qa-pirate-tco/">海盜派測試分析實作：一張收藏清單要測到哪裡？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/ai-sdlc-change/">AI 參與軟體開發後，誰決定一個功能可以上線？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/qa-pirate-tco/"><span><small>系列下一篇</small>收藏按鈕亮了就算成功嗎？從零練習測試分析</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/ai-sdlc-change/"><span>AI 參與軟體開發後，誰決定一個功能可以上線？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

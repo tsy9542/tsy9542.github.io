@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
-  <title>兩個錢包買過同一個市場，就算有關聯嗎？ · tsy</title>
-  <meta name="description" content="用三個錢包、兩個市場，拆解 Polymarket 共同交易網絡的權重與限制。">
+  <title>兩個錢包在同一市場交易，就代表有人跟單嗎？ · tsy</title>
+  <meta name="description" content="把交易紀錄畫成一張網，從三個錢包手算兩兩重疊的程度，再看熱門市場為何容易讓人誤判。">
   <link rel="canonical" href="https://tsy9542.github.io/blog/shared-markets/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="兩個錢包買過同一個市場，就算有關聯嗎？ · tsy">
-  <meta property="og:description" content="用三個錢包、兩個市場，拆解 Polymarket 共同交易網絡的權重與限制。">
+  <meta property="og:title" content="兩個錢包在同一市場交易，就代表有人跟單嗎？ · tsy">
+  <meta property="og:description" content="把交易紀錄畫成一張網，從三個錢包手算兩兩重疊的程度，再看熱門市場為何容易讓人誤判。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/shared-markets/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"兩個錢包買過同一個市場，就算有關聯嗎？","description":"用三個錢包、兩個市場，拆解 Polymarket 共同交易網絡的權重與限制。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Polymarket","NetworkX","社會網絡分析","預測市場"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/shared-markets/"},"inLanguage":"zh-TW"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"兩個錢包在同一市場交易，就代表有人跟單嗎？","description":"把交易紀錄畫成一張網，從三個錢包手算兩兩重疊的程度，再看熱門市場為何容易讓人誤判。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Polymarket","NetworkX","社會網絡分析","預測市場"],"timeRequired":"PT7M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/shared-markets/"},"inLanguage":"zh-TW"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
-  <link rel="stylesheet" href="/assets/notes.css?v=05d6db063b">
-  <link rel="stylesheet" href="/assets/extra.css?v=05d6db063b">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
 <body class="view-blog"><script>
@@ -99,12 +99,40 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a></nav>
-    <h1>兩個錢包買過同一個市場，就算有關聯嗎？</h1><p>用三個錢包、兩個市場，拆解 Polymarket 共同交易網絡的權重與限制。</p>
-    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <h1>兩個錢包在同一市場交易，就代表有人跟單嗎？</h1><p>把交易紀錄畫成一張網，從三個錢包手算兩兩重疊的程度，再看熱門市場為何容易讓人誤判。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先分清楚兩種節點</a><a href="#part-2"><span>02</span>把共同市場轉成權重</a><a href="#part-3"><span>03</span>把三種權重放在一起</a><a href="#part-4"><span>04</span>熱門市場會製造多少連線？</a><a href="#part-5"><span>05</span>如果把資料換成 Polymarket</a><a href="#part-6"><span>06</span>參考資料</a></nav></details>
-   <div class="note-keywords"><a href="/blog/?q=Polymarket">#Polymarket</a><a href="/blog/?q=NetworkX">#NetworkX</a><a href="/blog/?q=%E7%A4%BE%E6%9C%83%E7%B6%B2%E7%B5%A1%E5%88%86%E6%9E%90">#社會網絡分析</a><a href="/blog/?q=%E9%A0%90%E6%B8%AC%E5%B8%82%E5%A0%B4">#預測市場</a></div></aside>
-   <div class="article-content"><h2 id="part-1">先分清楚兩種節點</h2>
+   <aside class="outline"><details class="series"><summary>資料與網絡<span>2 / 2</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/sqlite-query-plan/"><span>01</span>SQLite 查詢變慢，先看資料庫怎麼找資料</a><a aria-current="page" href="/blog/shared-markets/"><span>02</span>兩個錢包在同一市場交易，就代表有人跟單嗎？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>成交紀錄到底告訴我們什麼？</a><a href="#part-2"><span>02</span>先分清楚兩種節點</a><a href="#part-3"><span>03</span>把共同市場轉成權重</a><a href="#part-4"><span>04</span>把三種權重放在一起</a><a href="#part-5"><span>05</span>熱門市場會製造多少連線？</a><a href="#part-6"><span>06</span>如果把資料換成 Polymarket</a><a href="#part-7"><span>07</span>參考資料</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Polymarket">#Polymarket</a><a href="/blog/?q=NetworkX">#NetworkX</a><a href="/blog/?q=%E7%A4%BE%E6%9C%83%E7%B6%B2%E7%B5%A1%E5%88%86%E6%9E%90">#社會網絡分析</a><a href="/blog/?q=%E9%A0%90%E6%B8%AC%E5%B8%82%E5%A0%B4">#預測市場</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">成交紀錄到底告訴我們什麼？</h2>
+<p>假設有個問題叫「週六的校慶會延期嗎？」參與者可以交易對應「會」或「不會」的合約。這類讓人交易未來事件結果的地方叫<strong>預測市場</strong>（Prediction Market），Polymarket 就是一個例子。以下拿虛構的校慶做練習。</p>
+<p>資料裡的錢包地址（Wallet Address）可用來辨認交易帳戶。<strong>一個地址不一定對應一個人。</strong> 同一個人可能使用多個地址，也可能有多人透過同一帳戶操作。以下只描述地址之間的關係。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>紀錄</th>
+<th>錢包</th>
+<th>同一個市場 X</th>
+<th>時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一筆</td>
+<td>A</td>
+<td>買「會」</td>
+<td>09:00</td>
+</tr>
+<tr>
+<td>第二筆</td>
+<td>B</td>
+<td>買「不會」</td>
+<td>16:00</td>
+</tr>
+</tbody>
+</table></div><p>如果把這兩列簡化成「誰參與過 X」，就會留下 A、B 兩個錢包，卻同時丟掉了時間與方向。光看簡化後的圖，連兩人看法相反都看不出來。這就是研究時要先定義一條線代表什麼的原因。</p>
+<h2 id="part-2">先分清楚兩種節點</h2>
+<p>社會網絡分析（Social Network Analysis，SNA）用<strong>節點</strong>（Node）表示要觀察的對象，用<strong>邊</strong>（Edge）表示定義好的關係。這次把地址和市場都畫成點，只要一個地址在某個市場成交過，就在它們之間畫一條線。</p>
 <p>假設錢包 A 和 B 都交易過市場 X、Y，錢包 C 只交易過 X。把錢包排在左邊，市場排在右邊，每次連線只跨越左右兩側。這就是雙模網絡（two-mode network）。</p>
 <p>這裡的邊代表「曾經交易」。即使 A 在 X 成交一百次，A 和 X 之間也只記一條邊。若要衡量資金規模，就得另外保留成交金額。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="左側是錢包，右側是市場。C 只參與 X，沒有連到 Y" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 241.40999999999997 210.25" width="241.40999999999997" height="210.25" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:242px;max-width:285px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
@@ -142,16 +170,17 @@ window.tsyMotion = (() => {
   <rect x="144.70499999999998" y="143.8" width="82.705" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
   <text x="186.05749999999998" y="162.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">市場 Y</text>
 </g>
-</svg></div><figcaption><span>圖 01</span>左側是錢包，右側是市場。C 只參與 X，沒有連到 Y</figcaption></figure><h2 id="part-2">把共同市場轉成權重</h2>
-<p>只留下錢包，計算每對錢包共有幾個市場，就得到加權單模投影（weighted one-mode projection）。在 NetworkX 中，對二分圖 G 執行 <code>weighted_projected_graph(G, wallets)</code>，預設權重就是共同鄰居數。</p>
+</svg></div><figcaption><span>圖 01</span>左側是錢包，右側是市場。C 只參與 X，沒有連到 Y</figcaption></figure><h2 id="part-3">把共同市場轉成權重</h2>
+<p>先用手指從 A 走到 X，再從 X 走到 B，就找到一個共同市場。繞道 Y 也能走到 B，因此可以在 A、B 之間畫一條線，用數字 2 標出關係的強度。這個數字叫權重（Weight）。</p>
+<p>只留下錢包，計算每對錢包共有幾個市場，就得到加權單模投影（weighted one-mode projection）。在 Python 的網絡分析套件 NetworkX 中，對二分圖 G 執行 <code>weighted_projected_graph(G, wallets)</code>，預設權重就是共同鄰居數。</p>
 <ul>
 <li>A 和 B 共同參與 X、Y，權重為 2。</li>
 <li>A 和 C 只共同參與 X，權重為 1。</li>
 <li>B 和 C 也只共同參與 X，權重為 1。</li>
 </ul>
-<p>如果改用共同市場數除以聯集大小，也就是 Jaccard 相似度（Jaccard similarity），三組分數依序是 1、0.5、0.5。NetworkX 的 <code>ratio=True</code> 使用另一側的全部節點數當分母。若多了一個三人都沒交易的市場 Z，A、B 的比值會降到 2/3，但兩人的 Jaccard 相似度仍是 1。</p>
-<h2 id="part-3">把三種權重放在一起</h2>
-<p>先把市場 Z 也放進觀察範圍。下表只算「是否參與」，同一錢包重複交易十次還是只記一條邊。</p>
+<p>如果把兩個錢包碰過的市場合在一起、相同的只算一次，就得到聯集（Union）。共同市場數除以聯集內的市場數，稱為傑卡德相似度（Jaccard Similarity）。三組分數依序是 1、0.5、0.5。NetworkX 的 <code>ratio=True</code> 使用另一側的全部節點數當分母。若多了一個三人都沒交易的市場 Z，A、B 的比值會降到 2/3，但兩人的 Jaccard 相似度仍是 1。</p>
+<h2 id="part-4">把三種權重放在一起</h2>
+<p>把市場 Z 也放進觀察範圍。下表只算「是否參與」，同一錢包重複交易十次還是只記一條邊。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
 <th>錢包配對</th>
@@ -180,9 +209,9 @@ window.tsyMotion = (() => {
 <td style="text-align:right">1/2 = 0.5</td>
 </tr>
 </tbody>
-</table></div><p>如果問題是「這兩個人有多少機會在同一場交易裡相遇」，共同次數很直觀。如果要找偏好接近的錢包，分母就很重要。兩個各參與一百個市場的錢包只有兩個共同市場，和兩個只參與過同樣兩個市場的錢包，原始權重都是 2，但相似度差很多。</p>
+</table></div><p>如果問題是「這兩個地址共同參與幾個市場」，共同次數很直觀。如果要找偏好接近的錢包，分母就很重要。兩個各參與一百個市場的錢包只有兩個共同市場，和兩個只參與過同樣兩個市場的錢包，原始權重都是 2，但相似度差很多。</p>
 <h3>用十幾行 Python 驗算</h3>
-<p>先在虛擬環境安裝 <code>networkx</code>。刻意加入沒有交易的 Z，才能看出兩種比值的差別。若只從成交列自動建立節點，Z 根本不會進圖。</p>
+<p>在獨立的 Python 環境執行 <code>python -m pip install networkx</code>。刻意加入沒有交易的 Z，才能看出兩種比值的差別。若只從成交列自動建立節點，Z 根本不會進圖。</p>
 <figure class="snippet"><figcaption><span>Python</span><span class="filename">projection.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> networkx </span><span style="color:#7DCFFF">as</span><span style="color:#A9B1D6"> nx</span></span>
 <span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> networkx</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">algorithms </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> bipartite</span></span>
 <span class="line"></span>
@@ -201,23 +230,32 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> counts</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">][</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">weight</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#FF9E64"> 2</span></span>
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> ratio</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">][</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">weight</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF"> /</span><span style="color:#FF9E64"> 3</span></span>
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> similarity</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">][</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">weight</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#FF9E64"> 1</span></span></code></pre></figure><p>可以再加入一條 <code>(&quot;C&quot;, &quot;Z&quot;)</code>。A 和 C 的共同次數仍是 1，聯集卻從 2 變成 3，Jaccard 相似度會降到 1/3。只要這個小測試有一個值不符，就先查節點集合和去重規則，暫時不要解讀大型網絡的社群。</p>
-<h2 id="part-4">熱門市場會製造多少連線？</h2>
+<h2 id="part-5">熱門市場會製造多少連線？</h2>
 <p>一個有 100 個錢包參與的市場，投影後能產生 100 × 99 ÷ 2，也就是 4,950 對關係。即使沒有任何人互相參考，圖也可能非常密集。</p>
-<p>要判斷連結是否異常，可以保留每個錢包參與的市場數，以及各市場的參與人數，隨機重排連線，再比較觀察到的共同次數。檢查很多組錢包時，還需要處理多重檢定（multiple testing）。</p>
+<p>要判斷連結是否異常，可以保留每個錢包參與的市場數，以及各市場的參與人數，隨機重排連線，再比較觀察到的共同次數。檢查很多組錢包時，還需要處理多重檢定（Multiple Testing）。一次比較上千組時，單靠巧合就可能出現幾組特別突出的數字。要先說明隨機比較的基準與修正方式，可從 <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0017994">Tumminello 等人如何按節點度數分組</a>讀起。該文採用分組後的機率模型，與上述重排練習有不同的假設。</p>
 <p>共同參與也沒有告訴我們買賣方向、先後順序，或兩個地址是否由同一人控制。以上是教學算例，無法據此判定跟單或協同行為。</p>
-<h2 id="part-5">如果把資料換成 Polymarket</h2>
+<h2 id="part-6">如果把資料換成 Polymarket</h2>
 <p>同一個事件底下可能包含多個子市場。假設 A 和 B 分別交易同一場選舉的不同候選人市場，以事件為單位會得到一條共同參與的邊，以子市場為單位則可能完全沒有。建圖前要保留兩層識別碼，並說明研究問題關心的是共同議題，還是相同交易標的。</p>
-<p>我會先固定觀察期間，做一次事件層級與市場層級的敏感度分析（Sensitivity Analysis）。把兩張圖中節點數、邊數和高度數錢包的排序列在一起。若結論只在其中一張成立，就回頭檢查是否由少數子市場很多的事件主導。</p>
+<p>我會先固定觀察期間，做一次事件層級與市場層級的敏感度分析（Sensitivity Analysis）。一個錢包直接連到多少其他錢包，叫作度數（Degree）。可以把兩張圖的節點數、邊數和度數較高的錢包排名列在一起。若結論只在其中一張成立，就回頭檢查是否由少數子市場很多的事件主導。</p>
 <blockquote>
 <p>要驗證某個錢包是否領先其他交易者，還需要時間順序。用月底才完整的網絡去解釋月初的交易，可能把未來資訊帶進分析。</p>
 </blockquote>
-<h2 id="part-6">參考資料</h2>
+<details class="self-check"><summary><span>A、B 各只參加了一個相同的熱門市場，相似度是 1。可以推論 B 在跟單嗎？</span></summary><div>還不能。分子和分母都只有一個市場。至少要恢復成交時間、方向和反覆出現的先後順序，也要比較兩人各自回應同一則公開消息的可能性。</div></details><h2 id="part-7">參考資料</h2>
 <ul>
-<li><a href="https://doi.org/10.1371/journal.pone.0017994">Tumminello 等人（2011），Statistically Validated Networks in Bipartite Complex Systems</a></li>
-<li><a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bipartite.projection.overlap_weighted_projected_graph.html">NetworkX，依共同鄰居聯集計算重疊權重</a></li>
-<li><a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bipartite.projection.weighted_projected_graph.html">NetworkX 官方文件 · 加權投影</a></li>
+<li>
+<p><a href="https://docs.polymarket.com/">Polymarket，平台文件與市場結構</a></p>
+</li>
+<li>
+<p><a href="https://doi.org/10.1371/journal.pone.0017994">Tumminello 等人（2011），Statistically Validated Networks in Bipartite Complex Systems</a></p>
+</li>
+<li>
+<p><a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bipartite.projection.overlap_weighted_projected_graph.html">NetworkX，依共同鄰居聯集計算重疊權重</a></p>
+</li>
+<li>
+<p><a href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.bipartite.projection.weighted_projected_graph.html">NetworkX 官方文件 · 加權投影</a></p>
+</li>
 </ul>
 </div>
-   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/system-design-trade-pipeline/">系統架構設計入門：交易資料抓到一半，怎麼接著跑？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span></a><a href="/blog/sqlite-query-plan/">SQLite 查詢變慢，先看資料庫怎麼找資料<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
-  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包買過同一個市場，就算有關聯嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >第一個 MCP Server：把搭船時間試算做成工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？三叔公的需求澄清術</a><a href="/blog/qa-pirate-tco/" >海盜派測試分析實作：一張收藏清單要測到哪裡？</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=05d6db063b"></script><script type="module" src="/assets/notes.js?v=05d6db063b"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/system-design-trade-pipeline/"><span>系統架構設計入門：交易資料抓到一半，怎麼接著跑？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a><a href="/blog/architecture-request-path/"><span>網頁打開了，為什麼還看不到剩餘名額？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

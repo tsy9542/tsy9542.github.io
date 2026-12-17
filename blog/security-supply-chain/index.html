@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈 · tsy</title>
+  <meta name="description" content="2026 年 3 月，兩個有問題的 Axios 版本短暫出現在官方套件庫。跟著一個課堂專案，學會分辨「有用這個套件」、「裝過問題版本」與「確認有資料外洩」。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/security-supply-chain/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈 · tsy">
+  <meta property="og:description" content="2026 年 3 月，兩個有問題的 Axios 版本短暫出現在官方套件庫。跟著一個課堂專案，學會分辨「有用這個套件」、「裝過問題版本」與「確認有資料外洩」。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/security-supply-chain/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈","description":"2026 年 3 月，兩個有問題的 Axios 版本短暫出現在官方套件庫。跟著一個課堂專案，學會分辨「有用這個套件」、「裝過問題版本」與「確認有資料外洩」。","datePublished":"2026-12-17","articleSection":"資訊安全","keywords":["軟體供應鏈","Axios","npm","開放原始碼"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/security-supply-chain/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a></nav>
+    <h1>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</h1><p>2026 年 3 月，兩個有問題的 Axios 版本短暫出現在官方套件庫。跟著一個課堂專案，學會分辨「有用這個套件」、「裝過問題版本」與「確認有資料外洩」。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>資安事件<span>1 / 3</span></summary>
+    <nav aria-label="系列文章"><a aria-current="page" href="/blog/security-supply-chain/"><span>01</span>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a  href="/blog/security-cloud-access/"><span>02</span>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a  href="/blog/security-prompt-injection/"><span>03</span>AI 讀完一封信，為什麼不該照信裡的要求做事？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>兩個人交同一份作業，風險會一樣嗎？</a><a href="#part-2"><span>02</span>公車網頁裡有哪些別人寫的程式？</a><a href="#part-3"><span>03</span>2026 年 3 月 31 日，套件庫裡發生了什麼？</a><a href="#part-4"><span>04</span>一則新聞，三種不同的證據</a><a href="#part-5"><span>05</span>平常多留一份紀錄，出事時少猜一件事</a><a href="#part-6"><span>06</span>小練習</a><a href="#part-7"><span>07</span>來源與延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E8%BB%9F%E9%AB%94%E4%BE%9B%E6%87%89%E9%8F%88">#軟體供應鏈</a><a href="/blog/?q=Axios">#Axios</a><a href="/blog/?q=npm">#npm</a><a href="/blog/?q=%E9%96%8B%E6%94%BE%E5%8E%9F%E5%A7%8B%E7%A2%BC">#開放原始碼</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">兩個人交同一份作業，風險會一樣嗎？</h2>
+<p>你跟同學做了一個公車到站查詢網頁。週一你在自己的電腦上跑過，週二同學換一臺電腦，重新安裝專案需要的程式。網頁照樣顯示「還有 3 分鐘」，但你們收到一則資安通知，說專案用的 Axios 有兩個版本出了問題。</p>
+<p>同學問「我們整週都沒改程式，也要查嗎？」要查。你們自己寫的程式只占網頁的一部分。想知道兩臺電腦的風險是否相同，得先查它們各自裝了什麼。</p>
+<h2 id="part-2">公車網頁裡有哪些別人寫的程式？</h2>
+<p>開發者把一組能重複使用的程式打包，供其他人安裝到自己的專案裡，這就是套件（package）。在這個例子中，網頁可以透過 Axios 這個套件向公車資料服務發出請求，再把收到的資料排成站牌。開發者可以從 npm 這個套件庫（package registry）取得 Axios。</p>
+<p>你主動選用 Axios，它就是直接相依套件（direct dependency）。如果 Axios 還需要另一個套件才能運作，那個套件對你的網頁來說就是間接相依套件（transitive dependency）。即使你從沒聽過它的名字，它也可能隨著安裝進到電腦裡。</p>
+<p>從撰寫原始碼、打包、發布到最後裝進你的專案，這些參與者、軟體和交付流程合稱軟體供應鏈（software supply chain）。這次出問題的環節是發布權限。想像課堂上只有組長能代表全組交作業，老師收到組長帳號交出的檔案，就算檔名正確，也還無法確定那份檔案經過組員審閱。套件庫也有類似的問題。</p>
+<h2 id="part-3">2026 年 3 月 31 日，套件庫裡發生了什麼？</h2>
+<p><a href="https://github.com/axios/axios/issues/10636">Axios 維護團隊的事件檢討</a>指出，主要維護者的 npm 帳號遭到未授權使用。以下時間採協調世界時（Coordinated Universal Time，UTC），換成臺灣時間要加八小時。</p>
+<ul>
+<li><strong>00 時 21 分</strong>　有問題的 1.14.1 版上架。</li>
+<li><strong>約 01 時</strong>　另一個版本 0.30.4 上架。社群也在這段時間陸續通報異常。</li>
+<li><strong>03 時 15 分</strong>　npm 移除這兩個版本。已下載的副本仍可能留在個別電腦或團隊的暫存空間。</li>
+</ul>
+<p><a href="https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/">微軟的分析</a>解釋了為什麼站牌可能照常顯示。Axios 原本處理網路請求的邏輯沒有變動，異常來自發布時多出的一項相依套件，風險在安裝期間就可能發生。即使你從未開啟網頁，也值得檢查裝過套件的電腦。</p>
+<h2 id="part-4">一則新聞，三種不同的證據</h2>
+<p><strong>有使用 Axios。</strong> 專案清單上有它的名字，就有理由查版本。若清單允許挑選一段範圍內的更新，光看清單很難還原某天的安裝結果。</p>
+<p><strong>裝過問題版本。</strong> <a href="https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/">npm 的版本鎖定檔（lockfile）</a>會記下當次選定的套件版本及相依關係。先找事發當時的檔案，再比對各臺電腦和自動建置環境的安裝紀錄。今天的檔案可能已經更新，當時的紀錄才回答得了問題。</p>
+<p><strong>確認有資料外洩。</strong> 這還需要額外證據，例如調查人員查到未經授權的資料傳輸。<a href="https://techcrunch.com/2026/03/31/hacker-hijacks-axios-open-source-project-used-by-millions-to-push-malware/">TechCrunch 當天的報導</a>指出，當時連問題版本的實際下載人數都還不清楚。整個套件平時的下載量無法用來估算受害人數。</p>
+<h2 id="part-5">平常多留一份紀錄，出事時少猜一件事</h2>
+<ul>
+<li><strong>交作業前</strong>　把鎖定檔和程式碼一起保存。更新時請同學一起看，確認這次增加了哪些套件、為什麼需要它們。鎖定檔也能把有問題的版本固定下來，仍要安排定期更新與審查。</li>
+<li><strong>收到通知時</strong>　先列出誰在哪臺電腦安裝過，也要算進每次交作業時會自動產生網站的主機。若紀錄缺漏，直接註記「待確認」。</li>
+<li><strong>查到裝過問題版本時</strong>　先停用受影響的環境、保留紀錄並通知管理人員。<a href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/413c7a5">美國網路安全暨基礎設施安全局（Cybersecurity and Infrastructure Security Agency，CISA）</a>建議從可信狀態復原，並撤銷或換掉可能外洩的存取憑證。只更新套件仍會留下先前的憑證風險。</li>
+</ul>
+<h2 id="part-6">小練習</h2>
+<p>你的電腦有完整安裝紀錄，顯示當天只裝過未列入公告的版本。同學昨天重灌過電腦，今天的鎖定檔也沒問題。可以把兩人都標為「已排除」嗎？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div><strong>只有你的電腦有足夠證據排除這次特定版本的風險。</strong> 同學今天的檔案無法證明重灌前的狀態。先找當時保存的專案版本和安裝紀錄，再確認團隊共用的建置主機是否也曾安裝。</div></details><h2 id="part-7">來源與延伸閱讀</h2>
+<ul>
+<li><a href="https://github.com/axios/axios/issues/10636">Axios 維護團隊的事件檢討</a>列出發布與下架時間，以及發布權限的改善方向。</li>
+<li><a href="https://techcrunch.com/2026/03/31/hacker-hijacks-axios-open-source-project-used-by-millions-to-push-malware/">TechCrunch，Lorenzo Franceschi-Bicchierai，2026 年 3 月 31 日</a>記錄事件曝光當下能確認的範圍。</li>
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/">微軟資安團隊的調查</a>說明新增的相依套件與安裝風險。</li>
+<li><a href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/413c7a5">CISA 於 4 月 20 日發布的通告</a>提供受影響環境的清查及復原建議。</li>
+<li><a href="https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/">npm 的鎖定檔文件</a>解釋鎖定檔為何能協助重現安裝結果。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/security-cloud-access/"><span><small>系列下一篇</small>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/security-prompt-injection/"><span>AI 讀完一封信，為什麼不該照信裡的要求做事？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

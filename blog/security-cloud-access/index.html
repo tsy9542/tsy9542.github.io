@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權 · tsy</title>
+  <meta name="description" content="2025 年 8 月，多家企業存放在 Salesforce 的資料遭竊。從一張客服工單看懂第三方應用程式如何取得授權、撤銷連線能解決什麼，以及為何還要回頭檢查工單內容。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/security-cloud-access/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權 · tsy">
+  <meta property="og:description" content="2025 年 8 月，多家企業存放在 Salesforce 的資料遭竊。從一張客服工單看懂第三方應用程式如何取得授權、撤銷連線能解決什麼，以及為何還要回頭檢查工單內容。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/security-cloud-access/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權","description":"2025 年 8 月，多家企業存放在 Salesforce 的資料遭竊。從一張客服工單看懂第三方應用程式如何取得授權、撤銷連線能解決什麼，以及為何還要回頭檢查工單內容。","datePublished":"2026-12-17","articleSection":"資訊安全","keywords":["OAuth","雲端安全","Salesforce","第三方應用程式"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/security-cloud-access/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a></nav>
+    <h1>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</h1><p>2025 年 8 月，多家企業存放在 Salesforce 的資料遭竊。從一張客服工單看懂第三方應用程式如何取得授權、撤銷連線能解決什麼，以及為何還要回頭檢查工單內容。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>資安事件<span>2 / 3</span></summary>
+    <nav aria-label="系列文章"><a  href="/blog/security-supply-chain/"><span>01</span>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a aria-current="page" href="/blog/security-cloud-access/"><span>02</span>沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a  href="/blog/security-prompt-injection/"><span>03</span>AI 讀完一封信，為什麼不該照信裡的要求做事？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一段客服對話，會留在哪裡？</a><a href="#part-2"><span>02</span>你只登入一次，應用程式怎麼能每天同步？</a><a href="#part-3"><span>03</span>入侵、資料外洩和停用連線各發生在何時？</a><a href="#part-4"><span>04</span>撤銷連線後，為什麼還要查舊工單？</a><a href="#part-5"><span>05</span>三個日常檢查時機</a><a href="#part-6"><span>06</span>小練習</a><a href="#part-7"><span>07</span>來源與延伸閱讀</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=OAuth">#OAuth</a><a href="/blog/?q=%E9%9B%B2%E7%AB%AF%E5%AE%89%E5%85%A8">#雲端安全</a><a href="/blog/?q=Salesforce">#Salesforce</a><a href="/blog/?q=%E7%AC%AC%E4%B8%89%E6%96%B9%E6%87%89%E7%94%A8%E7%A8%8B%E5%BC%8F">#第三方應用程式</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一段客服對話，會留在哪裡？</h2>
+<p>你負責系學會的活動網站。報名成功的通知信突然寄不出去，你把錯誤訊息貼到雲端服務商的客服聊天室。隔天換了客服人員，他卻知道你昨天試過哪些方法。</p>
+<p>客服團隊通常會把同一個問題的聯絡資料、主旨與往來訊息整理成一張工單（support ticket）。如果聊天室和工單分屬兩套系統，誰准許其中一套讀取另一套的資料？一年前開通的權限，今天還有效嗎？</p>
+<p>2025 年 8 月，多家企業的客服資料就牽涉到這類跨系統授權。要讀懂當時的新聞，先把三個容易搞混的名字分開。</p>
+<ul>
+<li><strong>Salesforce</strong> 提供客戶關係管理（customer relationship management，CRM）系統，企業可以在裡面管理客戶資料與工單。</li>
+<li><strong>Salesloft</strong> 是另一家公司，旗下的 Drift 提供網站聊天等服務。企業可以授權 Drift 連接自家的 Salesforce。</li>
+<li><strong>Cloudflare</strong> 是受影響的企業之一。它把客服工單存放在 Salesforce，也啟用了 Drift 整合。下文以這家公司的調查結果為例。</li>
+</ul>
+<h2 id="part-2">你只登入一次，應用程式怎麼能每天同步？</h2>
+<p>身分驗證（authentication）回答「現在登入的人是誰」，授權（authorization）則決定「這個應用程式可以代表誰、做哪些事」。例如，系學會幹部登入帳號後，可以同意讓報名系統讀取某份名單，無須把自己的密碼交給報名系統。</p>
+<p><a href="https://www.rfc-editor.org/info/rfc6749/">開放授權框架（OAuth 2.0）</a>規範了這種委託關係。想像報名系統每天要核對一次名單，可能用到兩種資料。</p>
+<ul>
+<li><strong>存取權杖</strong>（access token） 讓應用程式在有效期限與獲准範圍內請求資料。若只授權讀取，應用程式就不該取得修改權。</li>
+<li><strong>更新權杖</strong>（refresh token） 在服務有核發、授權仍有效的情況下，讓應用程式申請新的存取權杖，省去每天找幹部重新同意的麻煩。</li>
+</ul>
+<p>這就解釋了為什麼更改個人密碼後，仍得另外確認第三方連線是否已撤銷。不同平台處理既有授權的方式可能不同，單看密碼更新成功的畫面，還無法判斷應用程式是否能繼續同步。</p>
+<h2 id="part-3">入侵、資料外洩和停用連線各發生在何時？</h2>
+<ul>
+<li><strong>2025 年 8 月 8 日至至少 18 日</strong>　<a href="https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift">Google 威脅情報團隊</a>觀察到多家企業的 Salesforce 資料遭到未授權存取，涉及與 Drift 相關的失竊權杖。這是跨企業的觀察期間。</li>
+<li><strong>8 月 12 日至 17 日</strong>　<a href="https://blog.cloudflare.com/response-to-salesloft-drift-incident/">Cloudflare 的調查</a>把自家受影響的期間縮小到這幾天。它確認外洩範圍包括客服工單的主旨、往來文字與客戶聯絡資料，未包含附件。</li>
+<li><strong>8 月 28 日</strong>　<a href="https://help.salesforce.com/s/articleView?id=005134951&amp;language=en_US&amp;type=1">Salesforce 公告</a>記錄當天停用 Drift 與 Salesforce 的連線，也說明雙方已讓相關存取權杖與更新權杖失效。</li>
+<li><strong>9 月 8 日</strong>　<a href="https://techcrunch.com/2025/09/08/salesloft-says-drift-customer-data-thefts-linked-to-march-github-account-hack/">TechCrunch 追蹤報導</a>引述 Salesloft 調查，指出事件可追溯到同年 3 月公司帳號遭入侵。這個月份無法用來推算每家客戶的資料暴露了多久。</li>
+</ul>
+<h2 id="part-4">撤銷連線後，為什麼還要查舊工單？</h2>
+<p>假設你當初貼給客服的錯誤訊息有兩行。第一行寫著「寄信服務暫時無法使用」，第二行卻帶有一組仍然有效的寄信服務金鑰。兩行都只是文字，第二行卻可能代表另一套系統的使用權。</p>
+<p>Cloudflare 在<a href="https://blog.cloudflare.com/response-to-salesloft-drift-incident/">調查報告</a>中特別提醒，客戶有時會在排錯時貼入這類機密資訊。撤銷 Drift 的連線能阻止它繼續讀取工單，卻無法收回已被複製的文字。某位客戶是否曾貼過金鑰、金鑰後來有沒有被使用，必須分別查核工單內容與寄信服務的存取紀錄。其他公司的附件有沒有外洩，也要看各自的調查。</p>
+<h2 id="part-5">三個日常檢查時機</h2>
+<ol>
+<li><strong>按下同意前</strong>　把用途和權限逐項對照。如果只要核對出席名單，卻要求修改所有活動資料，先請管理人員確認能否縮小授權範圍。</li>
+<li><strong>送出客服訊息前</strong>　只留必要的錯誤代碼、時間和症狀。遮住金鑰、密碼與無關個資，截圖也要檢查。</li>
+<li><strong>幹部交接時</strong>　到帳號的已連結應用程式清單，逐一註明用途與負責人。撤銷停用服務的授權，確認舊連線已失效，留下檢查日期。</li>
+</ol>
+<h2 id="part-6">小練習</h2>
+<p>你在舊工單找到一組仍有效的寄信金鑰。客服商已撤銷 Drift 連線，系學會也改了登入密碼。還缺哪一步？</p>
+<details class="self-check"><summary><span>對照參考解答</span></summary><div><strong>答案是到寄信服務處理那組金鑰。</strong> 請管理人員讓舊金鑰失效、換發新金鑰，再查寄送與存取紀錄有沒有異常。客服系統的授權與寄信服務的使用權由不同服務管理，必須分開確認。</div></details><h2 id="part-7">來源與延伸閱讀</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/info/rfc6749/">網際網路工程任務小組（Internet Engineering Task Force，IETF）的 RFC 6749</a>第 1.4、1.5 節分別定義兩種權杖。</li>
+<li><a href="https://help.salesforce.com/s/articleView?id=005134951&amp;language=en_US&amp;type=1">Salesforce 事件公告</a>記載處置時間與後續調整。</li>
+<li><a href="https://blog.cloudflare.com/response-to-salesloft-drift-incident/">Cloudflare 事件調查</a>說明單一企業如何確認哪些客服資料外洩。</li>
+<li><a href="https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift">Google 威脅情報團隊通報</a>提供跨企業的觀察與授權清查建議。</li>
+<li><a href="https://techcrunch.com/2025/09/08/salesloft-says-drift-customer-data-thefts-linked-to-march-github-account-hack/">TechCrunch，Lorenzo Franceschi-Bicchierai，2025 年 9 月 8 日</a>追蹤 Salesloft 對事件起點的說明。</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/security-prompt-injection/"><span><small>系列下一篇</small>AI 讀完一封信，為什麼不該照信裡的要求做事？</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/security-supply-chain/"><span>我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</span><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>
