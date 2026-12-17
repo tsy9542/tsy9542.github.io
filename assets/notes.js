@@ -52,7 +52,7 @@ if(one('.reader')){
   for(const button of many('[data-snippet]')){
     let timer
     button.onclick=async()=>{
-      const code=button.closest('figure').querySelector('code'),label=button.querySelector('span')
+      const code=button.closest('figure,.audit-choice').querySelector('code'),label=button.querySelector('span')
       try{
         await navigator.clipboard.writeText(code.textContent)
         label.textContent='已複製'
@@ -116,33 +116,111 @@ if(one('.reader')){
   }
 }
 
-// Build a concrete acceptance prompt locally, without an AI service.
-for (const lab of document.querySelectorAll('.signup-lab')) {
-  const get = selector => lab.querySelector(selector)
-  const answer = get('[data-answer]')
-  function render() {
-    const separate = get('[name="sl-key"]:checked').value === 'event'
-    const flag = get('[name="sl-change"]:checked').value === 'flag'
-    const count = separate ? 2 : 1
-    get('[data-second]').textContent = separate ? '新增' : '略過下午場'
-    get('[data-third]').textContent = flag ? '待確認' : '略過餐點變更'
-    get('[data-issued]').textContent = `保留 ${count} 筆報名　·　待確認 ${Number(flag)} 筆`
-    answer.textContent = `請為 CSV 匯入器寫驗收測試。從空名單開始，同一信箱依序報名「上午場素食、下午場素食、上午場葷食」。依${separate ? '活動與信箱的組合' : '信箱'}去重。第二列應${separate ? '獨立保留' : '視為重複並略過'}，第三列應${flag ? '新增一筆待確認紀錄' : '略過'}。檢查最後保留 ${count} 筆報名，上午場仍是素食，待確認共 ${Number(flag)} 筆。分別列出輸入、預期結果及能讓測試失敗的錯誤實作。先不要改程式。`
-    get('[role=status]').textContent = ''
+// Switches between literal commands. Never executes them or reads local files.
+for (const panel of document.querySelectorAll('.audit-picker')) {
+  const fields = panel.querySelector('fieldset')
+  const choices = [...panel.querySelectorAll('.audit-choice')]
+  function choose() {
+    const index = Number(fields.querySelector('input:checked').value)
+    choices.forEach((choice, i) => {
+      choice.hidden = i !== index
+      choice.querySelector('[data-snippet]').hidden = false
+    })
   }
-  get('[data-copy-brief]').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(answer.textContent)
-      get('[role=status]').textContent = '已複製'
-    } catch {
-      const range = document.createRange()
-      range.selectNodeContents(answer)
-      getSelection().removeAllRanges()
-      getSelection().addRange(range)
-      get('[role=status]').textContent = '已選取，可手動複製'
-    }
+  fields.addEventListener('change', choose)
+  addEventListener('pageshow', choose)
+  choose()
+  fields.hidden = false
+}
+
+// Without JS every term remains an ordinary in-page link to its definition.
+// One viewport-level popover avoids clipping at table edges and on phones.
+const terms = document.querySelectorAll('.note-term')
+if (terms.length) {
+  const bubble = document.createElement('div')
+  const title = document.createElement('b')
+  const english = document.createElement('span')
+  const explanation = document.createElement('div')
+  english.lang = 'en'
+  bubble.className = 'term-pop'
+  bubble.setAttribute('role','tooltip')
+  bubble.id = 'note-tip'
+  bubble.hidden = true
+  bubble.append(title,' ',english,explanation)
+  document.body.append(bubble)
+  let active, pinned = false, timer, frame
+  function closeTip() {
+    clearTimeout(timer)
+    if (!active) return
+    active.removeAttribute('data-shown')
+    active.setAttribute('aria-describedby',active.hash.slice(1))
+    bubble.hidden = true
+    active = null
+    pinned = false
   }
-  lab.addEventListener('change',render)
-  render()
-  lab.hidden = false
+  function place() {
+    if (!active) return
+    const width = document.documentElement.clientWidth
+    const height = window.innerHeight
+    const r = active.getBoundingClientRect()
+    if (r.bottom <= 0 || r.top >= height || r.right <= 0 || r.left >= width) return closeTip()
+    const gap = 9, edge = 12
+    const above = r.top - gap - edge, below = height - r.bottom - gap - edge
+    bubble.style.maxHeight = Math.max(70,above,below)+'px'
+    const h = bubble.offsetHeight, w = bubble.offsetWidth
+    const left = Math.max(edge,Math.min(width - w - edge,r.left + r.width/2 - w/2))
+    const top = (below >= h || below >= above) ? r.bottom + gap : r.top - h - gap
+    bubble.style.left = left+'px'
+    bubble.style.top = Math.max(edge,Math.min(height-h-edge,top))+'px'
+  }
+  function schedule() {
+    if (!active || frame) return
+    frame = requestAnimationFrame(() => { frame = null; place() })
+  }
+  function showTip(term) {
+    clearTimeout(timer)
+    if (active === term) return
+    closeTip()
+    const dd = document.getElementById(term.hash.slice(1))
+    if (!dd) return
+    active = term
+    title.textContent = term.textContent
+    english.textContent = dd.previousElementSibling.querySelector('[lang=en]').textContent
+    explanation.textContent = dd.textContent
+    active.setAttribute('data-shown','')
+    active.setAttribute('aria-describedby',bubble.id)
+    bubble.hidden = false
+    place()
+  }
+  function leave() {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      if (!pinned && !active?.matches(':focus-visible')) closeTip()
+    }, 200)
+  }
+  for (const term of terms) {
+    term.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch') showTip(term)
+    })
+    term.addEventListener('pointerleave', leave)
+    term.addEventListener('focus', () => showTip(term))
+    term.addEventListener('blur', () => { if (active===term) closeTip() })
+    term.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      if (active === term && pinned) return closeTip()
+      showTip(term)
+      pinned = true
+    })
+  }
+  bubble.addEventListener('pointerenter', () => clearTimeout(timer))
+  bubble.addEventListener('pointerleave', leave)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTip() })
+  document.addEventListener('pointerdown', e => {
+    if (active && !active.contains(e.target) && !bubble.contains(e.target)) closeTip()
+  })
+  addEventListener('scroll',schedule,{passive:true,capture:true})
+  addEventListener('resize',schedule)
+  addEventListener('pagehide',closeTip)
+  document.querySelector('#size')?.addEventListener('click',schedule)
 }

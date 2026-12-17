@@ -283,21 +283,54 @@
 @media(max-width:990px){.starts:has(a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.starts:has(a:nth-child(4)) a{flex-direction:row;gap:9px;font-size:14px}}
 
-.signup-lab{border:1px solid #455e7a;background:#192b3f;border-radius:16px;padding:clamp(15px,3vw,26px);margin:1.7em 0;font-size:.93em;line-height:1.65}
-.signup-lab .sl-kicker{font-size:.88em;color:#a4cdf9;letter-spacing:.07em;margin-bottom:16px}
-.signup-lab fieldset{padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:7px;border:0;min-width:0}
-.signup-lab legend{color:#f3f7fb;margin-bottom:7px;font-weight:600;padding:0}
-.signup-lab label{cursor:pointer;display:flex;gap:8px;align-items:center;flex:1 1 13em;border-radius:9px;border:1px solid #3f5873;background:#122235;padding:9px 12px;min-height:46px}
-.signup-lab input{width:17px;height:17px;accent-color:#9ac1f0;margin:0}
-.signup-lab label:has(:checked){border-color:#9ac1f0;background:#234264}
-.signup-lab label:focus-within{outline:2px solid #bddcff;outline-offset:2px}
-.sl-report{background:#101e30;border-radius:10px;padding:9px 15px;margin:1.15em 0}
-.sl-report .sl-line{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:.45em 0;border-bottom:1px solid #304257}
-.sl-line b{color:#f3cb8e;font-weight:500}
-.sl-line:first-child b,.signup-lab .sl-report strong{color:#93decc}
-.sl-report strong{display:block;padding:12px 0 4px}
-.signup-lab summary{color:#b7d6fc;cursor:pointer}
-.signup-lab button{background:#a6ceff;color:#102036;padding:9px 14px;border:0;border-radius:8px;min-height:44px;cursor:pointer}
-.signup-lab [role=status]{font-size:14px;padding-left:8px}
-@media(max-width:480px){.sl-line{font-size:.9em}.sl-report{padding:8px 10px}}
-@media print{.signup-lab button{display:none}}
+/* Practical guides and in-context terms. Ordinary links keep a solid line. */
+.reader .article-content .tip-label{display:inline-block;font-size:.8em;line-height:1.6;color:#bddbfd;letter-spacing:.07em;padding:.1em .5em .1em .57em;border-radius:5px;background:#223b56;vertical-align:.08em}
+.reader .article-content .tip-label.benefit{background:#173d40;color:#a3e1d3}
+.reader .article-content:has(.audit-picker) h2{margin-bottom:.64em;text-wrap:balance}
+.reader .article-content:has(.audit-picker) p{margin:.72em 0}
+.reader .article-content:has(.audit-picker) :is(figure,.table-scroll){margin:1.05em 0}
+.term-help{font-size:.8em;letter-spacing:.035em;color:#a9c0d9;line-height:1.65}
+.reader .article-content a.note-term{display:inline-block;max-width:100%;line-height:1.5;overflow-wrap:anywhere;color:#bee1ff;text-decoration:underline dashed #8ebbe3 1.5px;text-underline-offset:.24em;text-decoration-skip-ink:none;cursor:help;border-radius:3px}
+.reader .article-content a.note-term:is(:hover,:focus-visible,[data-shown]){color:#f3fbff;background:#2e4a6d;text-decoration-color:#d1edff}
+.term-pop{position:fixed;z-index:9999;width:min(330px,calc(100vw - 40px));padding:15px 18px 16px;box-sizing:border-box;border-radius:12px;border:1px solid #6388ac;color:#eaf2fd;background:#1c324a;box-shadow:0 12px 38px #06111fc4;font-size:16px;line-height:1.7;letter-spacing:.02em;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.term-pop b{font-size:17px;color:#f7fbff}
+.term-pop span,.term-bank dt span{font:14px/1.5 system-ui;color:#b6d9fd;margin-left:.65em}
+.term-pop div{margin-top:.52em}
+.term-bank,.audit-picker{background:#17283a;border:1px solid #415874;border-radius:12px;margin:1.05em 0}
+.term-bank summary{padding:.75em 1em;cursor:pointer;font-weight:600;color:#bfddff}
+.term-bank summary span{font-weight:400;float:right;font-size:.9em}
+.term-bank dl{padding:0 1.15em .9em;margin:0;font-size:.92em}
+.term-bank dt{border-top:1px solid #3f546e;color:#c3e1ff;padding-top:.6em;font-weight:600}
+.term-bank dd{margin:.1em 0 .7em;scroll-margin-top:115px}
+.term-bank dd:target{background:#273e58}
+.audit-picker{padding:12px;overflow:hidden}
+.audit-picker fieldset{padding:0;margin:0 0 10px;border:none;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.audit-picker legend,.audit-picker input{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden}
+.audit-picker label{display:grid;place-items:center;min-height:42px;border:1px solid transparent;border-radius:7px;cursor:pointer;line-height:1.4;font-size:.86em;color:#cad8e9}
+.audit-picker label:hover{background:#223852}
+.audit-picker label:has(:checked){background:#a8ccf8;color:#132338;font-weight:650}
+.audit-picker label:focus-within{outline:2px solid #cbe7ff;outline-offset:1px}
+.audit-choice{border-radius:8px;background:#111c2d;padding:6px 15px 14px}
+.audit-choice+.audit-choice:not([hidden]){margin-top:6px}
+.audit-bar,.audit-bar button{display:flex;align-items:center;gap:7px;font-size:14px;color:#b4cdea;line-height:1.4}
+.audit-bar{justify-content:space-between}
+.audit-bar button{border:0;background:none;padding:9px 0 9px 6px;min-height:42px;white-space:nowrap}
+.audit-bar button:hover{color:white}
+.reader .audit-choice code{display:block;color:#a9e2d0;background:transparent;font-size:.96em;padding:5px 0;overflow-wrap:anywhere;line-height:1.6}
+.audit-choice small{display:block;color:#b3c5dc;font-size:.82em;line-height:1.65;margin-top:.45em}
+@media(max-width:610px){
+ .reader .article-content:has(.audit-picker) table{min-width:100%}
+ .reader .article-content:has(.audit-picker) :is(th,td){min-width:0;overflow-wrap:anywhere}
+ .reader .article-content:has(.audit-picker) :is(th,td):first-child{width:40%}
+ .audit-picker{padding:9px}
+ .audit-picker fieldset{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:8px}
+ .audit-choice{padding-inline:11px}
+ .audit-bar,.audit-bar button{font-size:13px}
+ .term-bank dt span,.term-pop span{display:block;margin:0 0 4px}
+ .outline .contents .note-keywords{padding:0 0 15px}
+}
+@media print{
+ .term-pop,.term-help,.audit-picker fieldset,.audit-picker button{display:none!important}
+ .reader .audit-picker .audit-choice[hidden],.term-bank:not([open])>dl{display:block!important}
+ .term-bank::details-content{content-visibility:visible}
+}
