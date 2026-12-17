@@ -267,7 +267,11 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p><strong>表 1 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">圖 6 左圖及第 5.2 節，PDF 第 7 頁</a> 整理。各值由原圖曲線讀取，四捨五入至小數點後四位，未列陰影區間。這些近似值來自論文的步行實驗，不能直接換算成書中的準確率。</p>
-<p>預測 10 步時，四種設定的誤差很接近。到 40 步時，逐步更新關係的誤差約為 0.0022，固定學到的關係則約為 0.0033。為什麼重新推斷可能有用？<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">原論文圖 7（PDF 第 8 頁）</a> 顯示，隨著擺臂階段改變，某一類連線會把其他肢端的訊息集中到不同的手。骨架可以維持不變，有助於預測的關係卻會改變。這項觀察來自單一受試者，還需要更多人的資料才能判斷是否普遍成立。</p>
+<p>預測 10 步時，四種設定的誤差很接近。到 40 步時，逐步更新關係的誤差約為 0.0022，固定學到的關係則約為 0.0033。為什麼每一步都重新推斷關係會有幫助？先看下圖每組左側的骨架，再看右側紅色箭頭的尖端落在哪裡。</p>
+<figure id="figure-7" style="margin:1.5em 0;scroll-margin-top:6rem"><a href="/assets/kipf-2018-figure-7.png" aria-label="放大查看原論文 Figure 7"><img src="/assets/kipf-2018-figure-7.png" alt="兩組步行姿態各自對照骨架與推斷圖。紅色箭頭在（a）集中於右手，在（b）集中於左手。" width="1060" height="600" style="display:block;width:100%;height:auto;border-radius:10px" loading="lazy"></a><figcaption style="display:block;line-height:1.8;margin-top:0.8em"><strong>圖 03　擺臂時，哪一隻手接收較多訊息？</strong>（點圖放大）</figcaption></figure>
+<p>紅色箭頭表示模型學到的訊息傳遞方向，手的移動方向則無法從箭頭判斷。在（a）中，許多來自其他肢端的箭頭指向右手。換到（b）的步態，箭頭轉而集中在左手。兩個姿態的骨架連接方式相同，模型卻會隨擺臂階段改變接收訊息的關節。圖中只展示四種邊類型中的一種。</p>
+<p style="font-size:0.9em"><strong>圖 03 來源</strong>　Kipf、Fetaya、Wang、Welling 與 Zemel（2018），<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML，PMLR 80，頁 2688–2697，<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">Figure 7（PDF 第 8 頁）</a>。依 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 引用，從原頁擷取圖版，保留原標籤，中文解說另撰。</p>
+<p>這項觀察來自單一受試者，還需要更多人的資料才能判斷是否普遍成立。</p>
 <p>要重做這個比較，可以固定同一組測試片段、觀察長度和座標尺度，分別列出第 1、10、20、40 格的關節位置誤差。再加入一個簡單基準，讓每個關節按最後觀察到的速度繼續移動。當手臂擺到最高點、準備反向時，哪個模型能先預測出轉折？這比只看整段平均值更容易看出時間記憶的作用。</p>
 <h2 id="part-6">參考來源</h2>
 <ul>
