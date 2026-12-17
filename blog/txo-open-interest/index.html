@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>賣權成交比買權多，市場就看空嗎？ · tsy</title>
+  <meta name="description" content="從 24 個交易日與 2,718 筆歷史報價，分辨成交量、未平倉量、到期效應和真正可觀察的流動性。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/txo-open-interest/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="賣權成交比買權多，市場就看空嗎？ · tsy">
+  <meta property="og:description" content="從 24 個交易日與 2,718 筆歷史報價，分辨成交量、未平倉量、到期效應和真正可觀察的流動性。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/txo-open-interest/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"賣權成交比買權多，市場就看空嗎？","description":"從 24 個交易日與 2,718 筆歷史報價，分辨成交量、未平倉量、到期效應和真正可觀察的流動性。","datePublished":"2026-12-17","articleSection":"金融研究","keywords":["選擇權","Put/Call Ratio","未平倉量","Open Interest","成交量","流動性"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/txo-open-interest/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1>賣權成交比買權多，市場就看空嗎？</h1><p>從 24 個交易日與 2,718 筆歷史報價，分辨成交量、未平倉量、到期效應和真正可觀察的流動性。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>金融研究<span>3 / 6</span></summary><nav aria-label="系列文章"><a  href="/blog/txo-first-order/"><span>01</span>第一次下臺指選擇權：從報價到平倉</a><a  href="/blog/txo-greeks/"><span>02</span>指數上漲，買權為什麼反而跌？</a><a aria-current="page" href="/blog/txo-open-interest/"><span>03</span>賣權成交比買權多，市場就看空嗎？</a><a  href="/blog/risk-drawdown/"><span>04</span>同樣漲了 10%，哪條路更難抱住？</a><a  href="/blog/jobs-vintages/"><span>05</span>非農就業公布後，為什麼同一個月有三個答案？</a><a  href="/blog/bitcoin-fees/"><span>06</span>一筆比特幣交易付的費用，最後到哪裡？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同一天，兩個比率差了 43 個百分點</a><a href="#part-2"><span>02</span>從一口交易開始記帳</a><a href="#part-3"><span>03</span>重算兩個 Put/Call Ratio</a><a href="#part-4"><span>04</span>把交易成本放回報價表</a><a href="#part-5"><span>05</span>用下載的 CSV 自己核對</a><a href="#part-6"><span>06</span>參考資料</a></nav></details>
+   <div class="note-keywords"><a href="/blog/?q=%E9%81%B8%E6%93%87%E6%AC%8A">#選擇權</a><a href="/blog/?q=Put%2FCall%20Ratio">#Put/Call Ratio</a><a href="/blog/?q=%E6%9C%AA%E5%B9%B3%E5%80%89%E9%87%8F">#未平倉量</a><a href="/blog/?q=Open%20Interest">#Open Interest</a><a href="/blog/?q=%E6%88%90%E4%BA%A4%E9%87%8F">#成交量</a><a href="/blog/?q=%E6%B5%81%E5%8B%95%E6%80%A7">#流動性</a></div></aside>
+   <div class="article-content"><h2 id="part-1">同一天，兩個比率差了 43 個百分點</h2>
+<p>2026 年 12 月 17 日，臺指選擇權賣權成交 153,299 口，買權成交 152,982 口。相差只有 317 口。但收盤後賣權還留著 57,043 口，買權卻有 100,308 口。為什麼兩邊交易差不多，留下來的部位卻差這麼多？</p>
+<p>把交易所想成一間旅館。今天有幾次入住或退房，和今晚有幾間房還有人住，統計出來會不一樣。這個比喻還少一個條件，每張選擇權都有一位買方和一位賣方，兩邊配成一份契約，未平倉量只記一次。</p>
+<h2 id="part-2">從一口交易開始記帳</h2>
+<p>成交量（Volume）是期間內有多少口完成交易。未平倉量（Open Interest，OI）是計算時點仍未沖銷或結清的契約數。新倉表示建立部位，平倉表示沖銷先前持有的部位。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>這次成交一口</th>
+<th>成交量增加</th>
+<th>未平倉量變化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>買方新倉、賣方新倉</td>
+<td>1</td>
+<td>＋1</td>
+</tr>
+<tr>
+<td>買方平倉、賣方平倉</td>
+<td>1</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>一方新倉、一方平倉</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div><p>假設開盤有 100 口未平倉。白天新增 20 口，雙方同時平倉 12 口，再換手 30 口。成交量是 62，結束時未平倉只有 108 口。若當天還有契約到期，還得處理到期結清，單看成交數無法反推出收盤餘額。</p>
+<h2 id="part-3">重算兩個 Put/Call Ratio</h2>
+<p>買賣權比率（Put/Call Ratio，PCR）把賣權放在分子、買權放在分母。期交所用百分比呈現。有些平台顯示 1.0021，換成百分比就是 100.21%。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>成交量比</th>
+<th>未平倉比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12/15</td>
+<td>100.34%</td>
+<td>58.52%</td>
+</tr>
+<tr>
+<td>12/16</td>
+<td>93.18%</td>
+<td>33.66%</td>
+</tr>
+<tr>
+<td>12/17</td>
+<td>100.21%</td>
+<td>56.87%</td>
+</tr>
+</tbody>
+</table></div><figure class="diagram"><svg viewBox="0 0 514 294" role="img" aria-label="成交與未平倉的買賣權比。期交所 24 個交易日。100% 表示該項賣權與買權口數相同，兩條線都合併各到期別。" style="width:100%;height:auto;display:block;background:#132235;letter-spacing:0">
+    <text x="22" y="30" font-size="19" text-anchor="start" fill="#eef5ff">成交與未平倉的買賣權比</text><text x="22" y="57" font-size="15" text-anchor="start" fill="#c2d4ec">百分比</text>
+    <path d="M70 112.53846153846153H472" stroke="#7892b3"/><text x="63" y="117.53846153846153" font-size="15" text-anchor="end" fill="#c2d4ec">100</text><path d="M70 231H472" stroke="#334a62"/><text x="63" y="236" font-size="15" text-anchor="end" fill="#c2d4ec">30</text><path d="M70 77H472" stroke="#334a62"/><text x="63" y="82" font-size="15" text-anchor="end" fill="#c2d4ec">121</text><path d="M70 154H472" stroke="#334a62"/><text x="63" y="159" font-size="15" text-anchor="end" fill="#c2d4ec">76</text>
+    <path d="M182 52h24" stroke="#9ac1f0" stroke-width="3" /><text x="214" y="57" font-size="15" text-anchor="start" fill="#9ac1f0">成交量比</text>
+      <polyline points="70,144.6753846153846 87.47826086956522,148.16153846153844 104.95652173913044,126.12769230769231 122.43478260869566,157.5876923076923 139.91304347826087,148.1446153846154 157.3913043478261,190.02923076923076 174.8695652173913,171.26153846153846 192.3478260869565,139.39538461538461 209.82608695652175,136.38307692307694 227.30434782608697,142.88153846153847 244.7826086956522,116.6676923076923 262.2608695652174,85.7323076923077 279.7391304347826,117.07384615384616 297.2173913043478,77.15230769230769 314.695652173913,114.1630769230769 332.17391304347825,147.34923076923076 349.6521739130435,120.91538461538462 367.1304347826087,127.90461538461538 384.60869565217394,133.32 402.0869565217391,139.7676923076923 419.5652173913044,91.31692307692305 437.04347826086956,111.96307692307691 454.5217391304348,124.07999999999998 472,112.18307692307694" fill="none" stroke="#9ac1f0" stroke-width="3" />
+      <circle cx="70" cy="144.6753846153846" r="3.5" fill="#9ac1f0"/><circle cx="87.47826086956522" cy="148.16153846153844" r="3.5" fill="#9ac1f0"/><circle cx="104.95652173913044" cy="126.12769230769231" r="3.5" fill="#9ac1f0"/><circle cx="122.43478260869566" cy="157.5876923076923" r="3.5" fill="#9ac1f0"/><circle cx="139.91304347826087" cy="148.1446153846154" r="3.5" fill="#9ac1f0"/><circle cx="157.3913043478261" cy="190.02923076923076" r="3.5" fill="#9ac1f0"/><circle cx="174.8695652173913" cy="171.26153846153846" r="3.5" fill="#9ac1f0"/><circle cx="192.3478260869565" cy="139.39538461538461" r="3.5" fill="#9ac1f0"/><circle cx="209.82608695652175" cy="136.38307692307694" r="3.5" fill="#9ac1f0"/><circle cx="227.30434782608697" cy="142.88153846153847" r="3.5" fill="#9ac1f0"/><circle cx="244.7826086956522" cy="116.6676923076923" r="3.5" fill="#9ac1f0"/><circle cx="262.2608695652174" cy="85.7323076923077" r="3.5" fill="#9ac1f0"/><circle cx="279.7391304347826" cy="117.07384615384616" r="3.5" fill="#9ac1f0"/><circle cx="297.2173913043478" cy="77.15230769230769" r="3.5" fill="#9ac1f0"/><circle cx="314.695652173913" cy="114.1630769230769" r="3.5" fill="#9ac1f0"/><circle cx="332.17391304347825" cy="147.34923076923076" r="3.5" fill="#9ac1f0"/><circle cx="349.6521739130435" cy="120.91538461538462" r="3.5" fill="#9ac1f0"/><circle cx="367.1304347826087" cy="127.90461538461538" r="3.5" fill="#9ac1f0"/><circle cx="384.60869565217394" cy="133.32" r="3.5" fill="#9ac1f0"/><circle cx="402.0869565217391" cy="139.7676923076923" r="3.5" fill="#9ac1f0"/><circle cx="419.5652173913044" cy="91.31692307692305" r="3.5" fill="#9ac1f0"/><circle cx="437.04347826086956" cy="111.96307692307691" r="3.5" fill="#9ac1f0"/><circle cx="454.5217391304348" cy="124.07999999999998" r="3.5" fill="#9ac1f0"/><circle cx="472" cy="112.18307692307694" r="3.5" fill="#9ac1f0"/><path d="M347 52h24" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/><text x="379" y="57" font-size="15" text-anchor="start" fill="#f7c98d">未平倉比</text>
+      <polyline points="70,190.74 87.47826086956522,190.24923076923076 104.95652173913044,214.41538461538462 122.43478260869566,212.3846153846154 139.91304347826087,230.91538461538462 157.3913043478261,229.47692307692307 174.8695652173913,203.99076923076922 192.3478260869565,214.3476923076923 209.82608695652175,192.8723076923077 227.30434782608697,202.78923076923076 244.7826086956522,179.48615384615385 262.2608695652174,159.2123076923077 279.7391304347826,185.12153846153848 297.2173913043478,160.21076923076924 314.695652173913,183.7846153846154 332.17391304347825,188.92923076923077 349.6521739130435,196.18923076923076 367.1304347826087,192.73692307692306 384.60869565217394,188.98000000000002 402.0869565217391,187.4230769230769 419.5652173913044,179.09692307692308 437.04347826086956,182.7353846153846 454.5217391304348,224.80615384615385 472,185.52769230769232" fill="none" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="70" cy="190.74" r="3.5" fill="#f7c98d"/><circle cx="87.47826086956522" cy="190.24923076923076" r="3.5" fill="#f7c98d"/><circle cx="104.95652173913044" cy="214.41538461538462" r="3.5" fill="#f7c98d"/><circle cx="122.43478260869566" cy="212.3846153846154" r="3.5" fill="#f7c98d"/><circle cx="139.91304347826087" cy="230.91538461538462" r="3.5" fill="#f7c98d"/><circle cx="157.3913043478261" cy="229.47692307692307" r="3.5" fill="#f7c98d"/><circle cx="174.8695652173913" cy="203.99076923076922" r="3.5" fill="#f7c98d"/><circle cx="192.3478260869565" cy="214.3476923076923" r="3.5" fill="#f7c98d"/><circle cx="209.82608695652175" cy="192.8723076923077" r="3.5" fill="#f7c98d"/><circle cx="227.30434782608697" cy="202.78923076923076" r="3.5" fill="#f7c98d"/><circle cx="244.7826086956522" cy="179.48615384615385" r="3.5" fill="#f7c98d"/><circle cx="262.2608695652174" cy="159.2123076923077" r="3.5" fill="#f7c98d"/><circle cx="279.7391304347826" cy="185.12153846153848" r="3.5" fill="#f7c98d"/><circle cx="297.2173913043478" cy="160.21076923076924" r="3.5" fill="#f7c98d"/><circle cx="314.695652173913" cy="183.7846153846154" r="3.5" fill="#f7c98d"/><circle cx="332.17391304347825" cy="188.92923076923077" r="3.5" fill="#f7c98d"/><circle cx="349.6521739130435" cy="196.18923076923076" r="3.5" fill="#f7c98d"/><circle cx="367.1304347826087" cy="192.73692307692306" r="3.5" fill="#f7c98d"/><circle cx="384.60869565217394" cy="188.98000000000002" r="3.5" fill="#f7c98d"/><circle cx="402.0869565217391" cy="187.4230769230769" r="3.5" fill="#f7c98d"/><circle cx="419.5652173913044" cy="179.09692307692308" r="3.5" fill="#f7c98d"/><circle cx="437.04347826086956" cy="182.7353846153846" r="3.5" fill="#f7c98d"/><circle cx="454.5217391304348" cy="224.80615384615385" r="3.5" fill="#f7c98d"/><circle cx="472" cy="185.52769230769232" r="3.5" fill="#f7c98d"/>
+    <text x="70" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">11/16</text><text x="279.7391304347826" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">12/02</text><text x="472" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">12/17</text>
+    <text x="270" y="281" font-size="15" text-anchor="middle" fill="#c2d4ec">2026 年交易日</text>
+  </svg><figcaption>期交所 24 個交易日。100% 表示該項賣權與買權口數相同，兩條線都合併各到期別。</figcaption></figure><p>12 月 17 日的成交量比是 153,299 ÷ 152,982 × 100%，未平倉比是 57,043 ÷ 100,308 × 100%。兩個比率差 43.34 個百分點。有人買賣權保護原本持有的股票，有人賣賣權收取權利金，另有人只是結束舊部位。合計數沒有揭露這些動機。</p>
+<p><a href="/finance/?tab=options#positioning">打開 24 日比較圖，拖到 12 月 16 日</a>。這一天是該月第三個星期三。全到期別統計合併了週契約和月契約。近月到期、換月及次月建倉都可能使分子分母改變。即使兩條線同時下滑，也不足以推論誰在建立哪個方向的部位。</p>
+<h2 id="part-4">把交易成本放回報價表</h2>
+<p>切到<a href="/finance/?tab=options#surface">逐履約價歷史表</a>，選 202701、買權，搜尋 38000。樣本來自 <strong>2026 年 12 月 16 日一般盤</strong>，比前面比率表的最後交易日早一天。比較不同來源時，先核對交易日和時段。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>欄位</th>
+<th>數值</th>
+<th>如何使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最後買價、賣價</td>
+<td>1,170、1,210 點</td>
+<td>比較當時兩側報價距離</td>
+</tr>
+<tr>
+<td>最後成交、結算價</td>
+<td>1,190、1,190 點</td>
+<td>這次剛好相同，功能仍不同</td>
+</tr>
+<tr>
+<td>成交量、未平倉</td>
+<td>568、473 口</td>
+<td>前者是流量，後者是存量</td>
+</tr>
+</tbody>
+</table></div><p>兩側相差 40 點，換算一口是 2,000 元。除以中間價 1,190，得到 3.36% 的相對價差。假設兩側都能按該價格成交且價格不變，立即買進再賣出的價差成本就是 2,000 元。只有最後報價時，無法驗證當時的深度，也不能據此重建盤中成交順序。</p>
+<p>排除當日到期的 202612 月契約後，八個到期別共有 1,359 個「到期別 × 履約價」組合。分開買賣權共 2,718 筆，其中 867 筆同時有兩側報價，約占 31.9%。其餘列若把缺值補零，很容易把沒有報價的商品排到最便宜的一端。</p>
+<h2 id="part-5">用下載的 CSV 自己核對</h2>
+<p>按圖表下方的「下載 24 日 CSV」。以下程式只用 Python 標準函式庫，先核對比率，再比較每日中位數。日期欄以八位數字儲存。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">audit_pcr.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> csv</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> statistics </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> median</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">with</span><span style="color:#0DB9D7"> open</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">TXO-PCR.csv</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> encoding</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">utf-8-sig</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> f</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">    rows </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> list</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">csv</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">DictReader</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">f</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">{</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">date</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> r </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> rows</span><span style="color:#89DDFF">}</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">rows</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#FF9E64"> 24</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> r </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> rows</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> key</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> put</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> call </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> [</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">volumeRatioPct</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">putVolume</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">callVolume</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">oiRatioPct</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">putOI</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">callOI</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">    ]:</span></span>
+<span class="line"><span style="color:#A9B1D6">        denom </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> int</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">call</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#BB9AF7"> not</span><span style="color:#A9B1D6"> denom</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">date</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#BB9AF7">        assert</span><span style="color:#0DB9D7"> abs</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">100</span><span style="color:#89DDFF"> *</span><span style="color:#0DB9D7"> int</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">put</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF"> /</span><span style="color:#C0CAF5"> denom </span><span style="color:#89DDFF">-</span><span style="color:#0DB9D7"> float</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">key</span><span style="color:#9ABDF5">]))</span><span style="color:#BB9AF7"> &#x3C;</span><span style="color:#FF9E64"> 0.0051</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">median</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">float</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">volumeRatioPct</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">])</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> r </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> rows</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><p>2026/11/16 至 12/17 的成交量比中位數為 89.32%。每天一票的中位數，和先把整段賣權成交量加總再除以全部買權成交量，給各天的權重不同。</p>
+<p>如果研究問題是「比率偏高是否預測下跌」，還缺多年的點時資料、隔日報酬與公布時點。先定義什麼時候取得比率，再把報酬起點放在那之後。按到期日和一般日分組，保留未參與設定門檻的測試期間。這份短樣本只能拿來練習核對，無法驗證交易策略。</p>
+<h2 id="part-6">參考資料</h2>
+<ul>
+<li><a href="https://www.taifex.com.tw/cht/3/pcRatio">臺灣期貨交易所｜臺指選擇權 Put/Call 比及統計範圍</a></li>
+<li><a href="https://www.taifex.com.tw/cht/3/optDailyMarketReport">期交所｜選擇權每日行情</a> · <a href="https://openapi.taifex.com.tw/v1/DailyMarketReportOpt">OpenAPI 每日行情</a> · <a href="https://openapi.taifex.com.tw/v1/PutCallRatio">比率</a></li>
+<li><a href="https://www.optionseducation.org/news/open-interest-why-it-matters">OIC｜Open Interest: Why It Matters</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/txo-greeks/">指數上漲，買權為什麼反而跌？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/txo-first-order/">第一次下臺指選擇權：從報價到平倉<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

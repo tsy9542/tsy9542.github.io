@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>第一次下臺指選擇權：從報價到平倉 · tsy</title>
+  <meta name="description" content="同一口買權，提前賣掉賺 1,750 元，等到結算卻可能虧 1,000 元。用一張模擬委託拆解這兩種結果。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/txo-first-order/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="第一次下臺指選擇權：從報價到平倉 · tsy">
+  <meta property="og:description" content="同一口買權，提前賣掉賺 1,750 元，等到結算卻可能虧 1,000 元。用一張模擬委託拆解這兩種結果。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/txo-first-order/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"第一次下臺指選擇權：從報價到平倉","description":"同一口買權，提前賣掉賺 1,750 元，等到結算卻可能虧 1,000 元。用一張模擬委託拆解這兩種結果。","datePublished":"2026-12-17","articleSection":"金融研究","keywords":["臺指選擇權","TXO","下單","買權","賣權","新倉","平倉","損益"],"timeRequired":"PT9M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/txo-first-order/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1><span>第一次下臺指選擇權：</span><span>從報價到平倉</span></h1><p>同一口買權，提前賣掉賺 1,750 元，等到結算卻可能虧 1,000 元。用一張模擬委託拆解這兩種結果。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>金融研究<span>1 / 6</span></summary><nav aria-label="系列文章"><a aria-current="page" href="/blog/txo-first-order/"><span>01</span>第一次下臺指選擇權：從報價到平倉</a><a  href="/blog/txo-greeks/"><span>02</span>指數上漲，買權為什麼反而跌？</a><a  href="/blog/txo-open-interest/"><span>03</span>賣權成交比買權多，市場就看空嗎？</a><a  href="/blog/risk-drawdown/"><span>04</span>同樣漲了 10%，哪條路更難抱住？</a><a  href="/blog/jobs-vintages/"><span>05</span>非農就業公布後，為什麼同一個月有三個答案？</a><a  href="/blog/bitcoin-fees/"><span>06</span>一筆比特幣交易付的費用，最後到哪裡？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先看這筆錢買到了什麼</a><a href="#part-2"><span>02</span>把買賣方向和契約名稱分開</a><a href="#part-3"><span>03</span>在報價表找到正確的一列</a><a href="#part-4"><span>04</span>照著填一次委託單</a><a href="#part-5"><span>05</span>為什麼同樣按買進，結果會不同？</a><a href="#part-6"><span>06</span>出場路線一：提前平倉</a><a href="#part-7"><span>07</span>出場路線二：留到最後結算</a><a href="#part-8"><span>08</span>把對帳單多算一層</a><a href="#part-9"><span>09</span>參考資料</a></nav></details>
+   <div class="note-keywords"><a href="/blog/?q=%E8%87%BA%E6%8C%87%E9%81%B8%E6%93%87%E6%AC%8A">#臺指選擇權</a><a href="/blog/?q=TXO">#TXO</a><a href="/blog/?q=%E4%B8%8B%E5%96%AE">#下單</a><a href="/blog/?q=%E8%B2%B7%E6%AC%8A">#買權</a><a href="/blog/?q=%E8%B3%A3%E6%AC%8A">#賣權</a><a href="/blog/?q=%E6%96%B0%E5%80%89">#新倉</a><a href="/blog/?q=%E5%B9%B3%E5%80%89">#平倉</a><a href="/blog/?q=%E6%90%8D%E7%9B%8A">#損益</a></div></aside>
+   <div class="article-content"><h2 id="part-1">先看這筆錢買到了什麼</h2>
+<p>假設加權指數在 24,000 點。你付了 6,000 元，取得一份約定。如果到期最後結算價高於 24,000 點，就按超過的點數收錢，每點 50 元。如果沒有超過，這份約定到期就沒有價值。已經付出去的 6,000 元不會退回。</p>
+<p>這就是買進一口臺指選擇權（TXO）的<strong>買權</strong>。它讓你用一筆確定的支出，換取未來不確定的差額。報價畫面的 120 是權利金的點數，120 × 50 才是這筆交易的權利金金額。</p>
+<blockquote>
+<p>先猜一題。如果最後結算價是 24,100，方向看對了，你會賺多少？先記下直覺答案，待會到損益圖驗算。</p>
+</blockquote>
+<p><a href="/finance/?tab=options#practice">開啟模擬委託，跟著下文做一遍</a>。以下使用虛構的練習月與行情，金額預設未扣費稅。工具不會連到期貨商，也不需要帳號。</p>
+<h2 id="part-2">把買賣方向和契約名稱分開</h2>
+<p>想像一家公司擔心股市下跌影響持股，願意付一筆錢，換取指數跌破門檻時的補償。這時要買的是<strong>賣權</strong>。第一個「買」表示付錢取得權利，後面的「賣權」描述什麼情況下會拿到補償。避險能抵掉多少損失，還取決於持股和指數是否一起變動。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>新開部位</th>
+<th>一開始</th>
+<th>到期有利的情況</th>
+<th>主要風險</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>買進買權（Long Call）</td>
+<td>付權利金</td>
+<td>漲幅夠大</td>
+<td>整筆權利金及成本</td>
+</tr>
+<tr>
+<td>買進賣權（Long Put）</td>
+<td>付權利金</td>
+<td>跌幅夠大</td>
+<td>整筆權利金及成本</td>
+</tr>
+<tr>
+<td>賣出買權（Short Call）</td>
+<td>收權利金</td>
+<td>結算不高於履約價時保留全部權利金</td>
+<td>未避險時理論損失無上限</td>
+</tr>
+<tr>
+<td>賣出賣權（Short Put）</td>
+<td>收權利金</td>
+<td>結算不低於履約價時保留全部權利金</td>
+<td>指數大跌時損失可能很大</td>
+</tr>
+</tbody>
+</table></div><p>賣方負有履約義務，通常須繳保證金，行情不利可能遇到追繳或被代為沖銷。這堂練習只開買方部位。看到「賣出」時，先確認自己究竟是在結束原來的部位，還是建立新的義務。</p>
+<h2 id="part-3">在報價表找到正確的一列</h2>
+<p>契約可以靠四件事認出來。<strong>商品、到期別、履約價、權別</strong>。履約價（Strike）是合約約定的比較基準。到期日（Expiration）決定用哪一天的最後結算價算錢。同樣是 24,000 買權，下週到期和下個月到期是兩份不同的契約。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>買權買價</th>
+<th>買權賣價</th>
+<th>履約價</th>
+<th>賣權買價</th>
+<th>賣權賣價</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>178</td>
+<td>180</td>
+<td>23,900</td>
+<td>58</td>
+<td>60</td>
+</tr>
+<tr>
+<td>118</td>
+<td><strong>120</strong></td>
+<td><strong>24,000</strong></td>
+<td>98</td>
+<td>100</td>
+</tr>
+<tr>
+<td>68</td>
+<td>70</td>
+<td>24,100</td>
+<td>148</td>
+<td>150</td>
+</tr>
+</tbody>
+</table></div><p>買價（Bid）是有人願意出的價，賣價（Ask）是有人願意收的價。想買進時，先看對手的賣價。想立即賣回時，先看對手的買價。若買在 120，下一秒報價完全沒動，卻只能賣在 118，一來一回就差了 2 × 50 ＝ 100 元。這是買賣價差（Spread）。</p>
+<p>報價表也可能有「成交」欄，代表之前有人在哪裡成交。這筆成交可能發生在幾分鐘前，未必還有人願意用相同價格跟你交易。</p>
+<h2 id="part-4">照著填一次委託單</h2>
+<p>真實交易前，需要向合法期貨商完成開戶、風險說明及交易資格確認，依規定存入足額資金。先熟悉期貨商的模擬環境，核對商品代碼、費用、風控與到期處理規則。不同 App 的按鈕名稱與左右排列有差異，以下按欄位辨識。</p>
+<ol>
+<li><strong>找商品</strong>。進入國內期權的選擇權報價，選 TXO。名稱相似的商品可能有不同乘數。</li>
+<li><strong>看日期</strong>。打開到期別清單，確認完整年月日。月契約通常是當月第三個星期三，另有週契約。遇假期須看期交所公告。</li>
+<li><strong>選那一格</strong>。在履約價 24,000 的同一列，找到買權側賣價 120。練習畫面點這格即可帶入。</li>
+<li><strong>核對方向</strong>。確認「買進、買權、新倉」。一口就是合約一份。先用一口，方便驗算。</li>
+<li><strong>填限價與有效條件</strong>。限價 120 點代表最多願付 120 點，這一口權利金上限為 6,000 元，另留費稅。選當盤有效（ROD）。</li>
+<li><strong>送出模擬單</strong>。看成交回報的口數、價格，再到未平倉部位核對。委託已受理，仍可能一口都沒買到。</li>
+</ol>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="送出後先查成交口數，再決定下一步" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486.87749999999994 852.76" width="486.87749999999994" height="852.76" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:487px;max-width:575px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="221.855,50.900000000000006 221.85499999999996,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="沒有" points="196.0433333333333,227.95833333333334 196.0433333333333,551.7600000000001 109.07499999999999,551.7600000000001 109.07499999999999,632.0600000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="有" points="247.66666666666663,227.95833333333334 247.66666666666663,265.77 334.635,265.77 334.635,346.07000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="334.635,382.97 334.635,430.97" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="有" points="306.3533333333333,572.3783333333333 306.3533333333333,636.6600000000001 282.09749999999997,636.6600000000001 282.09749999999997,716.96" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="沒有" points="362.91666666666663,572.3783333333334 362.91666666666663,636.6600000000001 387.17249999999996,636.6600000000001 387.17249999999996,789.86 358.91666666666663,789.86 358.91666666666663,801.86" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="282.09749999999997,753.86 282.09749999999997,789.86 310.3533333333333,789.86 310.3533333333333,801.86" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="C" data-label="沒有">
+  <rect x="88.07499999999999" y="558.7600000000001" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="108.77999999999999" y="573.9100000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">沒有</text>
+</g>
+<g class="edge-label" data-from="B" data-to="D" data-label="有">
+  <rect x="319.635" y="272.77" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="334.4" y="287.91999999999996" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">有</text>
+</g>
+<g class="edge-label" data-from="E" data-to="F" data-label="有">
+  <rect x="267.09749999999997" y="643.6600000000001" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="281.86249999999995" y="658.8100000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">有</text>
+</g>
+<g class="edge-label" data-from="E" data-to="G" data-label="沒有">
+  <rect x="366.17249999999996" y="643.6600000000001" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="386.87749999999994" y="658.8100000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">沒有</text>
+</g>
+<g class="node" data-id="A" data-label="委託送出" data-shape="rectangle">
+  <rect x="171.23999999999998" y="14" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="221.85499999999996" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">委託送出</text>
+</g>
+<g class="node" data-id="B" data-label="有成交回報嗎" data-shape="diamond">
+  <polygon points="221.85499999999996,98.9 299.28999999999996,176.335 221.85499999999996,253.77 144.41999999999996,176.335" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="221.85499999999996" y="176.335" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">有成交回報嗎</text>
+</g>
+<g class="node" data-id="C" data-label="查退單或等待中的委託" data-shape="rectangle">
+  <rect x="14" y="632.0600000000001" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="109.07499999999999" y="650.5100000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">查退單或等待中的委託</text>
+</g>
+<g class="node" data-id="D" data-label="確認成交價與已成交口數" data-shape="rectangle">
+  <rect x="232.14999999999998" y="346.07000000000005" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="334.635" y="364.52000000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">確認成交價與已成交口數</text>
+</g>
+<g class="node" data-id="E" data-label="還有剩餘委託嗎" data-shape="diamond">
+  <polygon points="334.635,430.97 419.48,515.815 334.635,600.6600000000001 249.79,515.815" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="334.635" y="515.815" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">還有剩餘委託嗎</text>
+</g>
+<g class="node" data-id="F" data-label="確認保留或撤銷剩餘量" data-shape="rectangle">
+  <rect x="187.02249999999998" y="716.96" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="282.09749999999997" y="735.4100000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">確認保留或撤銷剩餘量</text>
+</g>
+<g class="node" data-id="G" data-label="核對未平倉部位" data-shape="rectangle">
+  <rect x="261.78999999999996" y="801.86" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="334.635" y="820.3100000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">核對未平倉部位</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>送出後先查成交口數，再決定下一步</figcaption></figure><p>如果網路中斷，先查委託、成交和持倉，再考慮下一步。直接重送有機會買到兩次。撤單也要看到撤銷成功的回報，在處理期間原委託仍可能成交。</p>
+<h2 id="part-5">為什麼同樣按買進，結果會不同？</h2>
+<p>試著重練三次。維持賣價 120，假設這個價位只有兩口，其他價位沒有可成交的量。把買進口數改成三口。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>有效條件</th>
+<th>練習結果</th>
+<th>接著看哪裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>當盤有效（ROD）</td>
+<td>成交兩口，留一口等待</td>
+<td>撤掉剩餘委託後仍持有兩口</td>
+</tr>
+<tr>
+<td>立即成交否則取消（IOC）</td>
+<td>成交兩口，取消一口</td>
+<td>核對實際支付 12,000 元</td>
+</tr>
+<tr>
+<td>立即全部成交否則取消（FOK）</td>
+<td>數量不夠，三口全取消</td>
+<td>持倉仍是零</td>
+</tr>
+</tbody>
+</table></div><p>把限價改成 119，再試一次 ROD。即使螢幕上有人願意在 120 賣，你只願出到 119，兩邊沒有交集。真實委託還受到價格、排隊順序、行情變動與期貨商檢核影響。模擬器只處理畫面上這一檔，沒有背景撮合。</p>
+<p><strong>價格也有刻度。</strong> TXO 權利金未滿 10 點以 0.1 點跳動，10 至未滿 50 為 0.5 點，50 至未滿 500 為 1 點，500 至未滿 1,000 為 5 點，1,000 以上為 10 點。因此 120.5 點不符合這一段的報價規格。</p>
+<h2 id="part-6">出場路線一：提前平倉</h2>
+<p>重新開始，買進一口 120 點的買權。模擬器接著切到另一個時刻，假設有人願意出 155 買回。從未平倉部位選這一口，核對商品、到期別、履約價、權別與口數，選<strong>賣出平倉</strong>，在練習中用限價 155 送出。</p>
+<p>成交後，原本的一口降到零。收回 155 × 50 ＝ 7,750 元，減去原本支付的 6,000 元，毛利 <strong>1,750 元</strong>。手續費與交易稅會再減少實得金額。</p>
+<p>再重練一次。把平倉情境換成「權利金下跌 40 點」，此時買價只剩 80 點。若成交，平倉損益是（80 − 120）× 50 ＝ −2,000 元。換成「原報價不變」，立刻出場也會損失 100 元價差。</p>
+<p>買進相同履約價的賣權會多出另一份權利。選「賣出新倉」也可能建立額外的賣方義務。這兩個動作都不能拿來代替核對平倉結果。</p>
+<h2 id="part-7">出場路線二：留到最後結算</h2>
+<p>換一條時間線。這回沒有提前賣掉。TXO 採歐式履約（European exercise），到期日才行使權利，存續期間仍可交易平倉。標的是指數，符合規定的價內未平倉部位以現金結算，不會交給你一籃股票。</p>
+<p>最後結算價取自到期日證交所收盤前 30 分鐘內提供的標的指數，依期交所規則計算平均。因此，直接拿收盤畫面上的最後一個數字，可能算不出正確結果。到期契約一般盤交易到 13:30，最後交易日沒有該到期契約的盤後交易。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>最後結算價</th>
+<th>到期收到</th>
+<th>扣掉 6,000 元後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23,900</td>
+<td>0</td>
+<td>−6,000 元</td>
+</tr>
+<tr>
+<td>24,000</td>
+<td>0</td>
+<td>−6,000 元</td>
+</tr>
+<tr>
+<td>24,100</td>
+<td>5,000 元</td>
+<td><strong>−1,000 元</strong></td>
+</tr>
+<tr>
+<td>24,120</td>
+<td>6,000 元</td>
+<td>0</td>
+</tr>
+<tr>
+<td>24,200</td>
+<td>10,000 元</td>
+<td>＋4,000 元</td>
+</tr>
+</tbody>
+</table></div><figure class="diagram"><svg viewBox="0 0 514 294" role="img" aria-label="同一個履約價，兩種到期損益。履約價 24,000，兩邊各自買進一口，分開計算。折線轉彎的位置和通過零的位置不同。" style="width:100%;height:auto;display:block;background:#132235;letter-spacing:0">
+    <text x="22" y="30" font-size="19" text-anchor="start" fill="#eef5ff">同一個履約價，兩種到期損益</text><text x="22" y="57" font-size="15" text-anchor="start" fill="#c2d4ec">新臺幣</text>
+    <path d="M70 173.25H472" stroke="#7892b3"/><text x="63" y="178.25" font-size="15" text-anchor="end" fill="#c2d4ec">0</text><path d="M70 231H472" stroke="#334a62"/><text x="63" y="236" font-size="15" text-anchor="end" fill="#c2d4ec">-6,000</text><path d="M70 77H472" stroke="#334a62"/><text x="63" y="82" font-size="15" text-anchor="end" fill="#c2d4ec">10,000</text>
+    <path d="M182 52h24" stroke="#9ac1f0" stroke-width="3" /><text x="214" y="57" font-size="15" text-anchor="start" fill="#9ac1f0">買權 120 點</text>
+      <polyline points="70,231 137,231 204,231 271,231 338,182.875 405,134.75 472,86.625" fill="none" stroke="#9ac1f0" stroke-width="3" />
+      <circle cx="70" cy="231" r="3.5" fill="#9ac1f0"/><circle cx="137" cy="231" r="3.5" fill="#9ac1f0"/><circle cx="204" cy="231" r="3.5" fill="#9ac1f0"/><circle cx="271" cy="231" r="3.5" fill="#9ac1f0"/><circle cx="338" cy="182.875" r="3.5" fill="#9ac1f0"/><circle cx="405" cy="134.75" r="3.5" fill="#9ac1f0"/><circle cx="472" cy="86.625" r="3.5" fill="#9ac1f0"/><path d="M347 52h24" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/><text x="379" y="57" font-size="15" text-anchor="start" fill="#f7c98d">賣權 100 點</text>
+      <polyline points="70,77 137,125.125 204,173.25 271,221.375 338,221.375 405,221.375 472,221.375" fill="none" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="70" cy="77" r="3.5" fill="#f7c98d"/><circle cx="137" cy="125.125" r="3.5" fill="#f7c98d"/><circle cx="204" cy="173.25" r="3.5" fill="#f7c98d"/><circle cx="271" cy="221.375" r="3.5" fill="#f7c98d"/><circle cx="338" cy="221.375" r="3.5" fill="#f7c98d"/><circle cx="405" cy="221.375" r="3.5" fill="#f7c98d"/><circle cx="472" cy="221.375" r="3.5" fill="#f7c98d"/>
+    <text x="70" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">23,700</text><text x="137" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">23,800</text><text x="204" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">23,900</text><text x="271" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">24,000</text><text x="338" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">24,100</text><text x="405" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">24,200</text><text x="472" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">24,300</text>
+    <text x="270" y="281" font-size="15" text-anchor="middle" fill="#c2d4ec">最後結算價（點）</text>
+  </svg><figcaption>履約價 24,000，兩邊各自買進一口，分開計算。折線轉彎的位置和通過零的位置不同。</figcaption></figure><p>回到第一題。指數高於門檻 100 點，你能收到 5,000 元，仍比買這份權利時少 1,000 元。價內（In the Money）只說明到期有價值，獲利還要把成本扣掉。</p>
+<p><a href="/finance/?tab=options#outcome">拖動最後結算價，看折線在哪裡通過零</a>。買權的到期損益兩平點（Break-even）是履約價加權利金點數。換成同履約價、權利金 100 點的賣權，改用減法，得到 23,900 點。兩者都先忽略費用。</p>
+<h2 id="part-8">把對帳單多算一層</h2>
+<p>一般選擇權交易的期貨交易稅，以權利金金額乘千分之一計算。以練習買進 6,000 元這一邊為例，稅額 6 元。若提前平倉，賣出時還有另一邊稅費。到期現金結算另有課稅規則，不能直接把一般權利金交易稅公式套兩次。實付以當期法規及期貨商對帳單為準。</p>
+<p>最後再試一題。假設你買進一口履約價 24,000、權利金 100 點的賣權，最後結算價 23,950。它有 50 點的到期價值，扣掉付出的 100 點，結果是虧損 2,500 元，未計費稅。能自己算出這個數字之後，再看<a href="/blog/txo-greeks/">到期前的定價變化</a>。</p>
+<h2 id="part-9">參考資料</h2>
+<ul>
+<li><a href="https://www.taifex.com.tw/cht/2/tXO">臺灣期貨交易所｜TXO 契約規格、報價刻度、交易時段與結算方式</a></li>
+<li><a href="https://www.taifex.com.tw/cht/9/futuresQA">期交所｜期貨交易問答與開戶</a></li>
+<li><a href="https://www.taifex.com.tw/cht/4/aHIntroduction">期交所｜交易時段與委託有效條件</a></li>
+<li><a href="https://www.taifex.com.tw/cht/9/tradersQAProducts">期交所｜商品問答及交易稅</a></li>
+<li><a href="https://www.taifex.com.tw/file/taifex/event/cht/investmentRisk/index.html">期交所｜期貨交易風險專區</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/txo-greeks/">指數上漲，買權為什麼反而跌？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a><a href="/blog/txo-open-interest/">賣權成交比買權多，市場就看空嗎？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

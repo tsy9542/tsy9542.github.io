@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>非農就業公布後，為什麼同一個月有三個答案？ · tsy</title>
+  <meta name="description" content="用美國勞工統計局 2024 年逐月資料，區分市場預期、首次公布與後續修正，避開事件研究的時間陷阱。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/jobs-vintages/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="非農就業公布後，為什麼同一個月有三個答案？ · tsy">
+  <meta property="og:description" content="用美國勞工統計局 2024 年逐月資料，區分市場預期、首次公布與後續修正，避開事件研究的時間陷阱。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/jobs-vintages/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"非農就業公布後，為什麼同一個月有三個答案？","description":"用美國勞工統計局 2024 年逐月資料，區分市場預期、首次公布與後續修正，避開事件研究的時間陷阱。","datePublished":"2026-12-17","articleSection":"金融研究","keywords":["總體經濟","非農就業","BLS","事件研究","預期落差"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/jobs-vintages/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1>非農就業公布後，為什麼同一個月有三個答案？</h1><p>用美國勞工統計局 2024 年逐月資料，區分市場預期、首次公布與後續修正，避開事件研究的時間陷阱。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>金融研究<span>5 / 6</span></summary><nav aria-label="系列文章"><a  href="/blog/txo-first-order/"><span>01</span>第一次下臺指選擇權：從報價到平倉</a><a  href="/blog/txo-greeks/"><span>02</span>指數上漲，買權為什麼反而跌？</a><a  href="/blog/txo-open-interest/"><span>03</span>賣權成交比買權多，市場就看空嗎？</a><a  href="/blog/risk-drawdown/"><span>04</span>同樣漲了 10%，哪條路更難抱住？</a><a aria-current="page" href="/blog/jobs-vintages/"><span>05</span>非農就業公布後，為什麼同一個月有三個答案？</a><a  href="/blog/bitcoin-fees/"><span>06</span>一筆比特幣交易付的費用，最後到哪裡？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同一個月份，兩種相反的故事</a><a href="#part-2"><span>02</span>非農就業數的是什麼？</a><a href="#part-3"><span>03</span>把預期落差和修正量分兩欄</a><a href="#part-4"><span>04</span>如果要用這份資料研究行情</a><a href="#part-5"><span>05</span>參考資料</a></nav></details>
+   <div class="note-keywords"><a href="/blog/?q=%E7%B8%BD%E9%AB%94%E7%B6%93%E6%BF%9F">#總體經濟</a><a href="/blog/?q=%E9%9D%9E%E8%BE%B2%E5%B0%B1%E6%A5%AD">#非農就業</a><a href="/blog/?q=BLS">#BLS</a><a href="/blog/?q=%E4%BA%8B%E4%BB%B6%E7%A0%94%E7%A9%B6">#事件研究</a><a href="/blog/?q=%E9%A0%90%E6%9C%9F%E8%90%BD%E5%B7%AE">#預期落差</a></div></aside>
+   <div class="article-content"><h2 id="part-1">同一個月份，兩種相反的故事</h2>
+<p>假設某次非農就業公布前，市場共識是增加 30 萬個職位。當天看到增加 35.3 萬，照理說高於預期。幾個月後做研究，資料庫同一格卻只剩 25.6 萬，變成低於預期。這兩個結論誰能拿來解釋公布當下的價格？</p>
+<p>這裡的 <strong>30 萬是練習用假設</strong>。35.3 萬與 25.6 萬則來自美國勞工統計局（BLS）對 2024 年 1 月非農就業月增量的首次與第三次估計。研究市場最初反應時，應使用當下已知的版本。</p>
+<h2 id="part-2">非農就業數的是什麼？</h2>
+<p>非農受僱員工人數（Nonfarm Payrolls）來自對雇主的調查，數的是薪資名冊上的受僱職位。一個人同時有兩份符合條件的工作，可能在兩處各算一個職位。新聞常見的新增就業數是經季節調整後，這個總量與上個月相比的差額。</p>
+<p>失業率來自另一套家戶調查，關注人口與勞動力狀態。受僱職位增加時，若也有更多人進入勞動市場找工作，失業率仍有可能上升。碰到兩個方向看似不一致的數字，先查調查對象、分母與期間。</p>
+<p>首次估計發布時還有雇主尚未完成回報。後續會納入新增資料並重算季節調整因素。第三次估計之後還可能有年度基準修正，因此這篇刻意保留版本名稱。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="同一個統計月份的資訊先後順序" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 203.32999999999998 404.5" width="203.32999999999998" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:204px;max-width:240px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="101.66499999999999,50.900000000000006 101.66499999999999,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="101.66499999999999,135.8 101.66499999999999,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="101.66499999999999,220.70000000000002 101.66499999999999,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="101.66499999999999,305.6 101.66499999999999,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="A" data-label="公布前凍結市場共識" data-shape="rectangle">
+  <rect x="14" y="14" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="101.66499999999999" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">公布前凍結市場共識</text>
+</g>
+<g class="node" data-id="B" data-label="首次公布 353 千人" data-shape="rectangle">
+  <rect x="22.891999999999996" y="98.9" width="157.546" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="101.66499999999999" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">首次公布 353 千人</text>
+</g>
+<g class="node" data-id="C" data-label="第二次估計 229 千人" data-shape="rectangle">
+  <rect x="15.482" y="183.8" width="172.36599999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="101.66499999999999" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">第二次估計 229 千人</text>
+</g>
+<g class="node" data-id="D" data-label="第三次估計 256 千人" data-shape="rectangle">
+  <rect x="15.482" y="268.70000000000005" width="172.36599999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="101.66499999999999" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">第三次估計 256 千人</text>
+</g>
+<g class="node" data-id="E" data-label="後續年度基準修正" data-shape="rectangle">
+  <rect x="21.409999999999997" y="353.6" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="101.66499999999999" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">後續年度基準修正</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>同一個統計月份的資訊先後順序</figcaption></figure><h2 id="part-3">把預期落差和修正量分兩欄</h2>
+<p>預期落差（Surprise）是首次公布減掉公布前共識。本例是 353 − 300 ＝ +53 千人。修正量（Revision）是新版本減去舊版本。由第一次到第三次，是 256 − 353 ＝ −97 千人。兩者的參考點與可得時間不同。</p>
+<figure class="diagram"><svg viewBox="0 0 514 294" role="img" aria-label="同一個月，資料版本改變了多少？。資料來自 BLS 季節調整後的非農就業月增量。兩條線的垂直距離代表修正的絕對值。" style="width:100%;height:auto;display:block;background:#132235;letter-spacing:0">
+    <text x="22" y="30" font-size="19" text-anchor="start" fill="#eef5ff">同一個月，資料版本改變了多少？</text><text x="22" y="57" font-size="15" text-anchor="start" fill="#c2d4ec">千人</text>
+    <path d="M70 231H472" stroke="#7892b3"/><text x="63" y="236" font-size="15" text-anchor="end" fill="#c2d4ec">0</text><path d="M70 77H472" stroke="#334a62"/><text x="63" y="82" font-size="15" text-anchor="end" fill="#c2d4ec">353</text><path d="M70 154H472" stroke="#334a62"/><text x="63" y="159" font-size="15" text-anchor="end" fill="#c2d4ec">177</text>
+    <path d="M182 52h24" stroke="#9ac1f0" stroke-width="3" /><text x="214" y="57" font-size="15" text-anchor="start" fill="#9ac1f0">首次公布</text>
+      <polyline points="70,77 106.54545454545455,111.02832861189802 143.0909090909091,98.81303116147308 179.63636363636363,154.65439093484417 216.1818181818182,112.33711048158641 252.72727272727272,141.13031161473089 289.27272727272725,181.26628895184137 325.8181818181818,169.05099150141643 362.3636363636364,120.18980169971671 398.90909090909093,225.76487252124645 435.45454545454544,131.96883852691218 472,119.3172804532578" fill="none" stroke="#9ac1f0" stroke-width="3" />
+      <circle cx="70" cy="77" r="3.5" fill="#9ac1f0"/><circle cx="106.54545454545455" cy="111.02832861189802" r="3.5" fill="#9ac1f0"/><circle cx="143.0909090909091" cy="98.81303116147308" r="3.5" fill="#9ac1f0"/><circle cx="179.63636363636363" cy="154.65439093484417" r="3.5" fill="#9ac1f0"/><circle cx="216.1818181818182" cy="112.33711048158641" r="3.5" fill="#9ac1f0"/><circle cx="252.72727272727272" cy="141.13031161473089" r="3.5" fill="#9ac1f0"/><circle cx="289.27272727272725" cy="181.26628895184137" r="3.5" fill="#9ac1f0"/><circle cx="325.8181818181818" cy="169.05099150141643" r="3.5" fill="#9ac1f0"/><circle cx="362.3636363636364" cy="120.18980169971671" r="3.5" fill="#9ac1f0"/><circle cx="398.90909090909093" cy="225.76487252124645" r="3.5" fill="#9ac1f0"/><circle cx="435.45454545454544" cy="131.96883852691218" r="3.5" fill="#9ac1f0"/><circle cx="472" cy="119.3172804532578" r="3.5" fill="#9ac1f0"/><path d="M347 52h24" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/><text x="379" y="57" font-size="15" text-anchor="start" fill="#f7c98d">第三次估計</text>
+      <polyline points="70,119.3172804532578 106.54545454545455,128.04249291784703 143.0909090909091,95.75920679886684 179.63636363636363,183.88385269121812 216.1818181818182,136.76770538243625 252.72727272727272,179.5212464589235 289.27272727272725,168.17847025495752 325.8181818181818,196.97167138810198 362.3636363636364,119.75354107648725 398.90909090909093,212.24079320113316 435.45454545454544,117.13597733711048 472,90.08781869688386" fill="none" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="70" cy="119.3172804532578" r="3.5" fill="#f7c98d"/><circle cx="106.54545454545455" cy="128.04249291784703" r="3.5" fill="#f7c98d"/><circle cx="143.0909090909091" cy="95.75920679886684" r="3.5" fill="#f7c98d"/><circle cx="179.63636363636363" cy="183.88385269121812" r="3.5" fill="#f7c98d"/><circle cx="216.1818181818182" cy="136.76770538243625" r="3.5" fill="#f7c98d"/><circle cx="252.72727272727272" cy="179.5212464589235" r="3.5" fill="#f7c98d"/><circle cx="289.27272727272725" cy="168.17847025495752" r="3.5" fill="#f7c98d"/><circle cx="325.8181818181818" cy="196.97167138810198" r="3.5" fill="#f7c98d"/><circle cx="362.3636363636364" cy="119.75354107648725" r="3.5" fill="#f7c98d"/><circle cx="398.90909090909093" cy="212.24079320113316" r="3.5" fill="#f7c98d"/><circle cx="435.45454545454544" cy="117.13597733711048" r="3.5" fill="#f7c98d"/><circle cx="472" cy="90.08781869688386" r="3.5" fill="#f7c98d"/>
+    <text x="70" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">1</text><text x="289.27272727272725" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">7</text><text x="472" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">12</text>
+    <text x="270" y="281" font-size="15" text-anchor="middle" fill="#c2d4ec">2024 年參考月份</text>
+  </svg><figcaption>資料來自 BLS 季節調整後的非農就業月增量。兩條線的垂直距離代表修正的絕對值。</figcaption></figure><p>下表取自 BLS 歷次估計表的季調欄，單位均為千人，最後一欄為第三次減首次。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>2024 月份</th>
+<th>首次</th>
+<th>第二次</th>
+<th>第三次</th>
+<th>修正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>353</td>
+<td>229</td>
+<td>256</td>
+<td>−97</td>
+</tr>
+<tr>
+<td>2</td>
+<td>275</td>
+<td>270</td>
+<td>236</td>
+<td>−39</td>
+</tr>
+<tr>
+<td>3</td>
+<td>303</td>
+<td>315</td>
+<td>310</td>
+<td>+7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>175</td>
+<td>165</td>
+<td>108</td>
+<td>−67</td>
+</tr>
+<tr>
+<td>5</td>
+<td>272</td>
+<td>218</td>
+<td>216</td>
+<td>−56</td>
+</tr>
+<tr>
+<td>6</td>
+<td>206</td>
+<td>179</td>
+<td>118</td>
+<td>−88</td>
+</tr>
+<tr>
+<td>7</td>
+<td>114</td>
+<td>89</td>
+<td>144</td>
+<td>+30</td>
+</tr>
+<tr>
+<td>8</td>
+<td>142</td>
+<td>159</td>
+<td>78</td>
+<td>−64</td>
+</tr>
+<tr>
+<td>9</td>
+<td>254</td>
+<td>223</td>
+<td>255</td>
+<td>+1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>12</td>
+<td>36</td>
+<td>43</td>
+<td>+31</td>
+</tr>
+<tr>
+<td>11</td>
+<td>227</td>
+<td>212</td>
+<td>261</td>
+<td>+34</td>
+</tr>
+<tr>
+<td>12</td>
+<td>256</td>
+<td>307</td>
+<td>323</td>
+<td>+67</td>
+</tr>
+</tbody>
+</table></div><p>這一年剛好各有六個月上修與下修。但下修幅度較大，帶正負號的平均修正為 −241 ÷ 12 ≈ −20.08 千人。把每月修正取絕對值再平均，得到 581 ÷ 12 ≈ 48.42 千人。前者描述方向，後者描述一次修正通常有多大。這個樣本不能直接外推到下一次公布。</p>
+<p><a href="/finance/?tab=calendar#job-bars">財經日曆</a>下方也有逐月長條圖。若日曆只列公布時間，沒有預期或實際數字，請保留空值。官方時程無法替代市場共識。</p>
+<h2 id="part-4">如果要用這份資料研究行情</h2>
+<p>我會把公布視為一個有時間戳記的事件。參考月份是統計描述哪個月，公布時刻是市場何時收到消息，抓取時刻則是研究系統何時拿到資料。三個欄位都要存。</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">release_versions.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> TABLE</span><span style="color:#7AA2F7"> releases</span><span style="color:#A9B1D6"> (</span></span>
+<span class="line"><span style="color:#A9B1D6">  series </span><span style="color:#BB9AF7">TEXT</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#A9B1D6">  reference_month </span><span style="color:#BB9AF7">DATE</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#A9B1D6">  announced_at </span><span style="color:#BB9AF7">TIMESTAMPTZ</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#A9B1D6">  collected_at </span><span style="color:#BB9AF7">TIMESTAMPTZ</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#A9B1D6">  value_thousands </span><span style="color:#BB9AF7">INTEGER</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
+<span class="line"><span style="color:#9D7CD8;font-style:italic">  PRIMARY KEY</span><span style="color:#A9B1D6"> (series, reference_month, announced_at)</span></span>
+<span class="line"><span style="color:#A9B1D6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic">-- 以指定時點重建當時已公開的統計版本</span></span>
+<span class="line"><span style="color:#7DCFFF">SELECT DISTINCT</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> (series, reference_month) </span><span style="color:#89DDFF">*</span></span>
+<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> releases</span></span>
+<span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> announced_at </span><span style="color:#BB9AF7">&#x3C;=</span><span style="color:#A9B1D6"> $</span><span style="color:#FF9E64">1</span></span>
+<span class="line"><span style="color:#7DCFFF">ORDER BY</span><span style="color:#A9B1D6"> series, reference_month, announced_at </span><span style="color:#89DDFF">DESC</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>若要驗證自己的程式當時能不能成交，還要限制 <code>collected_at</code> 不晚於決策時間，並加入反應延遲。研究公開資訊和研究資料管線的實際可用性是兩個問題。</p>
+<p>公布時間建議以來源時區解析，再存成 UTC，顯示時才轉台北時間。選擇事件前後的報酬窗口時，也要記錄同時發布的薪資、失業率和前月修正。價格一次收到好幾則消息，單一事件的前後差無法直接證明因果。</p>
+<h2 id="part-5">參考資料</h2>
+<ul>
+<li><a href="https://www.bls.gov/news.release/empsit.tn.htm">BLS｜就業報告技術說明與兩種調查</a></li>
+<li><a href="https://www.bls.gov/web/empsit/cesnaicsrev.htm">BLS｜非農就業月增量歷次估計原表</a></li>
+<li><a href="https://fred.stlouisfed.org/docs/api/fred/alfred.html">聖路易聯準銀行｜ALFRED 歷史資料版本</a></li>
+<li><a href="https://www.bls.gov/schedule/news_release/empsit.htm">BLS｜就業報告發布時程</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/risk-drawdown/">同樣漲了 10%，哪條路更難抱住？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/txo-first-order/">第一次下臺指選擇權：從報價到平倉<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

@@ -27,9 +27,9 @@
 
 .calendar-scope{white-space:nowrap;color:#476782}.calendar-source-links{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px}.calendar-source-links a{color:#2e6d9e;text-decoration:underline;text-underline-offset:3px}
 
-/* All three read-only research views stay on one row. */
+/* All read-only research views stay on one row. */
 @media(max-width:680px){
-  .finance-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .finance-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .finance-tabs button{min-height:48px;padding-inline:0;white-space:nowrap}
   .finance-intro>div,.panel-heading>div,.finance-body{min-width:0}
   .finance-body input,.finance-body select{max-width:100%;font-size:16px}
@@ -60,3 +60,89 @@
   .calendar-navigation .quiet-button, .calendar-toolbar .segmented button { flex: 1 }
   .calendar-filters { grid-template-columns: minmax(0,1fr) }
 }
+
+/* Finance reading desk */
+.finance-tabs button{white-space:nowrap}
+.desk,.research-box{line-height:1.7;min-width:0;--hair:#364c61;--light:#b8cbe1}
+.desk a,.research-box a,.study-link{color:#a8cffb;text-underline-offset:4px}
+.desk a:hover,.research-box a:hover,.study-link:hover{text-decoration:underline}
+.desk-top,.desk-heading,.slider-top,.fee,.desk-actions,.source-links,.pages,.scenarios,.desk-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.desk .overline{font-size:12px;letter-spacing:.16em;color:#9ac1f0;margin:0 0 6px}
+.desk h2{font-size:clamp(22px,3vw,30px);line-height:1.45;margin-bottom:6px}
+.desk h3{font-size:19px;margin:0;line-height:1.45}
+.desk p,.research-box p{font-size:15px;color:var(--light);margin:8px 0 15px;line-height:1.75}
+.desk-top p{margin:0}
+.desk-guide,.desk button,.research-box summary{cursor:pointer;font:inherit}
+.desk-guide,.desk button{font-size:14px;min-height:42px;border:1px solid var(--hair);border-radius:9px;padding:8px 14px;background:#24374c;color:#e2ecfa}
+.desk button:is(:hover,:focus-visible):not(:disabled),.desk-guide:hover{border-color:#acd1ff}
+.desk button:disabled{cursor:default;opacity:.58}
+.desk button[aria-pressed=true],.desk button.primary{background:#a2cafa;color:#101e2e;font-weight:650;border-color:transparent}
+.desk-nav{justify-content:start;gap:12px 25px;margin:18px 0 20px;border-bottom:1px solid var(--hair);font-size:14px}
+.desk-nav a{padding:10px 0}
+.desk-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+.sheet,.research-box{background:#192939;border:1px solid var(--hair);border-radius:16px;min-width:0;margin:0 0 18px;padding:clamp(16px,2.2vw,26px);scroll-margin-top:92px}
+.research-box{margin:20px 0;font-size:15px}
+.research-box summary,.desk summary{color:#bddaff;cursor:pointer}
+.desk details{border-top:1px solid var(--hair);padding-top:15px;margin-top:18px;font-size:14px}
+.desk .caption,.desk small,.desk label,.desk legend,.desk summary{font-size:14px;color:var(--light)}
+.desk legend{padding:0;margin:0 0 8px}
+.desk fieldset{padding:0;margin:16px 0 0;min-width:0;border:0}
+.quote-board{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;gap:5px;font-variant-numeric:tabular-nums}
+.quote-board b{font-weight:550;font-size:15px}
+.quote-board button{width:100%;font-size:16px;padding:5px}
+.desk fieldset:disabled button[aria-pressed=true]{opacity:1}
+.ticket-tag{background:#122031;border-left:3px solid #9ac1f0;padding:10px 12px;font-size:15px;color:#d8eaff}
+#book,#budget{margin:10px 0 12px;font-size:14px}
+.desk-fields,.score,.ratio-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.desk-fields.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.desk-fields .wide{grid-column:1/-1}
+.desk-fields input,.desk-fields select,.fee input{display:block;margin-top:5px;width:100%;min-width:0;min-height:45px;font-size:16px;line-height:1.35;border-color:#46617f;color:#edf5ff;background-color:#122031}
+.desk-fields label{min-width:0}
+.desk-actions button{flex:1;min-height:46px}
+#receipt{font-size:14px;white-space:pre-line;margin-top:14px;color:#cde4fc}
+.chip{padding:4px 10px;border:1px solid #4a6886;border-radius:24px;color:#bcdcff;font-size:13px}
+.desk-plot{width:100%;max-height:340px;display:block;background:#111f2f;border-radius:10px;font-family:system-ui,sans-serif;letter-spacing:0}
+.desk input[type=range]{width:100%;display:block;height:36px;margin:0;padding:0;accent-color:#9ac1f0;cursor:pointer;background:none;border:0}
+.slider-top,.desk label.slider-top{margin-top:18px;font-size:15px;color:#ecf3ff}
+.desk output{font-weight:600;color:#b8dbff}
+.scenarios button{flex:1;padding:5px;font-size:13px;white-space:nowrap}
+.score,.ratio-pair{margin:20px 0;padding:18px 0;border-block:1px solid var(--hair)}
+.score strong,.ratio-pair b{display:block;line-height:1.5;font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums}
+.score .up{color:#86dcbd}.score .down{color:#ffa899}
+.desk .fee input{width:112px;margin:0}
+.ratio-pair>div{color:#9ac1f0}.ratio-pair>div+div{color:#f7ca87}
+.ratio-pair p{font-size:14px;margin:0}
+.source-links{justify-content:start;gap:12px 22px;font-size:14px;margin-top:18px}
+.desk-scroll{overflow:auto;max-width:100%;border-radius:9px}
+.desk-scroll table{width:100%;font:14px/1.55 system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;border-spacing:0}
+.desk-scroll :is(td,th){padding:11px 13px;border-bottom:1px solid var(--hair);white-space:nowrap;text-align:right;color:#d6e3f3}
+.desk-scroll th,.desk-scroll tr:hover td{background:#23394e}
+.desk-scroll :is(td,th):first-child{position:sticky;left:0;background:#20344a;color:#afd4ff;text-align:left}
+.pages{margin:14px 0}
+.evidence-row{display:grid;align-items:center;gap:12px;grid-template-columns:65px 1fr 125px;font:14px/1.8 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.evidence-row b{font-weight:500;text-align:right}
+.evidence-row i{height:8px;border-radius:2px;display:block;min-width:1px}
+.study-link{display:inline-block;margin:10px 0 16px;font-size:15px}
+@media(max-width:860px){
+ .desk-pair{display:block}
+ .desk-fields.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .finance-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+ .finance-tabs button{font-size:clamp(13px,3.55vw,15px);padding-inline:0}
+ .sheet{padding:15px}
+ .desk-nav{justify-content:space-between;gap:4px;font-size:clamp(12px,3.4vw,14px)}
+ .desk .scenarios{gap:5px}
+ .desk .desk-fields.four{gap:9px}
+ .desk-fields.four select{padding-inline:6px 22px}
+ .ratio-pair{font-size:14px}
+ .desk h3{font-size:17px}
+ .evidence-row{grid-template-columns:54px 1fr 104px;font-size:12px;gap:7px}
+}
+@media(max-width:370px){.desk-fields.four,.ratio-pair{grid-template-columns:1fr}.desk .scenarios button{font-size:12px;padding:4px 2px}}
+
+#exit-choice{margin-top:10px}
+.desk .ticket-tag,.desk .caption,.desk-top>div>p,.desk #budget{text-wrap:pretty;word-break:keep-all;overflow-wrap:anywhere}
+.desk-top p:not(.overline){text-wrap:balance}
+.desk button:not(:disabled){touch-action:manipulation}
+@media(max-width:460px){.ticket-tag{font-size:14px;padding-inline:8px}.desk .scenarios button{min-height:44px}}

@@ -7,17 +7,17 @@
   <meta name="theme-color" content="#202024">
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
   <title>金融研究 · tsy</title>
-  <meta name="description" content="美日台韓財經日曆、台美股日線訊號與比特幣基本面。">
+  <meta name="description" content="臺指選擇權模擬下單與損益圖、四國財經日曆、台美股回撤及比特幣分析。">
   <link rel="canonical" href="https://tsy9542.github.io/finance/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="tsy">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="金融研究 · tsy">
-  <meta property="og:description" content="美日台韓財經日曆、台美股日線訊號與比特幣基本面。">
+  <meta property="og:description" content="臺指選擇權模擬下單與損益圖、四國財經日曆、台美股回撤及比特幣分析。">
   <meta property="og:url" content="https://tsy9542.github.io/finance/">
 
   <link rel="stylesheet" href="/assets/style.css">
-  <link rel="stylesheet" href="/assets/finance.css?v=7fd06fe8cf98">
+  <link rel="stylesheet" href="/assets/finance.css?v=txo1">
   <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
   <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
   
@@ -99,11 +99,12 @@ window.tsyMotion = (() => {
 
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a aria-current="page" href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main">
 <section class="finance-intro shell">
-  <div><p class="section-kicker">MARKET RESEARCH</p><h1>金融研究<span class="heading-period">.</span></h1><p>從事件到價格，把市場變化放回脈絡裡。</p></div>
+  <div><p class="section-kicker">MARKET RESEARCH</p><h1>金融研究<span class="heading-period">.</span></h1><p>從經濟數據、價格風險到臺指選擇權，試算每一筆交易的代價。</p></div>
 </section>
 <section class="shell market-strip" id="market-strip" aria-label="市場概況"><p class="loading-state">正在讀取最近一個完整交易日的市場資料…</p></section>
 <div class="shell finance-tabs" role="tablist" aria-label="金融研究分頁">
   <button role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="true" data-tab="calendar">財經日曆</button>
+  <button role="tab" id="tab-options" aria-controls="panel-options" aria-selected="false" tabindex="-1" data-tab="options">選擇權</button>
   <button role="tab" id="tab-signals" aria-controls="panel-signals" aria-selected="false" tabindex="-1" data-tab="signals">個股訊號</button>
   <button role="tab" id="tab-bitcoin" aria-controls="panel-bitcoin" aria-selected="false" tabindex="-1" data-tab="bitcoin">比特幣</button>
 </div>
@@ -124,18 +125,86 @@ window.tsyMotion = (() => {
   <div class="source-row"><p id="calendar-coverage">正在確認來源涵蓋期間…</p><span class="calendar-scope">美國 · 日本 · 台灣 · 韓國</span></div>
   <details class="coverage-details"><summary>四國資料來源與涵蓋範圍</summary><p>僅蒐集美國、日本、台灣、韓國的財經時程。美日經濟事件來自 Forex Factory 當週資料，美國另補充 BLS 官方發布表；台灣採統計資訊網的物價、就業、國民所得、外銷訂單、工業生產、景氣及金融統計；韓國採韓國央行的國民所得、國際收支、物價及信心指數等發布表。歷次取得的資料會保留，來源日期未確定的事件不推估。</p><p>公司財報目前涵蓋 Nasdaq 提供的美國市場上市公司（含海外企業 ADR），依上市市場分類；日、台、韓當地上市公司財報尚未串接。同日財報合併為一張卡片，可點開搜尋完整公司清單。切換週或月查詢該期間美股財報，年檢視呈現已取得資料。</p><p>官方發布表提供時程，未提供市場共識或即時數值時，預期、前值與實際欄位顯示「未提供」。資料範圍依上方各來源日期為準。</p><div class="calendar-source-links"><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">美日當週事件</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">美國 BLS</a><a href="https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717" target="_blank" rel="noopener noreferrer">台灣官方時程</a><a href="https://www.bok.or.kr/eng/stats/statsPublictSchdul/listCldr.do?menuNo=400359" target="_blank" rel="noopener noreferrer">韓國央行時程</a></div></details>
   <div class="research-prompts"><article><span class="prompt-icon">◎</span><h3>經濟數據</h3><p>先比較預期與實際，再觀察利率、美元與股市的反應。</p></article><article><span class="prompt-icon">▤</span><h3>財報與法說會</h3><p>營收、利潤率與管理層展望，分別對照市場原先的假設。</p></article><article><span class="prompt-icon">⌁</span><h3>價格確認</h3><p>事件之後回看走勢與成交量，記錄市場是否接受這個訊息。</p></article></div>
+<details class="research-box"><summary>數據實例　非農就業公布後，還會修正多少？</summary>
+<p>2024 年美國非農就業人數月增量，第三次估計減第一次公布，經季節調整。藍色代表上修，橘色代表下修，長度為修正幅度。這 12 個月平均絕對修正約 4.84 萬人。</p><div id="job-bars"></div>
+<a href="/blog/jobs-vintages/">試算預期落差與資料修正 →</a>　<a href="https://www.bls.gov/web/empsit/cesnaicsrev.htm">BLS 原表 ↗</a></details>
+</section>
+<section id="panel-options" role="tabpanel" aria-labelledby="tab-options" hidden class="desk">
+  <header class="desk-top"><div><p class="overline">TXO　/　臺指選擇權</p><h2>從第一張委託看懂損益</h2><p>買對方向也可能虧錢。用一口買權試算原因。</p></div><a class="desk-guide" href="/blog/txo-first-order/">新手圖解教學 ↗</a></header>
+  <nav aria-label="選擇權研究" class="desk-nav"><a href="#practice">模擬委託</a><a href="#outcome">到期損益</a><a href="#positioning">買賣權比</a><a href="#surface">歷史報價</a></nav>
+  <div class="desk-pair">
+    <div class="sheet" id="practice">
+      <div class="desk-heading"><h3>01　模擬委託</h3><button type="button" id="restart">重練</button></div>
+      <p class="caption">虛構行情 · 不連線下單。假設指數 24,000 點，僅練習買進開倉，最多可能損失全部權利金及費用。</p>
+      <form id="ticket">
+        <fieldset id="contract"><legend>選契約 · 點一個賣價帶入</legend>
+          <div class="quote-board" id="board"></div>
+          <p class="caption">買權（Call）到期看高於履約價的部分，賣權（Put）看低於的部分。兩邊都可以買進。</p>
+        </fieldset>
+        <div class="ticket-tag" id="identity"></div>
+        <label id="exit-choice" class="desk-fields" hidden><span class="wide">平倉情境 · 相對進場價<select id="exit-quote"><option value="35">權利金上漲 35 點</option><option value="-2">原報價不變，付出 2 點價差</option><option value="-40">權利金下跌 40 點</option></select></span></label>
+        <div id="book"></div>
+        <div class="desk-fields">
+          <label>限價（點）<input id="price" type="number" min="0.1" max="100000" step="any" inputmode="decimal" value="120" required></label>
+          <label>口數<select id="qty"><option>1</option><option>2</option><option>3</option></select></label>
+          <label class="wide">有效條件<select id="tif"><option value="ROD">ROD · 當盤有效</option><option value="IOC">IOC · 立即成交，剩餘取消</option><option value="FOK">FOK · 立即全部成交，否則取消</option></select></label>
+        </div>
+        <p id="budget"></p>
+        <div class="desk-actions"><button id="send" class="primary">模擬買進新倉</button><button type="button" id="withdraw" hidden>撤銷剩餘委託</button></div>
+      </form>
+      <div id="receipt" role="status"></div>
+      <details><summary>如何看委託與成交回報？</summary><p>先試把買進限價降到賣價下方，再送出 ROD。委託成功但成交 0 口，這時撤單不會產生損益。重練時試選 3 口，對照 IOC 和 FOK 的成交差異。</p><p>本例僅撮合一檔，開倉賣量 2 口。成交後切換到出場情境，出場買價預設比進場價高 35 點，可切換為原報價或下跌情境，數量足夠平倉。未成交單須手動撤銷，沒有時間流動、排隊或再撮合。真實交易可能滑價、無法平倉或遭退單。</p></details>
+    </div>
+    <div class="sheet" id="outcome">
+      <div class="desk-heading"><h3>02　持有到期會如何？</h3><span id="context" class="chip"></span></div>
+      <p class="caption" id="premise"></p>
+      <div id="pay-chart"></div>
+      <div class="slider-top"><label for="terminal">假設最後結算價</label><output id="chosen" for="terminal"></output></div>
+      <input type="range" min="23400" max="24600" step="1" value="24100" id="terminal">
+      <div class="scenarios"><button data-shift="-200">低 200 點</button><button data-shift="0">履約價</button><button data-shift="200">高 200 點</button></div>
+      <div class="score" aria-live="polite" id="pay-detail"></div>
+      <label class="fee">額外總成本假設（元）<input id="cost" type="number" min="0" step="1" max="50000" value="0" inputmode="numeric"></label>
+      <p class="caption">成本欄僅供到期情境試算，設為固定總額。預設未計手續費及稅，實際金額依交易和結算而變動。提前平倉看權利金價差，與本圖分開計算。</p>
+      <a href="/blog/txo-greeks/">到期前，時間與波動率怎麼影響價格？ ↗</a>
+    </div>
+  </div>
+  <div class="sheet" id="positioning">
+    <div class="desk-heading"><h3>03　成交量與未平倉量比</h3><span class="chip">歷史樣本</span></div>
+    <p>2026/11/16 至 12/17 · 臺指選擇權全到期別合計。拖動日期，比較當天交易的口數和收盤後還留著的部位。</p>
+    <div id="ratio-chart"></div><label for="session" class="slider-top">選取交易日 <output id="day-label"></output></label>
+    <input type="range" min="0" max="23" value="23" id="session">
+    <div id="ratio-data" aria-live="polite"></div>
+    <div class="source-links"><a href="/blog/txo-open-interest/">如何解讀比率 ↗</a><button id="download-pcr">下載 24 日 CSV</button><a href="https://www.taifex.com.tw/cht/3/pcRatio">期交所最新統計 ↗</a></div>
+  </div>
+  <div class="sheet" id="surface">
+    <div class="desk-heading"><h3>04　逐履約價查報價</h3><span class="chip">2026/12/16 一般盤</span></div>
+    <p>期交所歷史截面 · 排除當天到期月契約。每列是一個履約價的單一權別。點選欄位下方的研究摘要，對照報價和成交差異。</p>
+    <div class="desk-fields four">
+      <label>到期別<select id="expiry"></select></label>
+      <label>權別<select id="right"><option value="1">買權 Call</option><option value="7">賣權 Put</option></select></label>
+      <label>排序<select id="sort"><option value="volume">成交量高至低</option><option value="oi">未平倉高至低</option><option value="strike">履約價低至高</option><option value="spread">相對價差小至大</option></select></label>
+      <label>履約價搜尋<input type="search" placeholder="全部" inputmode="numeric" id="strike"></label>
+    </div>
+    <p id="chain-info" role="status"></p>
+    <div class="desk-scroll" tabindex="0" role="region" aria-label="歷史行情，可橫向捲動"><table><thead><tr><th>履約價</th><th>買價</th><th>賣價</th><th>相對價差</th><th>最後成交</th><th>結算價</th><th>成交量</th><th>未平倉</th></tr></thead><tbody id="contracts"></tbody></table></div>
+    <div class="pages"><button id="back-page">上一頁</button><span id="page"></span><button id="next-page">下一頁</button></div>
+    <details><summary>研究摘要與欄位說明</summary><p>8 個到期別、1,359 組履約價，共 2,718 筆買權或賣權。僅 867 筆同時提供買賣報價。缺少任一側時，相對價差保留為「—」，計算式為（賣價 − 買價）÷ 兩者中點。缺值不能當成零成本。</p><p>W 與 F 分別為週三及週五到期的週契約代號，六位數字為月契約。報價和結算價的單位是點，量的單位是口。最後成交、最後買賣報價可能來自不同時間。此處為固定研究樣本，未自動更新。</p></details>
+    <div class="source-links"><button id="download-chain">下載篩選結果 CSV</button><a href="https://www.taifex.com.tw/cht/3/optDailyMarketReport">期交所行情 ↗</a><a href="https://www.taifex.com.tw/cht/2/tXO">契約規格 ↗</a></div>
+  </div>
+  <a href="/blog/?topic=金融研究">閱讀金融研究系列 →</a>
 </section>
 <section id="panel-signals" role="tabpanel" aria-labelledby="tab-signals" hidden>
   <div class="panel-heading"><div><h2>價格正在說什麼</h2><p>每日觀察台美股 18 檔標的，從完整日線找出值得進一步研究的變化。</p></div><select id="signal-filter" aria-label="篩選個股訊號"><option value="all">全部觀察名單</option><option value="high">252 日收盤新高</option><option value="low">252 日收盤新低</option><option value="trend">站上 20 與 60 日均線</option><option value="美股">美股</option><option value="台股">台股</option></select></div>
-  <p id="signals-status" class="data-status" aria-live="polite">讀取中…</p><div id="signals-summary" class="signal-summary"></div><div id="signals-grid" class="signals-grid"></div>
+  <p id="signals-status" class="data-status" aria-live="polite">讀取中…</p><div id="signals-summary" class="signal-summary"></div><details class="research-box" id="risk-summary"><summary>比較回撤與波動率</summary>載入日線後才能計算。</details><a class="study-link" href="/blog/risk-drawdown/">同樣漲 10%，中途最多虧多少？ →</a><div id="signals-grid" class="signals-grid"></div>
   <details class="coverage-details"><summary>篩選規則與資料範圍</summary><p>新高與新低以最新完整交易日的收盤價，比較前 252 個交易日收盤價。均線為簡單移動平均線（SMA），量比為當日成交量除以前 20 日平均量。資料包含拆股調整，現金股利可能造成價格缺口。資料不足 253 根日線時不判定年度新高低。</p><p>範圍是頁面列出的 18 檔台美股，更新時間與個股交易日分別顯示。價格訊號與相關新聞供研究比對，因果關係需要進一步驗證。</p></details>
 </section>
 <section id="panel-bitcoin" role="tabpanel" aria-labelledby="tab-bitcoin" hidden>
   <div class="panel-heading"><div><h2>比特幣基本面</h2><p>一起看價格、網路安全、區塊需求與市場情緒。</p></div><a href="https://mempool.space/" target="_blank" rel="noopener noreferrer">開啟區塊瀏覽器</a></div>
   <p id="bitcoin-status" class="data-status" aria-live="polite">讀取中…</p><div id="bitcoin-grid" class="bitcoin-grid"></div>
+  <details class="research-box"><summary>鏈上實例　15 個區塊的手續費收入</summary><p>固定樣本，區塊高度 899,986 至 900,000。每列為該區塊手續費總額（聰），不含區塊補貼。15 個區塊合計，手續費占礦工總收入約 0.69%。</p><div id="block-bars"></div><a href="/blog/bitcoin-fees/">拆解區塊獎勵與費率 →</a>　<a href="https://mempool.space/api/v1/blocks/900000">原始資料 ↗</a></details>
   <div class="btc-context"><div><h3>供給與需求的觀察框架</h3><p>比特幣供給上限約 2,100 萬枚，每 210,000 個區塊調整一次區塊補貼。觀察長期需求時，可一起追蹤現貨 ETF 的資金流、流動性環境與持有者行為。</p><a href="https://bitcoin.org/en/faq#how-are-bitcoins-created" target="_blank" rel="noopener noreferrer">Bitcoin.org 說明</a></div><div><h3>延伸查證</h3><a href="https://farside.co.uk/btc/" target="_blank" rel="noopener noreferrer">美國現貨 ETF 每日資金流</a><a href="https://mempool.space/graphs/mining/hashrate-difficulty" target="_blank" rel="noopener noreferrer">算力與難度歷史</a><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">情緒指數方法與來源</a></div></div>
 </section>
 </div>
 <dialog id="finance-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker"></p><button id="dialog-close" class="icon-button" aria-label="關閉詳細資訊">×</button></div><div id="dialog-content"></div></dialog>
-</main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=e7f5f8082d"></script><script type="module" src="/assets/finance.js?v=7fd06fe8cf98"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/finance.js?v=txo1"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
 </html>

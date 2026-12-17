@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>一筆比特幣交易付的費用，最後到哪裡？ · tsy</title>
+  <meta name="description" content="從 15 個連續區塊，拆開交易費率、手續費總額、區塊補貼和礦工收入，算出費用到底占多少。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/bitcoin-fees/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="一筆比特幣交易付的費用，最後到哪裡？ · tsy">
+  <meta property="og:description" content="從 15 個連續區塊，拆開交易費率、手續費總額、區塊補貼和礦工收入，算出費用到底占多少。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/bitcoin-fees/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一筆比特幣交易付的費用，最後到哪裡？","description":"從 15 個連續區塊，拆開交易費率、手續費總額、區塊補貼和礦工收入，算出費用到底占多少。","datePublished":"2026-12-17","articleSection":"金融研究","keywords":["比特幣","BTC","礦工收入","手續費","區塊鏈"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/bitcoin-fees/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1>一筆比特幣交易付的費用，最後到哪裡？</h1><p>從 15 個連續區塊，拆開交易費率、手續費總額、區塊補貼和礦工收入，算出費用到底占多少。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>金融研究<span>6 / 6</span></summary><nav aria-label="系列文章"><a  href="/blog/txo-first-order/"><span>01</span>第一次下臺指選擇權：從報價到平倉</a><a  href="/blog/txo-greeks/"><span>02</span>指數上漲，買權為什麼反而跌？</a><a  href="/blog/txo-open-interest/"><span>03</span>賣權成交比買權多，市場就看空嗎？</a><a  href="/blog/risk-drawdown/"><span>04</span>同樣漲了 10%，哪條路更難抱住？</a><a  href="/blog/jobs-vintages/"><span>05</span>非農就業公布後，為什麼同一個月有三個答案？</a><a aria-current="page" href="/blog/bitcoin-fees/"><span>06</span>一筆比特幣交易付的費用，最後到哪裡？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先分清費率和費用</a><a href="#part-2"><span>02</span>一個區塊裡有兩筆收入</a><a href="#part-3"><span>03</span>把視窗拉到 15 個連續區塊</a><a href="#part-4"><span>04</span>用程式重查並驗證順序</a><a href="#part-5"><span>05</span>哪些指標可以放在一起？</a><a href="#part-6"><span>06</span>參考資料</a></nav></details>
+   <div class="note-keywords"><a href="/blog/?q=%E6%AF%94%E7%89%B9%E5%B9%A3">#比特幣</a><a href="/blog/?q=BTC">#BTC</a><a href="/blog/?q=%E7%A4%A6%E5%B7%A5%E6%94%B6%E5%85%A5">#礦工收入</a><a href="/blog/?q=%E6%89%8B%E7%BA%8C%E8%B2%BB">#手續費</a><a href="/blog/?q=%E5%8D%80%E5%A1%8A%E9%8F%88">#區塊鏈</a></div></aside>
+   <div class="article-content"><h2 id="part-1">先分清費率和費用</h2>
+<p>打開錢包，看到建議費率 5 sat/vB。這表示每一個虛擬位元組（Virtual Byte，vB）報價 5 聰。聰（Satoshi，sat）是比特幣的計價單位，1 BTC 等於 1 億聰。這裡的 vB 依交易權重換算，用來衡量交易占用的區塊空間。</p>
+<p>假設一筆交易大小是 140 vB，按這個費率，費用是 700 聰。另一筆交易要動用較多筆先前收到的款項，大小增加到 300 vB，同一費率要付 1,500 聰。轉帳金額比較少，費用仍可能比較高。這兩個例子是算術練習，錢包實際估算會隨交易結構而變。</p>
+<p>做一筆普通交易時，拿來使用的輸入總額扣掉所有輸出，剩下的差額就是手續費。輸出要包含退回自己的找零。若只扣掉對方收到的部分，常會把找零錯算成給礦工的費用。</p>
+<h2 id="part-2">一個區塊裡有兩筆收入</h2>
+<p>區塊補貼（Block Subsidy）是協議按區塊高度允許新發行的數量。另一筆來自打包交易的手續費（Transaction Fees）。礦工透過區塊首筆特殊交易（Coinbase Transaction）領取可得獎勵。這裡的 coinbase 是協議術語。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="用同一個區塊核對礦工收入" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 357.754 234.70000000000002" width="357.754" height="234.70000000000002" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:358px;max-width:423px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="90.55,50.900000000000006 90.55,74.9 179.9885,74.9 179.9885,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="269.427,50.900000000000006 269.427,74.9 179.9885,74.9 179.9885,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="179.9885,135.8 179.9885,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="A" data-label="補貼 312500000 聰" data-shape="rectangle">
+  <rect x="14" y="14" width="153.1" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="90.55" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">補貼 312500000 聰</text>
+</g>
+<g class="node" data-id="C" data-label="區塊 900000 的總獎勵" data-shape="rectangle">
+  <rect x="90.1005" y="98.9" width="179.77599999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="179.9885" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">區塊 900000 的總獎勵</text>
+</g>
+<g class="node" data-id="B" data-label="手續費 1791835 聰" data-shape="rectangle">
+  <rect x="195.10000000000002" y="14" width="148.654" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="269.427" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">手續費 1791835 聰</text>
+</g>
+<g class="node" data-id="D" data-label="合計 314291835 聰" data-shape="rectangle">
+  <rect x="105.66149999999999" y="183.8" width="148.654" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="179.9885" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">合計 314291835 聰</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>用同一個區塊核對礦工收入</figcaption></figure><p>在高度 900,000，手續費占比是 1,791,835 ÷ 314,291,835，約 0.57%。這是單一區塊的費用收入占比，尚未扣除電力、機器、維運或礦池分配成本。從這個數字看不出某間礦場是否獲利。</p>
+<h2 id="part-3">把視窗拉到 15 個連續區塊</h2>
+<p><a href="/finance/?tab=bitcoin#block-bars">比特幣分頁</a>附有完整的 15 根長條。這個固定樣本選在整數高度附近，方便任何人重抓核對。節錄幾列就能看見差異。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>區塊高度</th>
+<th>交易筆數（含首筆）</th>
+<th>整個區塊手續費（聰）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>899,988</td>
+<td>3,248</td>
+<td>4,840,100</td>
+</tr>
+<tr>
+<td>899,989</td>
+<td>975</td>
+<td>2,628,077</td>
+</tr>
+<tr>
+<td>899,990</td>
+<td>2,165</td>
+<td>1,917,811</td>
+</tr>
+<tr>
+<td>899,998</td>
+<td>6</td>
+<td>3,546</td>
+</tr>
+<tr>
+<td>900,000</td>
+<td>1,562</td>
+<td>1,791,835</td>
+</tr>
+</tbody>
+</table></div><figure class="diagram"><svg viewBox="0 0 514 294" role="img" aria-label="15 個區塊，費用差距超過千倍。高度 899,998 只有 3,546 聰，仍大於零。連線僅表示相鄰區塊順序，不代表等長時間。" style="width:100%;height:auto;display:block;background:#132235;letter-spacing:0">
+    <text x="22" y="30" font-size="19" text-anchor="start" fill="#eef5ff">15 個區塊，費用差距超過千倍</text><text x="22" y="57" font-size="15" text-anchor="start" fill="#c2d4ec">萬聰</text>
+    <path d="M70 231H472" stroke="#7892b3"/><text x="63" y="236" font-size="15" text-anchor="end" fill="#c2d4ec">0</text><path d="M70 77H472" stroke="#334a62"/><text x="63" y="82" font-size="15" text-anchor="end" fill="#c2d4ec">485</text><path d="M70 154H472" stroke="#334a62"/><text x="63" y="159" font-size="15" text-anchor="end" fill="#c2d4ec">243</text>
+    <path d="M182 52h24" stroke="#9ac1f0" stroke-width="3" /><text x="214" y="57" font-size="15" text-anchor="start" fill="#9ac1f0">總手續費</text>
+      <polyline points="70,175.63274515463917 98.71428571428572,116.06922845360826 127.42857142857143,77.31435051546393 156.14285714285714,147.5517818556701 184.85714285714286,170.10455793814432 213.57142857142858,123.57366432989691 242.28571428571428,119.93551752577321 271,194.48352 299.7142857142857,138.92447958762887 328.42857142857144,184.0486070103093 357.14285714285717,139.25143587628867 385.85714285714283,218.62449649484535 414.57142857142856,230.88740536082474 443.2857142857143,216.22371587628865 472,174.10462061855668" fill="none" stroke="#9ac1f0" stroke-width="3" />
+      <circle cx="70" cy="175.63274515463917" r="3.5" fill="#9ac1f0"/><circle cx="98.71428571428572" cy="116.06922845360826" r="3.5" fill="#9ac1f0"/><circle cx="127.42857142857143" cy="77.31435051546393" r="3.5" fill="#9ac1f0"/><circle cx="156.14285714285714" cy="147.5517818556701" r="3.5" fill="#9ac1f0"/><circle cx="184.85714285714286" cy="170.10455793814432" r="3.5" fill="#9ac1f0"/><circle cx="213.57142857142858" cy="123.57366432989691" r="3.5" fill="#9ac1f0"/><circle cx="242.28571428571428" cy="119.93551752577321" r="3.5" fill="#9ac1f0"/><circle cx="271" cy="194.48352" r="3.5" fill="#9ac1f0"/><circle cx="299.7142857142857" cy="138.92447958762887" r="3.5" fill="#9ac1f0"/><circle cx="328.42857142857144" cy="184.0486070103093" r="3.5" fill="#9ac1f0"/><circle cx="357.14285714285717" cy="139.25143587628867" r="3.5" fill="#9ac1f0"/><circle cx="385.85714285714283" cy="218.62449649484535" r="3.5" fill="#9ac1f0"/><circle cx="414.57142857142856" cy="230.88740536082474" r="3.5" fill="#9ac1f0"/><circle cx="443.2857142857143" cy="216.22371587628865" r="3.5" fill="#9ac1f0"/><circle cx="472" cy="174.10462061855668" r="3.5" fill="#9ac1f0"/>
+    <text x="70" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">899986</text><text x="271" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">899993</text><text x="472" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">900000</text>
+    <text x="270" y="281" font-size="15" text-anchor="middle" fill="#c2d4ec">區塊高度</text>
+  </svg><figcaption>高度 899,998 只有 3,546 聰，仍大於零。連線僅表示相鄰區塊順序，不代表等長時間。</figcaption></figure><p>比較 899,989 和 899,990。後者交易筆數超過兩倍，總手續費卻較低。要解釋原因，需要進一步取得每筆交易的虛擬大小和費率分布。只看筆數，無法區分是較大的交易占用空間，或是少數使用者支付更高費率。</p>
+<p>15 個區塊合計手續費 32,698,759 聰，總獎勵 4,720,198,759 聰。整段費用占比約 <strong>0.693%</strong>。先把金額加總再相除，相當於用各區塊獎勵當權重。若想描述一個典型區塊，可以看總手續費的中位數，這裡是 1,917,811 聰。</p>
+<h2 id="part-4">用程式重查並驗證順序</h2>
+<p>下面的例子從 mempool.space 讀取歷史區塊。先確認高度與雜湊鏈結，再核對金額。遇到回傳格式變更或不完整資料，讓檢查失敗，保留原始紀錄供追查。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">block_fees.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> json</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> urlopen</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">with</span><span style="color:#7AA2F7"> urlopen</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">https://mempool.space/api/v1/blocks/900000</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> timeout</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">20</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> f</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">    blocks </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> json</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">load</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">f</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">[:</span><span style="color:#FF9E64">15</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#89DDFF"> [</span><span style="color:#A9B1D6">b</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">height</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> for</span><span style="color:#A9B1D6"> b </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> blocks</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#0DB9D7"> list</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">range</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">900000</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 899985</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> -</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> newer</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> older </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">blocks</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> blocks</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">:</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">    assert</span><span style="color:#A9B1D6"> newer</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">previousblockhash</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#A9B1D6"> older</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">id</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">fees </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">b</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">extras</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">totalFees</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> b </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> blocks</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">reward </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">b</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">extras</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">reward</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> b </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> blocks</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> reward </span><span style="color:#89DDFF">-</span><span style="color:#A9B1D6"> fees </span><span style="color:#BB9AF7">==</span><span style="color:#FF9E64"> 15</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 312_500_000</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">fees</span><span style="color:#89DDFF">/</span><span style="color:#C0CAF5">reward</span><span style="color:#BB9AF7">:.3%}</span><span style="color:#9ECE6A">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>這裡的補貼常數只適用於這批高度。若研究跨越減半（Halving），須依每個區塊的高度分別計算。核對同一來源內的雜湊只能檢查銜接，若要獨立驗證資料，還要透過自己的節點或另一個來源比對。</p>
+<h2 id="part-5">哪些指標可以放在一起？</h2>
+<p>網站的建議費率是對當下等待確認情況的估計，歷史已出塊費用是事後實現值。算力（Hash Rate）是網路每秒雜湊嘗試次數的估計，挖礦難度描述找到合格區塊的難易程度。它們的時間尺度不同。</p>
+<p>想測試「費率上升是否伴隨礦工收入結構改變」，可以先對齊 UTC 日期，按日加總區塊費用和獎勵，再比較日內多次記錄的建議費率中位數。事前先決定是以 BTC 還是美元計價，否則匯率波動會混進來。15 個區塊適合核對定義，無法代表長期網路安全或預測幣價。</p>
+<h2 id="part-6">參考資料</h2>
+<ul>
+<li><a href="https://developer.bitcoin.org/devguide/transactions.html">Bitcoin 開發指南｜交易輸入、輸出與費用</a></li>
+<li><a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin 開發指南｜區塊、補貼及獎勵</a></li>
+<li><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki">BIP 141｜交易權重與虛擬大小定義</a></li>
+<li><a href="https://mempool.space/docs/api/rest">mempool.space｜API 文件</a> · <a href="https://mempool.space/api/v1/blocks/900000">本篇原始區塊樣本</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/risk-drawdown/">同樣漲了 10%，哪條路更難抱住？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/txo-first-order/">第一次下臺指選擇權：從報價到平倉<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>

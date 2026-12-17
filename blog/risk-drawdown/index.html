@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>同樣漲了 10%，哪條路更難抱住？ · tsy</title>
+  <meta name="description" content="用兩條同起點、同終點的價格路徑，手算最大回撤、回本幅度與年化波動，再對照台美股觀察名單。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/risk-drawdown/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="同樣漲了 10%，哪條路更難抱住？ · tsy">
+  <meta property="og:description" content="用兩條同起點、同終點的價格路徑，手算最大回撤、回本幅度與年化波動，再對照台美股觀察名單。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/risk-drawdown/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"同樣漲了 10%，哪條路更難抱住？","description":"用兩條同起點、同終點的價格路徑，手算最大回撤、回本幅度與年化波動，再對照台美股觀察名單。","datePublished":"2026-12-17","articleSection":"金融研究","keywords":["風險管理","最大回撤","波動率","Drawdown","台股","美股"],"timeRequired":"PT5M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/risk-drawdown/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/print.css?v=f05351f7bf2f">
+  <link rel="stylesheet" href="/assets/notes.css?v=e7f5f8082d">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first canvas is painted. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home,
+    // Cap the backing store independently for each canvas. Page zoom, HiDPI
+    // and moving a window between monitors can all change the pixel ratio.
+    scale(w,h){
+      return Math.min(window.devicePixelRatio || 1,2,Math.sqrt(3350000 / Math.max(1,w*h)),4096 / Math.max(1,w,h))
+    }
+  }
+})()
+
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1>同樣漲了 10%，哪條路更難抱住？</h1><p>用兩條同起點、同終點的價格路徑，手算最大回撤、回本幅度與年化波動，再對照台美股觀察名單。</p>
+    <div class="note-meta"><time>2026-12-17</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>金融研究<span>4 / 6</span></summary><nav aria-label="系列文章"><a  href="/blog/txo-first-order/"><span>01</span>第一次下臺指選擇權：從報價到平倉</a><a  href="/blog/txo-greeks/"><span>02</span>指數上漲，買權為什麼反而跌？</a><a  href="/blog/txo-open-interest/"><span>03</span>賣權成交比買權多，市場就看空嗎？</a><a aria-current="page" href="/blog/risk-drawdown/"><span>04</span>同樣漲了 10%，哪條路更難抱住？</a><a  href="/blog/jobs-vintages/"><span>05</span>非農就業公布後，為什麼同一個月有三個答案？</a><a  href="/blog/bitcoin-fees/"><span>06</span>一筆比特幣交易付的費用，最後到哪裡？</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>從一張看不見中途的對帳單開始</a><a href="#part-2"><span>02</span>最大回撤是沿時間往前算</a><a href="#part-3"><span>03</span>年化波動到底在估什麼？</a><a href="#part-4"><span>04</span>在個股頁重做一次</a><a href="#part-5"><span>05</span>參考資料</a></nav></details>
+   <div class="note-keywords"><a href="/blog/?q=%E9%A2%A8%E9%9A%AA%E7%AE%A1%E7%90%86">#風險管理</a><a href="/blog/?q=%E6%9C%80%E5%A4%A7%E5%9B%9E%E6%92%A4">#最大回撤</a><a href="/blog/?q=%E6%B3%A2%E5%8B%95%E7%8E%87">#波動率</a><a href="/blog/?q=Drawdown">#Drawdown</a><a href="/blog/?q=%E5%8F%B0%E8%82%A1">#台股</a><a href="/blog/?q=%E7%BE%8E%E8%82%A1">#美股</a></div></aside>
+   <div class="article-content"><h2 id="part-1">從一張看不見中途的對帳單開始</h2>
+<p>假設兩筆投資都從 100 元漲到 110 元。只看到期末，兩筆各賺 10%。但如果在第三天要用這筆錢，一筆當時值 104 元，另一筆只剩 80 元。對需要在中途用錢的人，差異在最終報酬之外。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>收盤時點</th>
+<th>起點</th>
+<th>第一天</th>
+<th>第二天</th>
+<th>第三天</th>
+<th>第四天</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路徑甲</td>
+<td>100</td>
+<td>102</td>
+<td>105</td>
+<td>104</td>
+<td>110</td>
+</tr>
+<tr>
+<td>路徑乙</td>
+<td>100</td>
+<td>120</td>
+<td>96</td>
+<td>80</td>
+<td>110</td>
+</tr>
+</tbody>
+</table></div><figure class="diagram"><svg viewBox="0 0 514 294" role="img" aria-label="從 100 到 110 的兩條路徑。乙從 120 跌至 80，最大回撤達 33.33%。雖然最後追上甲，仍未收復先前的高點。" style="width:100%;height:auto;display:block;background:#132235;letter-spacing:0">
+    <text x="22" y="30" font-size="19" text-anchor="start" fill="#eef5ff">從 100 到 110 的兩條路徑</text><text x="22" y="57" font-size="15" text-anchor="start" fill="#c2d4ec">收盤價</text>
+    <path d="M70 154H472" stroke="#7892b3"/><text x="63" y="159" font-size="15" text-anchor="end" fill="#c2d4ec">100</text><path d="M70 231H472" stroke="#334a62"/><text x="63" y="236" font-size="15" text-anchor="end" fill="#c2d4ec">80</text><path d="M70 77H472" stroke="#334a62"/><text x="63" y="82" font-size="15" text-anchor="end" fill="#c2d4ec">120</text>
+    <path d="M182 52h24" stroke="#9ac1f0" stroke-width="3" /><text x="214" y="57" font-size="15" text-anchor="start" fill="#9ac1f0">路徑甲</text>
+      <polyline points="70,154 170.5,146.3 271,134.75 371.5,138.6 472,115.5" fill="none" stroke="#9ac1f0" stroke-width="3" />
+      <circle cx="70" cy="154" r="3.5" fill="#9ac1f0"/><circle cx="170.5" cy="146.3" r="3.5" fill="#9ac1f0"/><circle cx="271" cy="134.75" r="3.5" fill="#9ac1f0"/><circle cx="371.5" cy="138.6" r="3.5" fill="#9ac1f0"/><circle cx="472" cy="115.5" r="3.5" fill="#9ac1f0"/><path d="M347 52h24" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/><text x="379" y="57" font-size="15" text-anchor="start" fill="#f7c98d">路徑乙</text>
+      <polyline points="70,154 170.5,77 271,169.4 371.5,231 472,115.5" fill="none" stroke="#f7c98d" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="70" cy="154" r="3.5" fill="#f7c98d"/><circle cx="170.5" cy="77" r="3.5" fill="#f7c98d"/><circle cx="271" cy="169.4" r="3.5" fill="#f7c98d"/><circle cx="371.5" cy="231" r="3.5" fill="#f7c98d"/><circle cx="472" cy="115.5" r="3.5" fill="#f7c98d"/>
+    <text x="70" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">0</text><text x="170.5" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">1</text><text x="271" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">2</text><text x="371.5" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">3</text><text x="472" y="254" font-size="15" text-anchor="middle" fill="#c2d4ec">4</text>
+    <text x="270" y="281" font-size="15" text-anchor="middle" fill="#c2d4ec">經過的交易日</text>
+  </svg><figcaption>乙從 120 跌至 80，最大回撤達 33.33%。雖然最後追上甲，仍未收復先前的高點。</figcaption></figure><p>這是虛構的價格路徑，暫時不考慮股息、費用或增減資。先把三個問題分開。最後賺多少？最慘時從之前的高點掉了多少？每天變動的幅度有多不穩？</p>
+<h2 id="part-2">最大回撤是沿時間往前算</h2>
+<p>回撤（Drawdown）是當下價格相對於先前最高價的跌幅。走到每一天，只能使用截至該日的價格。把當下價格除以目前為止的最高價，再減一，就得到這一天的回撤。最負的那個值是這裡採用的最大回撤（Maximum Drawdown，MDD）。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>路徑乙</th>
+<th>截至當天的高點</th>
+<th>當前回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>100</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>120</td>
+<td>120</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>96</td>
+<td>120</td>
+<td>−20%</td>
+</tr>
+<tr>
+<td>80</td>
+<td>120</td>
+<td>−33.33%</td>
+</tr>
+<tr>
+<td>110</td>
+<td>120</td>
+<td>−8.33%</td>
+</tr>
+</tbody>
+</table></div><p>甲的最大回撤約 −0.95%，乙約 −33.33%。乙雖然從起點上漲，最後仍未回到 120。若你在 80 元時要估算回本幅度，分母已換成 80，因此需要漲 50%。跌三分之一和漲三分之一不會互相抵銷。</p>
+<p>一個常見錯誤是直接拿整段最低價除以最高價。試著把乙的時間順序顛倒。若低點早於高點，用後來的高價衡量過去的損失，會把根本沒發生過的下跌算進去。</p>
+<h2 id="part-3">年化波動到底在估什麼？</h2>
+<p>波動率（Volatility）衡量報酬的離散程度，上漲和下跌都會影響它。用收盤價計算對數報酬（Log Return），即今天收盤價除以昨天收盤價，再取自然對數。接著算這串報酬的樣本標準差。</p>
+<p>站上用 252 個交易日作為年化慣例，日標準差乘以 √252。這種換算仰賴每日報酬的共變異影響可以忽略、變異相對穩定等假設。遇到連續震盪、價格停滯或交易日制度不同，年化值只能看作統一尺度下的描述。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">path_risk.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> log</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> sqrt</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> statistics </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> stdev</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> risk</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">prices</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">prices</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &#x3C;</span><span style="color:#FF9E64"> 3</span><span style="color:#BB9AF7"> or</span><span style="color:#0DB9D7"> min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">prices</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &#x3C;=</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Need at least three positive closes</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    high </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> prices</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">0</span><span style="color:#9ABDF5">]</span></span>
+<span class="line"><span style="color:#A9B1D6">    drawdowns </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> []</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> price </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> prices</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        high </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> max</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">high</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> price</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">        drawdowns</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">append</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">price </span><span style="color:#89DDFF">/</span><span style="color:#C0CAF5"> high </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    returns </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#7AA2F7">log</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">b</span><span style="color:#89DDFF">/</span><span style="color:#C0CAF5">a</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#A9B1D6"> a</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6">b </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">prices</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> prices</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">:</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#0DB9D7"> min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">drawdowns</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> stdev</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">returns</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF"> *</span><span style="color:#7AA2F7"> sqrt</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">252</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> path </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> ([</span><span style="color:#FF9E64">100</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">102</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">105</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">104</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">110</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">100</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">120</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">96</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">80</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64">110</span><span style="color:#89DDFF">]):</span></span>
+<span class="line"><span style="color:#A9B1D6">    dd</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> vol </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> risk</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">path</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">f</span><span style="color:#9ECE6A">"MDD </span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">dd</span><span style="color:#BB9AF7">:.2%}</span><span style="color:#9ECE6A"> | annualized </span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">vol</span><span style="color:#BB9AF7">:.2%}</span><span style="color:#9ECE6A">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>只有四個日報酬，這段程式的年化值會非常不穩。用小例子先確認公式，再回到更長的資料。對同一串漲跌重新排序，標準差不會變，最大回撤卻可能改變，因為連續下跌和漲跌交錯會形成不同路徑。</p>
+<h2 id="part-4">在個股頁重做一次</h2>
+<p>前往<a href="/finance/?tab=signals#tab-signals">個股訊號</a>，展開「比較回撤與波動率」。系統取每檔最多 60 筆收盤價，60 筆只有 59 個日報酬。區間報酬比較第一筆和最後一筆。表格保留實際筆數與截止日，資料不足時不補造價格。</p>
+<ol>
+<li>先限定一個市場，比較同一截止日與筆數的兩檔。</li>
+<li>找出區間報酬相近、最大回撤差異大的一組，開啟日線圖檢查高點與低點的順序。</li>
+<li>遇到不自然的大缺口，先查分割、除權息、停牌或缺漏。不同幣別的本地價格報酬，也不等於換回新臺幣的報酬。</li>
+</ol>
+<p>這裡使用價格序列，沒有另行還原股息、匯率或交易成本。窗口起點以前若有更高的高點，也不會進入計算。想回答「買入到今天最多曾虧多少」，要把起算日對齊自己的交易紀錄。</p>
+<h2 id="part-5">參考資料</h2>
+<ul>
+<li><a href="https://www.morningstar.com/investing-terms/maximum-drawdown">Morningstar｜Maximum Drawdown</a></li>
+<li><a href="https://docs.python.org/3/library/statistics.html#statistics.stdev">Python｜樣本標準差 statistics.stdev</a></li>
+<li><a href="https://rpc.cfainstitute.org/research/financial-analysts-journal/2002/the-statistics-of-sharpe-ratios">Lo（2002）｜The Statistics of Sharpe Ratios，報酬序列相關與年度換算</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/jobs-vintages/">非農就業公布後，為什麼同一個月有三個答案？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/txo-first-order/">第一次下臺指選擇權：從報價到平倉<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/feed.xml">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=txo1"></script><script type="module" src="/assets/notes.js?v=e7f5f8082d"></script><script type="module" src="/assets/seasons.js?v=f05351f7bf2f"></script></body>
+</html>
