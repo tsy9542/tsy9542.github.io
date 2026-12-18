@@ -108,25 +108,96 @@
   margin-right:9px;
 }
 .contact-year {margin-left:-18px}
+.contact-links-inline,.contact-rail .visits,.visit-help,.visit-info {display:inline-flex;align-items:center}
+.contact-year {white-space:nowrap}
+.contact-links-inline {gap:22px}
 .contact-rail .visits {
   margin-left:auto;font:inherit;font-variant-numeric:tabular-nums;min-height:44px;
-  color:inherit;background:none;border:0;padding:0;white-space:nowrap
+  gap:5px;white-space:nowrap
 }
-.visits span {color:#abcdf4;font-family:system-ui,sans-serif}
-.visits:is(:hover,:focus-visible) {color:#fff}
+.visit-help {position:relative;margin-left:-6px}
+.contact-rail .visit-info,.contact-rail .privacy-open,#traffic-settings button {
+  color:#bfd4ec;cursor:pointer;font:inherit;line-height:1.5;letter-spacing:inherit;
+  background:none;min-height:44px;border:0;padding:0;white-space:nowrap
+}
+.contact-rail .visit-info {width:38px;justify-content:center;color:#abcdf4}
+.contact-rail .visit-info:hover,.contact-rail .privacy-open:hover {color:#fff}
+.contact-rail .privacy-open:hover {text-decoration:underline;text-underline-offset:5px}
+.contact-rail button:focus-visible,#traffic-settings button:focus-visible {
+  outline:2px solid #a8d0ff;outline-offset:2px;border-radius:6px
+}
+#visit-tip {
+  pointer-events:auto;position:absolute;z-index:5;bottom:calc(100% - 3px);
+  width:min(254px,calc(100vw - 24px));white-space:normal;
+  border-radius:10px;border:1px solid #465f78;background:#1c3045;color:#e4eef9;
+  padding:10px 14px;font-size:13px;line-height:1.75;box-shadow:0 6px 22px #08152359
+}
+#visit-tip::after {
+  content:"";position:absolute;left:var(--point,50%);top:100%;width:10px;height:10px;
+  border:solid #465f78;border-width:0 1px 1px 0;background:inherit;transform:translate(-50%,-45%) rotate(45deg)
+}
+#visit-tip.below {bottom:auto;top:calc(100% - 3px)}
+#visit-tip.below::after {top:0;transform:translate(-50%,-55%) rotate(225deg)}
+/* The homepage normally draws its header over the sky. Reserve that row for
+   the navigation while the invitation is visible, keeping the sky underneath. */
+.view-home.has-privacy-notice .site-header {position:relative}
+.view-home.has-privacy-notice #traffic-settings {margin-bottom:-54px}
+.view-home.has-privacy-notice .privacy-inner {width:min(calc(100% - 64px),clamp(1120px,73vw,1680px))}
+@media(max-width:800px){
+  .view-home.has-privacy-notice .privacy-inner {width:calc(100% - 32px)}
+}
+/* Keep the notice in normal flow, never on top of an article or its controls. */
+#traffic-settings,#traffic-settings *,.contact-rail .visit-help * {box-sizing:border-box}
+#traffic-settings [hidden],#traffic-settings[hidden],.contact-rail [hidden] {display:none!important}
 #traffic-settings {
-  background:#182a3d;color:#e7f0fc;padding:24px;border-radius:16px;border:1px solid #45617c;
-  width:min(calc(100% - 28px),440px);max-height:90dvh;font-size:1rem;line-height:1.7
+  position:relative;z-index:2;isolation:isolate;width:100%;max-width:none;margin:0;
+  background:#162537f5;border-block:1px solid #9ac1f024;color:#c8d8eb;font-size:14px;line-height:1.7;
+  padding:0;letter-spacing:.012em;text-align:left
 }
-#traffic-settings::backdrop {background:#030e1ac7}
-#traffic-settings h2 {font-size:1.25rem;letter-spacing:.03em;margin:0 0 12px}
-#traffic-settings form {float:right;margin:-9px -10px 0 4px}
-#traffic-settings button {min-height:44px;min-width:44px;color:inherit;border:0;border-radius:8px;background:transparent;font-size:1.4rem}
-#traffic-settings form button:hover {background:#31475e}
-#traffic-settings p {color:#d1deed;font-size:.95rem;line-height:1.75;margin-bottom:12px}
-#traffic-settings .traffic-state {color:#aed2ff}
-#traffic-settings .traffic-toggle {background:#b2d2f6;color:#102339;font-size:1rem;padding:6px 14px}
-#traffic-settings small {display:block;margin-top:14px;color:#b9cce2;font-size:.875rem}
+#traffic-settings .privacy-inner {padding-block:10px}
+#traffic-settings .privacy-line,.privacy-actions,#privacy-title {display:flex;align-items:center}
+#traffic-settings .privacy-line {gap:16px 26px;justify-content:space-between}
+#privacy-title {display:inline-flex;gap:7px;color:#e3effc;white-space:nowrap;margin-right:10px}
+#privacy-title svg {color:#9ac1f0;flex:none}
+#traffic-settings .privacy-more {
+  color:#add2fc;text-decoration:underline;text-decoration-color:#add2fc8c;text-underline-offset:4px;min-height:28px
+}
+#traffic-settings .privacy-more:hover {color:#fff}
+.privacy-actions {gap:10px;flex:none}
+#traffic-settings .privacy-actions button {
+  min-height:40px;min-width:78px;color:#d8eaff;padding:6px 15px;
+  border-radius:9px;border:1px solid #6382a5;background:#9ac1f011
+}
+#traffic-settings .privacy-actions button[aria-pressed=true] {color:#112437;border-color:#9ac1f0;background:#aed2ff}
+#traffic-settings .privacy-actions button:enabled:hover {color:#fff;border-color:#b9d7ff;background:#345071}
+#traffic-settings .privacy-actions button:disabled {cursor:default;opacity:.65}
+#traffic-settings .privacy-messages {font-size:13px;color:#b0d4ff}
+#traffic-settings .privacy-messages span:not([hidden]) {display:block;padding-block:7px}
+#privacy-details {border-top:1px solid #9ac1f02b;padding-block:10px 5px;margin-top:10px}
+#privacy-details p {max-width:85ch;margin:6px 0;font-size:14px;line-height:1.78;color:#ccdaea}
+#privacy-details a {color:#c1dfff;text-decoration:underline;overflow-wrap:anywhere}
+#contact + #traffic-settings .privacy-inner {padding:18px 54px max(24px,env(safe-area-inset-bottom)) 0}
+@media(max-width:1100px) {
+  #privacy-title {display:flex;margin:0 0 2px}
+  #traffic-settings .privacy-line {gap:12px}
+}
+@media(max-width:800px) {
+  .contact-links-inline {gap:16px}
+  #traffic-settings .privacy-line {align-items:flex-start;flex-direction:column;gap:10px}
+  #traffic-settings .privacy-copy {display:grid;grid-template-columns:1fr auto;width:100%;align-items:center;gap:2px 6px}
+  #traffic-settings .privacy-more {grid-column:2;grid-row:1;justify-self:end}
+  #traffic-settings .privacy-intro {grid-column:1/-1}
+  #traffic-settings .privacy-actions {width:100%}
+  #traffic-settings .privacy-actions button {flex:1;min-height:44px}
+  #traffic-settings .privacy-inner,#contact + #traffic-settings .privacy-inner {padding-block:13px}
+  #contact + #traffic-settings .privacy-inner {padding-right:0;padding-bottom:72px}
+}
+@media(max-width:480px) {
+  #traffic-settings {font-size:13px}
+  #privacy-title {font-size:14px;white-space:normal}
+  .contact-rail .visit-info {width:34px}
+}
+@media print {#traffic-settings{display:none!important}}
 .contact-rail .contact-top,.contact-rail .contact-rss {gap:8px;color:#bfd4ec}
 .contact-rail .contact-top {margin-left:4px}
 @media (prefers-reduced-motion:no-preference){
@@ -170,7 +241,7 @@
 @media(max-width:660px) {
   .contact-rail {display:grid;grid-template-columns:max-content 1fr max-content;gap:0 12px}
   .contact-year {margin-left:-5px}
-  .contact-rail .contact-rss {justify-self:end}
+  .contact-links-inline {justify-self:end;gap:12px}
   .contact-rail .visits {grid-column:1/3;margin:0}
   .contact-rail .contact-top {justify-self:end}
   .contact-view {margin-top:-20px}
@@ -197,7 +268,10 @@
   .site-header .header-inner nav a {font-size:12px}
   .site-contact .contact-write {padding:0 12px;font-size:14px}
   .contact-write svg {display:none}
-  .contact-rail {font-size:12px;column-gap:8px}
+  .contact-rail {font-size:12px;column-gap:7px}
+  .contact-rail .contact-links-inline {gap:8px}
+  .contact-rail .contact-rss {gap:4px}
+  .contact-rail .contact-year {font-size:11px}
   .contact-mark:before {display:none}
 }
 @media print {
