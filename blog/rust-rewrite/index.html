@@ -16,12 +16,12 @@
   <meta property="og:title" content="什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移 · tsy">
   <meta property="og:description" content="先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/rust-rewrite/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","description":"先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。","datePublished":"2026-12-18","articleSection":"系統架構","keywords":["Rust","Python","PyO3","效能分析"],"timeRequired":"PT11M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/rust-rewrite/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/rust-rewrite/","@id":"https://tsy9542.github.io/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","description":"先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。","datePublished":"2026-12-18","articleSection":"系統架構","keywords":["Rust","Python","PyO3","效能分析"],"timeRequired":"PT21M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/rust-rewrite/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/rust-rewrite/","@id":"https://tsy9542.github.io/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://blog.google/security/rust-in-android-move-fast-fix-things/","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/","https://www.anthropic.com/research/migrating-api-to-rust","https://github.com/openai/codex/discussions/1174","https://github.com/openai/codex/discussions/1266","https://github.com/openai/codex/releases/tag/rust-v0.2.0","https://openai.com/index/unlocking-the-codex-harness/","https://bun.com/blog/bun-in-rust","https://bun.com/blog/bun-v1.4","https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/","https://huggingface.co/blog/migrating-the-hub-to-xet","https://discord.com/blog/why-discord-is-switching-from-go-to-rust","https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css">
   <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
-  <link rel="stylesheet" href="/assets/notes.css?v=ai">
+  <link rel="stylesheet" href="/assets/notes.css?v=2b2765307ba7">
   
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   
@@ -121,11 +121,12 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/rust-rewrite/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a><a class="question-index" href="/blog/questions/#engineering">同主題問答 →</a></nav>
     <h1>什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</h1><p>先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。</p>
-    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 21 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個工具要等十秒，哪幾秒換得掉？</a><a href="#part-2"><span>02</span>Rust 的所有權，實際替你檢查什麼？</a><a href="#part-3"><span>03</span>先算出整體加速的上限</a><a href="#part-4"><span>04</span>實測三個命令列程式，從啟動算到結束</a><a href="#part-5"><span>05</span>業界怎麼看 Rust 的效益？</a><a href="#part-6"><span>06</span>怎麼把第一個模組安全地換掉？</a><a href="#part-7"><span>07</span>參考文獻與重現資訊</a></nav>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個工具要等十秒，哪幾秒換得掉？</a><a href="#part-2"><span>02</span>Rust 的所有權，實際替你檢查什麼？</a><a href="#part-3"><span>03</span>先算出整體加速的上限</a><a href="#part-4"><span>04</span>實測三個命令列程式，從啟動算到結束</a><a href="#part-5"><span>05</span>哪些公司把產品或內部工具改成 Rust？</a><a href="#part-6"><span>06</span>Anthropic 怎麼驗證 Claude 的 API？</a><a href="#part-7"><span>07</span>OpenAI 與 Bun 怎麼改造開發工具？</a><a href="#part-8"><span>08</span>Meta 和 Hugging Face 如何換掉內部流程？</a><a href="#part-9"><span>09</span>Discord 與 Cloudflare 解決了哪種延遲？</a><a href="#part-10"><span>10</span>Google 為什麼重寫 Android 的開機韌體？</a><a href="#part-11"><span>11</span>怎麼把第一個模組安全地換掉？</a><a href="#part-12"><span>12</span>參考文獻與重現資訊</a></nav>
    <div class="note-keywords"><a href="/blog/?q=Rust">#Rust</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=PyO3">#PyO3</a><a href="/blog/?q=%E6%95%88%E8%83%BD%E5%88%86%E6%9E%90">#效能分析</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">一個工具要等十秒，哪幾秒換得掉？</h2>
+<p><a href="#part-5">直接看七家公司的八個 Rust 案例 ↓</a></p>
 <p>開啟桌面工具後，畫面停了十秒。這段時間可能花在載入套件、等待遠端回應、解析檔案，或把幾萬列塞進表格。這四種等待，使用者看起來都像「程式很慢」，工程上卻需要四種不同的改善方法。</p>
 <p>先替程式加上五個時間點。從外部啟動程式、第一個畫面可操作、收到資料、完成轉換、清單可捲動。分開記錄第一次開啟和重複執行。若只在主函式裡按下碼表，很容易漏掉啟動直譯器和匯入模組的成本。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
@@ -297,12 +298,57 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> cmd</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> ts </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">cases</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> samples</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">10</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">n</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> cmd</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">-</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> statistics</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">quantiles</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ts</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> method</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">inclusive</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> flush</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>每種大小先暖機一輪，之後輪替執行順序，每一次都核對答案。測試沒有清除作業系統檔案快取，也沒有隔離其他系統負載。小檔案的差距包含啟動成本。三種實作的資料布局與配置方式不同，無法把所有差距單獨歸因於語言。</p>
 <p><strong>試著讓測試失敗。</strong> 把換行換成 Windows 常見的 CRLF，每筆會變成五個位元組。逐行版仍能判斷首位數，另外兩版就會錯位。正式系統必須驗證格式或改用能處理變動長度的解析器，重新量測。</p>
-<h2 id="part-5">業界怎麼看 Rust 的效益？</h2>
-<p>Cloudflare 在 2022 年介紹代理服務 Pingora。相同流量下，新服務比舊服務少用約 70% 的 CPU 和 67% 的記憶體。新架構也改善了跨執行緒共用連線池的方式，減少建立新連線的工作。這份報告能支持整體改造的效益，無法切出光靠 Rust 貢獻了幾個百分點。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
-<p>Google 的 Android 團隊在 2025 年報告，對中、大型變更而言，Rust 的變更回復率（rollback rate）約為 C++ 的四分之一，程式碼審查時間也平均少約 25%。這是特定團隊的觀察資料，工作性質、團隊經驗和模組年齡都有可能影響差距。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
-<p>Rust 團隊於 2026 年公布的 2025 年度調查收到 7,156 份回覆。這能用來理解參與社群的開發者面臨哪些問題。自願填答者不能代表所有企業，更不能用回覆人數推算 Rust 的市場占有率。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
-<h2 id="part-6">怎麼把第一個模組安全地換掉？</h2>
-<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="先以相同輸入比對兩版，再決定是否切換" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362.2 620.41" width="362.2" height="620.41" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:363px;max-width:428px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+<h2 id="part-5">哪些公司把產品或內部工具改成 Rust？</h2>
+<p>前面的實驗只量一支小程式。把同樣的問題帶進公司，使用者在意的「快」可能是 Claude 早一點開始回答、Discord 不再偶爾卡住，或工程師改完一行程式，少等一輪建置。要評估 Rust 的貢獻，得先看團隊換掉哪一段。</p>
+<p>下表整理七家公司、八個案例。點選產品名稱可以跳到該案例的做法與限制。數字均來自各團隊在所列年份的公開紀錄。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>公司與產品</th>
+<th>改寫範圍與觀察重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#part-6">Anthropic · Messages API</a></td>
+<td>改寫 Python 請求流程，觀察每次請求的 CPU 用量和使用者等多久才看到第一段回覆。</td>
+</tr>
+<tr>
+<td><a href="#part-7">OpenAI · Codex CLI</a></td>
+<td>從 TypeScript 移植到 Rust，讓使用者可以直接安裝原生執行檔。</td>
+</tr>
+<tr>
+<td><a href="#part-7">Anthropic · Bun</a></td>
+<td>將 Zig 執行環境移植到 Rust，再量 Claude Code 的啟動時間。</td>
+</tr>
+<tr>
+<td><a href="#part-8">Meta · Buck2</a></td>
+<td>重建內部建置系統，縮短工程師從修改到執行程式的等待時間。</td>
+</tr>
+<tr>
+<td><a href="#part-8">Hugging Face · Xet</a></td>
+<td>導入 Rust 傳輸客戶端，搬移模型檔案時也保留舊工具的下載能力。</td>
+</tr>
+<tr>
+<td><a href="#part-9">Discord · Read States</a></td>
+<td>已讀狀態服務從 Go 改用 Rust，追查原本每兩分鐘出現的延遲尖峰。</td>
+</tr>
+<tr>
+<td><a href="#part-9">Cloudflare · Pingora</a></td>
+<td>用 Rust 重建代理服務，讓更多請求能沿用已建立的連線。</td>
+</tr>
+<tr>
+<td><a href="#part-10">Google · Android pVM</a></td>
+<td>重寫虛擬機開機韌體，降低記憶體錯誤風險，並比較整條開機鏈的體積。</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-6">Anthropic 怎麼驗證 Claude 的 API？</h2>
+<p>一則訊息送到 Claude，應用程式介面（application programming interface，API）會檢查欄位、組出提示、切分詞元（token），再交給模型處理。模型回覆時，API 還要把串流分成文字和工具呼叫，並統計用量。Anthropic 在 2026 年公開的改寫範圍是這條請求處理流程。模型的訓練與推論運算是另一層。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<h3>為什麼局部改寫不夠？</h3>
+<p>第一步只改寫輸出解析器，API 的 CPU 用量約降 8% 至 10%。代價是每個輸出詞元都要在 Python 和 Rust 之間跨越三次。這就像前面公式中的額外成本 h，只要模型的回覆變長，這筆成本就反覆出現。團隊後來把模型前後的處理集中交給 Rust。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<p>第二個問題更棘手。2026 年 4 月，Rust 版已通過約 98% 的測試，但在初期抽樣的實際流量中，送給模型的輸入只有約四分之一和舊版吻合。一個例子是 JSON 裡的表情符號。Python 把字元寫成跳脫序列，Rust 直接保留原字元。兩者解碼後可能相同，模型收到的提示位元組卻不同。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<h3>同一個問題，如何避免讓模型回答兩次？</h3>
+<p>團隊採用影子測試（shadow testing），讓新版本在背景接收相同輸入。模型只執行一次，Rust 版取得同一份模型輸出，再比對兩版如何處理。這樣能排除模型每次回答不同的干擾，也能避免同一次請求重複計費。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="簡化的影子測試流程。先比對模型輸入，再重播同一份輸出" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 484.8260833333334 404.5" width="484.8260833333334" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:485px;max-width:573px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
   <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
@@ -312,13 +358,124 @@ window.tsyMotion = (() => {
     <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
   </marker>
 </defs>
-<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 105.55525,74.9 105.55525,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 227.00475,74.9 227.00475,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="105.55525,135.8 105.55525,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.00475,135.8 227.00475,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="135.52833333333334,337.55833333333334 135.52833333333334,404.31 79.435,404.31 79.435,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="197.03166666666667,337.55833333333334 197.03166666666667,404.31 253.125,404.31 253.125,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
-<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="253.125,521.51 253.125,569.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="R" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="318.8548333333333,50.900000000000006 318.8548333333333,74.9 231.94808333333333,74.9 231.94808333333333,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="R" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="318.8548333333333,50.900000000000006 318.8548333333333,74.9 405.76158333333336,74.9 405.76158333333336,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="P" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="231.94808333333333,135.8 231.94808333333333,159.8 381.47991666666667,159.8 381.47991666666667,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="S" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="405.7615833333333,135.8 405.7615833333333,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="P" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="231.94808333333333,135.8 231.94808333333333,159.8 207.78991666666667,159.8 207.78991666666667,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="M" data-to="X" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="207.78991666666667,220.70000000000002 207.78991666666667,244.70000000000005 111.00316666666666,244.70000000000005 111.00316666666666,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="M" data-to="Y" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="207.78991666666667,220.70000000000002 207.78991666666667,244.70000000000005 304.57666666666665,244.70000000000005 304.57666666666665,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="X" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="111.00316666666666,305.6 111.00316666666666,329.6 275.355,329.6 275.355,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="Y" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="304.57666666666665,305.6 304.57666666666665,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="X" data-to="O" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="111.00316666666666,305.6 111.00316666666666,329.6 86.845,329.6 86.845,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="R" data-label="同一筆請求" data-shape="rectangle">
+  <rect x="260.82983333333334" y="14" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="318.8548333333333" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">同一筆請求</text>
+</g>
+<g class="node" data-id="P" data-label="Python 組出提示" data-shape="rectangle">
+  <rect x="159.47358333333335" y="98.9" width="144.94899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="231.94808333333333" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Python 組出提示</text>
+</g>
+<g class="node" data-id="S" data-label="Rust 組出提示" data-shape="rectangle">
+  <rect x="340.69708333333335" y="98.9" width="130.12900000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="405.76158333333336" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Rust 組出提示</text>
+</g>
+<g class="node" data-id="I" data-label="比對提示與參數" data-shape="rectangle">
+  <rect x="308.63491666666664" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="381.47991666666667" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">比對提示與參數</text>
+</g>
+<g class="node" data-id="M" data-label="模型只執行一次" data-shape="rectangle">
+  <rect x="134.94491666666667" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="207.78991666666667" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">模型只執行一次</text>
+</g>
+<g class="node" data-id="X" data-label="Python 處理回覆" data-shape="rectangle">
+  <rect x="38.528666666666666" y="268.70000000000005" width="144.94899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="111.00316666666666" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Python 處理回覆</text>
+</g>
+<g class="node" data-id="Y" data-label="Rust 重播回覆" data-shape="rectangle">
+  <rect x="239.51216666666664" y="268.70000000000005" width="130.12900000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="304.57666666666665" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Rust 重播回覆</text>
+</g>
+<g class="node" data-id="C" data-label="比對串流事件與用量" data-shape="rectangle">
+  <rect x="187.69" y="353.6" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="275.355" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">比對串流事件與用量</text>
+</g>
+<g class="node" data-id="O" data-label="正式回傳與計費" data-shape="rectangle">
+  <rect x="14" y="353.6" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="86.845" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">正式回傳與計費</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>簡化的影子測試流程。先比對模型輸入，再重播同一份輸出</figcaption></figure><p>團隊報告，改版後<strong>每次請求耗用的 CPU 約減少 70%，首個詞元等待時間（time to first token，TTFT）的中位數約縮短 20%</strong>。原文圖 15 的 CPU 資料來自單一區域，等待時間則取自較短期間的 Claude Code 客戶請求。這兩項量測無法推算整段回答會快幾倍。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<h2 id="part-7">OpenAI 與 Bun 怎麼改造開發工具？</h2>
+<h3>OpenAI 的 Codex CLI，先解決安裝和權限</h3>
+<p>命令列介面（command-line interface，CLI）是開發者在終端機直接操作的工具。Codex CLI 初版使用 TypeScript，需要 Node.js 22 以上的環境。對公司電腦而言，光是取得安裝另一套執行環境的權限，就可能讓導入停在第一步。</p>
+<p>OpenAI 團隊在 2025 年 5 月的公告列出幾個目標，包括減少安裝依賴、直接使用作業系統的沙箱（sandbox）機制，以及透過通訊協定讓不同語言的用戶端連接核心。7 月的官方討論確認，0.2.0 是首個採用 Rust 的正式版。這裡改寫的是開發者在本機執行的工具，無法據此判斷模型服務的實作語言。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a> <a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<p>後來 OpenAI 公開了 Codex App Server 的設計。用戶端可透過 JSON-RPC 交換訊息，介面團隊仍能使用 TypeScript、Swift 或 Kotlin。這對內部工具很實用。若多個介面都需要同一套檔案讀取與權限確認流程，可以先把共用邏輯集中，讓各個介面維持熟悉的開發方式。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<h3>Bun 改用 Rust，Claude Code 使用者感覺得到嗎？</h3>
+<p>Bun 是 JavaScript 與 TypeScript 執行環境（runtime）。團隊在 2026 年說明，JavaScript 引擎的垃圾回收機制和原先以 Zig 手動管理的記憶體交互作用，讓部分錯誤難以追蹤。作者也說明，他使用尚未公開的 Claude 版本協助移植，並用原有測試檢查行為。8 月發布的 Bun 1.4 是正式採用 Rust 的首個版本。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> <a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>工作</th>
+<th>團隊公布的觀察</th>
+<th>量測範圍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next.js 專案建置</td>
+<td>13.62 秒降到 13.03 秒</td>
+<td>Linux x64，Bun 1.3.14 與 1.4.0</td>
+</tr>
+<tr>
+<td>TypeScript 與 Vite 建置</td>
+<td>1.69 秒降到 1.65 秒</td>
+<td>同一份版本比較</td>
+</tr>
+<tr>
+<td>Claude Code 啟動</td>
+<td>Linux 上快約 10%</td>
+<td>作者記錄的實際產品啟動表現</td>
+</tr>
+</tbody>
+</table></div><p>數據來自 Bun 團隊的改寫報告。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> 前兩項是建置工作，第三項才是使用者啟動工具的體驗。即使在同一套執行環境裡，選哪個工作來測，也會改變你對重寫效益的判斷。</p>
+<h2 id="part-8">Meta 和 Hugging Face 如何換掉內部流程？</h2>
+<h3>Meta 的 Buck2，縮短每次修改後的等待</h3>
+<p>工程師改了一個共用函式，哪些程式需要重新編譯？哪些測試可以同時跑？建置系統（build system）負責找出依賴關係和安排工作。這個流程即使只快幾秒，每次改完程式都會有感。</p>
+<p>Meta 在 2023 年公開 Buck2。團隊用 Rust 重寫建置核心，將各語言的建置規則拆出去，以 Starlark 描述，再用同一張增量相依圖（incremental dependency graph）追蹤需要重算的工作。相依關係允許時，工作可以提早開始，還能交給遠端機器執行。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<p>Meta 報告，內部測試中 Buck2 的建置速度約為 Buck1 的兩倍。這次改造同時改變排程、平行度與遠端執行方式。若要在自己的團隊重現效益，先分開量第一次完整建置、修改單一檔案後重建，以及沒有修改時再次執行的時間。</p>
+<h3>Hugging Face 如何讓舊工具繼續下載模型？</h3>
+<p>假設一個模型有很多版本，其中大部分權重相同。若每個版本都把整份大型檔案傳一次，會耗掉許多頻寬。Hugging Face 在 Hub 導入 Xet，讓支援它的客戶端依內容把檔案切成區塊，辨識已經儲存的部分，在下載時重組出完整檔案。<a href="#ref-17" aria-label="參考文獻 17">〔17〕</a></p>
+<p>這裡的 Rust 位於 Xet 客戶端。團隊另外提供相容層，讓只認得 Git 大型檔案儲存（Git Large File Storage，Git LFS）的舊工具仍能讀取檔案，後端則逐批搬移資料。依 2025 年 7 月的紀錄，六個月內已有約 50 萬個儲存庫、共 20 PB 資料加入遷移。這兩個數字描述的是搬移規模，沒有量到 Rust 本身的加速幅度。<a href="#ref-17" aria-label="參考文獻 17">〔17〕</a></p>
+<p><strong>值得借用的做法</strong>是保留舊介面，讓使用者能繼續工作。即使後端先換了儲存方式，使用者仍可自行安排升級時間。</p>
+<h2 id="part-9">Discord 與 Cloudflare 解決了哪種延遲？</h2>
+<h3>Discord 的已讀狀態，平均很快卻定期卡住</h3>
+<p>Discord 的 Read States 服務記錄使用者讀到哪則訊息。依 2020 年的工程紀錄，當時 Go 版本大部分時間都很快，卻大約每兩分鐘出現一次延遲尖峰。團隊追查後發現，垃圾回收器（garbage collector）需要掃描一個很大的快取，即使準備回收的資料很少，掃描本身仍有成本。<a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<p>Rust 版在初次負載測試中已經消除了這類尖峰，當時的一般延遲與 Go 相近。團隊接著調整資料結構、減少記憶體複製，再從單一節點開始部署。這個先後順序幫助我們區分哪些效益在第一版就出現，哪些來自後續調校。今天評估 Go 服務時，仍要用目前版本和自己的工作負載重新量測。<a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<h3>Cloudflare 的 Pingora，省下重新連線的時間</h3>
+<p>Cloudflare 的舊代理服務以 NGINX 為基礎，各工作程序有自己的連線池。即使機器上已有一條通往來源伺服器的閒置連線，另一個工作程序也可能要重新連線。改用 Rust 開發的 Pingora 後，執行緒能共用連線，減少建立 TCP 連線與 TLS 交握的等待。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>在 2022 年的報告中，收到第一個位元組的時間（time to first byte，TTFB）中位數縮短 5 毫秒，第 95 百分位數縮短 80 毫秒。相同流量下，CPU 用量約少 70%、記憶體約少 67%。如果當初只比較代理程式執行一個函式要幾微秒，就很難看出共用連線的價值。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<h2 id="part-10">Google 為什麼重寫 Android 的開機韌體？</h2>
+<p>在 Android 虛擬化架構中，受保護虛擬機（protected virtual machine，pVM）啟動時會先執行一段韌體。這段程式負責建立信任基礎，記憶體錯誤的影響可能一路延伸到後續開機流程。Google 將原本採用 U-Boot 的這段韌體用 Rust 重新實作，隨 Android 14 發布。<a href="#ref-19" aria-label="參考文獻 19">〔19〕</a></p>
+<p>有個容易忽略的代價。早期 C 版韌體約 220 kB，Rust 版約 460 kB。若單看這個檔案，體積增加一倍以上。團隊說明，新版本也接手了其他功能，讓開機流程可以移除部分元件，整條開機鏈的總體積仍相近。<a href="#ref-19" aria-label="參考文獻 19">〔19〕</a></p>
+<p>Google 在 2025 年另行公布 Android 平台的開發資料。中、大型變更中，Rust 程式碼的變更回復率（rollback rate）約為 C++ 的四分之一，整體審查時間也少約 25%。這批統計涵蓋多種 Android 工作，不能直接拿來衡量前面那段韌體的成果。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>這八個案例都來自願意公開工程細節的團隊。Rust 團隊於 2026 年公布的 2025 年度調查收到 7,156 份回覆，也來自自願填答者。若要估計企業採用率，仍需要能代表整體產業的抽樣資料。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<details class="self-check"><summary><span>Anthropic 和 Cloudflare 都報告 CPU 用量約少 70%。可以把 70% 當作 Rust 重寫專案的預期收益嗎？</span></summary><div>兩者的分母、舊架構和工作負載都不同。一個量每次 API 請求，另一個比較相同流量下的代理服務。先找出自己的主要成本，再用相同輸入重跑新舊版本，才能估計收益。</div></details><h2 id="part-11">怎麼把第一個模組安全地換掉？</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="先以相同輸入比對兩版，再決定是否切換" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362.2 620.41" width="362.2" height="620.41" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:363px;max-width:428px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 105.55525,74.9 105.55525,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 227.00475,74.9 227.00475,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="105.55525,135.8 105.55525,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.00475,135.8 227.00475,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="135.52833333333334,337.55833333333334 135.52833333333334,404.31 79.435,404.31 79.435,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="197.03166666666667,337.55833333333334 197.03166666666667,404.31 253.125,404.31 253.125,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="253.125,521.51 253.125,569.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
 <g class="edge-label" data-from="D" data-to="E" data-label="否">
   <rect x="64.435" y="411.31" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
   <text x="79.2" y="426.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
@@ -355,24 +512,34 @@ window.tsyMotion = (() => {
   <rect x="158.05" y="569.51" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
   <text x="253.125" y="587.96" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">小範圍啟用並保留回退</text>
 </g>
-</svg></div><figcaption><span>圖 01</span>先以相同輸入比對兩版，再決定是否切換</figcaption></figure><ol>
+</svg></div><figcaption><span>圖 02</span>先以相同輸入比對兩版，再決定是否切換</figcaption></figure><ol>
 <li>先固定輸入、輸出和錯誤規則。測空檔、末行少換行、非預期編碼、重複資料和超大檔案。</li>
 <li>若原本是 Python，可用 PyO3 將單一運算模組包成 Python 擴充套件。讓 Python 負責介面，整批交給 Rust，記錄傳遞資料的成本。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></li>
 <li>用同一份唯讀輸入比對新舊結果。若工作涉及寫入資料庫或傳送通知，只讓一個版本執行有副作用的操作。</li>
 <li>上線前先訂退出條件，例如任何一筆結果不一致就回退。再量完整工作時間、最慢的那批請求、峰值記憶體與部署失敗率。可延伸閱讀<a href="/blog/architecture-tail-latency/">尾端延遲的判讀</a>。</li>
 </ol>
-<details class="self-check"><summary><span>十秒的程式，只有兩秒在解析。如果產品要求五秒內完成，只改解析器有機會嗎？</span></summary><div>沒有。就算解析時間降到零，其他工作仍需八秒。先確認網路等待能否減少，以及介面是否必須等全部資料到齊。</div></details><h2 id="part-7">參考文獻與重現資訊</h2>
-<p>實驗與網站文件查核日期為 2026 年 12 月 18 日。三版程式、資料生成規則和量測腳本均列於本文，企業數據來自各團隊公開報告。</p>
+<details class="self-check"><summary><span>十秒的程式，只有兩秒在解析。如果產品要求五秒內完成，只改解析器有機會嗎？</span></summary><div>沒有。就算解析時間降到零，其他工作仍需八秒。先確認網路等待能否減少，以及介面是否必須等全部資料到齊。</div></details><h2 id="part-12">參考文獻與重現資訊</h2>
+<p>實驗與文件查核日期為 2026 年 12 月 18 日。檔案掃描實驗附完整程式與量測腳本。企業案例採各團隊公開的工程紀錄與版本公告，未獨立重跑其內部測試。</p>
 <ol>
 <li id="ref-1" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">What Is Ownership?</a>. The Rust Programming Language, ch. 4.1.</li>
 <li id="ref-2" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and Borrowing</a>. The Rust Programming Language, ch. 4.2.</li>
 <li id="ref-3" style="scroll-margin-top:7rem">Jung, R., Jourdan, J.-H., Krebbers, R., &amp; Dreyer, D. (2018). <a href="https://plv.mpi-sws.org/rustbelt/popl18/">RustBelt: Securing the Foundations of the Rust Programming Language</a>. Proceedings of the ACM on Programming Languages, 2(POPL), Article 66.</li>
 <li id="ref-4" style="scroll-margin-top:7rem">Rust Project. <a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust</a>. 另見 Python Software Foundation 的 <a href="https://docs.python.org/3/reference/datamodel.html">Data model</a> 與 ISO C++ Foundation 的 <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource">C++ Core Guidelines, Resource management</a>.</li>
 <li id="ref-5" style="scroll-margin-top:7rem">Amdahl, G. M. (1967). <a href="https://doi.org/10.1145/1465482.1465560">Validity of the single processor approach to achieving large scale computing capabilities</a>. AFIPS Spring Joint Computer Conference, 483–485. <a href="https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1">Open paper, Duke University</a>.</li>
-<li id="ref-6" style="scroll-margin-top:7rem">Cloudflare (2022-09-14). <a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">How we built Pingora, the proxy that connects Cloudflare to the Internet</a>.</li>
-<li id="ref-7" style="scroll-margin-top:7rem">Vander Stoep, J. (2025-11-13). <a href="https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html">Rust in Android: Move Fast, Fix Things</a>. Google Security Blog.</li>
+<li id="ref-6" style="scroll-margin-top:7rem">Wu, Y., &amp; Hauck, A. (2022-09-14). Cloudflare. <a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">How we built Pingora, the proxy that connects Cloudflare to the Internet</a>.</li>
+<li id="ref-7" style="scroll-margin-top:7rem">Vander Stoep, J. (2025-11-13). <a href="https://blog.google/security/rust-in-android-move-fast-fix-things/">Rust in Android: Move Fast, Fix Things</a>. Google Security Blog.</li>
 <li id="ref-8" style="scroll-margin-top:7rem">Rust Survey Team (2026-03-02). <a href="https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/">2025 State of Rust Survey Results</a>.</li>
 <li id="ref-9" style="scroll-margin-top:7rem">PyO3 Project. <a href="https://pyo3.rs/main/">The PyO3 user guide</a>.</li>
+<li id="ref-10" style="scroll-margin-top:7rem">Martin, L., Eaton, J., Aminpour, A., Webb, E., Mediratta, B., &amp; Trivedi, R. (2026-11-25). <a href="https://www.anthropic.com/research/migrating-api-to-rust">Migrating our Messages API to Rust</a>. Anthropic Engineering. 圖 2、6、7、15 分別說明呼叫邊界、輸入比對、輸出重播與上線量測。</li>
+<li id="ref-11" style="scroll-margin-top:7rem">OpenAI Codex Team, fouad-openai (2025-05-30). <a href="https://github.com/openai/codex/discussions/1174">Codex CLI is Going Native</a>. GitHub Discussions #1174，改寫動機與相容性目標。</li>
+<li id="ref-12" style="scroll-margin-top:7rem">OpenAI Codex Team, bolinfest (2025-07-01). <a href="https://github.com/openai/codex/discussions/1266">Rust CLI Cutover</a>. GitHub Discussions #1266，另見 <a href="https://github.com/openai/codex/releases/tag/rust-v0.2.0">Codex CLI rust-v0.2.0 release</a>.</li>
+<li id="ref-13" style="scroll-margin-top:7rem">Chen, C. (2026-02-04). <a href="https://openai.com/index/unlocking-the-codex-harness/">Unlocking the Codex harness: how we built the App Server</a>. OpenAI Engineering.</li>
+<li id="ref-14" style="scroll-margin-top:7rem">Sumner, J. (2026-07-08). <a href="https://bun.com/blog/bun-in-rust">Rewriting Bun in Rust</a>. Bun. 參見效能比較及正式環境的 Claude Code 紀錄。</li>
+<li id="ref-15" style="scroll-margin-top:7rem">Bun Team (2026-08-20). <a href="https://bun.com/blog/bun-v1.4">Bun 1.4</a>. 正式版本發布說明。</li>
+<li id="ref-16" style="scroll-margin-top:7rem">Engineering at Meta (2023-04-06). <a href="https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/">Build faster with Buck2: Our open source build system</a>. 內部測試及建置架構。</li>
+<li id="ref-17" style="scroll-margin-top:7rem">Sulzdorf, J., Godlewski, J., &amp; Horradarn, S. (2025-07-15). <a href="https://huggingface.co/blog/migrating-the-hub-to-xet">Migrating the Hub from Git LFS to Xet</a>. Hugging Face Xet Team.</li>
+<li id="ref-18" style="scroll-margin-top:7rem">Howarth, J. (2020-02-04). <a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">Why Discord is switching from Go to Rust</a>. Discord Engineering.</li>
+<li id="ref-19" style="scroll-margin-top:7rem">Walbran, A. (2023-10-09). <a href="https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en">Bare-metal Rust in Android</a>. Android Rust Team, Google Security Blog.</li>
 </ol>
 </div>
    <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-tail-latency/">平均只要 59 毫秒，為什麼還是有人等了一秒？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 4 分鐘</span></a><a href="/blog/system-design-trade-pipeline/">系統架構設計入門：交易資料抓到一半，怎麼接著跑？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
@@ -414,5 +581,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>排除這個瀏覽器</button>
     <small>排除時會移除目前代碼的紀錄。其他裝置或瀏覽器需分別設定。</small>
   </dialog>
-</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=e0b13da5ae11"></script><script type="module" src="/assets/notes.js?v=ai"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
+</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=a67a5a513a6a"></script><script type="module" src="/assets/notes.js?v=ai"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
 </html>

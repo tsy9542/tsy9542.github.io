@@ -334,3 +334,14 @@
  .reader .audit-picker .audit-choice[hidden],.term-bank:not([open])>dl{display:block!important}
  .term-bank::details-content{content-visibility:visible}
 }
+
+/* Two-column section indexes should fit the reading column on a phone. */
+.reader table:has(th:nth-child(2):last-child):has(td a[href^="#part-"]){
+  min-width:100%;
+  table-layout:fixed;
+}
+.reader table:has(th:nth-child(2):last-child):has(td a[href^="#part-"]) :is(td,th){
+  min-width:0;
+  overflow-wrap:anywhere;
+  vertical-align:top;
+}
