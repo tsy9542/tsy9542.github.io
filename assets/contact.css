@@ -1,0 +1,182 @@
+/* The same contact anchor and layout are rendered on every page. */
+.contact-jump {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  white-space:nowrap;
+  color:#b6d7fc;
+  font-size:15px;
+}
+.contact-jump:hover {color:white}
+.site-contact {
+  background:#101d2c;
+  border-top:1px solid #9ac1f02b;
+  color:#eef5fc;
+  scroll-margin-block-start:18px;
+}
+.site-contact:focus {outline:none}
+.site-contact .contact-main {
+  position:relative;
+  display:flex;
+  align-items:center;
+  padding-block:66px 55px;
+  isolation:isolate;
+}
+.contact-text {width:54%}
+.contact-label {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  color:var(--blue);
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  font-size:12px;
+  line-height:1.4;
+  margin-bottom:16px;
+}
+.contact-label:after {content:"";width:48px;height:1px;background:#9ac1f082}
+.contact-text h2 {
+  font-size:clamp(30px,3vw,40px);
+  letter-spacing:.045em;
+  line-height:1.35;
+  margin-bottom:15px;
+  color:#f2f6fc;
+}
+.contact-text h2 span,.contact-mark span {color:var(--blue)}
+.contact-intro span {white-space:nowrap}
+.contact-intro {font-size:16px;line-height:1.92;color:#c4d3e4;margin-bottom:26px;text-wrap:pretty}
+.contact-actions,.contact-address,.contact-rail {display:flex;align-items:center}
+.contact-actions {flex-wrap:wrap;gap:8px 30px}
+.site-contact a {color:#d9e8f9;gap:6px}
+.site-contact .contact-write {
+  background:#abcdf4;
+  border-radius:9px;
+  padding:0 21px;
+  min-height:48px;
+  gap:10px;
+  color:#0f2339;
+  font-size:16px;
+  font-weight:700;
+}
+.site-contact .contact-write:is(:hover,:focus-visible) {background:#c3defc;color:#091d33;text-decoration:none}
+.contact-actions a:not(.contact-write) {font-size:15px;letter-spacing:.02em}
+.contact-actions a:not(.contact-write) svg {color:#9ac1f0}
+.contact-address {margin-top:8px;gap:2px;flex-wrap:wrap;font-size:14px;letter-spacing:.035em}
+.contact-address a {color:#b5c8de;user-select:all}
+.copy-address {
+  background:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  color:#a9c9ec;
+  border:0;
+  border-radius:8px;
+}
+.copy-address svg {vertical-align:middle}
+.copy-address:is(:hover,:focus-visible) {color:white;background:#b8d7ff14}
+.copy-result {font-size:13px;color:#bddcf9}
+.contact-view {
+  position:absolute;
+  right:-2.5%;
+  width:54%;
+  z-index:-1;
+  pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent 1%,#000 32%,#000 78%,transparent 100%);
+}
+.contact-view img {display:block;width:100%;height:auto}
+.contact-rail {
+  border-top:1px solid #9ac1f030;
+  min-height:94px;
+  padding:20px max(0px,calc((1280px - 100vw)/2)) max(26px,env(safe-area-inset-bottom)) 0;
+  gap:8px 28px;
+  font-size:13px;
+  color:#a7bdd3;
+}
+.contact-rail .contact-mark {
+  gap:0;
+  color:#eef5fc;
+  letter-spacing:.01em;
+  font-size:23px;
+  font-weight:700;
+}
+.contact-mark:before {
+  content:"";
+  width:28px;
+  height:28px;
+  background:url(mark.svg) center/cover;
+  margin-right:9px;
+}
+.contact-year {margin-left:-18px}
+.contact-rail .visits {margin-left:auto;font-variant-numeric:tabular-nums}
+.contact-rail .contact-top,.contact-rail .contact-rss {gap:8px;color:#bfd4ec}
+.contact-rail .contact-top {margin-left:4px}
+@media (prefers-reduced-motion:no-preference){
+  .site-contact a,.contact-jump,.copy-address {transition:background-color .2s,color .2s}
+  .site-contact a svg {transition:transform .2s ease}
+  .contact-actions a:not(.contact-write):hover svg {transform:translate(2px,-2px)}
+  .contact-top:hover svg {transform:translateY(-3px)}
+}
+@media(max-width:1120px){
+  .contact-intro {font-size:15px}
+  .contact-rail {padding-right:56px}
+}
+@media(max-width:960px) {
+  .contact-text {width:58%}
+  .contact-view {width:51%;right:-2%}
+  .contact-actions {column-gap:20px}
+  .contact-intro {max-width:26em}
+  .contact-intro {text-wrap:balance}
+  .contact-intro br {display:none}
+}
+@media(max-width:800px) {
+  .contact-jump span {display:none}
+  .contact-jump {width:38px}
+  .header-inner #search-open {width:36px;justify-content:center}
+  .site-contact .contact-main {display:block;padding-block:44px 0}
+  .contact-text {width:auto}
+  .contact-intro {max-width:34em;margin-bottom:20px}
+  .contact-intro {text-wrap:pretty}
+  .contact-intro br {display:initial}
+  .contact-view {position:relative;right:auto;width:min(100%,520px);margin:-24px auto 6px}
+  .contact-rail {gap:4px 18px;padding-top:14px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .contact-year {margin-left:-10px}
+}
+@media(max-width:660px) {
+  .contact-rail {display:grid;grid-template-columns:max-content 1fr max-content;gap:0 12px}
+  .contact-year {margin-left:-5px}
+  .contact-rail .contact-rss {justify-self:end}
+  .contact-rail .visits {grid-column:1/3;margin:0}
+  .contact-rail .contact-top {justify-self:end}
+  .contact-view {margin-top:-6px}
+  .contact-intro {text-wrap:balance}
+  .contact-intro br {display:none}
+}
+@media(max-width:480px) {
+  .contact-rail {padding-right:52px}
+  .site-contact .contact-write {padding:0 15px;font-size:15px;gap:7px}
+  .contact-actions {column-gap:19px}
+  .contact-actions a:not(.contact-write){gap:3px;font-size:14px}
+  .contact-intro {max-width:28em;font-size:15px;line-height:1.85}
+  .contact-address {margin-top:5px;position:relative}
+  .copy-result:not(:empty) {position:absolute;top:100%;left:0;padding:3px 9px;background:#203650;border-radius:5px}
+  .contact-label {margin-bottom:12px}
+}
+@media(max-width:410px) {
+  .header-inner .contact-jump,.header-inner #search-open {width:31px}
+  .contact-actions {justify-content:space-between;column-gap:8px}
+  .contact-view {margin-top:2px}
+}
+@media(max-width:355px) {
+  .site-header .header-inner {gap:5px}
+  .site-header .header-inner nav {gap:7px}
+  .site-header .header-inner nav a {font-size:12px}
+  .site-contact .contact-write {padding:0 12px;font-size:14px}
+  .contact-write svg {display:none}
+  .contact-rail {font-size:12px;column-gap:8px}
+  .contact-mark:before {display:none}
+}
+@media print {
+  .site-contact,.contact-jump {display:none}
+}
