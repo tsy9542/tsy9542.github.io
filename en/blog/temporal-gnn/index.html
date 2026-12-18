@@ -16,7 +16,7 @@
   <meta property="og:title" content="How can a temporal GNN predict the next step? · tsy">
   <meta property="og:description" content="Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/temporal-gnn/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How can a temporal GNN predict the next step?","description":"Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.","datePublished":"2026-12-17","articleSection":"Methods","keywords":["Temporal GNN","GAT","GRU","NRI","Graph neural networks"],"timeRequired":"PT1M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/temporal-gnn/","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How can a temporal GNN predict the next step?","description":"Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.","datePublished":"2026-12-17","articleSection":"Methods","keywords":["Temporal GNN","GAT","GRU","NRI","Graph neural networks"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/temporal-gnn/","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=ai-tips1">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
 <meta name="author" content="tsy">
   <link rel="author" href="https://tsy9542.github.io/#about">
   <style>
@@ -46,7 +46,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/temporal-gnn/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/temporal-gnn/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -118,17 +118,189 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/temporal-gnn/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">Methods</a><a class="question-index" href="/en/blog/questions/#markets">More questions →</a></nav>
     <h1>How can a temporal GNN predict the next step?</h1><p>Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 1 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/temporal-gnn/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/temporal-gnn/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What a frame misses</a><a href="#part-2"><span>02</span>Build a graph</a><a href="#part-3"><span>03</span>Represent time</a><a href="#part-4"><span>04</span>Learning the relations</a><a href="#part-5"><span>05</span>Compare like with like</a><a href="#part-6"><span>06</span>Sources</a></nav></details>
    <div class="note-keywords"><a href="/en/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/en/blog/?q=GAT">#GAT</a><a href="/en/blog/?q=GRU">#GRU</a><a href="/en/blog/?q=NRI">#NRI</a><a href="/en/blog/?q=Graph%20neural%20networks">#Graph neural networks</a></div></aside>
-   <div class="article-content"><h2 id="part-1">What a frame misses</h2><p>A hand beside the torso could swing forward or backward. Earlier frames reveal direction. Nearby joints constrain where the elbow can go.</p>
-<h2 id="part-2">Build a graph</h2><p>In the motion capture example, each of 31 sensors contributes three position and three velocity coordinates. Ten frames form a 10 × 31 × 6 input. Hold out the next frame.</p>
-<h2 id="part-3">Represent time</h2><p>A GRU carries a hidden state across steps. A spatiotemporal graph can connect joints within a frame and each joint to itself across frames. A block diagonal adjacency alone isolates frames.</p>
-<h2 id="part-4">Learning the relations</h2><p>Neural relational inference encodes trajectories into a distribution over latent edge types. A decoder combines those relations with the current state to predict motion. Inferred edges need separate interpretation.</p>
-<h2 id="part-5">Compare like with like</h2><p>A one-step error with observed inputs and a forty-step rollout measure different problems. Fix the horizon, normalization, metric and feedback policy before comparing models.</p>
-<h2 id="part-6">Sources</h2><ul class="source-links"><li><a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3">proceedings.mlr.press · 3 PDF   3</a></li><li><a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">proceedings.mlr.press · 6   5.2  PDF   7</a></li><li><a href="https://proceedings.mlr.press/v80/kipf18a.html">proceedings.mlr.press · Neural Relational Inference for Interacting Systems</a></li><li><a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">proceedings.mlr.press · Figure 7 PDF   8</a></li><li><a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org · CC BY 4.0</a></li><li><a href="https://www.manning.com/books/graph-neural-networks-in-action">manning.com · Graph Neural Networks in Action</a></li><li><a href="https://github.com/keitabroadwater/gnns_in_action">github.com · gnns in action</a></li><li><a href="https://arxiv.org/abs/1710.10903">arxiv.org · Graph Attention Networks</a></li><li><a href="https://arxiv.org/abs/1611.01144">arxiv.org · Categorical Reparameterization with Gumbel-Softmax</a></li><li><a href="https://mocap.cs.cmu.edu/">mocap.cs.cmu.edu · CMU Graphics Lab Motion Capture Database</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/">Does trading in the same markets imply copying?<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span></a><a href="/en/blog/ai-tool-playbook/">A practical guide to Claude Code, from clarifying requirements to reusable skills<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span></a></footer>
+   <div class="article-content"><h2 id="part-1">What a frame misses</h2>
+<p>Pause a walking video when the right hand passes the body. Will it swing forward or backward next? A few earlier frames reveal the direction. The shoulder and wrist further constrain where the elbow can go.</p>
+<p>Chapter 6 of Graph Neural Networks in Action introduces spatiotemporal GNNs through this question. <strong>How a joint moves across frames is a temporal dependency. Which joints move together within a frame is a spatial dependency.</strong> The model uses observed motion to predict poses in upcoming frames.</p>
+<h2 id="part-2">Build a graph</h2>
+<p>The book uses CMU motion capture data with 31 sensors per frame. Each sensor is a node with 3D position and 3D velocity. Connecting adjacent joints along the skeleton gives a graph. Even with an unchanged skeleton, node features change every frame (pp. 202–206).</p>
+<p>For 10 consecutive frames, arrange the input as <code>10 × 31 × 6</code>. To predict frame 11, hide its 31 sets of positions and velocities. Looking only at elbow and wrist, messages follow two paths.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Horizontal arrows connect successive states of one joint. Lines join two joints in the same frame." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 633.236 151.5" width="633.236" height="151.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:634px;max-width:748px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="127.086,71.05 151.827,71.05 151.827,38.6 176.568,38.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="292.618,38.6 315.877,38.6 315.877,32.45 339.136,32.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="289.654,103.50000000000001 339.136,103.50000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="455.18600000000004,97.35000000000001 479.18600000000004,97.35000000000001 479.18600000000004,64.9 503.18600000000004,64.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="127.086,71.05 151.827,71.05 151.827,103.50000000000001 176.568,103.50000000000001" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="B" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="292.618,38.6 315.877,38.6 315.877,97.35000000000001 339.136,97.35000000000001" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="edge" data-from="C" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="false" points="455.18600000000004,32.45 479.18600000000004,32.45 479.18600000000004,64.9 503.18600000000004,64.9" fill="none" stroke="var(--_line)" stroke-width="1" />
+<g class="node" data-id="A" data-label="第 9 格手肘" data-shape="rectangle">
+  <rect x="14" y="52.599999999999994" width="113.086" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="70.543" y="71.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Elbow t9</text>
+</g>
+<g class="node" data-id="B" data-label="第 10 格手肘" data-shape="rectangle">
+  <rect x="176.568" y="20.15" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="234.59300000000002" y="38.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Elbow t10</text>
+</g>
+<g class="node" data-id="C" data-label="待預測手肘" data-shape="rectangle">
+  <rect x="339.136" y="14" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="397.161" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Next elbow</text>
+</g>
+<g class="node" data-id="D" data-label="第 9 格手腕" data-shape="rectangle">
+  <rect x="176.568" y="85.05000000000001" width="113.086" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="233.11100000000002" y="103.50000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Wrist t9</text>
+</g>
+<g class="node" data-id="E" data-label="第 10 格手腕" data-shape="rectangle">
+  <rect x="339.136" y="78.9" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="397.161" y="97.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Wrist t10</text>
+</g>
+<g class="node" data-id="F" data-label="待預測手腕" data-shape="rectangle">
+  <rect x="503.18600000000004" y="46.45" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="561.211" y="64.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Next wrist</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>Horizontal arrows connect successive states of one joint. Lines join two joints in the same frame.</figcaption></figure><p>We keep the skeleton for frame 11 because the wrist–elbow connection is known. Their future positions are unknown. If velocity comes from position differences, check whether frame 10 velocity uses frame 11 position. That would leak the answer into the inputs.</p>
+<h2 id="part-3">Represent time</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Method</th>
+<th>Use of history</th>
+<th>Limitation when predicting elbow motion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNN、GRU</td>
+<td>Update hidden states each frame. GRU gates control which memories to retain.</td>
+<td>The book’s baseline does not explicitly specify skeletal links</td>
+</tr>
+<tr>
+<td>Unroll a space-time graph and apply GAT</td>
+<td>Attention weights messages from neighbors</td>
+<td>Spanning several frames takes multiple message-passing steps</td>
+</tr>
+<tr>
+<td>Neural relational inference (NRI)</td>
+<td>Infer relations from past trajectories, then update node states with a GRU</td>
+<td>Learned relations require separate validation</td>
+</tr>
+</tbody>
+</table></div><p>Putting each frame’s adjacency matrix along the diagonal of a large matrix preserves each skeleton. <strong>Diagonal blocks alone leave frames disconnected.</strong> To send messages from the elbow in frame 9 to that in frame 10, add temporal edges outside those blocks (pp. 211–218, 240).</p>
+<p>Unrolling 10 frames gives 310 nodes and 100 frames gives 3,100. For long histories a recurrent model can update its hidden state incrementally at the cost of compressing past detail into finite memory.</p>
+<h2 id="part-4">Learning the relations</h2>
+<p>When we walk, the right hand and left foot often swing together in a regular pattern. They share no direct bone connection, yet the left foot’s trajectory could help predict the right hand. This motivates learning relations from data.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Two NRI input paths. The decoder needs both node relations and current motion states." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.61 404.5" width="369.61" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:370px;max-width:437px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92,50.900000000000006 195.92,74.9 109.07499999999999,74.9 109.07499999999999,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="109.07499999999999,135.8 109.07499999999999,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92,50.900000000000006 195.92,74.9 282.765,74.9 282.765,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="109.07499999999999,220.70000000000002 109.07499999999999,244.70000000000005 195.92,244.70000000000005 195.92,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="282.765,220.70000000000002 282.765,244.70000000000005 195.92,244.70000000000005 195.92,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="195.92000000000002,305.6 195.92000000000002,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="node" data-id="A" data-label="已觀察的關節軌跡" data-shape="rectangle">
+  <rect x="115.66499999999999" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Joint trajectories</text>
+</g>
+<g class="node" data-id="B" data-label="編碼器估計邊類型機率" data-shape="rectangle">
+  <rect x="14" y="98.9" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="109.07499999999999" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="178.15" lengthAdjust="spacingAndGlyphs">Encoder estimates edge types</text>
+</g>
+<g class="node" data-id="C" data-label="取樣得到潛在圖" data-shape="rectangle">
+  <rect x="36.22999999999999" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="109.07499999999999" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Sample latent graph</text>
+</g>
+<g class="node" data-id="D" data-label="當前位置與速度" data-shape="rectangle">
+  <rect x="209.92000000000002" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="282.765" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="133.69" lengthAdjust="spacingAndGlyphs">Position and velocity</text>
+</g>
+<g class="node" data-id="E" data-label="解碼器依邊類型傳遞訊息" data-shape="rectangle">
+  <rect x="93.435" y="268.70000000000005" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Decode by edge type</text>
+</g>
+<g class="node" data-id="F" data-label="預測下一格的關節狀態" data-shape="rectangle">
+  <rect x="100.845" y="353.6" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="195.92" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Predict next joint states</text>
+</g>
+</svg></div><figcaption><span>Fig. 02</span>Two NRI input paths. The decoder needs both node relations and current motion states.</figcaption></figure><p><strong>Figure 02 source.</strong> Adapted from the architecture in Kipf et al. (2018), <a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3">Figure 3, PDF p. 3</a>. Human joints replace generic objects and repeated message-passing steps are omitted. The encoder and decoder train together.</p>
+<ol>
+<li><strong>The encoder estimates edge probabilities.</strong> Consider every directed link between distinct sensors as a candidate. Pass messages between nodes and edges to estimate probabilities of presence and absence.</li>
+<li><strong>Gumbel-Softmax learns discrete choices.</strong> A continuous approximation during training lets prediction errors flow through sampling back to the encoder.</li>
+<li><strong>The decoder advances time.</strong> Each joint gathers messages along inferred edges. A GRU combines them with prior memory to update state and predict the next frame. Feed predictions back into the model to roll forward.</li>
+</ol>
+<p>During training, negative log-likelihood measures fit to observations and KL divergence measures the distance between the inferred edge-type distribution and the prior. The book’s version fixes connections within a motion sequence and updates node states over time (pp. 218–237). A learned edge between the right hand and left foot may help prediction without establishing causality.</p>
+<h2 id="part-5">Compare like with like</h2>
+<p>The authors report a next-frame mean squared error (MSE) of 0.00008 for NRI and 94% accuracy at 40 frames (pp. 235–236, Fig. 6.15). These use different scales. The book does not clearly explain the conversion from error to percentage and alternates between GRU and LSTM as the baseline name, making it hard to reconstruct a fair ranking from percentages.</p>
+<p><strong>Table 1. How do fixed and frame-by-frame relationships compare for walking?</strong></p>
+<p>Kipf and colleagues used walking sequences from CMU subject 35, with 11 for training, 4 for validation and 7 for testing. The table compares test MSE for four NRI settings at matching horizons. Lower values mean closer predictions.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>How joints connect</th>
+<th style="text-align:right">10 steps</th>
+<th style="text-align:right">20 steps</th>
+<th style="text-align:right">40 steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anatomical skeleton</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0012</td>
+<td style="text-align:right">0.0052</td>
+</tr>
+<tr>
+<td>Fully connected</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0009</td>
+<td style="text-align:right">0.0028</td>
+</tr>
+<tr>
+<td>Learn once and fix</td>
+<td style="text-align:right">0.0004</td>
+<td style="text-align:right">0.0010</td>
+<td style="text-align:right">0.0033</td>
+</tr>
+<tr>
+<td>Infer at each step</td>
+<td style="text-align:right">0.0003</td>
+<td style="text-align:right">0.0008</td>
+<td style="text-align:right">0.0022</td>
+</tr>
+</tbody>
+</table></div><p><strong>Table 1 source.</strong> Adapted from Kipf et al. (2018), <a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">Figure 6, left panel, and section 5.2, PDF p. 7</a>. Values were read off curves and rounded to four decimals. Shaded intervals are omitted. These approximations from the paper’s walking experiment cannot be converted directly into the book’s accuracy figures.</p>
+<p>Errors are similar at 10 steps. At 40 steps, updating relations every step gives approximately 0.0022 versus 0.0033 with fixed learned relations. Why might repeated inference help? Look first at the skeleton on the left of each pair, then at the red arrowheads on the right.</p>
+<figure id="figure-7" style="margin:1.5em 0;scroll-margin-top:6rem"><a href="/assets/kipf-2018-figure-7.png" aria-label="Enlarge Figure 7 from the original paper"><img src="/assets/kipf-2018-figure-7.png" alt="Two walking poses with skeletons and inferred graphs. Red arrows cluster at the right hand in (a) and left hand in (b)." width="1060" height="600" style="display:block;width:100%;height:auto;border-radius:10px" loading="lazy"></a><figcaption style="display:block;line-height:1.8;margin-top:0.8em"><strong>Fig. 03 · Which hand receives more messages during an arm swing?</strong>(Tap to enlarge)</figcaption></figure>
+<p>Red arrows indicate learned message flow. They do not indicate the direction of hand travel. In (a) many arrows from other extremities point to the right hand. In (b) they concentrate on the left. With the same skeleton, the receiving joint changes with the phase of the swing. Only one of the four edge types is shown.</p>
+<p style="font-size:0.9em"><strong>Figure 03 source.</strong> Kipf, Fetaya, Wang, Welling and Zemel (2018), <a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>, ICML, PMLR 80, pp. 2688–2697, <a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">Figure 7 (PDF p. 8)</a>. Reproduced under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The figure was extracted with original labels intact. The Chinese commentary was written separately.</p>
+<p>This observation concerns a single subject. More participants are needed to assess generality.</p>
+<p>To replicate the comparison, fix test clips, observation length and coordinate scale. Report joint position errors at frames 1, 10, 20 and 40. Add a baseline where each joint continues at its last observed velocity. When the arm reaches the top of its swing, which model anticipates the reversal first? This reveals the role of temporal memory better than one overall mean.</p>
+<h2 id="part-6">Sources</h2>
+<ul>
+<li>Keita Broadwater and Namid Stillman, <a href="https://www.manning.com/books/graph-neural-networks-in-action">Graph Neural Networks in Action</a>, Manning, Chapter 6, “Dynamic graphs: Spatiotemporal GNNs,” pp. 199–243. <a href="https://github.com/keitabroadwater/gnns_in_action">Companion code</a></li>
+<li>Thomas Kipf, Ethan Fetaya, Kuan-Chieh Wang, Max Welling and Richard Zemel, <a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>, ICML 2018, PMLR 80, pp. 2688–2697. Figure 02, Table 1 and the arm swing example draw on Figures 3, 6 and 7 respectively.</li>
+<li>Petar Veličković et al., <a href="https://arxiv.org/abs/1710.10903">Graph Attention Networks</a>, ICLR 2018. Attention weights on graph neighbors.</li>
+<li>Eric Jang, Shixiang Gu and Ben Poole, <a href="https://arxiv.org/abs/1611.01144">Categorical Reparameterization with Gumbel-Softmax</a>, ICLR 2017. A differentiable approximation to discrete sampling.</li>
+<li>Carnegie Mellon University, <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>. Human motion capture data.</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/">Does trading in the same markets imply copying?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/ai-tool-playbook/">A practical guide to Claude Code, from clarifying requirements to reusable skills<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 9 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -167,5 +339,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/ai-open-source-rebuild/">Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/seo-aio-geo/">SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>

@@ -16,7 +16,7 @@
   <meta property="og:title" content="Teaching a Grok bot when to say “I don’t know” · tsy">
   <meta property="og:description" content="Keep the trade time separate from retrieval time. A 10:00 query returning an 08:30 trade describes a 90-minute-old observation.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/grok-bot-tools/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Teaching a Grok bot when to say “I don’t know”","description":"Keep the trade time separate from retrieval time. A 10:00 query returning an 08:30 trade describes a 90-minute-old observation.","datePublished":"2026-12-17","articleSection":"AI & dev","keywords":["Grok","AI Agent","Function Calling","Python"],"timeRequired":"PT2M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/grok-bot-tools/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/grok-bot-tools/","@id":"https://tsy9542.github.io/en/blog/grok-bot-tools/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://docs.grok.com/developers/tools/function-calling","https://docs.x.ai/developers/rest-api-reference/inference/responses","https://docs.x.ai/developers/tools/function-calling"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Teaching a Grok bot when to say “I don’t know”","description":"Keep the trade time separate from retrieval time. A 10:00 query returning an 08:30 trade describes a 90-minute-old observation.","datePublished":"2026-12-17","articleSection":"AI & dev","keywords":["Grok","AI Agent","Function Calling","Python"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/grok-bot-tools/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/grok-bot-tools/","@id":"https://tsy9542.github.io/en/blog/grok-bot-tools/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://docs.grok.com/developers/tools/function-calling","https://docs.x.ai/developers/rest-api-reference/inference/responses","https://docs.x.ai/developers/tools/function-calling"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
 <meta name="author" content="tsy">
   <link rel="author" href="https://tsy9542.github.io/#about">
   <style>
@@ -46,7 +46,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/grok-bot-tools/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/grok-bot-tools/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -118,16 +118,98 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/grok-bot-tools/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a><a class="question-index" href="/en/blog/questions/#ai">More questions →</a></nav>
     <h1>Teaching a Grok bot when to say “I don’t know”</h1><p>Keep the trade time separate from retrieval time. A 10:00 query returning an 08:30 trade describes a 90-minute-old observation.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/grok-bot-tools/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/grok-bot-tools/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="series"><summary>AI tools<span>2 / 6</span></summary>
     <nav aria-label="Series"><a  href="/en/blog/mcp-server-first-tool/"><span>01</span>Your first MCP tool for an AI assistant</a><a aria-current="page" href="/en/blog/grok-bot-tools/"><span>02</span>Teaching a Grok bot when to say “I don’t know”</a><a  href="/en/blog/ai-agent-workflows/"><span>03</span>AI agent or fixed workflow? A study room example</a><a  href="/en/blog/ai-inference-cost/"><span>04</span>How cheaper AI can make a report cost more</a><a  href="/en/blog/ai-coding-evidence/"><span>05</span>Does an 80% coding score save you time?</a><a href="/en/blog/ai-tool-playbook/"><span>06</span>A practical guide to Claude Code, from clarifying requirements to reusable skills</a></nav></details><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Two jobs behind the chat</a><a href="#part-2"><span>02</span>Two timestamps</a><a href="#part-3"><span>03</span>Tool boundaries</a><a href="#part-4"><span>04</span>A stale answer</a><a href="#part-5"><span>05</span>Test the boundary</a><a href="#part-6"><span>06</span>Replay failures</a><a href="#part-7"><span>07</span>When a model overstates</a><a href="#part-8"><span>08</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=Grok">#Grok</a><a href="/en/blog/?q=AI%20Agent">#AI Agent</a><a href="/en/blog/?q=Function%20Calling">#Function Calling</a><a href="/en/blog/?q=Python">#Python</a></div></details></aside>
-   <div class="article-content"><h2 id="part-1">Two jobs behind the chat</h2><p>A Grok bot interprets a question. The host application checks permissions, calls the source and decides which facts it can return.</p>
-<h2 id="part-2">Two timestamps</h2><p>A successful request at 10:00 returns the latest trade at 08:30. The observation is 90 minutes old even if the API responded instantly.</p>
-<h2 id="part-3">Tool boundaries</h2><p>Let the model request a specific instrument. Validate its identifier in code, restrict the source and return price, event time, retrieval time and status.</p>
-<h2 id="part-4">A stale answer</h2><p>With a sample freshness limit of 15 minutes, report 0.62 as the last trade at 08:30, with the 10:00 check time. Avoid calling it a current quote.</p>
-<h2 id="part-5">Test the boundary</h2><p>Use a controlled clock and a 900-second limit. Test just below, at and above it. Distinguish a legitimate zero price from a missing field.</p><figure class="snippet"><figcaption><span>Python</span><span class="filename">freshness.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">record</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> now</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> ttl</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">900</span><span style="color:#9ABDF5">):</span></span>
+   <div class="article-content"><h2 id="part-1">Two jobs behind the chat</h2>
+<p>Build a <strong>chatbot</strong> to answer “How much now?” in a group with a trade record. Grok understands the question and composes text. Your application handles messages, permissions and source verification.</p>
+<p>They exchange data through an application programming interface (API). One approach is <strong>function calling</strong>. A function is a named program that accepts inputs and performs a task. Describe available functions to the model. It can suggest “Look up Yes for market A.” The application decides whether to execute.</p>
+<p>Compare with the <a href="/en/blog/mcp-server-first-tool/">MCP ferry example</a>. Function calling lets a model request action from an application. MCP lets the application discover and call external tools. Here a direct lookup within the application suffices.</p>
+<h3>Understand the figures first</h3>
+<p>A prediction market question can have Yes and No outcomes with separate records. A <strong>trade price</strong> records a completed transaction. A <strong>resting order</strong> expresses willingness to trade at a price and may remain unfilled. Clarify which the reader wants.</p>
+<h2 id="part-2">Two timestamps</h2>
+<p>A reader asks for market A’s current trade price. The service responds successfully at 10:00, but the last trade occurred at 08:30. Even a fast lookup retrieves a trade already an hour and a half old.</p>
+<p>Using hypothetical identifiers and figures, we’ll design a bot that looks up only the last trade. Start with the conversation flow. The code later in the article can run without connecting to an exchange.</p>
+<h2 id="part-3">Tool boundaries</h2>
+<p>Use <a href="https://docs.grok.com/developers/tools/function-calling">Grok’s Responses API</a> to describe a read-only function <code>get_last_trade(market_id, outcome_id)</code>. A market may have several outcomes. Ask for clarification if only the market is given. Let the model interpret language and the program validate IDs, query data and calculate age.</p>
+<ul>
+<li>Upon receiving a function call, validate the tool name and arguments. Accept only registered queries.</li>
+<li>The application runs the query and returns price, trade time, retrieval time and source URL together.</li>
+<li>Return a <code>function_call_output</code> using the corresponding <code>call_id</code>. Pair every query and response within a turn to avoid swapping prices between markets.</li>
+</ul>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="The application makes the external request in a tool call" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="560" height="440" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:560px;max-width:661px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="diagram-1-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="U" x1="70" y1="70" x2="70" y2="410" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="B" x1="210" y1="70" x2="210" y2="410" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="G" x1="350" y1="70" x2="350" y2="410" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="D" x1="490" y1="70" x2="490" y2="410" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="U" data-to="B" data-label="詢問成交價" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="90" x2="210" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="140" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Ask for trade price</text>
+</g>
+<g class="message" data-from="B" data-to="G" data-label="問題與工具規格" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="130" x2="350" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="280" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Question and tool spec</text>
+</g>
+<g class="message" data-from="G" data-to="B" data-label="工具名稱與參數" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="350" y1="170" x2="210" y2="170" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="280" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Tool and arguments</text>
+</g>
+<g class="message" data-from="B" data-to="D" data-label="驗證後查詢" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="210" x2="490" y2="210" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="350" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Validate and query</text>
+</g>
+<g class="message" data-from="D" data-to="B" data-label="成交紀錄" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="490" y1="250" x2="210" y2="250" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="350" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Trade records</text>
+</g>
+<g class="message" data-from="B" data-to="G" data-label="結果與呼叫編號" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="290" x2="350" y2="290" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="280" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Result and call ID</text>
+</g>
+<g class="message" data-from="G" data-to="B" data-label="回覆草稿" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="350" y1="330" x2="210" y2="330" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="280" y="320" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Draft response</text>
+</g>
+<g class="message" data-from="B" data-to="U" data-label="檢查數值並附來源" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="370" x2="70" y2="370" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="140" y="360" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Check values and cite source</text>
+</g>
+<g class="actor" data-id="U" data-label="讀者" data-type="participant">
+  <rect x="30" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="70" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Reader</text>
+</g>
+<g class="actor" data-id="B" data-label="應用程式" data-type="participant">
+  <rect x="163.385" y="30" width="93.22999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="210" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Application</text>
+</g>
+<g class="actor" data-id="G" data-label="Grok" data-type="participant">
+  <rect x="310" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="350" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Grok</text>
+</g>
+<g class="actor" data-id="D" data-label="資料源" data-type="participant">
+  <rect x="450" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="490" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Data source</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>The application makes the external request in a tool call</figcaption></figure><h3>Which fields must the response keep?</h3>
+<p>Always return <code>status</code>, <code>market_id</code>, <code>outcome_id</code> and <code>checked_at</code>. Include <code>price</code> and <code>traded_at</code> only for a trade, and <code>cached_at</code> if using a saved copy. That distinguishes a fresh lookup of an old trade from access only to yesterday’s cache.</p>
+<p>Distinguish a successful empty response from a network failure. The former means no record matched the query, while the latter gives insufficient evidence. Returning an empty array for both deprives the model of that distinction.</p>
+<h2 id="part-4">A stale answer</h2>
+<p>For illustration, set a 15-minute threshold and a trade price of 0.62. All times are Taipei time. Compare the current time with trade time and mark older results as historical.</p>
+<p>A suitable answer is “The last trade was at 0.62 at 08:30. At the 10:00 lookup, 90 minutes had elapsed since that trade.” Include the source link. This record alone cannot tell us the price available on the order book now.</p>
+<h2 id="part-5">Test the boundary</h2>
+<p>Unix timestamps give elapsed seconds by subtraction. Our freshness limit <code>ttl</code> is 900 seconds or 15 minutes. Handle data quality before letting the model choose wording. The code runs offline.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">freshness.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">record</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> now</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> ttl</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">900</span><span style="color:#9ABDF5">):</span></span>
 <span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#A9B1D6"> record </span><span style="color:#BB9AF7">is</span><span style="color:#FF9E64"> None</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">empty</span><span style="color:#89DDFF">"</span></span>
 <span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#A9B1D6"> record</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">price</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> is</span><span style="color:#FF9E64"> None</span><span style="color:#89DDFF">:</span></span>
@@ -141,11 +223,58 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sample</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1000</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">recent</span><span style="color:#89DDFF">"</span></span>
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sample</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1001</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">historical</span><span style="color:#89DDFF">"</span></span>
 <span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sample</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 99</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">invalid_time</span><span style="color:#89DDFF">"</span></span>
-<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">None</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1000</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">empty</span><span style="color:#89DDFF">"</span></span></code></pre></figure>
-<h2 id="part-6">Replay failures</h2><p>Try an empty response, malformed data and a timeout. Each needs a different status. An empty trade list must never become a price of zero.</p>
-<h2 id="part-7">When a model overstates</h2><p>Render verified fields directly. If retrieval fails at 10:00, label the 09:45 cache time and the last trade time separately. The outage says nothing about subsequent trading.</p>
-<h2 id="part-8">Sources</h2><ul class="source-links"><li><a href="https://docs.grok.com/developers/tools/function-calling">docs.grok.com · Grok  Responses API</a></li><li><a href="https://docs.x.ai/developers/rest-api-reference/inference/responses">docs.x.ai · xAI Responses API</a></li><li><a href="https://docs.x.ai/developers/tools/function-calling">docs.x.ai · xAI Function Calling</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-agent-workflows/"><span><small>Next in series</small>AI agent or fixed workflow? A study room example</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span></a><a href="/en/blog/mcp-server-first-tool/"><span>Your first MCP tool for an AI assistant</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span></a></footer>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#7AA2F7"> classify</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">None</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1000</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">empty</span><span style="color:#89DDFF">"</span></span></code></pre></figure><p>The price is deliberately 0 to catch errors like <code>if not price</code>. Zero and a missing field mean different things. The outer layer must handle connection failures without calling <code>classify(None, now)</code>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Status</th>
+<th>Safe answer</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>recent</td>
+<td>Last trade with timestamp</td>
+<td>Promising the same fill price next time</td>
+</tr>
+<tr>
+<td>historical</td>
+<td>Earlier trade and its age</td>
+<td>Calling it the current price</td>
+</tr>
+<tr>
+<td>empty</td>
+<td>No trades found in the requested range</td>
+<td>Concluding there has never been a trade</td>
+</tr>
+<tr>
+<td>incomplete</td>
+<td>Record present but price missing</td>
+<td>Inventing a price</td>
+</tr>
+<tr>
+<td>invalid_time</td>
+<td>Timestamp needs verification</td>
+<td>Using query time as trade time</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-6">Replay failures</h2>
+<ul>
+<li>For an empty array, report no matching trades. Never turn a missing value into a price of 0.</li>
+<li>After a timeout, label the timestamp of any cached result clearly. If there is no cache, report a failed lookup.</li>
+<li>When two results arrive out of order, check that each value still belongs to the correct outcome ID.</li>
+</ul>
+<p>Test outcome IDs, states and times directly. The tests can stay the same if the model rephrases “no trades found.”</p>
+<h2 id="part-7">When a model overstates</h2>
+<p>I would let the program render numbers, timestamps and links directly and ask the model to explain limitations. If a reader asks “Can I buy at this price?” the answer should identify the missing side of the order book. That also makes it easier to score tool choice, numerical consistency and overstatement separately.</p>
+<p>Limit test logs to status, tool name, elapsed time and a de-identified case ID. If arguments contain original conversation text, check whether it truly needs to be stored.</p>
+<details class="self-check"><summary><span>The 10:00 query timed out. The only local copy is from 09:45. Can you say “Nobody traded at 10:00”?</span></summary><div>No. A timeout tells us only that the query did not finish. Show the cache retrieval time separately from the last trade in that copy. Neither establishes conditions at 10:00.</div></details><h2 id="part-8">Sources</h2>
+<ul>
+<li><a href="https://docs.x.ai/developers/rest-api-reference/inference/responses">xAI, Responses API reference</a></li>
+<li><a href="https://docs.x.ai/developers/tools/function-calling">xAI, Function Calling workflow</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-agent-workflows/"><span><small>Next in series</small>AI agent or fixed workflow? A study room example</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a><a href="/en/blog/mcp-server-first-tool/"><span>Your first MCP tool for an AI assistant</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 8 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -184,5 +313,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/ai-open-source-rebuild/">Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/seo-aio-geo/">SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>

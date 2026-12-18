@@ -65,7 +65,7 @@ function practice(){
     }
     const calc=v=>payoff(call,k,premium,lots,v,cost)
     const {pnl,loss,breakeven,intrinsic}=calc(s)
-    el('premise').textContent=`${call?'Call':'Put'} ${fmt(k)} · ${premium} pts × ${lots} contracts · Settlement price on x, P&L on y (TWD). `
+    el('premise').textContent=`${call?'Call':'Put'} ${fmt(k)} · ${premium} pts × ${lots} contracts · Settlement price on x, P\u0026L on y (TWD). `
     const xs=[23400,24000,24600]
     // Use a regular grid for exact strike corners, and a continuous marker.
     const grid=Array.from({length:13},(_,i)=>calc(23400+100*i).pnl)
@@ -102,7 +102,7 @@ function practice(){
     rest=m.rest
     log.push(`${buy?'Buy to open':'Sell to close'} · Limit ${price.value} × ${qty.value} contracts · ${tif.value} → Filled ${m.filled} contracts${m.filled?' ('+opposite+' pts)':''}${rest?', Pending '+rest+' contracts':''}${m.canceled?', Canceled '+m.canceled+' contracts':''}`)
     if(buy)position=m.filled
-    else if(m.filled){finished=position;position=0;log.push(`Flat. Realized P&L (${opposite} − ${ask})× 50 × ${finished} ＝ ${cash((opposite-ask)*50*finished)}, before costs. `)}
+    else if(m.filled){finished=position;position=0;log.push(`Flat. Realized P\u0026L (${opposite} − ${ask})× 50 × ${finished} ＝ ${cash((opposite-ask)*50*finished)}, before costs. `)}
     if(position&&buy)log.push(`Holding ${position} contracts, Premium paid ${cash(position*ask*50)}. `)
     if(!buy&&!m.filled)update()
     else prepareExit()

@@ -16,7 +16,7 @@
   <meta property="og:title" content="Designing a trade pipeline that can resume after an interruption · tsy">
   <meta property="og:description" content="Use stable trade IDs and advance a durable checkpoint only when the batch commits. Replaying it should leave volume unchanged.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/system-design-trade-pipeline/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Designing a trade pipeline that can resume after an interruption","description":"Use stable trade IDs and advance a durable checkpoint only when the batch commits. Replaying it should leave volume unchanged.","datePublished":"2026-12-17","articleSection":"Systems","keywords":["System Design","PostgreSQL","Prediction markets","Data"],"timeRequired":"PT3M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/","@id":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://c4model.com/diagrams/container","https://martinfowler.com/bliki/MonolithFirst.html","https://www.postgresql.org/docs/current/tutorial-transactions.html","https://www.postgresql.org/docs/current/sql-insert.html","https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/","https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling","https://sre.google/sre-book/monitoring-distributed-systems/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Designing a trade pipeline that can resume after an interruption","description":"Use stable trade IDs and advance a durable checkpoint only when the batch commits. Replaying it should leave volume unchanged.","datePublished":"2026-12-17","articleSection":"Systems","keywords":["System Design","PostgreSQL","Prediction market","Data"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/","@id":"https://tsy9542.github.io/en/blog/system-design-trade-pipeline/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://c4model.com/diagrams/container","https://martinfowler.com/bliki/MonolithFirst.html","https://www.postgresql.org/docs/current/tutorial-transactions.html","https://www.postgresql.org/docs/current/sql-insert.html","https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/","https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling","https://sre.google/sre-book/monitoring-distributed-systems/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
 <meta name="author" content="tsy">
   <link rel="author" href="https://tsy9542.github.io/#about">
   <style>
@@ -46,7 +46,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/system-design-trade-pipeline/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/system-design-trade-pipeline/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -118,26 +118,144 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/system-design-trade-pipeline/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a><a class="question-index" href="/en/blog/questions/#markets">More questions →</a></nav>
     <h1><span>System design ·</span><span>Resuming a trade pipeline</span></h1><p>Use stable trade IDs and advance a durable checkpoint only when the batch commits. Replaying it should leave volume unchanged.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/system-design-trade-pipeline/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 10 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/system-design-trade-pipeline/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="series"><summary>Systems<span>5 / 5</span></summary>
     <nav aria-label="Series"><a  href="/en/blog/architecture-request-path/"><span>01</span>Why does the poster load before the seat count?</a><a  href="/en/blog/architecture-cache/"><span>02</span>How can a 30-second cache show minute-old data?</a><a  href="/en/blog/architecture-queue/"><span>03</span>One registration, two tickets. What happened?</a><a  href="/en/blog/architecture-tail-latency/"><span>04</span>An average of 59 ms, yet someone waits a second</a><a aria-current="page" href="/en/blog/system-design-trade-pipeline/"><span>05</span>Designing a trade pipeline that can resume after an interruption</a></nav></details><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>One chart, several jobs</a><a href="#part-2"><span>02</span>Did page 42 commit?</a><a href="#part-3"><span>03</span>Set invariants</a><a href="#part-4"><span>04</span>Estimate the workload</a><a href="#part-5"><span>05</span>Read and write paths</a><a href="#part-6"><span>06</span>Replay safely</a><a href="#part-7"><span>07</span>Coverage is separate</a><a href="#part-8"><span>08</span>When queues help</a><a href="#part-9"><span>09</span>A changing source</a><a href="#part-10"><span>10</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=System%20Design">#System Design</a><a href="/en/blog/?q=PostgreSQL">#PostgreSQL</a><a href="/en/blog/?q=Prediction%20markets">#Prediction markets</a><a href="/en/blog/?q=Data%20engineering">#Data engineering</a></div></details></aside>
-   <div class="article-content"><h2 id="part-1">One chart, several jobs</h2><p>Collect trades, validate them, store progress and publish a versioned aggregate. The website can read a prepared summary independently of collection.</p>
-<h2 id="part-2">Did page 42 commit?</h2><p>A lost acknowledgment after sending 500 rows makes the outcome uncertain. Read durable progress before deciding where to resume.</p>
-<h2 id="part-3">Set invariants</h2><p>Every published number should trace to an input snapshot. Retrying a batch must leave volume unchanged. Explicitly account for gaps.</p>
-<h2 id="part-4">Estimate the workload</h2><p>A million trades per day at 600 bytes each is roughly 600 MB per day before indexes, replicas and backups. Measure peak rates separately.</p><figure class="snippet"><figcaption><span>Python</span><span class="filename">capacity.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> ceil</span></span>
+   <div class="article-content"><h2 id="part-1">One chart, several jobs</h2>
+<p>Each matched buy and sell order in a prediction market produces a trade. To chart daily volume, a website must retrieve source records, store individual trades and aggregate by date. This path from source to chart is a <strong>data pipeline</strong>.</p>
+<p><strong>System architecture</strong> asks which part does what, how components exchange data and what remains trustworthy after one step fails. Even one person updating a spreadsheet daily faces these issues.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>In a spreadsheet</th>
+<th>In code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ask the platform for the next batch</td>
+<td>Use an application programming interface (API) to download one page. Dividing large results into pages is called pagination.</td>
+</tr>
+<tr>
+<td>Note where to resume</td>
+<td>The source returns a cursor marking where to resume. It can be an opaque token rather than a page number.</td>
+</tr>
+<tr>
+<td>Save progress only after a successful paste</td>
+<td>Save a safe recovery position as a checkpoint and resume there next time.</td>
+</tr>
+</tbody>
+</table></div><p>Two kinds of transactions appear here. A <strong>market trade</strong> is the data we store. A <strong>database transaction</strong> groups writes so all take effect or all are canceled. We use the latter to protect the former.</p>
+<h2 id="part-2">Did page 42 commit?</h2>
+<p>While collecting historical prediction market trades, I send the 500 records on page 42 to the database and lose the connection before receiving a response. Should I restart from page 42 or fetch page 43?</p>
+<p>Either decision has a cost. Skipping ahead could lose 500 records. Writing twice could inflate volume. Worse, the chart still renders and readers can hardly tell by looking.</p>
+<blockquote>
+<p><strong>Design goals.</strong> Replaying a batch should be safe, readers should know the cutoff and maintainers should identify batches to fetch again from logs.</p>
+</blockquote>
+<p>This example uses a fictional interface and illustrative figures. Each trade has a stable event ID. The source lets us follow cursors through one historical snapshot with fixed contents and ordering. Check real platform documentation and verify those guarantees on a sample first.</p>
+<h2 id="part-3">Set invariants</h2>
+<p>I start with three use cases. A researcher needs last week’s statistics reproduced, a reader wants charts to load quickly and a maintainer wants to resume after disconnection. Each defines usability differently.</p>
+<figure class="diagram"><div class="mindtree"><ul><li><span>Trade data system</span><ul><li><span>Researcher</span><ul><li><span>Trace raw data</span></li><li><span>Reproduce version</span></li></ul></li><li><span>Reader</span><ul><li><span>Load quickly</span></li><li><span>Understand timestamps</span></li></ul></li><li><span>Maintainer</span><ul><li><span>Rerun safely</span></li><li><span>Locate gaps</span></li></ul></li></ul></li></ul></div><figcaption><span>Fig. 01</span>Which requirements affect the design of a data pipeline?</figcaption></figure><p>Turn “fast, accurate and stable” into testable criteria to decide where to spend time. The thresholds below are assumptions for this exercise.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Scenario</th>
+<th>Acceptance criteria</th>
+<th>How to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repeated writes</td>
+<td>Replay three times with no change in count or volume</td>
+<td>Compare row counts, sums and event sets</td>
+</tr>
+<tr>
+<td>Open chart</td>
+<td>95% of seven-day summary queries respond within 500 ms</td>
+<td>Define concurrency first, then measure the latency distribution</td>
+</tr>
+<tr>
+<td>Source paused</td>
+<td>Alert when more than 15 minutes pass without a successful sync</td>
+<td>Pause ingestion and check status and last success time</td>
+</tr>
+</tbody>
+</table></div><p>Yesterday’s most recent trade and a successful source check moments ago may simply mean nobody is trading. Using last trade time as a sync health indicator would keep thin markets permanently in the red.</p>
+<h2 id="part-4">Estimate the workload</h2>
+<p>Estimate scale first. Assume one million records daily at roughly 600 bytes each after serialization. In decimal units that is about 600 MB per day or 219 GB annually, before indexes, backups, original responses and database overhead.</p>
+<p>Average writes are about 11.6 records per second. Backfilling 30 days in two hours, however, requires throughput of roughly 4,167 records per second. Even ideally, at 500 records per page that takes about 8.3 pages per second.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">capacity.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> ceil</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#A9B1D6">daily </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 1_000_000</span></span>
 <span class="line"><span style="color:#A9B1D6">page_size </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 500</span></span>
 <span class="line"><span style="color:#A9B1D6">pages </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> ceil</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">daily </span><span style="color:#89DDFF">*</span><span style="color:#FF9E64"> 30</span><span style="color:#89DDFF"> /</span><span style="color:#C0CAF5"> page_size</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">                 # 60000</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages </span><span style="color:#89DDFF">/</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">2</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 3600</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">   # 每秒約 8.33 頁</span></span>
-<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages </span><span style="color:#89DDFF">/</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF"> /</span><span style="color:#FF9E64"> 3600</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">     # 每秒限兩頁，至少 8.33 小時</span></span></code></pre></figure>
-<h2 id="part-5">Read and write paths</h2><p>Keep raw batches and validation records. Publish summaries only after checks pass. Show the coverage window and release version on the read side.</p>
-<h2 id="part-6">Replay safely</h2><p>Use stable trade IDs and commit validated writes with the progress marker. Replay the same batch below and compare raw and distinct counts.</p><section class="replay" aria-label="Replay"><strong>Resend a trade batch</strong><p>This batch contains trades A, B and C. Try sending it again.</p>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pages </span><span style="color:#89DDFF">/</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF"> /</span><span style="color:#FF9E64"> 3600</span><span style="color:#9ABDF5">)</span><span style="color:#51597D;font-style:italic">     # 每秒限兩頁，至少 8.33 小時</span></span></code></pre></figure><p>An account-wide limit of two pages per second makes the two-hour target impossible. More workers cannot beat this theoretical bound. Ask about bulk export or prioritize recent increments and historical backfills separately.</p>
+<h2 id="part-5">Read and write paths</h2>
+<p>I would start with one codebase, two entry points and one PostgreSQL database. A scheduler launches ingestion. The query service serves summaries. Both share event definitions and data access code and can be deployed separately later.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="The writer syncs data. The page reads only published summaries." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 347.38 486.80000000000007" width="347.38" height="486.80000000000007" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:348px;max-width:410px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="181.1,50.900000000000006 181.1,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="181.1,135.8 181.1,159.8 94.255,159.8 94.255,183.80000000000004" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="181.1,135.8 181.1,159.8 267.945,159.8 267.945,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="94.255,234.70000000000005 94.255,282.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="查詢 API" points="94.255,319.6 94.255,435.9000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="F" data-label="查詢 API">
+  <rect x="64.255" y="362.6000000000001" width="59.824000000000005" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="94.167" y="377.75000000000006" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Query API</text>
+</g>
+<g class="node" data-id="A" data-label="上游歷史資料" data-shape="rectangle">
+  <rect x="115.66499999999999" y="14" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="181.1" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Historical data</text>
+</g>
+<g class="node" data-id="B" data-label="擷取與驗證" data-shape="rectangle">
+  <rect x="123.07499999999999" y="98.9" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="181.1" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="104.05" lengthAdjust="spacingAndGlyphs">Fetch and validate</text>
+</g>
+<g class="node" data-id="C" data-label="成交紀錄與檢查點" data-shape="cylinder">
+  <rect x="14" y="190.80000000000004" width="160.51" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="14" y1="190.80000000000004" x2="14" y2="227.70000000000005" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="174.51" y1="190.80000000000004" x2="174.51" y2="227.70000000000005" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="94.255" cy="227.70000000000005" rx="80.255" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="94.255" cy="190.80000000000004" rx="80.255" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="94.255" y="209.25000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Trades and cursor</text>
+</g>
+<g class="node" data-id="R" data-label="原始回應封存" data-shape="rectangle">
+  <rect x="202.51" y="183.8" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="267.945" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Raw archive</text>
+</g>
+<g class="node" data-id="D" data-label="建立版本化摘要" data-shape="rectangle">
+  <rect x="21.409999999999997" y="282.70000000000005" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="94.255" y="301.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Version summaries</text>
+</g>
+<g class="node" data-id="F" data-label="研究儀表板" data-shape="rectangle">
+  <rect x="36.22999999999999" y="435.9000000000001" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="94.255" y="454.3500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Dashboard</text>
+</g>
+</svg></div><figcaption><span>Fig. 02</span>The writer syncs data. The page reads only published summaries.</figcaption></figure><p>The diagram deliberately omits host counts. Following the C4 model’s container view, clarify the responsibilities of each executable unit and data store first. Ingestion and aggregation could be two steps in one batch program.</p>
+<ul>
+<li><strong>Ingestion</strong> records the source version, request cursor, raw response location and hash for inspecting the original after a parsing failure.</li>
+<li><strong>Storage</strong> enforces event identity and manages progress and commit boundaries.</li>
+<li><strong>Readers</strong> see only validated summary versions. During a source outage they can still see the previous version and its coverage.</li>
+</ul>
+<p>If opening a page triggered a fetch, ten readers could request the same data simultaneously. Separating sync from reads lets us manage upstream rate limits independently of page response times.</p>
+<h2 id="part-6">Replay safely</h2>
+<p>Idempotency means repeating an operation has the same effect on the target state as performing it once. Check row counts in the small experiment below, then look at database enforcement.</p>
+<section class="replay" aria-label="Replay"><strong>Resend a trade batch</strong><p>This batch contains trades A, B and C. Try sending it again.</p>
 <div class="replay-results" aria-live="polite"><div>Attempts<b>1</b></div><div>Raw count<b>3</b></div><div>Unique IDs<b>3</b></div></div>
-<button type="button" data-retry>Retry</button><button type="button" data-reset>Reset</button></section>
+<button type="button" data-retry>Retry</button><button type="button" data-reset>Reset</button></section><p>This experiment handles only a replay of the same event. Could two distinct matches have exactly the same price, size and timestamp? If so, that combination cannot deduplicate trades reliably.</p>
+<h3>Define what a row represents</h3>
+<p>Each row represents one execution event reported by the source. Assume event IDs are unique only within a source. The primary key therefore combines source and event ID. One blockchain transaction can contain multiple events. Using its hash alone would collapse meaningful records.</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">schema.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> TABLE</span><span style="color:#7AA2F7"> fills</span><span style="color:#A9B1D6"> (</span></span>
 <span class="line"><span style="color:#A9B1D6">  source_id </span><span style="color:#BB9AF7">text</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#A9B1D6">  event_id </span><span style="color:#BB9AF7">text</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
@@ -151,7 +269,8 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#A9B1D6">  next_cursor </span><span style="color:#BB9AF7">text</span><span style="color:#89DDFF"> NOT NULL</span></span>
 <span class="line"><span style="color:#A9B1D6">);</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> checkpoints </span><span style="color:#7DCFFF">VALUES</span><span style="color:#A9B1D6"> (</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">demo:history</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">, </span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">p42</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">);</span></span></code></pre></figure>
+<span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> checkpoints </span><span style="color:#7DCFFF">VALUES</span><span style="color:#A9B1D6"> (</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">demo:history</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">, </span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">p42</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">);</span></span></code></pre></figure><h3>Commit progress with events</h3>
+<p>This example assumes a single writer. Create the table above and run this block repeatedly. The cursor means “next position to read.” Download, validate and archive the raw file outside the database transaction, then start a short transaction.</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">commit_page.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">BEGIN</span><span style="color:#A9B1D6">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> fills </span><span style="color:#7DCFFF">VALUES</span></span>
@@ -165,16 +284,95 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> stream_id </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">demo:history</span><span style="color:#89DDFF">'</span></span>
 <span class="line"><span style="color:#7DCFFF">  AND</span><span style="color:#A9B1D6"> next_cursor </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">p42</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#89DDFF">COMMIT</span><span style="color:#A9B1D6">;</span></span></code></pre></figure>
-<h2 id="part-7">Coverage is separate</h2><p>A completed page 43 cannot prove page 42 is complete. Track accepted, duplicate and rejected records. Keep unresolved exceptions visible.</p><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">batch-42</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>來源回傳    500</span></span>
-<span class="line"><span>新事件      491</span></span>
-<span class="line"><span>確認重複      7</span></span>
-<span class="line"><span>格式異常      2</span></span>
-<span class="line"><span>核對        491 + 7 + 2 = 500</span></span></code></pre></figure>
-<h2 id="part-8">When queues help</h2><p>At 100 arrivals and 80 completions per second, backlog grows by 12,000 in ten minutes. A queue absorbs bursts. Sustained overload still needs more capacity or throttling.</p>
-<h2 id="part-9">A changing source</h2><p>Offset pagination can skip or repeat trades as new rows arrive. Prefer stable cursors, bounded windows, overlap checks and reconciliation against the source.</p>
-<h2 id="part-10">Sources</h2><ul class="source-links"><li><a href="https://c4model.com/diagrams/container">c4model.com · Simon Brown C4</a></li><li><a href="https://martinfowler.com/bliki/MonolithFirst.html">martinfowler.com · Martin Fowler Monolith First</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">postgresql.org · PostgreSQL Transactions</a></li><li><a href="https://www.postgresql.org/docs/current/sql-insert.html">postgresql.org · PostgreSQL INSERT   ON CONFLICT</a></li><li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">aws.amazon.com · AWS Builders  Library Making retries safe with idempotent APIs</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling">learn.microsoft.com · Microsoft Azure Architecture Center</a></li><li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">sre.google · Google SRE Monitoring Distributed Systems</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/"><span>Does trading in the same markets imply copying?</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span></a><a href="/en/blog/architecture-queue/"><span>One registration, two tickets. What happened?</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 1 min</span></a></footer>
+<span class="line"><span style="color:#89DDFF">COMMIT</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>After one run the three quantities total 60. On replay a unique key skips duplicate events and progress never goes backward. In PGlite 0.6.3 (PostgreSQL 19), I first replaced the commit with <code>ROLLBACK</code> and confirmed zero rows and cursor p42. Running the original code three times left total volume at 60 and the cursor at p43. This tests write rules without simulating a network outage.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Interruption point</th>
+<th>State on restart</th>
+<th>Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Halfway through download</td>
+<td>Cursor still p42</td>
+<td>Download again and validate</td>
+</tr>
+<tr>
+<td>Disconnect after writing but before commit</td>
+<td>Uncommitted writes roll back. Cursor stays at p42.</td>
+<td>Replay whole batch</td>
+</tr>
+<tr>
+<td>Commit complete but response lost</td>
+<td>Data and cursor both saved</td>
+<td>Read the cursor again and resume at p43</td>
+</tr>
+</tbody>
+</table></div><p><strong>Keeping the first write assumes immutable events.</strong> If the source revises quantities, retain revised content under the same ID with an effective timestamp and recompute affected summaries.</p>
+<p>If several workers compete for the same stream, check the affected row count. When a progress update changes zero rows, roll back and reread the checkpoint, or lock the checkpoint before writing. Unique keys alone cannot guarantee pages finish in order.</p>
+<h2 id="part-7">Coverage is separate</h2>
+<p>Suppose page 42 lacks two records but page 43 is written successfully. The latest timestamp still advances. A dashboard showing only “Updated just now” hides the gap.</p>
+<p>For each batch I also store the start, next cursor, source count, valid count, duplicate count and rejection reasons. Assign each row exactly one status before reconciling totals.</p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">batch-42</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Source returned    500</span></span>
+<span class="line"><span>New events         491</span></span>
+<span class="line"><span>Confirmed repeats    7</span></span>
+<span class="line"><span>Malformed            2</span></span>
+<span class="line"><span>Check              491 + 7 + 2 = 500</span></span></code></pre></figure><p>This accounts for all 500 rows, but 2 remain unresolved. I would retain the response, flag the batch for repair and stop advancing the complete coverage boundary. Even perfect batch reconciliation cannot detect omissions by the source without an independent total or comparable snapshot.</p>
+<p>In a co-trading network one missing trade can affect many links. If it was a wallet’s only trade in market X, projection may lose connections to several other wallets at once. See <a href="/en/blog/shared-markets/">how shared markets become network edges</a>.</p>
+<h2 id="part-8">When queues help</h2>
+<p>A message queue makes sense when data keeps arriving, parsing occasionally falls behind and downloads must continue. Work waits until a processor is free. See <a href="/en/blog/architecture-queue/">the duplicate lecture tickets example</a> for retries. Queues absorb temporary peaks, but long-run throughput must exceed arrivals.</p>
+<p>At 100 tasks arriving per second and 80 completed, ten minutes produces a backlog of 12,000. Even if arrivals fall to 60 per second, the net clearance rate is only 20 per second. Catching up takes another ten minutes.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Bottleneck</th>
+<th>First change to try</th>
+<th>Success criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frequent rate limits</td>
+<td>Slow requests and observe the stated retry delay</td>
+<td>Fewer rate limits and more usable pages</td>
+</tr>
+<tr>
+<td>Some markets are slow to query</td>
+<td>Inspect query plans and indexes</td>
+<td>Lower <a href="/en/blog/architecture-tail-latency/">tail latency</a> for the same data volume</td>
+</tr>
+<tr>
+<td>Backfills crowd out regular syncs</td>
+<td>Separate schedules and resource limits</td>
+<td>Lower lag for recent data</td>
+</tr>
+<tr>
+<td>One bad batch retries forever</td>
+<td>Cap retries and isolate the failed batch</td>
+<td>Outstanding batches are listed while valid ones proceed</td>
+</tr>
+</tbody>
+</table></div><p>I would keep deployment simple initially and monitor query latency, error rate, age of the oldest pending batch and last position with complete coverage. A persistent breach then motivates the next architecture decision.</p>
+<h2 id="part-9">A changing source</h2>
+<p>Remove the fixed snapshot assumption. Ten new trades arrive after you read page one. If you fetch page two using only a row offset, the boundary has already shifted.</p>
+<ol>
+<li>Where can a trade read twice be handled?</li>
+<li>If a trade on the first page is removed, which record might be skipped next?</li>
+<li>If trade time and event ID define a stable order, which progress fields should be saved?</li>
+</ol>
+<p>Arrange six cards A, B, C, D, E and F, three per page. In both exercises read A through C, then either insert a new card at the front or remove A.</p>
+<details class="self-check"><summary><span>After skipping three cards, what does each second page contain?</span></summary><div>After insertion page two yields C, D and E. A unique storage key can remove the repeated C. After removing A, page two gives only E and F. Deduplication cannot recover the missing D. For keyset pagination save the last trade time and event ID and resume after that pair. If older trades can arrive late, revisit earlier intervals too.</div></details><h2 id="part-10">Sources</h2>
+<ul>
+<li><a href="https://c4model.com/diagrams/container">Simon Brown, C4 container diagrams and system boundaries</a></li>
+<li><a href="https://martinfowler.com/bliki/MonolithFirst.html">Martin Fowler，Monolith First</a></li>
+<li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL, transactions and atomicity</a></li>
+<li><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL, INSERT and ON CONFLICT</a></li>
+<li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders’ Library，Making retries safe with idempotent APIs</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling">Microsoft Azure Architecture Center, queue-based load leveling</a></li>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE，Monitoring Distributed Systems</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/"><span>Does trading in the same markets imply copying?</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/architecture-queue/"><span>One registration, two tickets. What happened?</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -213,5 +411,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/ai-open-source-rebuild/">Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/seo-aio-geo/">SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>

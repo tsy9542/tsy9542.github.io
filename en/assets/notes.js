@@ -185,7 +185,7 @@ if (terms.length) {
     if (!dd) return
     active = term
     title.textContent = term.textContent
-    english.textContent = dd.previousElementSibling.querySelector('[lang=en]').textContent
+    english.hidden = true
     explanation.textContent = dd.textContent
     active.setAttribute('data-shown','')
     active.setAttribute('aria-describedby',bubble.id)

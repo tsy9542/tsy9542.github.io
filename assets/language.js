@@ -18,7 +18,6 @@
     function sync() {
       dest.search = location.search
       dest.hash = location.hash
-      if (!en && dest.hash.startsWith('#term-')) dest.hash = '#main'
       link.href = dest.href
     }
     sync()

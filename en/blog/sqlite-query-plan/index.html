@@ -16,7 +16,7 @@
   <meta property="og:title" content="Reading SQLite query plans to diagnose slow searches · tsy">
   <meta property="og:description" content="LIMIT caps output. Without a matching index SQLite may still scan and sort many rows.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/sqlite-query-plan/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Reading SQLite query plans to diagnose slow searches","description":"LIMIT caps output. Without a matching index SQLite may still scan and sort many rows.","datePublished":"2026-12-17","articleSection":"Data","keywords":["SQLite","SQL","Query optimization","Data"],"timeRequired":"PT2M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/sqlite-query-plan/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/sqlite-query-plan/","@id":"https://tsy9542.github.io/en/blog/sqlite-query-plan/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://www.sqlite.org/about.html","https://www.sqlite.org/queryplanner.html","https://www.sqlite.org/eqp.html"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Reading SQLite query plans to diagnose slow searches","description":"LIMIT caps output. Without a matching index SQLite may still scan and sort many rows.","datePublished":"2026-12-17","articleSection":"Data","keywords":["SQLite","SQL","Query optimization","Data"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/sqlite-query-plan/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/sqlite-query-plan/","@id":"https://tsy9542.github.io/en/blog/sqlite-query-plan/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://www.sqlite.org/about.html","https://www.sqlite.org/queryplanner.html","https://www.sqlite.org/eqp.html"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
 <meta name="author" content="tsy">
   <link rel="author" href="https://tsy9542.github.io/#about">
   <style>
@@ -46,7 +46,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/sqlite-query-plan/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/sqlite-query-plan/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -118,17 +118,48 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/sqlite-query-plan/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B">Data</a><a class="question-index" href="/en/blog/questions/#engineering">More questions →</a></nav>
     <h1>Reading SQLite query plans to diagnose slow searches</h1><p>LIMIT caps output. Without a matching index SQLite may still scan and sort many rows.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/sqlite-query-plan/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/sqlite-query-plan/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="series"><summary>Data &amp; networks<span>1 / 2</span></summary>
     <nav aria-label="Series"><a aria-current="page" href="/en/blog/sqlite-query-plan/"><span>01</span>Reading SQLite query plans to diagnose slow searches</a><a  href="/en/blog/shared-markets/"><span>02</span>Does trading in the same markets imply copying?</a></nav></details><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Ten results, how many reads?</a><a href="#part-2"><span>02</span>Write the query</a><a href="#part-3"><span>03</span>Read the plan</a><a href="#part-4"><span>04</span>Check correctness</a><a href="#part-5"><span>05</span>Measure the trade-off</a><a href="#part-6"><span>06</span>Record the experiment</a><a href="#part-7"><span>07</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=SQLite">#SQLite</a><a href="/en/blog/?q=SQL">#SQL</a><a href="/en/blog/?q=Query%20optimization">#Query optimization</a><a href="/en/blog/?q=Data%20engineering">#Data engineering</a></div></details></aside>
-   <div class="article-content"><h2 id="part-1">Ten results, how many reads?</h2><p>The latest ten records for one project may require scanning and sorting thousands of rows. Start with the access pattern.</p>
-<h2 id="part-2">Write the query</h2><p>Generate 10,000 example rows. Filter by project, sort by creation time and limit the output. Design a composite index that matches both the equality filter and ordering.</p><figure class="snippet"><figcaption><span>SQL</span><span class="filename">logs.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> TABLE</span><span style="color:#7AA2F7"> logs</span><span style="color:#A9B1D6"> (</span></span>
+   <div class="article-content"><h2 id="part-1">Ten results, how many reads?</h2>
+<p>Find the ten most recent entries for project A among ten thousand logs. If A and B are mixed in insertion order you must filter and sort. A separate lookup grouped by project and ordered newest first within groups simplifies this work. This extra structure is an <strong>index</strong>.</p>
+<p>SQLite is a database engine embedded directly in applications. It can store data in one file. In a table each row is a record and each column an attribute. Start with three rows.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Project (project)</th>
+<th>Creation order (created_at)</th>
+<th>Content (message)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>Import</td>
+</tr>
+<tr>
+<td>B</td>
+<td>30</td>
+<td>Compare</td>
+</tr>
+<tr>
+<td>A</td>
+<td>20</td>
+<td>Export</td>
+</tr>
+</tbody>
+</table></div><p>For just the latest A entry, the answer is “Export.” Keep A, put 20 before 10 and take the first row. In Structured Query Language (SQL), these operations correspond to <code>WHERE</code>, <code>ORDER BY ... DESC</code> and <code>LIMIT 1</code>.</p>
+<p>A <strong>query plan</strong> describes how the database intends to find the answer. Identical SQL can scan a whole table or use an index to locate rows. Scale up to ten thousand rows and retrieve the latest ten.</p>
+<h2 id="part-2">Write the query</h2>
+<p>Suppose a desktop tool saves query history to SQLite. Opening a project shows only its latest ten records. Run the following example in an empty test database.</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">logs.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> TABLE</span><span style="color:#7AA2F7"> logs</span><span style="color:#A9B1D6"> (</span></span>
 <span class="line"><span style="color:#A9B1D6">  project </span><span style="color:#BB9AF7">TEXT</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#A9B1D6">  created_at </span><span style="color:#BB9AF7">INTEGER</span><span style="color:#89DDFF"> NOT NULL</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#89DDFF">  message</span><span style="color:#BB9AF7"> TEXT</span><span style="color:#89DDFF"> NOT NULL</span></span>
-<span class="line"><span style="color:#A9B1D6">);</span></span></code></pre></figure>
+<span class="line"><span style="color:#A9B1D6">);</span></span></code></pre></figure><p><code>CREATE TABLE</code> creates an empty table, <code>TEXT</code> holds text, <code>INTEGER</code> holds integers and <code>NOT NULL</code> forbids missing values. Generate ten thousand records. One in ten belongs to A and the other nine to B. Increasing integers for time make results easy to check mentally.</p>
+<p>Here <code>WITH RECURSIVE</code> counts from 1 to 10000, and <code>n % 10</code> gives the remainder after dividing by ten. Run this generator unchanged to focus on reading plans.</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">seed.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">WITH</span><span style="color:#89DDFF"> RECURSIVE</span><span style="color:#A9B1D6"> seq(n) </span><span style="color:#89DDFF">AS</span><span style="color:#A9B1D6"> (</span></span>
 <span class="line"><span style="color:#7DCFFF">  VALUES</span><span style="color:#A9B1D6">(</span><span style="color:#FF9E64">1</span><span style="color:#A9B1D6">)</span></span>
 <span class="line"><span style="color:#7DCFFF">  UNION ALL</span></span>
@@ -137,22 +168,115 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7DCFFF">INSERT INTO</span><span style="color:#A9B1D6"> logs</span></span>
 <span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#89DDFF"> CASE</span><span style="color:#89DDFF"> WHEN</span><span style="color:#A9B1D6"> n % </span><span style="color:#FF9E64">10</span><span style="color:#BB9AF7"> =</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF"> THEN</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> ELSE</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> END</span><span style="color:#A9B1D6">,</span></span>
 <span class="line"><span style="color:#A9B1D6">       n, </span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">entry-</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> ||</span><span style="color:#A9B1D6"> n</span></span>
-<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> seq;</span></span></code></pre></figure>
+<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> seq;</span></span></code></pre></figure><p>Prefix the query with <code>EXPLAIN QUERY PLAN</code> to have SQLite list the planned steps.</p>
 <figure class="snippet"><figcaption><span>SQL</span><span class="filename">recent.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#A9B1D6">EXPLAIN QUERY PLAN</span></span>
 <span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#89DDFF"> message</span></span>
 <span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> logs</span></span>
 <span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> project </span><span style="color:#BB9AF7">=</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">'</span></span>
 <span class="line"><span style="color:#7DCFFF">ORDER BY</span><span style="color:#A9B1D6"> created_at </span><span style="color:#89DDFF">DESC</span></span>
-<span class="line"><span style="color:#7DCFFF">LIMIT</span><span style="color:#FF9E64"> 10</span><span style="color:#A9B1D6">;</span></span></code></pre></figure>
-<h2 id="part-3">Read the plan</h2><p>Use EXPLAIN QUERY PLAN. Look for a full scan and temporary sorting before the index, then a targeted search with the ordering satisfied by the index.</p><figure class="snippet"><figcaption><span>SQL</span><span class="filename">index.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> INDEX</span><span style="color:#7AA2F7"> logs_recent</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> logs(project, created_at </span><span style="color:#89DDFF">DESC</span><span style="color:#A9B1D6">);</span></span></code></pre></figure>
+<span class="line"><span style="color:#7DCFFF">LIMIT</span><span style="color:#FF9E64"> 10</span><span style="color:#A9B1D6">;</span></span></code></pre></figure><p>Returning ten rows does not guarantee reading only ten. Without a useful ordering, the database may have to find every A record before selecting the ten most recent.</p>
+<h2 id="part-3">Read the plan</h2>
+<p><code>SCAN logs</code> indicates a scan. If <code>USE TEMP B-TREE FOR ORDER BY</code> appears, SQLite also needs temporary storage for sorting. A B-tree organizes entries in key order.</p>
+<p>Add a composite index and rerun the query plan above.</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">index.sql</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> INDEX</span><span style="color:#7AA2F7"> logs_recent</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> logs(project, created_at </span><span style="color:#89DDFF">DESC</span><span style="color:#A9B1D6">);</span></span></code></pre></figure><p>The index groups by project and orders times newest first within each project. If the plan shows <code>SEARCH logs USING INDEX logs_recent</code> without a temporary sort, SQLite can locate the project and read in the required order.</p>
+<p>In SQLite 3.55.0 the example needed a temporary sort before indexing. Afterward just one line remained for the project lookup. Compare operation names. Versions and data distribution can change the plan and its wording.</p>
 <figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Before adding the index</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>SCAN logs</span></span>
-<span class="line"><span>USE TEMP B-TREE FOR ORDER BY</span></span></code></pre></figure>
-<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">After adding the index</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>SEARCH logs USING INDEX logs_recent (project=?)</span></span></code></pre></figure>
-<h2 id="part-4">Check correctness</h2><p>Run the actual query on both versions. Compare rows and ordering. Add a deterministic tie-breaker for equal timestamps when needed.</p>
-<h2 id="part-5">Measure the trade-off</h2><p>Test common and rare projects at realistic sizes. Include insertion time and storage cost before keeping the index.</p>
-<h2 id="part-6">Record the experiment</h2><p>Use the same database snapshot, warm up and measure 30 runs per configuration. Save the SQLite version, plan, parameters and latency distribution.</p>
-<h2 id="part-7">Sources</h2><ul class="source-links"><li><a href="https://www.sqlite.org/about.html">sqlite.org · SQLite</a></li><li><a href="https://www.sqlite.org/queryplanner.html">sqlite.org · SQLite Query Planning</a></li><li><a href="https://www.sqlite.org/eqp.html">sqlite.org · SQLite     EXPLAIN QUERY PLAN</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/"><span><small>Next in series</small>Does trading in the same markets imply copying?</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span></a><a href="/en/blog/system-design-trade-pipeline/"><span>Designing a trade pipeline that can resume after an interruption</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span></a></footer>
+<span class="line"><span>USE TEMP B-TREE FOR ORDER BY</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">After adding the index</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>SEARCH logs USING INDEX logs_recent (project=?)</span></span></code></pre></figure><h2 id="part-4">Check correctness</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Without the index, select A and sort. With the index, read values in index order." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352.9375 319.6" width="352.9375" height="319.6" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:353px;max-width:417px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="S" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="173.69,50.900000000000006 173.69,74.9 86.845,74.9 86.845,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="S" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="173.69,50.900000000000006 173.69,74.9 260.53499999999997,74.9 260.53499999999997,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="86.845,135.8 86.845,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,135.8 260.53499999999997,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="86.845,220.70000000000002 86.845,244.70000000000005 173.69,244.70000000000005 173.69,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,220.70000000000002 260.53499999999997,244.70000000000005 173.69,244.70000000000005 173.69,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="S" data-label="最近十筆紀錄" data-shape="rectangle">
+  <rect x="108.255" y="14" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="173.69" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Last ten records</text>
+</g>
+<g class="node" data-id="A" data-label="掃描紀錄" data-shape="rectangle">
+  <rect x="36.23" y="98.9" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="86.845" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Scan records</text>
+</g>
+<g class="node" data-id="B" data-label="索引定位到專案 A" data-shape="rectangle">
+  <rect x="182.1325" y="98.9" width="156.805" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="260.53499999999997" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Locate A in index</text>
+</g>
+<g class="node" data-id="C" data-label="篩選及暫存排序" data-shape="rectangle">
+  <rect x="14" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="86.845" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Filter and sort</text>
+</g>
+<g class="node" data-id="D" data-label="依時間順序讀取" data-shape="rectangle">
+  <rect x="187.69" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="260.53499999999997" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Read in time order</text>
+</g>
+<g class="node" data-id="E" data-label="回傳十筆" data-shape="rectangle">
+  <rect x="123.07500000000002" y="268.70000000000005" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="173.69" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="89.23" lengthAdjust="spacingAndGlyphs">Return ten rows</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>Without the index, select A and sort. With the index, read values in index order.</figcaption></figure><p>Remove <code>EXPLAIN QUERY PLAN</code> and run the query. Expect <code>entry-10000</code> first and <code>entry-9910</code> tenth. Contents and order of all ten rows must match before and after indexing.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Query plan text</th>
+<th>Meaning</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SCAN logs</code></td>
+<td>Table scan</td>
+<td>Check the fraction of rows needed</td>
+</tr>
+<tr>
+<td><code>USE TEMP B-TREE FOR ORDER BY</code></td>
+<td>Temporary sort required</td>
+<td>Check sort columns and direction</td>
+</tr>
+<tr>
+<td><code>SEARCH logs USING INDEX</code></td>
+<td>Use index to narrow the scan</td>
+<td>Check for any remaining sort</td>
+</tr>
+<tr>
+<td><code>USING COVERING INDEX</code></td>
+<td>Index covers the requested values</td>
+<td>Compare the space cost of additional columns</td>
+</tr>
+</tbody>
+</table></div><h3>Why read the table again?</h3>
+<p>This index contains project, time and row locators. Retrieving <code>message</code> requires a table lookup. Selecting only <code>created_at</code> could let SQLite answer directly from a covering index.</p>
+<p>Reverse the columns to <code>(created_at DESC, project)</code>. You can search backward in time, but each project’s entries are scattered. Popular B may produce ten results quickly. Less frequent A requires checking more index entries.</p>
+<blockquote>
+<p>Real records often share timestamps. For stable pagination, break ties with a unique ID and check whether the index supports the new ordering.</p>
+</blockquote>
+<h2 id="part-5">Measure the trade-off</h2>
+<p>Use realistic volumes and test the projects with the most and fewest records. Verify identical results before comparing median times over repeated queries. Time a batch write too.</p>
+<p>Indexes occupy space and require maintenance on writes. A scan can be faster for a small table. A plan describes a strategy. Measure runtime separately.</p>
+<h2 id="part-6">Record the experiment</h2>
+<p>Use the same database copy, warm up, then run each case 30 times. Fetch all results each time to avoid timing only query object creation. Record SQLite version, row count, project distribution and index definition. Report the median and the slower tail so others can reproduce the comparison.</p>
+<details class="self-check"><summary><span>If the requirement changes to “the latest ten across the company,” can the existing index directly return the first ten in time order?</span></summary><div>No. The original index groups by project first. Older A records may precede newer B records. Remove WHERE and inspect the new plan before deciding whether a company-wide query warrants another time index.</div></details><h2 id="part-7">Sources</h2>
+<ul>
+<li>
+<p><a href="https://www.sqlite.org/about.html">SQLite, embedded database and single-file design</a></p>
+</li>
+<li>
+<p><a href="https://www.sqlite.org/queryplanner.html">SQLite，Query Planning</a></p>
+</li>
+<li>
+<p><a href="https://www.sqlite.org/eqp.html">SQLite documentation · EXPLAIN QUERY PLAN</a></p>
+</li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/"><span><small>Next in series</small>Does trading in the same markets imply copying?</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/system-design-trade-pipeline/"><span>Designing a trade pipeline that can resume after an interruption</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 10 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -191,5 +315,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/ai-open-source-rebuild/">Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/seo-aio-geo/">SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>

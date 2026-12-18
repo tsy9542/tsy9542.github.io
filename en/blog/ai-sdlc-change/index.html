@@ -16,7 +16,7 @@
   <meta property="og:title" content="Who decides when AI-assisted software is ready to ship? · tsy">
   <meta property="og:description" content="Assign acceptance and release authority to people. Verify the built artifacts for private data as well as functional behavior.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/ai-sdlc-change/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Who decides when AI-assisted software is ready to ship?","description":"Assign acceptance and release authority to people. Verify the built artifacts for private data as well as functional behavior.","datePublished":"2026-12-17","articleSection":"AI & dev","keywords":["AI SDLC","Software engineering","QA","JavaScript"],"timeRequired":"PT2M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/ai-sdlc-change/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/ai-sdlc-change/","@id":"https://tsy9542.github.io/en/blog/ai-sdlc-change/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://github.com/awslabs/aidlc-workflows","https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Who decides when AI-assisted software is ready to ship?","description":"Assign acceptance and release authority to people. Verify the built artifacts for private data as well as functional behavior.","datePublished":"2026-12-17","articleSection":"AI & dev","keywords":["AI SDLC","Software engineering","QA","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/ai-sdlc-change/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/ai-sdlc-change/","@id":"https://tsy9542.github.io/en/blog/ai-sdlc-change/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://github.com/awslabs/aidlc-workflows","https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
 <meta name="author" content="tsy">
   <link rel="author" href="https://tsy9542.github.io/#about">
   <style>
@@ -46,7 +46,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/ai-sdlc-change/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/ai-sdlc-change/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -118,16 +118,104 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/ai-sdlc-change/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a><a class="question-index" href="/en/blog/questions/#quality">More questions →</a></nav>
     <h1>Who decides when AI-assisted software is ready to ship?</h1><p>Assign acceptance and release authority to people. Verify the built artifacts for private data as well as functional behavior.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/ai-sdlc-change/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/ai-sdlc-change/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="series"><summary>Requirements &amp; testing<span>3 / 3</span></summary>
     <nav aria-label="Series"><a  href="/en/blog/qa-example-mapping/"><span>01</span>What counts as one visit? Clarifying rules with examples</a><a  href="/en/blog/qa-pirate-tco/"><span>02</span>Did the bookmark really save? A guide to test analysis</a><a aria-current="page" href="/en/blog/ai-sdlc-change/"><span>03</span>Who decides when AI-assisted software is ready to ship?</a></nav></details><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Who approves a release?</a><a href="#part-2"><span>02</span>Turn intent into a contract</a><a href="#part-3"><span>03</span>Specify what must stay private</a><a href="#part-4"><span>04</span>Separate data from display</a><a href="#part-5"><span>05</span>Start with a failing test</a><a href="#part-6"><span>06</span>Acceptance and release</a><a href="#part-7"><span>07</span>When a list shrinks</a><a href="#part-8"><span>08</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=AI%20SDLC">#AI SDLC</a><a href="/en/blog/?q=Software%20engineering">#Software engineering</a><a href="/en/blog/?q=QA">#QA</a><a href="/en/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
-   <div class="article-content"><h2 id="part-1">Who approves a release?</h2><p>Turning a private trip planner into a public guide involves more than changing the layout. Someone must decide which fields a visitor may download.</p>
-<h2 id="part-2">Turn intent into a contract</h2><p>“Share useful places” needs a list of public fields, examples of excluded data and a reviewer. Use AI to surface ambiguities before implementing anything.</p>
-<h2 id="part-3">Specify what must stay private</h2><p>Allow place names, hours and public links. Exclude booking details, personal schedules and private notes from every downloadable asset, including search data.</p>
-<h2 id="part-4">Separate data from display</h2><p>Build an explicit public projection. Hiding a field with CSS leaves it in the downloaded document. Inspect the generated files.</p>
-<h2 id="part-5">Start with a failing test</h2><p>Seed synthetic private markers and public data. Confirm the test catches a leak before fixing the export. Then verify that the marker disappears while the public record survives.</p><figure class="snippet"><figcaption><span>JavaScript</span><span class="filename">public-places.mjs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#0DB9D7"> assert</span><span style="color:#7DCFFF"> from</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">node:assert/strict</span><span style="color:#89DDFF">"</span></span>
+   <div class="article-content"><h2 id="part-1">Who approves a release?</h2>
+<p>You want to share a travel site you used with friends with your classmates. Restaurant and transit details are useful, but names and reservation dates belong on your device. First ask what a stranger could actually retrieve.</p>
+<p>The <strong>software development life cycle</strong> (SDLC) runs from choosing a problem through design, programming, testing, release and maintenance. One person may do everything on a small project, but consider three perspectives.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Role at this step</th>
+<th>Question</th>
+<th>Evidence to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requester</td>
+<td>What may strangers see?</td>
+<td>One item to keep and one to remove</td>
+</tr>
+<tr>
+<td>Developer and tester</td>
+<td>What files actually reach the browser?</td>
+<td>Exported files and repeatable tests</td>
+</tr>
+<tr>
+<td>Release owner</td>
+<td>Should this go live now? What if something fails?</td>
+<td>Acceptance results, known limits and a version to restore</td>
+</tr>
+</tbody>
+</table></div><p><strong>Acceptance</strong> checks the result against agreed requirements. <strong>Deployment</strong> places software in its runtime environment. Even if AI speeds up earlier steps, the person authorized to decide what becomes public still needs to confirm the release.</p>
+<h2 id="part-2">Turn intent into a contract</h2>
+<p>“Turn our private travel planner into a public tool.” Given that request, AI might just hide the itinerary tab. The screen looks clean while the browser still downloads files containing the original data.</p>
+<p>AWS’s AI-Driven Development Life Cycle (AI-DLC) adapts the steps to the task. Here is a small website review process inspired by that approach.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Each handoff produces something verifiable. A failed check sends the work back for revision." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 313.275 646.03" width="313.275" height="646.03" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:314px;max-width:370px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="153.8825,50.900000000000006 153.8825,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="127.13083333333333,135.8 127.13083333333333,171.8 94.255,171.8 94.255,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="94.255,220.70000000000002 94.255,256.70000000000005 133.01083333333332,256.70000000000005 133.01083333333332,289.5716666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="174.75416666666666,289.5716666666667 174.75416666666666,256.70000000000005 213.51,256.70000000000005 213.51,188.4 180.63416666666666,188.4 180.63416666666666,135.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="153.8825,393.93000000000006 153.8825,510.23" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="153.8825,547.13 153.8825,595.13" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="B" data-label="否">
+  <rect x="198.51" y="195.4" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="213.27499999999998" y="210.55" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="D" data-to="E" data-label="是">
+  <rect x="138.8825" y="436.93" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="153.64749999999998" y="452.08" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="node" data-id="A" data-label="需求與反例" data-shape="rectangle">
+  <rect x="95.85749999999999" y="14" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="153.8825" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="104.05" lengthAdjust="spacingAndGlyphs">Requirements and exceptions</text>
+</g>
+<g class="node" data-id="B" data-label="列出受影響的檔案" data-shape="rectangle">
+  <rect x="73.6275" y="98.9" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="153.8825" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">List affected files</text>
+</g>
+<g class="node" data-id="C" data-label="實作並產生發布檔" data-shape="rectangle">
+  <rect x="14" y="183.8" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="94.255" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Build release files</text>
+</g>
+<g class="node" data-id="D" data-label="驗收通過" data-shape="diamond">
+  <polygon points="153.8825,268.70000000000005 216.4975,331.31500000000005 153.8825,393.93000000000006 91.2675,331.31500000000005" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="153.8825" y="331.31500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Tests pass</text>
+</g>
+<g class="node" data-id="E" data-label="人工確認發布" data-shape="rectangle">
+  <rect x="88.4475" y="510.23" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="153.8825" y="528.6800000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Approve release</text>
+</g>
+<g class="node" data-id="F" data-label="正式站抽查" data-shape="rectangle">
+  <rect x="95.8575" y="595.13" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="153.8825" y="613.58" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Check live site</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>Each handoff produces something verifiable. A failed check sends the work back for revision.</figcaption></figure><h2 id="part-3">Specify what must stay private</h2>
+<p>I would start with three use cases, have AI flag ambiguities and let a person draw the boundaries.</p>
+<ul>
+<li>First-time visitors can choose a region. No departure date is set.</li>
+<li>Visitors can compare neighborhoods and transit without seeing anyone’s bookings or travel companions.</li>
+<li>Old bookmarks lead to a usable entry point without reconstructing private information from the URL.</li>
+</ul>
+<p>Public information is easy to remove by mistake. Museum hours are useful, while a visitor’s reserved entry time is personal. Both use dates but call for different handling.</p>
+<h2 id="part-4">Separate data from display</h2>
+<p>A build turns raw data into pages and files visitors download. Ask AI to list the inputs used by pages, data files, map markers, the search index and documentation. Define public fields such as place name, category and area. Keep new fields private by default until their purpose is confirmed.</p>
+<p>Start a code review by tracing one record backward. Pick a landmark and check the location link, card text and copied result. All three should use only fields approved for publication.</p>
+<h2 id="part-5">Start with a failing test</h2>
+<p>Create two fictional records. Give the first both a weekly closing day and a reservation note, and the second only a name and area. Verify that the first remains visible and that neither exports internal fields.</p>
+<figure class="snippet"><figcaption><span>JavaScript</span><span class="filename">public-places.mjs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#0DB9D7"> assert</span><span style="color:#7DCFFF"> from</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">node:assert/strict</span><span style="color:#89DDFF">"</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#9D7CD8;font-style:italic">const</span><span style="color:#BB9AF7"> places</span><span style="color:#89DDFF"> =</span><span style="color:#9ABDF5"> [</span></span>
 <span class="line"><span style="color:#9ABDF5">  {</span><span style="color:#73DACA"> name</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">海邊書店</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#73DACA"> area</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">港口</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#73DACA"> closed</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">週二</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
@@ -143,11 +231,55 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">equal</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">result</span><span style="color:#89DDFF">.</span><span style="color:#7DCFFF">length</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">equal</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">result</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">0</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7DCFFF">closed</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">週二</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">equal</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">result</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7DCFFF">closed</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">請先確認</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
-<span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">ok</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">!</span><span style="color:#0DB9D7">JSON</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">stringify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">result</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">includes</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">DEMO_INTERNAL_ONLY</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
-<h2 id="part-6">Acceptance and release</h2><p>Try search, bookmarks and reloads in a clean browser. Record the tested revision and compare the deployed output with those artifacts.</p>
-<h2 id="part-7">When a list shrinks</h2><p>Three omissions and three duplicates can leave a count of 100 unchanged. Compare sets of stable IDs and check uniqueness independently.</p>
-<h2 id="part-8">Sources</h2><ul class="source-links"><li><a href="https://github.com/awslabs/aidlc-workflows">github.com · AWS Labs AI-DLC Workflows</a></li><li><a href="https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/">aws.amazon.com · AWS Adopt AI in software development practices</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/qa-example-mapping/"><span>What counts as one visit? Clarifying rules with examples</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 2 min</span></a><a href="/en/blog/mcp-server-first-tool/"><span>Your first MCP tool for an AI assistant</span><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span></a></footer>
+<span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">ok</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">!</span><span style="color:#0DB9D7">JSON</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">stringify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">result</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">includes</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">DEMO_INTERNAL_ONLY</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><p>The test has a blind spot. A correct export function cannot stop a build tool from copying the raw file into the public directory. Even <code>name</code> itself might contain reservation details. An allowlist controls structure. Inspect the content too.</p>
+<h3>What do the AI and the person each deliver?</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Stage</th>
+<th>AI can help with</th>
+<th>Human judgment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analysis</td>
+<td>Find ambiguous examples in the requirements</td>
+<td>Decide what belongs in public</td>
+</tr>
+<tr>
+<td>Practice</td>
+<td>Map fields and add tests</td>
+<td>Check for unrelated changes</td>
+</tr>
+<tr>
+<td>Acceptance</td>
+<td>Compare content and counts across builds</td>
+<td>Check for leaks or unintended omissions</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>Prepare versions and verify URLs</td>
+<td>Approve, pause or roll back</td>
+</tr>
+</tbody>
+</table></div><p>I would ask AI to list both what it verified and what it left unchecked. A test of the export function alone cannot justify writing “the whole site is free of private data” in the release log. The next maintainer needs that distinction.</p>
+<h2 id="part-6">Acceptance and release</h2>
+<ul>
+<li>First, does it work? Test search, favorites, reload and sharing in a clean browser.</li>
+<li>Second, did private data go out too? Scan the HTML, JavaScript and JSON actually published, then spot-check text and images. Test with fictional data to keep private strings out of public tests.</li>
+<li>Third, which version did visitors get? Record the commit ID and fetch the public URL after release to rule out an old cached version.</li>
+</ul>
+<p>If the release fails, the rollback version must pass the same disclosure checks. Restoring the last runnable version could bring back information you just removed.</p>
+<h2 id="part-7">When a list shrinks</h2>
+<p>Totals can hide errors. Start with 100 cards, lose three stores and add three duplicates, and you still have 100. Compare stable place IDs instead. List additions, removals, renames and category changes separately.</p>
+<p>A hotel reclassified from attraction to lodging can keep its ID. The report then shows a category change and favorites keep working. Practice <a href="/en/blog/qa-example-mapping/">example mapping</a> with this case and agree on what counts as missing.</p>
+<details class="self-check"><summary><span>Can you publish if a reservation name has disappeared from search but remains in a downloadable file?</span></summary><div>Not yet. The acceptance criteria cover every public file. Adjust the export or build process, regenerate the site and inspect what a clean browser actually receives.</div></details><h2 id="part-8">Sources</h2>
+<ul>
+<li><a href="https://github.com/awslabs/aidlc-workflows">AWS Labs, AI-DLC Workflows source and workflows</a></li>
+<li><a href="https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/">AWS，Adopt AI in software development practices</a></li>
+</ul>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/qa-example-mapping/"><span>What counts as one visit? Clarifying rules with examples</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a><a href="/en/blog/mcp-server-first-tool/"><span>Your first MCP tool for an AI assistant</span><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 8 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -186,5 +318,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/ai-open-source-rebuild/">Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/seo-aio-geo/">SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>

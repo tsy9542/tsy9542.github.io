@@ -194,7 +194,7 @@ async function loadBitcoin(){
     ['Mining difficulty',data.hashrate?.currentDifficulty?data.hashrate.currentDifficulty/1e12:null,'T','Difficulty adjusts to the pace of block production. '],
     ['Next adjustment',data.difficulty?.difficultyChange,'%','Estimated from current block times, subject to change. '],
     ['Priority fee rate',data.fees?.fastestFee,'sat/vB','Based on demand for block space, independent of transaction value. '],
-    ['Fear & Greed',data.sentiment?Number(data.sentiment.value):null,'/100','Sentiment provides context, compare price and on-chain data. ',data.sentiment?new Date(+data.sentiment.timestamp*1000).toISOString():null]
+    ['Fear \u0026 Greed',data.sentiment?Number(data.sentiment.value):null,'/100','Sentiment provides context, compare price and on-chain data. ',data.sentiment?new Date(+data.sentiment.timestamp*1000).toISOString():null]
   ];$('#bitcoin-grid').innerHTML=cards.map(([title,value,unit,description,time])=>`<article class="btc-card"><h3>${title}</h3><strong>${number(value)}</strong><span class="unit">${value===null||value===undefined?'':unit}</span><p>${description}</p>${time?`<small>As of ${formatTime(time)}</small>`:''}</article>`).join('');$('#bitcoin-status').textContent=`Retrieved ${formatTime(data.fetchedAt)} · mempool.space / Alternative.me${data.stale?' · showing cached data':''}${data.failed.length?' · Some sources unavailable':''}`}catch(error){$('#bitcoin-status').textContent=error.message;$('#bitcoin-grid').innerHTML='<p class="error-state">Bitcoin data unavailable, try again later. </p>'}
 }
 const tabButtons=[...document.querySelectorAll('[data-tab]')];

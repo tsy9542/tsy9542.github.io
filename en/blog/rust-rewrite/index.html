@@ -16,7 +16,7 @@
   <meta property="og:title" content="When is a Rust rewrite worth it? A Python benchmark and migration plan · tsy">
   <meta property="og:description" content="Measure its share of total time. Speeding up two seconds of a ten-second job tenfold leaves 8.2 seconds. Include data transfer, deployment and maintenance costs in the decision.">
   <meta property="og:url" content="https://tsy9542.github.io/en/blog/rust-rewrite/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"When is a Rust rewrite worth it? A Python benchmark and migration plan","description":"Measure its share of total time. Speeding up two seconds of a ten-second job tenfold leaves 8.2 seconds. Include data transfer, deployment and maintenance costs in the decision.","datePublished":"2026-12-18","articleSection":"Systems","keywords":["Rust","Python","PyO3","Performance analysis"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/rust-rewrite/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/rust-rewrite/","@id":"https://tsy9542.github.io/en/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://blog.google/security/rust-in-android-move-fast-fix-things/","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/","https://www.anthropic.com/research/migrating-api-to-rust","https://github.com/openai/codex/discussions/1174","https://github.com/openai/codex/discussions/1266","https://github.com/openai/codex/releases/tag/rust-v0.2.0","https://openai.com/index/unlocking-the-codex-harness/","https://bun.com/blog/bun-in-rust","https://bun.com/blog/bun-v1.4","https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/","https://huggingface.co/blog/migrating-the-hub-to-xet","https://discord.com/blog/why-discord-is-switching-from-go-to-rust","https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"When is a Rust rewrite worth it? A Python benchmark and migration plan","description":"Measure its share of total time. Speeding up two seconds of a ten-second job tenfold leaves 8.2 seconds. Include data transfer, deployment and maintenance costs in the decision.","datePublished":"2026-12-18","articleSection":"Systems","keywords":["Rust","Python","PyO3","Performance analysis"],"timeRequired":"PT18M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/rust-rewrite/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/rust-rewrite/","@id":"https://tsy9542.github.io/en/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://blog.google/security/rust-in-android-move-fast-fix-things/","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/","https://www.anthropic.com/research/migrating-api-to-rust","https://github.com/openai/codex/discussions/1174","https://github.com/openai/codex/discussions/1266","https://github.com/openai/codex/releases/tag/rust-v0.2.0","https://openai.com/index/unlocking-the-codex-harness/","https://bun.com/blog/bun-in-rust","https://bun.com/blog/bun-v1.4","https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/","https://huggingface.co/blog/migrating-the-hub-to-xet","https://discord.com/blog/why-discord-is-switching-from-go-to-rust","https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css">
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
   
   <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
-  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+  <script type="module" src="/en/assets/contact.js?v=1c823e4b84f0"></script>
   
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <meta name="author" content="tsy">
@@ -49,7 +49,7 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/rust-rewrite/">
   <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/rust-rewrite/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
-  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
 </head>
 <body class="view-blog"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -121,12 +121,47 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/rust-rewrite/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a><a class="question-index" href="/en/blog/questions/#engineering">More questions →</a></nav>
     <h1>When is a Rust rewrite worth it? A Python benchmark and migration plan</h1><p>Measure its share of total time. Speeding up two seconds of a ten-second job tenfold leaves 8.2 seconds. Include data transfer, deployment and maintenance costs in the decision.</p>
-    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/rust-rewrite/">Full article in Chinese</a></p></header>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 18 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/rust-rewrite/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Where do the ten seconds go?</a><a href="#part-2"><span>02</span>What does ownership protect?</a><a href="#part-3"><span>03</span>Estimate the best possible gain</a><a href="#part-4"><span>04</span>Reproduce the command-line benchmark</a><a href="#part-5"><span>05</span>Seven companies, eight Rust projects</a><a href="#part-6"><span>06</span>Anthropic and the Claude Messages API</a><a href="#part-7"><span>07</span>OpenAI Codex CLI and Bun</a><a href="#part-8"><span>08</span>Meta builds and Hugging Face transfers</a><a href="#part-9"><span>09</span>Discord and Cloudflare latency</a><a href="#part-10"><span>10</span>Google Android protected VM firmware</a><a href="#part-11"><span>11</span>Replace one component at a time</a><a href="#part-12"><span>12</span>References and reproducibility</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=Rust">#Rust</a><a href="/en/blog/?q=Python">#Python</a><a href="/en/blog/?q=PyO3">#PyO3</a><a href="/en/blog/?q=Performance%20analysis">#Performance analysis</a></div></details></aside>
-   <div class="article-content"><h2 id="part-1">Where do the ten seconds go?</h2><p>Measure process start, first usable screen, data arrival, transformation and first scroll. Loading modules, waiting for the network, processing bytes and drawing thousands of rows call for different changes. Try lazy imports, connection reuse, batch operations and virtualized rows before switching languages. Isolate the module first to keep the rewrite reversible.</p>
-<h2 id="part-2">What does ownership protect?</h2><p>A vector owns its storage. A borrowed slice gives a function temporary access without copying the whole file. The compiler prevents dropping storage while a later read still needs it. Safe Rust addresses a class of memory errors. RustBelt formalizes core mechanisms and selected libraries. Unsafe code, foreign interfaces and business rules still require review. CPython offers native bulk operations and C++ has its own lifetime and resource management tools.</p><figure class="snippet"><figcaption><span>Rust</span><span class="filename">borrow.rs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> first_code</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">bytes</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> &#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">])</span><span style="color:#89DDFF"> -></span><span style="color:#C0CAF5"> Option</span><span style="color:#89DDFF">&#x3C;&#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">]></span><span style="color:#89DDFF"> {</span></span>
+   <div class="article-content"><h2 id="part-1">Where do the ten seconds go?</h2>
+<p><a href="#part-5">Jump to eight Rust cases at seven companies ↓</a></p>
+<p>A desktop tool freezes for ten seconds after launch. It may be loading packages, waiting for a remote response, parsing files or filling a table with tens of thousands of rows. All four look slow to a user. Each calls for a different engineering fix.</p>
+<p>Record five timestamps. Launch from outside the process, first interactive screen, data arrival, completed conversion and first scrollable list. Separate cold starts from repeated runs. Starting the clock inside the main function can miss interpreter startup and module imports.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Slowest step</th>
+<th>Try first</th>
+<th>When to consider Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Startup to first interaction</td>
+<td>Defer imports and show essential controls first</td>
+<td>Startup exceeds the target after trimming dependencies</td>
+</tr>
+<tr>
+<td>Waiting for network or browser</td>
+<td>Avoid duplicate requests and reuse connections</td>
+<td>Local response processing dominates</td>
+</tr>
+<tr>
+<td>Scanning and matching</td>
+<td>Improve data structures and use batch operations</td>
+<td>Compute-intensive, stable rules can be tested separately</td>
+</tr>
+<tr>
+<td>Results to a responsive screen</td>
+<td>Render only visible rows and batch updates</td>
+<td>Conversion still blocks the UI after reducing redraws</td>
+</tr>
+</tbody>
+</table></div><p>Refactoring improves internal design while preserving external behavior. Reimplementing a module in another language also raises packaging, error propagation and interface compatibility questions. Refactor to separate modules first, then decide whether to rewrite.</p>
+<h2 id="part-2">What does ownership protect?</h2>
+<p>Rust is a compiled systems programming language. Start with ownership. Consider a piece of memory holding a file’s contents. Who releases it at the right time? Can another function borrow it just to read?</p>
+<figure class="snippet"><figcaption><span>Rust</span><span class="filename">borrow.rs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> first_code</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">bytes</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> &#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">])</span><span style="color:#89DDFF"> -></span><span style="color:#C0CAF5"> Option</span><span style="color:#89DDFF">&#x3C;&#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">]></span><span style="color:#89DDFF"> {</span></span>
 <span class="line"><span style="color:#C0CAF5">    bytes</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#89DDFF">(..</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">)</span></span>
 <span class="line"><span style="color:#89DDFF">}</span></span>
 <span class="line"></span>
@@ -136,12 +171,70 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7AA2F7">        assert_eq!</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">code</span><span style="color:#89DDFF">,</span><span style="color:#9ECE6A"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">503</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">);</span></span>
 <span class="line"><span style="color:#89DDFF">    }</span></span>
 <span class="line"><span style="color:#7AA2F7">    println!</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"{}"</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">len</span><span style="color:#89DDFF">());</span></span>
-<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure>
-<h2 id="part-3">Estimate the best possible gain</h2><p>For a sequential job let p be the fraction improved, s the speedup of that fraction, and h the added cost divided by original time. Applying Amdahl’s law with overhead gives 1 / (1 − p + p / s + h). With p = 0.2 and s = 10, the job takes 8.2 seconds instead of ten. Another half second of copying makes it 8.7 seconds.</p>
-<h2 id="part-4">Reproduce the command-line benchmark</h2><p>Each four-byte record contains a three-digit HTTP code and LF. Save the four files below in an empty directory. Run rustc -O count.rs and python3 bench.py. The script overwrites codes.bin. On Debian 13 x86-64, AMD EPYC 9V74, CPython 3.12.16 and rustc 1.85.1, median times in milliseconds for lines, stride and Rust were 12.99 / 12.64 / 1.31 for 100 records, 125.33 / 17.15 / 3.95 for one million, and 1099.24 / 57.12 / 25.77 for ten million. Each case has one warm-up and 21 timed launches in rotating order. Process startup is included. Compilation and data generation are excluded. The two fixed-stride readers require LF. CRLF breaks alignment. Peak memory was not measured.</p><figure class="snippet"><figcaption><span>Python</span><span class="filename">lines.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
-<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">row</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">startswith</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> row </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
-<figure class="snippet"><figcaption><span>Python</span><span class="filename">stride.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
-<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">read</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[::</span><span style="color:#FF9E64">4</span><span style="color:#89DDFF">].</span><span style="color:#7AA2F7">count</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
+<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure><p><code>data</code> owns the vector. <code>&amp;[u8]</code> borrows a slice of its bytes. <code>get(..3)</code> returns <code>None</code> when the slice is too short. The original remains usable after the call, and the function does not copy the entire file. Before <code>assert_eq!</code>, insert <code>drop(data);</code> to release <code>data</code> before reading <code>code</code>. The borrow checker rejects the program. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Aspect</th>
+<th>Python（CPython）</th>
+<th>C++</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource management</td>
+<td>Reference counting and cyclic garbage collection</td>
+<td>Often object lifetimes and smart pointers</td>
+<td>Ownership, borrowing and cleanup at scope exit</td>
+</tr>
+<tr>
+<td>Loop overhead</td>
+<td>Per-object operations can be costly. Use native functions where possible.</td>
+<td>Direct control over memory layout</td>
+<td>Slices and iterators for contiguous data</td>
+</tr>
+<tr>
+<td>Adoption cost</td>
+<td>Rich package ecosystem and rapid prototyping</td>
+<td>Integrates well with existing native libraries</td>
+<td>Requires borrowing rules, compilation and language bindings</td>
+</tr>
+</tbody>
+</table></div><p>Safe Rust rules out many common memory errors at compile time. RustBelt formally studies how the core language and selected libraries maintain safety. For foreign function interfaces (FFI) and <code>unsafe</code> code, maintainers must still establish the relevant invariants. Successful compilation cannot catch logic errors such as missing an order. <a href="#ref-3" aria-label="Reference 3">[3]</a> <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<h2 id="part-3">Estimate the best possible gain</h2>
+<p>Suppose parsing takes two of ten seconds, with eight for waiting and display. A tenfold parsing speedup gives 8 + 2 ÷ 10 = 8.2 seconds, about 1.22× faster overall. Even free parsing could only get you down to eight seconds.</p>
+<p>Apply Amdahl’s law. Normalize original runtime to 1, let p be the fraction we can improve and s the speedup of that part. Let h be new copying and call overhead as a fraction of original runtime. Overall speedup is approximately <strong>1 ÷ (1 − p + p ÷ s + h)</strong>. The extra h is an engineering estimate assuming sequential stages. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Original parsing share</th>
+<th style="text-align:right">After 10× faster parsing</th>
+<th style="text-align:right">With 0.5 s extra transfer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5%</td>
+<td style="text-align:right">9.55 s</td>
+<td style="text-align:right">10.05 s</td>
+</tr>
+<tr>
+<td>20%</td>
+<td style="text-align:right">8.20 s</td>
+<td style="text-align:right">8.70 s</td>
+</tr>
+<tr>
+<td>80%</td>
+<td style="text-align:right">2.80 s</td>
+<td style="text-align:right">3.30 s</td>
+</tr>
+</tbody>
+</table></div><p>In the first row the same Rust function actually makes the product slower. That is a reason to batch cross-language calls whenever possible.</p>
+<h2 id="part-4">Reproduce the command-line benchmark</h2>
+<p>The task is precise. Each line contains a three-digit HTTP status code followed by one LF byte. Every ten records include nine 200s and one 503. Count records starting with 5. The program below generates all data. Each version reads the same file through standard input.</p>
+<p>Version one reads line by line, so memory need not scale with file size. Version two exploits the exact four-byte record width, taking only the first byte of each record and counting with a built-in function.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">lines.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">row</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">startswith</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> row </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Python</span><span class="filename">stride.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">read</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[::</span><span style="color:#FF9E64">4</span><span style="color:#89DDFF">].</span><span style="color:#7AA2F7">count</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><p>Version three also reads the whole file but borrows four-byte slices. It avoids allocating a separate array for the first digits.</p>
 <figure class="snippet"><figcaption><span>Rust</span><span class="filename">count.rs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">use</span><span style="color:#0DB9D7"> std</span><span style="color:#89DDFF">::</span><span style="color:#0DB9D7">io</span><span style="color:#89DDFF">::{</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> Read</span><span style="color:#89DDFF">};</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> main</span><span style="color:#89DDFF">()</span><span style="color:#89DDFF"> -></span><span style="color:#0DB9D7"> io</span><span style="color:#89DDFF">::</span><span style="color:#C0CAF5">Result</span><span style="color:#89DDFF">&#x3C;()></span><span style="color:#89DDFF"> {</span></span>
@@ -152,7 +245,39 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#89DDFF">        .</span><span style="color:#7AA2F7">count</span><span style="color:#89DDFF">();</span></span>
 <span class="line"><span style="color:#7AA2F7">    println!</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"{</span><span style="color:#9ECE6A">count</span><span style="color:#89DDFF">}"</span><span style="color:#89DDFF">);</span></span>
 <span class="line"><span style="color:#C0CAF5">    Ok</span><span style="color:#89DDFF">(())</span></span>
-<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure>
+<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure><p><strong>Measured times in milliseconds.</strong> Each cell gives the median of 21 runs, with the 25th and 75th percentiles in parentheses. Lower is faster.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Input rows</th>
+<th style="text-align:right">Python loop</th>
+<th style="text-align:right">Python slicing</th>
+<th style="text-align:right">Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td style="text-align:right">12.99（12.31–17.98）</td>
+<td style="text-align:right">12.64（12.23–13.58）</td>
+<td style="text-align:right">1.31（1.23–1.44）</td>
+</tr>
+<tr>
+<td>1 million</td>
+<td style="text-align:right">125.33（123.93–137.13）</td>
+<td style="text-align:right">17.15（15.87–18.29）</td>
+<td style="text-align:right">3.95（3.71–4.23）</td>
+</tr>
+<tr>
+<td>10 million</td>
+<td style="text-align:right">1,099.24（1,064.89–1,143.89）</td>
+<td style="text-align:right">57.12（47.53–73.94）</td>
+<td style="text-align:right">25.77（23.54–31.75）</td>
+</tr>
+</tbody>
+</table></div><p>At one million rows the first and third versions differ by about 31.8×. Improve the Python version first and the gap shrinks to about 4.35×, saving around 13.2 ms. Would you maintain a second build pipeline to save 13 ms in a desktop tool run once a day?</p>
+<p>Ten million records occupy 40 MB. Python slicing creates about 10 MB more data. These are estimates from the input format. Peak process memory was not measured. For files too large for memory, read in chunks, carry over incomplete records at boundaries and retest.</p>
+<h3>Reproduce this experiment</h3>
+<p>The environment reported Debian 13, x86-64, AMD EPYC 9V74, CPython 3.12.16 and rustc 1.85.1. Save the three programs above and the script below together. Run <code>rustc -O count.rs</code>, then <code>python3 bench.py</code>. Timing excludes compilation, file generation and opening the input file. It includes subprocess startup, reads, computation, output and exit. Use an empty directory because the script creates or overwrites codes.bin.</p>
 <figure class="snippet"><figcaption><span>Python</span><span class="filename">bench.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> subprocess</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> statistics</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> time</span></span>
 <span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> pathlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Path</span></span>
 <span class="line"><span style="color:#A9B1D6">p </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> Path</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">codes.bin</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
@@ -171,16 +296,253 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">            if</span><span style="color:#A9B1D6"> r</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#A9B1D6">                samples</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">i</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">append</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">elapsed</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> cmd</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> ts </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">cases</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> samples</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
-<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">10</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">n</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> cmd</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">-</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> statistics</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">quantiles</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ts</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> method</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">inclusive</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> flush</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<h2 id="part-5">Seven companies, eight Rust projects</h2><p>The Rust code in these projects runs at very different layers. Anthropic handles requests around a model. OpenAI and Bun distribute developer tools. Meta schedules builds. Hugging Face moves data. Discord and Cloudflare serve requests. Google starts a protected virtual machine. Compare each result with its own baseline and note the date of the engineering report.</p>
-<h2 id="part-6">Anthropic and the Claude Messages API</h2><p>Anthropic first moved output parsing to Rust and reported an 8–10% reduction in API CPU use. Each token still crossed the Python–Rust boundary three times. The team moved more of the request path to Rust. In April 2026 about 98% of tests passed, yet only about a quarter of sampled inputs initially matched the Python service. For shadow testing they compared prompts, ran inference once, then replayed that output through Rust without double billing. Their November report shows roughly 70% lower CPU per request in one region and about 20% lower median time to first token for Claude Code customer requests over a shorter window. These metrics do not measure model training speed.</p>
-<h2 id="part-7">OpenAI Codex CLI and Bun</h2><p>The Codex team cited Node.js 22 prerequisites, native sandbox support and cross-language integration when moving from TypeScript to Rust. Version 0.2.0 was the first official Rust release. A protocol can separate the core from clients in other languages. The Bun runtime moved from Zig to Rust in Bun 1.4. The team described memory-management challenges at the JavaScript engine boundary and AI assistance during the port. In their Linux x64 tests a Next.js build took 13.03 seconds versus 13.62, while a TypeScript and Vite build took 1.65 versus 1.69. They reported a separate 10% improvement in Claude Code startup speed on Linux.</p>
-<h2 id="part-8">Meta builds and Hugging Face transfers</h2><p>Meta rewrote the Buck2 core in Rust, separated language rules into Starlark and used an incremental dependency graph. It reported twice the build speed in internal tests. Scheduling, parallelism and remote execution changed too. Hugging Face moved Hub storage toward Xet with a Rust client, content-based chunking and a compatibility bridge for older Git LFS tools. By July 2025 about 500,000 repositories holding 20 PB had joined the migration in six months. Those figures measure scale rather than speed.</p>
-<h2 id="part-9">Discord and Cloudflare latency</h2><p>In 2020 Discord reported latency spikes roughly every two minutes in the Go version of its Read States service as the garbage collector scanned a large cache. The initial Rust load test removed the spikes. Later work changed data structures and reduced copying. In 2022 Cloudflare reported Pingora could share connections across threads, reducing median time to first byte by 5 ms and its 95th percentile by 80 ms. CPU fell about 70% and memory about 67% at equivalent traffic. The redesign changed how often connections were established.</p>
-<h2 id="part-10">Google Android protected VM firmware</h2><p>Google replaced U-Boot-based firmware for protected virtual machines with Rust in Android 14. Its binary grew from about 220 to 460 kB as it absorbed more functions. Removing other components kept overall boot-chain size comparable. Separate platform-wide Android observations in 2025 found roughly one quarter of the C++ rollback rate for medium and large Rust changes and about 25% less review time overall. Neither the engineering cases nor the 7,156 voluntary responses to the 2025 Rust survey establish industry adoption rates.</p>
-<h2 id="part-11">Replace one component at a time</h2><p>Freeze behavior on empty, malformed and oversized inputs. Pass whole batches through PyO3 and compare both implementations on the same read-only data. Keep writes on one path only. Measure end-to-end latency, memory and deployment errors, with a switch back to the original path if results diverge.</p>
-<h2 id="part-12">References and reproducibility</h2><p>The measurements use only generated inputs. All workload and timing code appears above. Documents checked on 18 December 2026.</p><ul class="source-links"><li><a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">doc.rust-lang.org · What Is Ownership</a></li><li><a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">doc.rust-lang.org · References and Borrowing</a></li><li><a href="https://plv.mpi-sws.org/rustbelt/popl18/">plv.mpi-sws.org · RustBelt: Securing the Foundations of the Rust Programming Language</a></li><li><a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">doc.rust-lang.org · Unsafe Rust</a></li><li><a href="https://docs.python.org/3/reference/datamodel.html">docs.python.org · Data model</a></li><li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource">isocpp.github.io · C  Core Guidelines, Resource management</a></li><li><a href="https://doi.org/10.1145/1465482.1465560">doi.org · Validity of the single processor approach to achieving large scale computing capabilitie</a></li><li><a href="https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1">users.cs.duke.edu · Open paper, Duke University</a></li><li><a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">blog.cloudflare.com · How we built Pingora, the proxy that connects Cloudflare to the Internet</a></li><li><a href="https://blog.google/security/rust-in-android-move-fast-fix-things/">blog.google · Rust in Android: Move Fast, Fix Things</a></li><li><a href="https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/">blog.rust-lang.org · 2025 State of Rust Survey Results</a></li><li><a href="https://pyo3.rs/main/">pyo3.rs · The PyO3 user guide</a></li><li><a href="https://www.anthropic.com/research/migrating-api-to-rust">anthropic.com · Migrating our Messages API to Rust</a></li><li><a href="https://github.com/openai/codex/discussions/1174">github.com · Codex CLI is Going Native</a></li><li><a href="https://github.com/openai/codex/discussions/1266">github.com · Rust CLI Cutover</a></li><li><a href="https://github.com/openai/codex/releases/tag/rust-v0.2.0">github.com · Codex CLI rust-v0.2.0 release</a></li><li><a href="https://openai.com/index/unlocking-the-codex-harness/">openai.com · Unlocking the Codex harness: how we built the App Server</a></li><li><a href="https://bun.com/blog/bun-in-rust">bun.com · Rewriting Bun in Rust</a></li><li><a href="https://bun.com/blog/bun-v1.4">bun.com · Bun 1.4</a></li><li><a href="https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/">engineering.fb.com · Build faster with Buck2: Our open source build system</a></li><li><a href="https://huggingface.co/blog/migrating-the-hub-to-xet">huggingface.co · Migrating the Hub from Git LFS to Xet</a></li><li><a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">discord.com · Why Discord is switching from Go to Rust</a></li><li><a href="https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en">security.googleblog.com · Bare-metal Rust in Android</a></li></ul></div>
-   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/architecture-tail-latency/">An average of 59 ms, yet someone waits a second<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 1 min</span></a><a href="/en/blog/system-design-trade-pipeline/">Designing a trade pipeline that can resume after an interruption<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 3 min</span></a></footer>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">10</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">n</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> cmd</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">-</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> statistics</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">quantiles</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ts</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> method</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">inclusive</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> flush</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>Warm up once for each size, then rotate execution order and verify every answer. The tests neither cleared OS file caches nor isolated other system loads. Small-file differences include startup costs. Different layouts and allocation strategies prevent attributing the entire gap to language alone.</p>
+<p><strong>Try breaking the test.</strong> Switch line endings to Windows-style CRLF. Records now occupy five bytes. The line reader still identifies the first digit, but both other versions lose alignment. A production system must validate the format or use a variable-length parser and repeat the measurements.</p>
+<h2 id="part-5">Seven companies, eight Rust projects</h2>
+<p>The experiment measured one small program. At a company, faster might mean Claude starts answering sooner, Discord stops stalling intermittently or an engineer waits less for a build after editing one line. To assess Rust’s contribution, identify exactly what the team replaced.</p>
+<p>The table covers eight cases at seven companies. Select a product to jump to the approach and its limitations. Figures come from each team’s public reports in the years shown.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Company and product</th>
+<th>Scope and findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#part-6">Anthropic · Messages API</a></td>
+<td>Rewrite Python request processing and measure CPU per request and time until users see the first part of the response.</td>
+</tr>
+<tr>
+<td><a href="#part-7">OpenAI · Codex CLI</a></td>
+<td>Port TypeScript to Rust so users can install a native executable directly.</td>
+</tr>
+<tr>
+<td><a href="#part-7">Anthropic · Bun</a></td>
+<td>Port a Zig runtime to Rust and remeasure Claude Code startup.</td>
+</tr>
+<tr>
+<td><a href="#part-8">Meta · Buck2</a></td>
+<td>Rebuild the internal build system to shorten the wait between editing and running code.</td>
+</tr>
+<tr>
+<td><a href="#part-8">Hugging Face · Xet</a></td>
+<td>Introduce a Rust transfer client while preserving downloads for older tools during model file migration.</td>
+</tr>
+<tr>
+<td><a href="#part-9">Discord · Read States</a></td>
+<td>Move a read-state service from Go to Rust and investigate latency spikes recurring every two minutes.</td>
+</tr>
+<tr>
+<td><a href="#part-9">Cloudflare · Pingora</a></td>
+<td>Rebuild a proxy in Rust so more requests can reuse established connections.</td>
+</tr>
+<tr>
+<td><a href="#part-10">Google · Android pVM</a></td>
+<td>Rewrite virtual machine boot firmware to reduce memory error risk and compare the size of the whole boot chain.</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-6">Anthropic and the Claude Messages API</h2>
+<p>When a message goes to Claude, the application programming interface (API) validates fields, assembles the prompt and tokenizes it for the model. On the way back, the API separates streamed text from tool calls and tracks usage. Anthropic’s 2026 account describes a rewrite of this request pipeline. Model training and inference run in a separate layer. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<h3>Why was a partial rewrite insufficient?</h3>
+<p>Rewriting just the output parser first cut API CPU use by about 8% to 10%. Each output token had to cross between Python and Rust three times. Like h in the earlier formula, this overhead recurs as replies grow longer. The team eventually moved processing on both sides of the model into Rust. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<p>The second issue was harder. In April 2026 the Rust version passed about 98% of tests, yet only about a quarter of model inputs matched the old version in early production samples. Take emoji in JSON. Python wrote escape sequences while Rust preserved literal characters. They could decode identically and still produce different prompt bytes. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<h3>How can we avoid asking a model to answer the same question twice?</h3>
+<p>The team used shadow testing to send identical inputs to the new implementation in the background. The model ran once. Rust received the same output so the team could compare processing without variation between model replies or double billing. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Simplified shadow test. Compare model inputs, then replay the same output." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 484.8260833333334 404.5" width="484.8260833333334" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:485px;max-width:573px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="R" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="318.8548333333333,50.900000000000006 318.8548333333333,74.9 231.94808333333333,74.9 231.94808333333333,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="R" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="318.8548333333333,50.900000000000006 318.8548333333333,74.9 405.76158333333336,74.9 405.76158333333336,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="P" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="231.94808333333333,135.8 231.94808333333333,159.8 381.47991666666667,159.8 381.47991666666667,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="S" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="405.7615833333333,135.8 405.7615833333333,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="P" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="231.94808333333333,135.8 231.94808333333333,159.8 207.78991666666667,159.8 207.78991666666667,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="M" data-to="X" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="207.78991666666667,220.70000000000002 207.78991666666667,244.70000000000005 111.00316666666666,244.70000000000005 111.00316666666666,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="M" data-to="Y" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="207.78991666666667,220.70000000000002 207.78991666666667,244.70000000000005 304.57666666666665,244.70000000000005 304.57666666666665,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="X" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="111.00316666666666,305.6 111.00316666666666,329.6 275.355,329.6 275.355,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="Y" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="304.57666666666665,305.6 304.57666666666665,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="X" data-to="O" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="111.00316666666666,305.6 111.00316666666666,329.6 86.845,329.6 86.845,353.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="R" data-label="同一筆請求" data-shape="rectangle">
+  <rect x="260.82983333333334" y="14" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="318.8548333333333" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">One request</text>
+</g>
+<g class="node" data-id="P" data-label="Python 組出提示" data-shape="rectangle">
+  <rect x="159.47358333333335" y="98.9" width="144.94899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="231.94808333333333" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="132.95" lengthAdjust="spacingAndGlyphs">Python builds prompt</text>
+</g>
+<g class="node" data-id="S" data-label="Rust 組出提示" data-shape="rectangle">
+  <rect x="340.69708333333335" y="98.9" width="130.12900000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="405.76158333333336" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="118.13" lengthAdjust="spacingAndGlyphs">Rust builds prompt</text>
+</g>
+<g class="node" data-id="I" data-label="比對提示與參數" data-shape="rectangle">
+  <rect x="308.63491666666664" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="381.47991666666667" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Compare inputs</text>
+</g>
+<g class="node" data-id="M" data-label="模型只執行一次" data-shape="rectangle">
+  <rect x="134.94491666666667" y="183.8" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="207.78991666666667" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Run model once</text>
+</g>
+<g class="node" data-id="X" data-label="Python 處理回覆" data-shape="rectangle">
+  <rect x="38.528666666666666" y="268.70000000000005" width="144.94899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="111.00316666666666" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="132.95" lengthAdjust="spacingAndGlyphs">Python handles reply</text>
+</g>
+<g class="node" data-id="Y" data-label="Rust 重播回覆" data-shape="rectangle">
+  <rect x="239.51216666666664" y="268.70000000000005" width="130.12900000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="304.57666666666665" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="118.13" lengthAdjust="spacingAndGlyphs">Rust replays reply</text>
+</g>
+<g class="node" data-id="C" data-label="比對串流事件與用量" data-shape="rectangle">
+  <rect x="187.69" y="353.6" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="275.355" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="163.33" lengthAdjust="spacingAndGlyphs">Compare events and usage</text>
+</g>
+<g class="node" data-id="O" data-label="正式回傳與計費" data-shape="rectangle">
+  <rect x="14" y="353.6" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="86.845" y="372.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Return and bill once</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>Simplified shadow test. Compare model inputs, then replay the same output.</figcaption></figure><p>The team reported <strong>about 70% less CPU per request and a roughly 20% reduction in median time to first token (TTFT)</strong>. CPU data in Figure 15 came from a single region. Latency used a shorter window of Claude Code customer requests. Neither measures the speedup for an entire reply. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<h2 id="part-7">OpenAI Codex CLI and Bun</h2>
+<h3>OpenAI’s Codex CLI tackled installation and permissions first</h3>
+<p>A command-line interface (CLI) lets developers operate a tool from a terminal. The original TypeScript Codex CLI required Node.js 22 or later. On corporate computers even obtaining permission to install a second runtime could block adoption at the first step.</p>
+<p>OpenAI’s May 2025 announcement listed fewer installation dependencies, direct access to OS sandboxing and a protocol connecting clients in different languages to the core. An official July discussion confirmed 0.2.0 as the first stable Rust release. The rewrite covered a local developer tool. It says little about the implementation language of the model service. <a href="#ref-11" aria-label="Reference 11">[11]</a> <a href="#ref-12" aria-label="Reference 12">[12]</a></p>
+<p>OpenAI later published the Codex App Server design. Clients exchange messages over JSON-RPC while interface teams can continue using TypeScript, Swift or Kotlin. For internal tools that share file access and permission checks, centralize that logic and let each interface retain its familiar development environment. <a href="#ref-13" aria-label="Reference 13">[13]</a></p>
+<h3>Bun moved to Rust. Can Claude Code users tell?</h3>
+<p>Bun is a JavaScript and TypeScript runtime. In 2026 the team described bugs arising from interaction between the JavaScript engine’s garbage collection and manual memory management in Zig. The author used an unreleased Claude version to help with the port and existing tests to verify behavior. Bun 1.4, released in August, was the first stable Rust version. <a href="#ref-14" aria-label="Reference 14">[14]</a> <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Task</th>
+<th>Team’s reported result</th>
+<th>Measurement scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next.js project build</td>
+<td>13.62 s to 13.03 s</td>
+<td>Linux x64, Bun 1.3.14 and 1.4.0</td>
+</tr>
+<tr>
+<td>TypeScript and Vite build</td>
+<td>1.69 s to 1.65 s</td>
+<td>Same version comparison</td>
+</tr>
+<tr>
+<td>Claude Code startup</td>
+<td>About 10% faster on Linux</td>
+<td>Author’s measurements of real product startup</td>
+</tr>
+</tbody>
+</table></div><p>Figures come from the Bun rewrite report. <a href="#ref-14" aria-label="Reference 14">[14]</a> The first two measure build work. The third measures startup as a user experiences it. Even for one runtime, your benchmark choice changes your assessment of a rewrite.</p>
+<h2 id="part-8">Meta builds and Hugging Face transfers</h2>
+<h3>Meta’s Buck2 shortens the wait after each edit</h3>
+<p>An engineer edits a shared function. What needs recompiling? Which tests can run together? A build system identifies dependencies and schedules tasks. Even a few seconds saved are noticeable after every edit.</p>
+<p>Meta released Buck2 in 2023. The team rewrote the build core in Rust, separated language-specific rules into Starlark and used one incremental dependency graph to track work requiring recomputation. Tasks can start early when dependencies allow and run on remote machines. <a href="#ref-16" aria-label="Reference 16">[16]</a></p>
+<p>Meta reported builds roughly twice as fast with Buck2 as with Buck1 in internal tests. Scheduling, parallelism and remote execution all changed. To assess the benefits for your team, time clean builds, rebuilds after a one-file edit and reruns without changes separately.</p>
+<h3>How did Hugging Face keep model downloads working in older tools?</h3>
+<p>Consider many versions of one model that share most weights. Transmitting the entire file for every version wastes bandwidth. Hugging Face introduced Xet on the Hub so compatible clients can split files into content-defined chunks, identify stored data and reconstruct complete downloads. <a href="#ref-17" aria-label="Reference 17">[17]</a></p>
+<p>Rust runs in the Xet client. A compatibility layer lets older Git Large File Storage (Git LFS) tools keep reading files as the backend migrates in batches. By July 2025 about 500,000 repositories and 20 PB of data had entered migration in six months. These figures describe migration scale and tell us little about Rust’s own speedup. <a href="#ref-17" aria-label="Reference 17">[17]</a></p>
+<p><strong>A practice worth borrowing</strong> is retaining the old interface so people can keep working. Users can schedule upgrades even after the backend changes storage formats.</p>
+<h2 id="part-9">Discord and Cloudflare latency</h2>
+<h3>Discord’s read states were fast on average but stalled periodically</h3>
+<p>Discord’s Read States tracks how far users have read. The 2020 engineering report described a Go service that usually ran fast but spiked roughly every two minutes. Its garbage collector scanned a large cache, an expensive task even with little to reclaim. <a href="#ref-18" aria-label="Reference 18">[18]</a></p>
+<p>The first Rust load test eliminated those spikes with ordinary latency close to Go’s. The team then improved data structures, reduced memory copies and rolled out from a single node. This sequence separates first-version gains from later tuning. Evaluate Go today with a current version and your own workload. <a href="#ref-18" aria-label="Reference 18">[18]</a></p>
+<h3>Cloudflare’s Pingora saves time by avoiding reconnections</h3>
+<p>Cloudflare’s old NGINX-based proxy gave each worker its own connection pool. Even when an idle origin connection existed on the machine, another worker might have to reconnect. Rust-based Pingora lets threads share connections, reducing waits for TCP setup and TLS handshakes. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>The 2022 report found a 5 ms reduction in median time to first byte (TTFB) and 80 ms at the 95th percentile. Under equivalent traffic, CPU usage fell about 70% and memory about 67%. Timing a single proxy function in microseconds would have missed the value of shared connections. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<h2 id="part-10">Google Android protected VM firmware</h2>
+<p>In Android’s virtualization framework, a protected virtual machine (pVM) executes firmware on startup. This establishes trust, so memory errors can affect later boot stages. Google reimplemented the U-Boot-based firmware in Rust and shipped it with Android 14. <a href="#ref-19" aria-label="Reference 19">[19]</a></p>
+<p>One cost is easy to miss. Early C firmware was about 220 kB and the Rust version about 460 kB, more than twice as large. The new version also took over functions that let the team remove other boot components. Total boot chain size remained similar. <a href="#ref-19" aria-label="Reference 19">[19]</a></p>
+<p>Google separately published Android development data in 2025. For medium and large changes, Rust’s rollback rate was about a quarter of C++’s, and overall review time was about 25% lower. Those statistics cover diverse Android work and cannot measure the firmware project directly. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>All eight cases come from teams willing to publish engineering details. The Rust team’s 2025 survey, released in 2026, also received 7,156 voluntary responses. Estimating enterprise adoption requires a sample representative of industry. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<details class="self-check"><summary><span>Anthropic and Cloudflare both reported about 70% less CPU use. Can you assume a 70% gain for a Rust rewrite?</span></summary><div>Their denominators, old architectures and workloads differ. One measured CPU per API request. The other compared proxies at the same traffic level. Identify your main cost and run both versions on identical inputs to estimate savings.</div></details><h2 id="part-11">Replace one component at a time</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Compare both versions on identical inputs before switching" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362.2 620.41" width="362.2" height="620.41" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:363px;max-width:428px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 105.55525,74.9 105.55525,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 227.00475,74.9 227.00475,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="105.55525,135.8 105.55525,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.00475,135.8 227.00475,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="135.52833333333334,337.55833333333334 135.52833333333334,404.31 79.435,404.31 79.435,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="197.03166666666667,337.55833333333334 197.03166666666667,404.31 253.125,404.31 253.125,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="253.125,521.51 253.125,569.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="E" data-label="否">
+  <rect x="64.435" y="411.31" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="79.2" y="426.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="D" data-to="F" data-label="是">
+  <rect x="238.125" y="411.31" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="252.89" y="426.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="node" data-id="A" data-label="保存可重現的輸入" data-shape="rectangle">
+  <rect x="86.025" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="166.28" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="148.51" lengthAdjust="spacingAndGlyphs">Save reproducible input</text>
+</g>
+<g class="node" data-id="B" data-label="舊實作" data-shape="rectangle">
+  <rect x="62.35025" y="98.9" width="86.41" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="105.55525" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Old version</text>
+</g>
+<g class="node" data-id="C" data-label="Rust 試作" data-shape="rectangle">
+  <rect x="176.76024999999998" y="98.9" width="100.489" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="227.00475" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="88.49" lengthAdjust="spacingAndGlyphs">Rust prototype</text>
+</g>
+<g class="node" data-id="D" data-label="輸出與錯誤一致？" data-shape="diamond">
+  <polygon points="166.28,183.8 258.53499999999997,276.055 166.28,368.31 74.025,276.055" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="166.28" y="276.055" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Same output and errors?</text>
+</g>
+<g class="node" data-id="E" data-label="補上差異案例" data-shape="rectangle">
+  <rect x="14" y="484.61" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="79.435" y="503.06" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="118.87" lengthAdjust="spacingAndGlyphs">Add differing cases</text>
+</g>
+<g class="node" data-id="F" data-label="比較耗時與記憶體" data-shape="rectangle">
+  <rect x="172.87" y="484.61" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="253.125" y="503.06" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="148.51" lengthAdjust="spacingAndGlyphs">Compare time and memory</text>
+</g>
+<g class="node" data-id="G" data-label="小範圍啟用並保留回退" data-shape="rectangle">
+  <rect x="158.05" y="569.51" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="253.125" y="587.96" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="178.15" lengthAdjust="spacingAndGlyphs">Roll out gradually with rollback</text>
+</g>
+</svg></div><figcaption><span>Fig. 02</span>Compare both versions on identical inputs before switching</figcaption></figure><ol>
+<li>Fix the input, output and error rules first. Test empty files, missing final newlines, unexpected encodings, duplicate data and oversized files.</li>
+<li>For a Python application, PyO3 can wrap a single compute module as an extension. Keep the interface in Python, pass whole batches to Rust and measure transfer costs. <a href="#ref-9" aria-label="Reference 9">[9]</a></li>
+<li>Compare both versions on the same read-only input. If the job writes to a database or sends notifications, only one version should perform those side effects.</li>
+<li>Set rollback conditions before launch, such as any mismatched result. Then measure total runtime, the slowest requests, peak memory and deployment failure rate. See <a href="/en/blog/architecture-tail-latency/">interpreting tail latency</a>.</li>
+</ol>
+<details class="self-check"><summary><span>A ten-second program spends only two seconds parsing. Can a parser change alone meet a five-second target?</span></summary><div>No. Even zero parsing time leaves eight seconds. Check whether network waits can shrink and whether the interface must wait for all the data.</div></details><h2 id="part-12">References and reproducibility</h2>
+<p>Experiment and documentation checked December 18, 2026. The file scan includes the complete programs and timing script. Company cases use published engineering records and release announcements. I did not independently reproduce internal tests.</p>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">What Is Ownership?</a>. The Rust Programming Language, ch. 4.1.</li>
+<li id="ref-2" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and Borrowing</a>. The Rust Programming Language, ch. 4.2.</li>
+<li id="ref-3" style="scroll-margin-top:7rem">Jung, R., Jourdan, J.-H., Krebbers, R., &amp; Dreyer, D. (2018). <a href="https://plv.mpi-sws.org/rustbelt/popl18/">RustBelt: Securing the Foundations of the Rust Programming Language</a>. Proceedings of the ACM on Programming Languages, 2(POPL), Article 66.</li>
+<li id="ref-4" style="scroll-margin-top:7rem">Rust Project. <a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust</a>. See also the Python Software Foundation’s <a href="https://docs.python.org/3/reference/datamodel.html">Data model</a> and the ISO C++ Foundation’s <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource">C++ Core Guidelines, Resource management</a>.</li>
+<li id="ref-5" style="scroll-margin-top:7rem">Amdahl, G. M. (1967). <a href="https://doi.org/10.1145/1465482.1465560">Validity of the single processor approach to achieving large scale computing capabilities</a>. AFIPS Spring Joint Computer Conference, 483–485. <a href="https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1">Open paper, Duke University</a>.</li>
+<li id="ref-6" style="scroll-margin-top:7rem">Wu, Y., &amp; Hauck, A. (2022-09-14). Cloudflare. <a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">How we built Pingora, the proxy that connects Cloudflare to the Internet</a>.</li>
+<li id="ref-7" style="scroll-margin-top:7rem">Vander Stoep, J. (2025-11-13). <a href="https://blog.google/security/rust-in-android-move-fast-fix-things/">Rust in Android: Move Fast, Fix Things</a>. Google Security Blog.</li>
+<li id="ref-8" style="scroll-margin-top:7rem">Rust Survey Team (2026-03-02). <a href="https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/">2025 State of Rust Survey Results</a>.</li>
+<li id="ref-9" style="scroll-margin-top:7rem">PyO3 Project. <a href="https://pyo3.rs/main/">The PyO3 user guide</a>.</li>
+<li id="ref-10" style="scroll-margin-top:7rem">Martin, L., Eaton, J., Aminpour, A., Webb, E., Mediratta, B., &amp; Trivedi, R. (2026-11-25). <a href="https://www.anthropic.com/research/migrating-api-to-rust">Migrating our Messages API to Rust</a>. Anthropic Engineering. Figures 2, 6, 7 and 15 cover call boundaries, input comparisons, output replay and production measurements respectively.</li>
+<li id="ref-11" style="scroll-margin-top:7rem">OpenAI Codex Team, fouad-openai (2025-05-30). <a href="https://github.com/openai/codex/discussions/1174">Codex CLI is Going Native</a>. GitHub Discussions #1174, motivation and compatibility goals.</li>
+<li id="ref-12" style="scroll-margin-top:7rem">OpenAI Codex Team, bolinfest (2025-07-01). <a href="https://github.com/openai/codex/discussions/1266">Rust CLI Cutover</a>. GitHub Discussions #1266. See also <a href="https://github.com/openai/codex/releases/tag/rust-v0.2.0">Codex CLI rust-v0.2.0 release</a>.</li>
+<li id="ref-13" style="scroll-margin-top:7rem">Chen, C. (2026-02-04). <a href="https://openai.com/index/unlocking-the-codex-harness/">Unlocking the Codex harness: how we built the App Server</a>. OpenAI Engineering.</li>
+<li id="ref-14" style="scroll-margin-top:7rem">Sumner, J. (2026-07-08). <a href="https://bun.com/blog/bun-in-rust">Rewriting Bun in Rust</a>. Bun. See performance comparisons and production Claude Code logs.</li>
+<li id="ref-15" style="scroll-margin-top:7rem">Bun Team (2026-08-20). <a href="https://bun.com/blog/bun-v1.4">Bun 1.4</a>. Stable release notes.</li>
+<li id="ref-16" style="scroll-margin-top:7rem">Engineering at Meta (2023-04-06). <a href="https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/">Build faster with Buck2: Our open source build system</a>. Internal tests and build architecture.</li>
+<li id="ref-17" style="scroll-margin-top:7rem">Sulzdorf, J., Godlewski, J., &amp; Horradarn, S. (2025-07-15). <a href="https://huggingface.co/blog/migrating-the-hub-to-xet">Migrating the Hub from Git LFS to Xet</a>. Hugging Face Xet Team.</li>
+<li id="ref-18" style="scroll-margin-top:7rem">Howarth, J. (2020-02-04). <a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">Why Discord is switching from Go to Rust</a>. Discord Engineering.</li>
+<li id="ref-19" style="scroll-margin-top:7rem">Walbran, A. (2023-10-09). <a href="https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en">Bare-metal Rust in Android</a>. Android Rust Team, Google Security Blog.</li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/architecture-tail-latency/">An average of 59 ms, yet someone waits a second<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 4 min</span></a><a href="/en/blog/system-design-trade-pipeline/">Designing a trade pipeline that can resume after an interruption<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 10 min</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
@@ -219,5 +581,5 @@ window.tsyMotion = (() => {
     <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
     <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
   </dialog>
-</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=c2212d4c4ede"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/qa-mfq-ppdcs-sbe/">MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/notes.js?v=1c823e4b84f0"></script><script type="module" src="/en/assets/seasons.js?v=1c823e4b84f0"></script></body>
 </html>
