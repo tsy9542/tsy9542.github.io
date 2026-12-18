@@ -1,0 +1,106 @@
+/* Cards occupy the same grid row so changing the page never moves the controls. */
+.home-projects .project-art {
+  width:100%;
+  height:auto;
+  aspect-ratio:52/19;
+}
+.home-projects .project-grid {touch-action:pan-y pinch-zoom}
+.home-projects[data-paged] .project-card {
+  grid-row:1;
+  grid-column:1;
+  min-width:0;
+}
+@media not all and (max-width:800px){
+  .home-projects[data-paged] .project-card:nth-child(even){grid-column:2}
+}
+.home-projects .project-card[inert]{visibility:hidden;pointer-events:none}
+.home-projects .project-card h3{line-height:1.4}
+.home-projects .card-bottom a{min-height:40px}
+.home-projects .project-card-body{padding-bottom:19px}
+.home-projects :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.home-projects .project-card :focus-visible{border-radius:3px}
+.project-pager:not([hidden]){
+  margin:26px auto 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+}
+.project-pager::before,.project-pager::after{
+  content:"";
+  width:clamp(24px,6vw,76px);
+  height:1px;
+  background:var(--rule);
+}
+.project-pager button{
+  position:relative;
+  display:grid;
+  place-items:center;
+  padding:0;
+  margin:0;
+  flex:none;
+  height:44px;
+  width:44px;
+  border:none;
+  border-radius:50%;
+  background:transparent;
+  color:var(--muted);
+  font:inherit;
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  touch-action:manipulation;
+  transition:color .18s,background-color .18s,border-color .18s;
+}
+.project-pager .page-step{
+  border:1px solid #496077;
+  color:var(--accent);
+}
+.project-pager .page-step svg{width:20px;height:20px}
+.project-pages{display:flex;min-width:0;align-items:center;justify-content:center}
+.project-pages button{flex:0 1 44px;min-width:0;isolation:isolate}
+.project-pages button[hidden]{display:none}
+.project-pages button::before{
+  position:absolute;
+  content:"";
+  z-index:-1;
+  width:min(90%,36px);
+  aspect-ratio:1;
+  border-radius:50%;
+}
+.project-pages button[aria-current="page"]{
+  color:#122337;
+  font-weight:700;
+}
+.project-pages button[aria-current="page"]::before{background:var(--accent)}
+.project-pager button[aria-disabled="true"]{color:#899aaf;border-color:var(--rule);cursor:default}
+@media (hover:hover){
+  .project-pager .page-step:not([aria-disabled="true"]):hover{border-color:var(--accent);background:#9ac1f014}
+  .project-pages button:not([aria-current]):hover{color:var(--accent)}
+  .project-pages button:not([aria-current]):hover::before{background:#9ac1f016}
+}
+.project-status{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+@media(max-width:800px){
+  .home-projects .project-grid{grid-template-columns:minmax(0,1fr)}
+  .project-pager:not([hidden]){gap:clamp(5px,2vw,12px);margin-top:20px}
+  .project-pager::before,.project-pager::after{content:none}
+  .project-pager .page-step{height:40px;width:40px}
+  .project-pages button{font-size:14px}
+}
+@media(max-width:355px){
+  .project-pager:not([hidden]){gap:3px}
+  .project-pager .page-step{width:36px;height:36px}
+  .project-pages button{font-size:13px}
+}
+@media (scripting:enabled){
+  .home-projects:not([data-paged]) .project-card:nth-child(n+3){display:none}
+}
+@media (scripting:enabled) and (max-width:800px){
+  .home-projects:not([data-paged]) .project-card:nth-child(n+2){display:none}
+}
