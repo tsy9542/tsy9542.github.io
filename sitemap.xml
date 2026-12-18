@@ -11,36 +11,37 @@
   <url><loc>https://tsy9542.github.io/projects/ai-interview/</loc></url>
   <url><loc>https://tsy9542.github.io/projects/polymarket/</loc></url>
   <url><loc>https://tsy9542.github.io/finance/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/security-incidents-2026/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/architecture-request-path/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/architecture-cache/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/architecture-queue/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/architecture-tail-latency/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/security-supply-chain/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/security-cloud-access/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/security-prompt-injection/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/ai-agent-workflows/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/ai-coding-evidence/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/ai-inference-cost/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/system-design-trade-pipeline/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/shared-markets/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/sqlite-query-plan/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/mcp-server-first-tool/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/grok-bot-tools/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/qa-example-mapping/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/qa-pirate-tco/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/ai-sdlc-change/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/txo-first-order/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/txo-greeks/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/txo-open-interest/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/risk-drawdown/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/jobs-vintages/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/bitcoin-fees/</loc></url>
-  <url><loc>https://tsy9542.github.io/blog/ai-tool-playbook/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://tsy9542.github.io/blog/temporal-gnn/</loc></url>
   <url><loc>https://tsy9542.github.io/rss/</loc></url>
+  <url><loc>https://tsy9542.github.io/blog/questions/</loc></url>
+  <url><loc>https://tsy9542.github.io/blog/</loc></url>
+  <url><loc>https://tsy9542.github.io/blog/security-incidents-2026/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://tsy9542.github.io/blog/quant-backtest/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://tsy9542.github.io/blog/prediction-markets/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://tsy9542.github.io/blog/shioaji-order-agent/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/ai-tool-playbook/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/txo-first-order/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/txo-greeks/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/txo-open-interest/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/risk-drawdown/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/jobs-vintages/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/bitcoin-fees/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/system-design-trade-pipeline/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/shared-markets/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/sqlite-query-plan/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/mcp-server-first-tool/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/grok-bot-tools/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/qa-example-mapping/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/qa-pirate-tco/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/ai-sdlc-change/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/ai-agent-workflows/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/ai-coding-evidence/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/ai-inference-cost/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/architecture-cache/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/architecture-queue/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/architecture-request-path/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/architecture-tail-latency/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/security-cloud-access/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/security-prompt-injection/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/security-supply-chain/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/temporal-gnn/</loc><lastmod>2026-12-18</lastmod></url>
 </urlset>
