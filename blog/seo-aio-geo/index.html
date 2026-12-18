@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用 · tsy</title>
+  <meta name="description" content="不用逐一填入搜尋詞。Google 不使用 meta keywords 判斷索引或排名。標題寫明問題，正文提供答案與證據，接著分開追蹤搜尋曝光、AI 引用和讀者點擊。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/seo-aio-geo/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用 · tsy">
+  <meta property="og:description" content="不用逐一填入搜尋詞。Google 不使用 meta keywords 判斷索引或排名。標題寫明問題，正文提供答案與證據，接著分開追蹤搜尋曝光、AI 引用和讀者點擊。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/seo-aio-geo/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用","description":"不用逐一填入搜尋詞。Google 不使用 meta keywords 判斷索引或排名。標題寫明問題，正文提供答案與證據，接著分開追蹤搜尋曝光、AI 引用和讀者點擊。","datePublished":"2026-12-18","articleSection":"AI 與開發","keywords":["SEO","AIO","GEO","Search Console"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/seo-aio-geo/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/seo-aio-geo/","@id":"https://tsy9542.github.io/blog/seo-aio-geo/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://developers.google.com/search/docs/fundamentals/how-search-works?hl=zh-tw","https://developers.google.com/search/docs/crawling-indexing/special-tags?hl=zh-tw","https://developers.google.com/search/docs/appearance/snippet?hl=zh-tw","https://support.google.com/webmasters/answer/9012289?hl=zh-Hant","https://developers.google.com/search/docs/fundamentals/ai-optimization-guide","https://developers.openai.com/api/docs/bots","https://doi.org/10.1145/3637528.3671900","https://arxiv.org/abs/2311.09735","https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/","https://support.google.com/webmasters/answer/7576553?hl=zh-Hant","https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports","https://developers.google.com/search/blog/2026/12/search-generative-ai-insights"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=ai">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/assets/contact.js?v=bb6e33008e46"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用","item":"https://tsy9542.github.io/blog/seo-aio-geo/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/seo-aio-geo/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/seo-aio-geo/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/seo-aio-geo/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a><a class="question-index" href="/blog/questions/#ai">同主題問答 →</a></nav>
+    <h1>SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</h1><p>不用逐一填入搜尋詞。Google 不使用 meta keywords 判斷索引或排名。標題寫明問題，正文提供答案與證據，接著分開追蹤搜尋曝光、AI 引用和讀者點擊。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>搜尋「Python 啟動很慢」，怎麼找到談 Rust 的文章？</a><a href="#part-2"><span>02</span>關鍵字要填在哪裡？</a><a href="#part-3"><span>03</span>讓 AI 引用時，條件也跟著留下來</a><a href="#part-4"><span>04</span>GEO 論文說的 40%，到底量了什麼？</a><a href="#part-5"><span>05</span>有曝光，為什麼點進來的人可能更少？</a><a href="#part-6"><span>06</span>發布之後，怎麼追蹤哪些問題真的帶來讀者？</a><a href="#part-7"><span>07</span>參考文獻與查核連結</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=SEO">#SEO</a><a href="/blog/?q=AIO">#AIO</a><a href="/blog/?q=GEO">#GEO</a><a href="/blog/?q=Search%20Console">#Search Console</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">搜尋「Python 啟動很慢」，怎麼找到談 Rust 的文章？</h2>
+<p>假設你寫了〈用 Rust 重寫檔案分析器〉，讀者卻只知道自己的 Python 工具開得很慢。你猜得到他會打「Python 啟動慢」，還是「打包 exe 後要等十秒」嗎？</p>
+<p>不必猜中每個字。Google 會探索網址、擷取網頁、分析內容並決定是否納入索引（index）。等有人搜尋，系統再從索引挑出和問題相關的結果。網址能開啟、頁面已收錄、某個人看見這篇文章，是三個可以分開檢查的狀態。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>關鍵在於文章真的有沒有測啟動時間。如果整篇只測載入後的運算，硬加「exe 開啟慢」反而讓讀者白跑一趟。若你有量從按下執行到第一筆輸出花多久，把量測方法寫成小標，搜尋者才知道文章能回答到哪裡。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>名稱</th>
+<th>在這篇文章的意思</th>
+<th>可以檢查的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>搜尋引擎最佳化（Search Engine Optimization，SEO）</td>
+<td>讓搜尋引擎找得到、理解頁面，讓讀者看懂結果</td>
+<td>索引狀態、搜尋曝光、點擊</td>
+</tr>
+<tr>
+<td>人工智慧最佳化（AI Optimization，AIO）</td>
+<td>讓使用 AI 的服務能取得內容，妥善理解條件與限制</td>
+<td>公開頁是否可讀、答案有沒有誤述</td>
+</tr>
+<tr>
+<td>生成式引擎最佳化（Generative Engine Optimization，GEO）</td>
+<td>研究來源在生成回答中的可見度</td>
+<td>回答有沒有連到原文、引用支持哪句話</td>
+</tr>
+</tbody>
+</table></div><p>AIO 與 GEO 的用法常有重疊。有人也用 AIO 指 Google 的「AI 摘要」（AI Overviews），那是搜尋結果中的一項功能。看到「AIO 流量增加」時，先問對方統計的是哪個產品、哪一類連結。</p>
+<h2 id="part-2">關鍵字要填在哪裡？</h2>
+<p>Google 明確說明，<code>meta keywords</code> 不參與網頁索引或排名。搜尋結果下方的摘要（snippet）主要取自頁面內容，有時採用網頁描述（meta description），同一頁可以隨搜尋問題出現不同摘要。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> <a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>以<a href="/blog/rust-rewrite/">這份 Rust 實測</a>為例，以下是一種編輯方式。標題告訴讀者要做什麼決策，描述交代比較條件，內文再把方法與限制寫清楚。</p>
+<figure class="snippet"><figcaption><span>HTML</span><span class="filename">example.html</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#BA3C97">&#x3C;</span><span style="color:#F7768E">title</span><span style="color:#BA3C97">></span><span style="color:#9AA5CE">Python 工具值得用 Rust 重寫嗎？比較三種檔案掃描方式</span><span style="color:#BA3C97">&#x3C;/</span><span style="color:#F7768E">title</span><span style="color:#BA3C97">></span></span>
+<span class="line"><span style="color:#BA3C97">&#x3C;</span><span style="color:#F7768E">meta</span><span style="color:#BB9AF7"> name</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">description</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">      content</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">比較逐行讀取、固定步長切片與 Rust，分開討論啟動成本、檔案大小和記憶體用量。</span><span style="color:#89DDFF">"</span><span style="color:#BA3C97">></span></span>
+<span class="line"><span style="color:#BA3C97">&#x3C;</span><span style="color:#F7768E">h1</span><span style="color:#BA3C97">></span><span style="color:#9AA5CE">Python 工具值得用 Rust 重寫嗎？</span><span style="color:#BA3C97">&#x3C;/</span><span style="color:#F7768E">h1</span><span style="color:#BA3C97">></span></span>
+<span class="line"><span style="color:#BA3C97">&#x3C;</span><span style="color:#F7768E">h2</span><span style="color:#BA3C97">></span><span style="color:#9AA5CE">啟動時間也算進去，結果會差多少？</span><span style="color:#BA3C97">&#x3C;/</span><span style="color:#F7768E">h2</span><span style="color:#BA3C97">></span></span></code></pre></figure><p>發布到 GitHub Pages 後，從筆記列表放一個能直接前往文章的連結。網站地圖（sitemap）也列入文章網址。打開 Search Console 的「網址檢查」，貼入<strong>文章本身的網址</strong>。即時測試通過，代表測試當下 Google 可以存取和分析該頁；是否已進入索引，要看「Google 索引」分頁。檢查 sitemap.xml 只能回答那份檔案的問題。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="找不到文章時，從最早出問題的環節開始查" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568.4899999999999 697.78" width="568.4899999999999" height="697.78" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:569px;max-width:671px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="238.96999999999997,50.900000000000006 238.96999999999997,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="213.1583333333333,227.95833333333334 213.1583333333333,413.38 123.89499999999998,413.38 123.89499999999998,493.68000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="264.78166666666664,227.95833333333334 264.78166666666664,265.77 354.04499999999996,265.77 354.04499999999996,346.07000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="少" points="323.2933333333333,499.8283333333334 323.2933333333333,566.58 248.67499999999995,566.58 248.67499999999995,646.88" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="有" points="384.7966666666666,499.8283333333334 384.7966666666666,566.58 459.41499999999996,566.58 459.41499999999996,646.88" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="C" data-label="否">
+  <rect x="108.89499999999998" y="420.38" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="123.65999999999998" y="435.53" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="B" data-to="D" data-label="是">
+  <rect x="339.04499999999996" y="272.77" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="353.80999999999995" y="287.91999999999996" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="D" data-to="E" data-label="少">
+  <rect x="233.67499999999995" y="573.58" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="248.43999999999994" y="588.73" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">少</text>
+</g>
+<g class="edge-label" data-from="D" data-to="F" data-label="有">
+  <rect x="444.41499999999996" y="573.58" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="459.17999999999995" y="588.73" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">有</text>
+</g>
+<g class="node" data-id="A" data-label="檢查文章網址" data-shape="rectangle">
+  <rect x="173.53499999999997" y="14" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="238.96999999999997" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">檢查文章網址</text>
+</g>
+<g class="node" data-id="B" data-label="已編入索引？" data-shape="diamond">
+  <polygon points="238.96999999999997,98.9 316.405,176.335 238.96999999999997,253.77 161.53499999999997,176.335" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="238.96999999999997" y="176.335" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">已編入索引？</text>
+</g>
+<g class="node" data-id="C" data-label="檢查存取、索引與標準網址" data-shape="rectangle">
+  <rect x="14" y="493.68000000000006" width="219.78999999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="123.89499999999998" y="512.1300000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">檢查存取、索引與標準網址</text>
+</g>
+<g class="node" data-id="D" data-label="有相關搜尋曝光？" data-shape="diamond">
+  <polygon points="354.04499999999996,346.07000000000005 446.29999999999995,438.32500000000005 354.04499999999996,530.58 261.78999999999996,438.32500000000005" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="354.04499999999996" y="438.32500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">有相關搜尋曝光？</text>
+</g>
+<g class="node" data-id="E" data-label="確認需求和正文範圍" data-shape="rectangle">
+  <rect x="161.01" y="646.88" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="248.67499999999998" y="665.33" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">確認需求和正文範圍</text>
+</g>
+<g class="node" data-id="F" data-label="比較標題、摘要與點擊" data-shape="rectangle">
+  <rect x="364.3399999999999" y="646.88" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="459.4149999999999" y="665.33" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">比較標題、摘要與點擊</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>找不到文章時，從最早出問題的環節開始查</figcaption></figure><h2 id="part-3">讓 AI 引用時，條件也跟著留下來</h2>
+<p>試著把一段話單獨摘出來讀。「改用 Rust 後快了四倍」漏掉至少三件事。跟誰比？處理多少資料？有沒有算進啟動時間？讀者很容易把這句話轉述成整個產品會快四倍。</p>
+<p>改寫成「在這次 Linux 命令列測試中，掃描一百萬筆固定長度的狀態碼，Rust 版從啟動到結束的中位時間約為 Python 切片版的四分之一。這個測試沒有開啟瀏覽器。」就算只節錄一段，讀者也能判斷自己的情況是否相近。</p>
+<p>Google 說明，頁面須已編入索引、可顯示摘要，網站也要允許納入相關生成式功能。Google 搜尋會利用索引取得相關網頁，輔助模型形成答案。沒有一套特別的「AI 結構化資料」能保證入選。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<p>平台之間也要分開設定。OpenAI 以 OAI-SearchBot 支援搜尋，另以 GPTBot 蒐集可能用於模型訓練的內容，兩種用途可分別控制。公開教學和內部文件應分開存放，未公開內容要用身分驗證或限制存取保護。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<h2 id="part-4">GEO 論文說的 40%，到底量了什麼？</h2>
+<p>Aggarwal 等人在 KDD 2024 發表 GEO，建立約一萬個查詢組成的 GEO-bench。研究者修改候選來源的表達方式，再觀察生成答案分配給該來源多少篇幅、出現位置和讀者感受到的影響。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>其中一個指標是位置加權字數（position-adjusted word count）。同樣被提到一次，來源若支撐回答開頭的一大段，可能比只支撐文末一句得到更高分。另一組評量則看主觀印象，例如這個來源對答案的貢獻有多明顯。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>讀到的數字</th>
+<th>怎麼解讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可見度最高提升約 40%</td>
+<td>論文在特定系統、策略與指標下觀察到的相對改善上限</td>
+</tr>
+<tr>
+<td>原始版本 19.3，堆疊關鍵字 17.7</td>
+<td>論文表一的位置加權指標，這種改法在該實驗反而低於基準</td>
+</tr>
+<tr>
+<td>實際網站多了幾位訪客？</td>
+<td>實驗沒有量到這件事，無法從上面兩個數字換算</td>
+</tr>
+</tbody>
+</table></div><p>實作時，我會優先補一份可重跑的測試、附上來源與樣本條件。文章中的數字若無法追溯，增加數字密度只會讓錯誤更難發現。不同模型、搜尋索引和提問方式也會改變結果。</p>
+<h2 id="part-5">有曝光，為什麼點進來的人可能更少？</h2>
+<p>Pew Research Center 分析 900 位美國成人在 2025 年 3 月的 68,879 次 Google 搜尋，並於 4 月重新查詢以判斷摘要是否出現。出現 AI 摘要的搜尋結果頁造訪中，8% 點了傳統結果連結；沒有摘要時為 15%。有摘要的造訪中，約 1% 點了摘要內的來源連結。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<p>兩組相差 7 個百分點。研究沒有隨機分派哪些人看摘要，問題長度與類型也會影響摘要出現的機會。加上重查時的結果可能變動，不能用這組資料預測臺灣技術部落格必定少掉多少流量。</p>
+<p>以下是教學用假設，兩期各四週。點閱率（click-through rate，CTR）等於點擊次數除以曝光次數。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>期間</th>
+<th style="text-align:right">曝光</th>
+<th style="text-align:right">點擊</th>
+<th style="text-align:right">CTR</th>
+<th style="text-align:right">完成下載</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改版前</td>
+<td style="text-align:right">1,000</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">5%</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>改版後</td>
+<td style="text-align:right">2,000</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">3%</td>
+<td style="text-align:right">9</td>
+</tr>
+</tbody>
+</table></div><p>曝光多了一倍，點擊增加 20%，CTR 卻下降 2 個百分點。若教學目標是讓人下載範例，應接著核對下載事件是否重複計數、兩期的來源與裝置組成有沒有改變。單看一欄會錯過其他變化。</p>
+<h2 id="part-6">發布之後，怎麼追蹤哪些問題真的帶來讀者？</h2>
+<ol>
+<li>在 Search Console 的成效報表篩選單篇網址，固定國家、裝置和比較期間。先看「查詢」中出現哪些說法，對照文章實際回答的問題。保留修改日期和變更內容。</li>
+<li>Google 在 2026 年推出生成式 AI 成效報表，相關曝光已計入整體報表，兩份數字不可相加。12 月公告再加入點擊、CTR 與 AI 查詢群組等功能，實際欄位以帳戶開放情況為準。群組曝光占比看的是同群組回答中至少含一筆本站連結的比例，和點擊率不同。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a> <a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></li>
+<li>另做小規模人工核對。固定問題、語言、日期與產品，逐次保存引用網址、原文依據及有沒有漏掉限制。五次有三次引到文章，只能描述這五次觀察。</li>
+<li>下一輪只改一個主要問題。若讀者常問「有沒有算啟動時間」，把計時起訖寫進表頭，比在頁尾補十組詞更有幫助。</li>
+</ol>
+<details class="self-check"><summary><span>Search Console 顯示總曝光 1,200 次，其中生成式 AI 曝光 200 次。合計是多少？</span></summary><div>在同一報表範圍與期間內，總曝光仍是 1,200 次。200 次已包含在其中，也無法由此推算有幾位不重複訪客。</div></details><h2 id="part-7">參考文獻與查核連結</h2>
+<p>官方文件與報表查閱於 2026 年 12 月 18 日。研究結果依各篇原始資料期間解讀。</p>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem">Google Search Central. <a href="https://developers.google.com/search/docs/fundamentals/how-search-works?hl=zh-tw">In-depth guide to how Google Search works</a>.</li>
+<li id="ref-2" style="scroll-margin-top:7rem">Google Search Central. <a href="https://developers.google.com/search/docs/crawling-indexing/special-tags?hl=zh-tw">Meta tags and attributes that Google supports</a>.</li>
+<li id="ref-3" style="scroll-margin-top:7rem">Google Search Central. <a href="https://developers.google.com/search/docs/appearance/snippet?hl=zh-tw">Control your snippets in search results</a>.</li>
+<li id="ref-4" style="scroll-margin-top:7rem">Google Search Console Help. <a href="https://support.google.com/webmasters/answer/9012289?hl=zh-Hant">URL Inspection tool</a>.</li>
+<li id="ref-5" style="scroll-margin-top:7rem">Google Search Central. <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">Optimizing for generative AI features on Google Search</a>.</li>
+<li id="ref-6" style="scroll-margin-top:7rem">OpenAI Developers. <a href="https://developers.openai.com/api/docs/bots">Overview of OpenAI crawlers</a>.</li>
+<li id="ref-7" style="scroll-margin-top:7rem">Aggarwal, P., Murahari, V., Rajpurohit, T., Kalyan, A., Narasimhan, K., &amp; Deshpande, A. (2024). <a href="https://doi.org/10.1145/3637528.3671900">GEO: Generative Engine Optimization</a>. KDD ’24, 5–16. <a href="https://arxiv.org/abs/2311.09735">Open paper and Table 1</a>.</li>
+<li id="ref-8" style="scroll-margin-top:7rem">Chapekis, A., &amp; Lieb, A. (2025-07-22). <a href="https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/">Google users are less likely to click on links when an AI summary appears in the results</a>. Pew Research Center.</li>
+<li id="ref-9" style="scroll-margin-top:7rem">Google Search Console Help. <a href="https://support.google.com/webmasters/answer/7576553?hl=zh-Hant">Performance report</a>.</li>
+<li id="ref-10" style="scroll-margin-top:7rem">Google Search Central (2026-06). <a href="https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports">Introducing Search Generative AI performance reports in Search Console</a>.</li>
+<li id="ref-11" style="scroll-margin-top:7rem">Google Search Central (2026-12-01). <a href="https://developers.google.com/search/blog/2026/12/search-generative-ai-insights">Deeper insights into your Search generative AI and property group performance in Search Console</a>.</li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/rust-rewrite/">什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span></a><a href="/blog/ai-tool-playbook/">Claude Code 實戰筆記：先問清楚，再把好用的流程留下來<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="近 30 天不重複瀏覽器，查看統計與排除設定">近 30 天訪客 <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="關閉" autofocus>×</button></form>
+    <h2 id="traffic-title">訪客統計</h2>
+    <p>頁尾顯示近 30 天的不重複瀏覽器數。同一人換裝置或清除資料可能重複計入。閒置滿 30 分鐘才另計一次造訪。</p>
+    <p>此站用隨機代碼辨識瀏覽器，另以帶密鑰的雜湊統計不同 IP，並依網路出口估計國家或地區。統計資料不保存原始 IP，僅站主可查看彙總報表。</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>排除這個瀏覽器</button>
+    <small>排除時會移除目前代碼的紀錄。其他裝置或瀏覽器需分別設定。</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=e0b13da5ae11"></script><script type="module" src="/assets/notes.js?v=ai"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
+</html>

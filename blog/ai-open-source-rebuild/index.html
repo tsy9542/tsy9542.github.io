@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據 · tsy</title>
+  <meta name="description" content="現有紀錄支持幾種不同的成果。Leonida 嘗試移植既有遊戲，Grand Theft GPU 有自己的場景與任務，PhotoCraft 則公開了 PSD 相容性測試。這些證據都不足以證明完整重現原產品。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/ai-open-source-rebuild/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據 · tsy">
+  <meta property="og:description" content="現有紀錄支持幾種不同的成果。Leonida 嘗試移植既有遊戲，Grand Theft GPU 有自己的場景與任務，PhotoCraft 則公開了 PSD 相容性測試。這些證據都不足以證明完整重現原產品。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/ai-open-source-rebuild/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據","description":"現有紀錄支持幾種不同的成果。Leonida 嘗試移植既有遊戲，Grand Theft GPU 有自己的場景與任務，PhotoCraft 則公開了 PSD 相容性測試。這些證據都不足以證明完整重現原產品。","datePublished":"2026-12-18","articleSection":"AI 趨勢","keywords":["開源軟體","AI 代理","GTA VI","PhotoCraft"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/ai-open-source-rebuild/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/ai-open-source-rebuild/","@id":"https://tsy9542.github.io/blog/ai-open-source-rebuild/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available","https://github.com/github/dmca/blob/master/2026/11/2026-11-24-take-two.md","https://www.4gamers.com.tw/news/detail/83536/take-two-dmca-takedown-gta-6-pc-port-leonida-github","https://github.com/github/dmca/blob/master/2026/12/2026-12-15-take-two.md","https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy","https://huggingface.co/blog/harpreetsahota/grand-theft-gpu-san-silicon","https://petapixel.com/2026/10/07/someone-rebuilt-free-open-source-versions-of-photoshop-premiere-and-lightroom-using-ai/","https://getartcraft.com/","https://github.com/storytold/photocraft","https://www.creativebloq.com/news/i-tried-those-free-ai-coded-adobe-creative-cloud-clones-and-they-have-some-big-problems","https://arxiv.org/abs/2507.09089","https://metr.org/blog/2026-02-24-uplift-update/","https://arxiv.org/abs/2601.13754"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=ai">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/assets/contact.js?v=bb6e33008e46"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據","item":"https://tsy9542.github.io/blog/ai-open-source-rebuild/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/ai-open-source-rebuild/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/ai-open-source-rebuild/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/ai-open-source-rebuild/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%B6%A8%E5%8B%A2">AI 趨勢</a><a class="question-index" href="/blog/questions/#ai">同主題問答 →</a></nav>
+    <h1>AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</h1><p>現有紀錄支持幾種不同的成果。Leonida 嘗試移植既有遊戲，Grand Theft GPU 有自己的場景與任務，PhotoCraft 則公開了 PSD 相容性測試。這些證據都不足以證明完整重現原產品。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>同樣叫「重寫」，交付的東西可能差很遠</a><a href="#part-2"><span>02</span>GTA 6 的 3,007 個儲存庫，發生了什麼？</a><a href="#part-3"><span>03</span>從 Grand Theft GPU 看 AI 代理怎麼做出可玩的作品</a><a href="#part-4"><span>04</span>「重寫 Adobe」對應到哪些軟體？</a><a href="#part-5"><span>05</span>設計師怎麼驗收一個開源替代品？</a><a href="#part-6"><span>06</span>AI 加快了誰的工作？開源社群還要付出什麼？</a><a href="#part-7"><span>07</span>參考文獻與查核連結</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E9%96%8B%E6%BA%90%E8%BB%9F%E9%AB%94">#開源軟體</a><a href="/blog/?q=AI%20%E4%BB%A3%E7%90%86">#AI 代理</a><a href="/blog/?q=GTA%20VI">#GTA VI</a><a href="/blog/?q=PhotoCraft">#PhotoCraft</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">同樣叫「重寫」，交付的東西可能差很遠</h2>
+<p>一個專案能進入遊戲設定畫面，另一個能開啟 Photoshop 檔案。前者能不能從頭玩到破關？後者能不能改完客戶的文字圖層，再讓另一位設計師無痛接手？這兩個問題，靠一張截圖都答不出來。</p>
+<p>討論人工智慧（artificial intelligence，AI）和開源軟體（open-source software，OSS）之前，先把新聞裡的動詞分清楚。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>專案</th>
+<th>想完成的工作</th>
+<th>最值得追的證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leonida</td>
+<td>將既有遊戲移植（port）到另一個平台</td>
+<td>依賴哪些既有檔案、可執行到哪一步</td>
+</tr>
+<tr>
+<td>Grand Theft GPU</td>
+<td>做一款玩法相近、有自己場景與任務的遊戲</td>
+<td>素材來源、開發紀錄和通關測試</td>
+</tr>
+<tr>
+<td>ArtCraft 旗下的 PhotoCraft</td>
+<td>重新實作（reimplementation）影像編輯器，支援既有格式</td>
+<td>讀檔、修改、存檔、再交付的相容性</td>
+</tr>
+</tbody>
+</table></div><p>還有一種工作是公開原始碼。第三方發表自己的程式，只能說明那個專案提供了哪些內容。原廠的程式碼、商標、遊戲素材、字型或外掛各有來源與使用條件，不能從一個公開儲存庫直接推論。</p>
+<h2 id="part-2">GTA 6 的 3,007 個儲存庫，發生了什麼？</h2>
+<p>以下依日期整理。原廠可以確認自己發布了什麼，平台可以確認它處理了哪些儲存庫，媒體則補充當時能看到的開發進度。三種來源各自回答不同問題。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>時間（2026 年）</th>
+<th>公開紀錄</th>
+<th>能判斷的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11 月 19 日</td>
+<td>Take-Two 公告《Grand Theft Auto VI》在 PS5 與 Xbox Series X｜S 推出。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></td>
+<td>這次公告列出的正式平台</td>
+</tr>
+<tr>
+<td>11 月 20 至 21 日</td>
+<td>權利人在通知中稱主機版檔案流出，隔日 Leonida 專案出現。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></td>
+<td>權利人陳述的事件順序</td>
+</tr>
+<tr>
+<td>11 月 24 日</td>
+<td>GitHub 記載對含原始專案與衍生分支的 3,007 個儲存庫採取下架處理。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></td>
+<td>這個儲存庫網絡的範圍</td>
+</tr>
+<tr>
+<td>11 月 26 日</td>
+<td>4Gamers 報導團隊使用 Claude 等工具，當時能進入初始設定畫面。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></td>
+<td>媒體報導的協作方式與階段性成果</td>
+</tr>
+<tr>
+<td>12 月 15 日</td>
+<td>GitHub 公開 Take-Two 對另一個專案的移除通知。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></td>
+<td>後續仍有相關爭議，須分案看待</td>
+</tr>
+</tbody>
+</table></div><p>GitHub 上的分支專案（fork）可以直接由原專案建立。因此 <strong>3,007 是平台處理的儲存庫數量</strong>。拿這個數字計算獨立開發團隊、可玩版本、AI 產出的程式行數，都缺了關鍵證據。</p>
+<p>美國《數位千禧年著作權法》（Digital Millennium Copyright Act，DMCA）的通知處理機制也有特定用途。GitHub 的政策列出通知、移除與反通知程序。讀通知時，應把權利人的指控、平台實際動作和法院判決分開。本文未據此判定各開發者的法律責任。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<p>如果要證明「AI 從零完成 GTA 6」，至少需要能追溯的輸入來源、程式生成與人工修改紀錄、可重現的建置，以及涵蓋主要任務、儲存進度和長時間穩定性的測試。這批紀錄不足以支持這個說法。</p>
+<h2 id="part-3">從 Grand Theft GPU 看 AI 代理怎麼做出可玩的作品</h2>
+<p>2026 年 12 月 8 日，Harpreet Sahota 在 Hugging Face 社群文章發表 Grand Theft GPU: San Silicon。它使用舊金山街區資料，玩家扮演追著運算資源跑的創業者。玩法讓人聯想到 GTA，場景、任務與產品身分都另有設計。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>作者自述程式由編碼代理（coding agent）撰寫。人先準備可成功編譯的 Three.js 與 Rapier 專案、街道資料和 1,326 項素材，還替代理準備能看見結果的工具。這段分工比「AI 寫了幾行」更有參考價值。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="有測試也有試玩，兩邊的結果都回到下一輪修改" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 463.265 690.49" width="463.265" height="690.49" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:464px;max-width:547px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,50.900000000000006 260.53499999999997,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,135.8 260.53499999999997,159.8 94.255,159.8 94.255,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,135.8 260.53499999999997,159.8 260.53499999999997,159.8 260.53499999999997,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="94.255,220.70000000000002 94.255,244.70000000000005 177.39499999999998,244.70000000000005 177.39499999999998,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="260.53499999999997,220.70000000000002 260.53499999999997,244.70000000000005 177.39499999999998,244.70000000000005 177.39499999999998,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="177.39499999999998,305.6 177.39499999999998,341.6 214.00166666666667,341.6 214.00166666666667,381.8816666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="尚未" points="270.565,381.8816666666667 270.565,341.6 363.56,341.6 363.56,171.8 300.66249999999997,171.8 300.66249999999997,135.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="通過" points="242.28333333333333,523.29 242.28333333333333,639.5899999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="F" data-to="B" data-label="尚未">
+  <rect x="342.56" y="304.3" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="363.265" y="319.45" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">尚未</text>
+</g>
+<g class="edge-label" data-from="F" data-to="G" data-label="通過">
+  <rect x="221.2833333333333" y="566.29" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="241.9883333333333" y="581.4399999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">通過</text>
+</g>
+<g class="node" data-id="A" data-label="人設定任務與素材" data-shape="rectangle">
+  <rect x="180.28" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="260.53499999999997" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">人設定任務與素材</text>
+</g>
+<g class="node" data-id="B" data-label="開發代理修改程式" data-shape="rectangle">
+  <rect x="180.28" y="98.9" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="260.53499999999997" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">開發代理修改程式</text>
+</g>
+<g class="node" data-id="C" data-label="可重複的自動測試" data-shape="rectangle">
+  <rect x="14" y="183.8" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="94.255" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">可重複的自動測試</text>
+</g>
+<g class="node" data-id="D" data-label="截圖與試玩" data-shape="rectangle">
+  <rect x="202.51" y="183.8" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="260.53499999999997" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">截圖與試玩</text>
+</g>
+<g class="node" data-id="E" data-label="整理可重現的問題" data-shape="rectangle">
+  <rect x="97.14" y="268.70000000000005" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="177.39499999999998" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">整理可重現的問題</text>
+</g>
+<g class="node" data-id="F" data-label="已達驗收條件？" data-shape="diamond">
+  <polygon points="242.28333333333333,353.6 327.12833333333333,438.44500000000005 242.28333333333333,523.2900000000001 157.43833333333333,438.44500000000005" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="242.28333333333333" y="438.44500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">已達驗收條件？</text>
+</g>
+<g class="node" data-id="G" data-label="人工檢查並發布" data-shape="rectangle">
+  <rect x="169.43833333333333" y="639.5899999999999" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="242.28333333333333" y="658.04" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">人工檢查並發布</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>有測試也有試玩，兩邊的結果都回到下一輪修改</figcaption></figure><p>這張圖整理可沿用的工作方式。作者提到以 Playwright 擷取畫面、執行固定的自我測試，並讓另一個只有讀取權限的代理試玩和排序問題。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>為什麼需要兩種檢查？想像一個任務要求角色走進指定區域。自動測試能檢查「進入區域後任務是否完成」。試玩者卻可能發現入口被一面牆擋住，正常走路根本進不去。只把角色座標直接設在終點，就會漏掉後一種錯誤。這是測試設計示例，並非該遊戲的已知缺陷。</p>
+<h2 id="part-4">「重寫 Adobe」對應到哪些軟體？</h2>
+<p>Adobe 是公司，Creative Cloud 包含多種產品。2026 年 10 月 7 日，PetaPixel 報導 Brandon Thomas 在 ArtCraft 名下推出七款工具，對應 Photoshop、Illustrator、Premiere、Lightroom、Acrobat、After Effects 與 InDesign 的部分用途。這是當時報導的範圍。AI 如何參與開發，主要來自創辦人陳述。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a> <a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<p>選一個能量測的例子。PhotoCraft 將自身描述為用 Rust 獨立重新實作的影像編輯器，並在專案說明中公開 Photoshop 文件格式（PSD）的往返測試（round-trip test）結果。測法是打開文件、重新存檔，再比較渲染出來的畫面。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>專案列出的測試集</th>
+<th style="text-align:right">畫面一致</th>
+<th style="text-align:right">仍有差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>psd-tools</td>
+<td style="text-align:right">307 / 309（99.35%）</td>
+<td style="text-align:right">2 份</td>
+</tr>
+<tr>
+<td>ag-psd 與 psd-tools 混合集</td>
+<td style="text-align:right">169 / 170（99.41%）</td>
+<td style="text-align:right">1 份</td>
+</tr>
+</tbody>
+</table></div><p>百分比由原始分子與分母換算。兩組測試的來源可能重疊，應各自呈現。專案指出，儲存會重寫部分資料，對於尚未理解的區塊則可能原樣保留。<strong>畫面保持一致，無法證明每一個圖層仍然可以照原本方式編輯。</strong> 以上是維護者公布的測試數字，本文未獨立重跑測試集。</p>
+<p>另一份證據來自 Creative Bloq。Joe Foley 在 10 月 13 日刊出的試用文章中提到，PhotoCraft 可以處理 PSD，但他在當時的環境遇到濾鏡無法預覽、自動選取和遮色片精準度有落差的情況。這和上表可以同時成立。表格測存檔結果，試用者測編輯過程，而且測試時間與版本可能不同。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<h2 id="part-5">設計師怎麼驗收一個開源替代品？</h2>
+<p>拿一份自己擁有權利的測試稿，放入可編輯的中英文字、巢狀群組、遮色片和帶透明邊緣的圖案。保留原檔，記下應用程式版本、作業系統、字型及色彩描述檔。接下來每一關都留一份輸出。</p>
+<ol>
+<li><strong>讀取。</strong> 用兩套工具開啟檔案。除了比較縮圖，放大檢查透明邊界、換行、漸層與圖層順序。</li>
+<li><strong>修改。</strong> 換掉標題、移動遮色片、關閉一個效果再復原。確認文字仍是文字，圖層未被合併成單一點陣圖。</li>
+<li><strong>交付。</strong> 另存新檔，請下一位編輯者在原工具開啟，改第二次文字並輸出。只要接手的人必須重建圖層，就記下額外工時。</li>
+<li><strong>維護。</strong> 把失敗情境縮成一個可公開的最小測試檔，記下預期和實際畫面。版本更新後，用同一份檔案檢查問題有沒有再出現。</li>
+</ol>
+<p>假設工作室收到的 100 份檔案，有 5 份需要各花 40 分鐘修復。平均每份只多兩分鐘，但若五份全是同一客戶的當日急件，就需要額外安排三小時二十分鐘。決定要不要換工具時，失敗集中在哪些工作，比整體平均更有用。</p>
+<h2 id="part-6">AI 加快了誰的工作？開源社群還要付出什麼？</h2>
+<p>Becker 等人讓 16 名熟悉成熟開源專案的開發者完成 246 件任務，隨機分派各任務能否使用 2025 年初的 AI 工具。受試者事後估計 AI 讓自己少花了 20% 時間，實際量到的平均完成時間卻增加 19%。試驗對象是熟悉自己專案的維護者，工作內容和從零做展示作品差異很大。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<p>2026 年 2 月，研究團隊 METR 又指出，開發者愈來愈不願意在部分任務停用 AI。願意參加試驗的人和願意提供的任務可能因此改變，形成選擇偏誤（selection bias）。所以不能把早期試驗的 19% 當成今天所有模型的固定效果。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<p>Gao 等人的 2026 年預印本則從程式碼合併請求（pull request，PR）觀察人機協作。在其資料集中，超過 67.5% 的 AI 共同撰寫 PR 來自先前對相關程式碼沒有維護紀錄的貢獻者。這裡的程式碼歸屬（code ownership）是研究依歷史貢獻衡量的概念，和法律上的著作權不同。合併很快也無法單獨證明日後維護成本低。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<p>如果要評估自己的開源專案，可以連續幾個版本分開記錄三件事。提案人從開始到提出可測版本花多久？維護者花多少時間重現與審查？合併後三十天內花多少工時處理回歸錯誤（regression）？最後按任務類型比較，才看得出省下的時間有沒有轉移到下一個人身上。</p>
+<details class="self-check"><summary><span>某工具通過 99% 的測試檔，可以寫成「已完成 Photoshop 的 99% 功能」嗎？</span></summary><div>不行。分母是特定測試檔案數。要估計功能覆蓋率，得先列出功能與驗收標準，再逐一檢查。要判斷能否交付，還要測下一位使用者能否繼續編輯。</div></details><h2 id="part-7">參考文獻與查核連結</h2>
+<p>查核截止日為 2026 年 12 月 18 日。GitHub 專案說明可能隨提交更新，文章以查閱時的數字為準。作者的開發紀錄、第三方試用與研究論文分別標註。</p>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem">Take-Two Interactive / Rockstar Games (2026-11-19). <a href="https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available">Grand Theft Auto VI Now Available</a>. 官方發行公告。</li>
+<li id="ref-2" style="scroll-margin-top:7rem">GitHub &amp; Take-Two Interactive (2026-11-24). <a href="https://github.com/github/dmca/blob/master/2026/11/2026-11-24-take-two.md">DMCA notice and GitHub processing note, Leonida</a>. 原始通知與平台附註。</li>
+<li id="ref-3" style="scroll-margin-top:7rem">蓋子（2026-11-26）。<a href="https://www.4gamers.com.tw/news/detail/83536/take-two-dmca-takedown-gta-6-pc-port-leonida-github">《GTA6》PC 盜版移植代碼遭 Take-Two 重拳下架，GitHub 連帶刪除 3007 組衍生複製專案</a>。4Gamers。</li>
+<li id="ref-4" style="scroll-margin-top:7rem">Take-Two Interactive (2026-12-15). <a href="https://github.com/github/dmca/blob/master/2026/12/2026-12-15-take-two.md">Subsequent DMCA notice</a>. GitHub.</li>
+<li id="ref-5" style="scroll-margin-top:7rem">GitHub Docs. <a href="https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy">DMCA Takedown Policy</a>.</li>
+<li id="ref-6" style="scroll-margin-top:7rem">Sahota, H. (2026-12-08). <a href="https://huggingface.co/blog/harpreetsahota/grand-theft-gpu-san-silicon">Grand Theft GPU: Building an Open-Source 3D Game With Coding Agents to Collect Gameplay Data on Hugging Face Spaces</a>. Hugging Face 社群作者紀錄。</li>
+<li id="ref-7" style="scroll-margin-top:7rem">Gray, J. (2026-10-07). <a href="https://petapixel.com/2026/10/07/someone-rebuilt-free-open-source-versions-of-photoshop-premiere-and-lightroom-using-ai/">Someone Rebuilt Free, Open-Source Versions of Photoshop, Premiere, and Lightroom Using AI</a>. PetaPixel.</li>
+<li id="ref-8" style="scroll-margin-top:7rem">ArtCraft. <a href="https://getartcraft.com/">ArtCraft product directory</a>. 專案產品清單。</li>
+<li id="ref-9" style="scroll-margin-top:7rem">Storytold. <a href="https://github.com/storytold/photocraft">PhotoCraft README, PSD round trips</a>. 測試程式位置為 <code>crates/io/tests/it/corpus.rs</code>。</li>
+<li id="ref-10" style="scroll-margin-top:7rem">Foley, J. (2026-10-13). <a href="https://www.creativebloq.com/news/i-tried-those-free-ai-coded-adobe-creative-cloud-clones-and-they-have-some-big-problems">I tried those free AI-coded Adobe Creative Cloud clones, and they have some big problems</a>. Creative Bloq.</li>
+<li id="ref-11" style="scroll-margin-top:7rem">Becker, J., Rush, N., Barnes, E., &amp; Rein, D. (2025). <a href="https://arxiv.org/abs/2507.09089">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a>. arXiv:2507.09089，隨機對照試驗。</li>
+<li id="ref-12" style="scroll-margin-top:7rem">Becker, J., Rush, N., Cunningham, T., Rein, D., &amp; Mahamud, K. (2026-02-24). <a href="https://metr.org/blog/2026-02-24-uplift-update/">We are Changing our Developer Productivity Experiment Design</a>. METR，後續研究設計說明。</li>
+<li id="ref-13" style="scroll-margin-top:7rem">Gao, H., Banyongrakkul, P., Guan, H., Zahedi, M., &amp; Treude, C. (2026). <a href="https://arxiv.org/abs/2601.13754">On Autopilot? An Empirical Study of Human-AI Teaming and Review Practices in Open Source</a>. arXiv:2601.13754，預印本。</li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-coding-evidence/">AI 寫程式解對八成題目，能幫你省幾小時？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/ai-agent-workflows/">AI 代理和固定流程差在哪裡？從替讀書會找教室談起<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="近 30 天不重複瀏覽器，查看統計與排除設定">近 30 天訪客 <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="關閉" autofocus>×</button></form>
+    <h2 id="traffic-title">訪客統計</h2>
+    <p>頁尾顯示近 30 天的不重複瀏覽器數。同一人換裝置或清除資料可能重複計入。閒置滿 30 分鐘才另計一次造訪。</p>
+    <p>此站用隨機代碼辨識瀏覽器，另以帶密鑰的雜湊統計不同 IP，並依網路出口估計國家或地區。統計資料不保存原始 IP，僅站主可查看彙總報表。</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>排除這個瀏覽器</button>
+    <small>排除時會移除目前代碼的紀錄。其他裝置或瀏覽器需分別設定。</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=e0b13da5ae11"></script><script type="module" src="/assets/notes.js?v=ai"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
+</html>

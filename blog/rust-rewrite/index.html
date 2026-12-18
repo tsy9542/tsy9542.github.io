@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移 · tsy</title>
+  <meta name="description" content="先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/rust-rewrite/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移 · tsy">
+  <meta property="og:description" content="先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/rust-rewrite/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","description":"先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。","datePublished":"2026-12-18","articleSection":"系統架構","keywords":["Rust","Python","PyO3","效能分析"],"timeRequired":"PT11M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/rust-rewrite/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/rust-rewrite/","@id":"https://tsy9542.github.io/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=ai">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/assets/contact.js?v=bb6e33008e46"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","item":"https://tsy9542.github.io/blog/rust-rewrite/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/rust-rewrite/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/rust-rewrite/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/rust-rewrite/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a><a class="question-index" href="/blog/questions/#engineering">同主題問答 →</a></nav>
+    <h1>什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</h1><p>先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 11 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個工具要等十秒，哪幾秒換得掉？</a><a href="#part-2"><span>02</span>Rust 的所有權，實際替你檢查什麼？</a><a href="#part-3"><span>03</span>先算出整體加速的上限</a><a href="#part-4"><span>04</span>實測三個命令列程式，從啟動算到結束</a><a href="#part-5"><span>05</span>業界怎麼看 Rust 的效益？</a><a href="#part-6"><span>06</span>怎麼把第一個模組安全地換掉？</a><a href="#part-7"><span>07</span>參考文獻與重現資訊</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Rust">#Rust</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=PyO3">#PyO3</a><a href="/blog/?q=%E6%95%88%E8%83%BD%E5%88%86%E6%9E%90">#效能分析</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一個工具要等十秒，哪幾秒換得掉？</h2>
+<p>開啟桌面工具後，畫面停了十秒。這段時間可能花在載入套件、等待遠端回應、解析檔案，或把幾萬列塞進表格。這四種等待，使用者看起來都像「程式很慢」，工程上卻需要四種不同的改善方法。</p>
+<p>先替程式加上五個時間點。從外部啟動程式、第一個畫面可操作、收到資料、完成轉換、清單可捲動。分開記錄第一次開啟和重複執行。若只在主函式裡按下碼表，很容易漏掉啟動直譯器和匯入模組的成本。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>最久的一段</th>
+<th>優先嘗試</th>
+<th>何時再考慮 Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>啟動到可操作</td>
+<td>延後匯入、先顯示必要介面</td>
+<td>最小化依賴後，啟動仍超出目標</td>
+</tr>
+<tr>
+<td>等候網路或瀏覽器</td>
+<td>減少重複請求、重用連線</td>
+<td>本機處理回應才是主要成本</td>
+</tr>
+<tr>
+<td>掃描和比對資料</td>
+<td>先改資料結構、使用批次函式</td>
+<td>運算量大、規則固定、能獨立測試</td>
+</tr>
+<tr>
+<td>結果到畫面可操作</td>
+<td>只繪製可見列、分批更新</td>
+<td>已控制繪製量，轉換資料仍卡住</td>
+</tr>
+</tbody>
+</table></div><p>保留外部行為、改善內部設計稱為重構（refactoring）。把一個模組用另一種語言重新實作，還會碰到打包、錯誤傳遞和介面相容性。可以先完成拆分模組的重構，再決定是否需要重寫（rewrite）。</p>
+<h2 id="part-2">Rust 的所有權，實際替你檢查什麼？</h2>
+<p>Rust 是一種編譯式系統程式語言。理解它的起點是所有權（ownership）。以一塊裝著檔案內容的記憶體為例，誰負責在適當時機釋放它？如果另一個函式只需要讀取，能否借它看一眼？</p>
+<figure class="snippet"><figcaption><span>Rust</span><span class="filename">borrow.rs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> first_code</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">bytes</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> &#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">])</span><span style="color:#89DDFF"> -></span><span style="color:#C0CAF5"> Option</span><span style="color:#89DDFF">&#x3C;&#x26;[</span><span style="color:#C0CAF5">u8</span><span style="color:#89DDFF">]></span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#C0CAF5">    bytes</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#89DDFF">(..</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#89DDFF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> main</span><span style="color:#89DDFF">()</span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#BB9AF7">    let</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF"> =</span><span style="color:#9ECE6A"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">503</span><span style="color:#C0CAF5">\</span><span style="color:#89DDFF">n</span><span style="color:#9ECE6A">200</span><span style="color:#C0CAF5">\</span><span style="color:#89DDFF">n"</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">to_vec</span><span style="color:#89DDFF">();</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#BB9AF7"> let</span><span style="color:#C0CAF5"> Some</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">code</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> =</span><span style="color:#7AA2F7"> first_code</span><span style="color:#89DDFF">(&#x26;</span><span style="color:#C0CAF5">data</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#7AA2F7">        assert_eq!</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">code</span><span style="color:#89DDFF">,</span><span style="color:#9ECE6A"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">503</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">);</span></span>
+<span class="line"><span style="color:#89DDFF">    }</span></span>
+<span class="line"><span style="color:#7AA2F7">    println!</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"{}"</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">len</span><span style="color:#89DDFF">());</span></span>
+<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure><p><code>data</code> 擁有這個向量（vector），<code>&amp;[u8]</code> 借用其中一段位元組。<code>get(..3)</code> 在長度不足時回傳 <code>None</code>。呼叫後仍能使用原資料，函式也沒有複製整份檔案。若在 <code>assert_eq!</code> 前插入 <code>drop(data);</code>，讓程式先釋放 <code>data</code> 再讀 <code>code</code>，借用檢查器（borrow checker）就會拒絕編譯。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>面向</th>
+<th>Python（CPython）</th>
+<th>C++</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資源管理</td>
+<td>參照計數、循環垃圾回收</td>
+<td>常以物件生命週期與智慧指標管理</td>
+<td>所有權、借用與離開作用域時釋放</td>
+</tr>
+<tr>
+<td>迴圈成本</td>
+<td>逐筆操作物件可能昂貴，可交給原生函式</td>
+<td>可直接控制記憶體布局</td>
+<td>可用切片和迭代器處理連續資料</td>
+</tr>
+<tr>
+<td>導入成本</td>
+<td>既有套件和原型開發方便</td>
+<td>既有原生程式庫整合有優勢</td>
+<td>需熟悉借用規則、編譯及跨語言介面</td>
+</tr>
+</tbody>
+</table></div><p>安全 Rust 能在編譯時排除一批常見的記憶體使用錯誤。RustBelt 用形式化方法研究核心語言及部分函式庫如何維持安全性。對外部函式介面（foreign function interface，FFI）或 <code>unsafe</code> 程式碼，維護者仍須證明相關條件成立。編譯成功也無法替你發現少算一筆訂單之類的邏輯錯誤。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<h2 id="part-3">先算出整體加速的上限</h2>
+<p>假設十秒裡有兩秒在解析，另八秒用來等候與顯示。把解析加速十倍，新時間是 8 + 2 ÷ 10 = 8.2 秒，整體約快 1.22 倍。即使解析完全不花時間，最快也只能到八秒。</p>
+<p>這是安達爾定律（Amdahl’s law）的應用。以原時間為 1，能改善的時間占比為 p，該段的加速倍數為 s。再把新增的複製和呼叫成本占原時間的比率 h 算進去，整體加速比可估為 <strong>1 ÷ (1 − p + p ÷ s + h)</strong>。這裡另加的 h 是工程估算，假設各段依序執行。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>原本解析占比</th>
+<th style="text-align:right">解析加速 10 倍後</th>
+<th style="text-align:right">若另外增加 0.5 秒傳輸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5%</td>
+<td style="text-align:right">9.55 秒</td>
+<td style="text-align:right">10.05 秒</td>
+</tr>
+<tr>
+<td>20%</td>
+<td style="text-align:right">8.20 秒</td>
+<td style="text-align:right">8.70 秒</td>
+</tr>
+<tr>
+<td>80%</td>
+<td style="text-align:right">2.80 秒</td>
+<td style="text-align:right">3.30 秒</td>
+</tr>
+</tbody>
+</table></div><p>同一段 Rust 函式，在第一列甚至會讓成品變慢。這也是為什麼跨語言呼叫應盡量整批處理。</p>
+<h2 id="part-4">實測三個命令列程式，從啟動算到結束</h2>
+<p>測試工作很明確。檔案只有三位數 HTTP 狀態碼，每筆後面接一個換行位元組 LF。每十筆有九筆 200 和一筆 503，要求計算 5 開頭的筆數。資料完全由下方程式生成，三版都從標準輸入讀取同一份檔案。</p>
+<p>第一版逐行讀取，記憶體用量不必隨檔案大小等比例增加。第二版利用每筆剛好四個位元組的條件，只取每筆的第一個位元組，交給內建函式計數。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">lines.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">row</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">startswith</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> row </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Python</span><span class="filename">stride.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sys</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">stdin</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">buffer</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">read</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[::</span><span style="color:#FF9E64">4</span><span style="color:#89DDFF">].</span><span style="color:#7AA2F7">count</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><p>第三版同樣一次讀完，借用每四個位元組組成的切片。它不必另外建立一份只裝首位數的陣列。</p>
+<figure class="snippet"><figcaption><span>Rust</span><span class="filename">count.rs</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">use</span><span style="color:#0DB9D7"> std</span><span style="color:#89DDFF">::</span><span style="color:#0DB9D7">io</span><span style="color:#89DDFF">::{</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> Read</span><span style="color:#89DDFF">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#89DDFF">fn</span><span style="color:#7AA2F7"> main</span><span style="color:#89DDFF">()</span><span style="color:#89DDFF"> -></span><span style="color:#0DB9D7"> io</span><span style="color:#89DDFF">::</span><span style="color:#C0CAF5">Result</span><span style="color:#89DDFF">&#x3C;()></span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#BB9AF7">    let</span><span style="color:#9D7CD8;font-style:italic"> mut</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF"> =</span><span style="color:#C0CAF5"> Vec</span><span style="color:#89DDFF">::</span><span style="color:#7AA2F7">new</span><span style="color:#89DDFF">();</span></span>
+<span class="line"><span style="color:#0DB9D7">    io</span><span style="color:#89DDFF">::</span><span style="color:#7AA2F7">stdin</span><span style="color:#89DDFF">().</span><span style="color:#7AA2F7">read_to_end</span><span style="color:#89DDFF">(&#x26;</span><span style="color:#9D7CD8;font-style:italic">mut</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">)?;</span></span>
+<span class="line"><span style="color:#BB9AF7">    let</span><span style="color:#C0CAF5"> count</span><span style="color:#89DDFF"> =</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">chunks_exact</span><span style="color:#89DDFF">(</span><span style="color:#FF9E64">4</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#89DDFF">        .</span><span style="color:#7AA2F7">filter</span><span style="color:#89DDFF">(</span><span style="color:#BB9AF7">|</span><span style="color:#C0CAF5">row</span><span style="color:#BB9AF7">|</span><span style="color:#C0CAF5"> row</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">]</span><span style="color:#BB9AF7"> ==</span><span style="color:#9ECE6A"> b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">5</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#89DDFF">        .</span><span style="color:#7AA2F7">count</span><span style="color:#89DDFF">();</span></span>
+<span class="line"><span style="color:#7AA2F7">    println!</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"{</span><span style="color:#9ECE6A">count</span><span style="color:#89DDFF">}"</span><span style="color:#89DDFF">);</span></span>
+<span class="line"><span style="color:#C0CAF5">    Ok</span><span style="color:#89DDFF">(())</span></span>
+<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure><p><strong>實測結果，單位為毫秒。</strong> 每格為 21 次的中位數，括號是第 25 至 75 百分位數。數值越小越快。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>輸入筆數</th>
+<th style="text-align:right">Python 逐行</th>
+<th style="text-align:right">Python 切片</th>
+<th style="text-align:right">Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td style="text-align:right">12.99（12.31–17.98）</td>
+<td style="text-align:right">12.64（12.23–13.58）</td>
+<td style="text-align:right">1.31（1.23–1.44）</td>
+</tr>
+<tr>
+<td>100 萬</td>
+<td style="text-align:right">125.33（123.93–137.13）</td>
+<td style="text-align:right">17.15（15.87–18.29）</td>
+<td style="text-align:right">3.95（3.71–4.23）</td>
+</tr>
+<tr>
+<td>1,000 萬</td>
+<td style="text-align:right">1,099.24（1,064.89–1,143.89）</td>
+<td style="text-align:right">57.12（47.53–73.94）</td>
+<td style="text-align:right">25.77（23.54–31.75）</td>
+</tr>
+</tbody>
+</table></div><p>在一百萬筆這列，若只拿第一版和第三版比，差距約 31.8 倍。先改善 Python 實作再比，差距縮到約 4.35 倍，實際節省約 13.2 毫秒。對每天跑一次的桌面程式來說，你願意為這 13 毫秒維護第二套建置流程嗎？</p>
+<p>一千萬筆的原始檔案為 40 MB，Python 切片還會額外產生約 10 MB 的資料。這是依輸入格式推算的資料大小，本次沒有量測程序的峰值記憶體。若檔案大到放不進記憶體，應改成分塊讀取，妥善保留跨區塊的殘餘資料再測。</p>
+<h3>自己重跑這個實驗</h3>
+<p>量測環境為 Debian 13、x86-64，環境回報 AMD EPYC 9V74，CPython 3.12.16、rustc 1.85.1。將上面三支程式與下方腳本存到同一個目錄。先執行 <code>rustc -O count.rs</code>，再執行 <code>python3 bench.py</code>。編譯、產生檔案與開啟輸入檔不計時，子程序啟動、讀取、運算、輸出和結束都計入。腳本會建立或覆寫測試目錄內的 codes.bin，請在空白目錄執行。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">bench.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sys</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> subprocess</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> statistics</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> time</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> pathlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Path</span></span>
+<span class="line"><span style="color:#A9B1D6">p </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> Path</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">codes.bin</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">cases </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [[</span><span style="color:#A9B1D6">sys</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">executable</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lines.py</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#A9B1D6">sys</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">executable</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">stride.py</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">./count</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]]</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> n </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">10</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 100000</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1000000</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    p</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">write_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">200</span><span style="color:#89DDFF">\n"</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 9</span><span style="color:#89DDFF"> +</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">503</span><span style="color:#89DDFF">\n"</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> *</span><span style="color:#C0CAF5"> n</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    samples </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [[],</span><span style="color:#89DDFF"> [],</span><span style="color:#89DDFF"> []]</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> r </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">22</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        for</span><span style="color:#A9B1D6"> j </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">3</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">            i </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">j </span><span style="color:#89DDFF">+</span><span style="color:#A9B1D6"> r</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> %</span><span style="color:#FF9E64"> 3</span></span>
+<span class="line"><span style="color:#BB9AF7">            with</span><span style="color:#A9B1D6"> p</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">open</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">rb</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> f</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                start </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> time</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">perf_counter_ns</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">                ans </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> subprocess</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">check_output</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">cases</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">i</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> stdin</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">f</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">                elapsed </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">time</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">perf_counter_ns</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF"> -</span><span style="color:#A9B1D6"> start</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> /</span><span style="color:#FF9E64"> 1e6</span></span>
+<span class="line"><span style="color:#BB9AF7">            assert</span><span style="color:#0DB9D7"> int</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ans</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#A9B1D6"> n</span></span>
+<span class="line"><span style="color:#BB9AF7">            if</span><span style="color:#A9B1D6"> r</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                samples</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">i</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">append</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">elapsed</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> cmd</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> ts </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">cases</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> samples</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">10</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">n</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> cmd</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">-</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> statistics</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">quantiles</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ts</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> method</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">inclusive</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> flush</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><p>每種大小先暖機一輪，之後輪替執行順序，每一次都核對答案。測試沒有清除作業系統檔案快取，也沒有隔離其他系統負載。小檔案的差距包含啟動成本。三種實作的資料布局與配置方式不同，無法把所有差距單獨歸因於語言。</p>
+<p><strong>試著讓測試失敗。</strong> 把換行換成 Windows 常見的 CRLF，每筆會變成五個位元組。逐行版仍能判斷首位數，另外兩版就會錯位。正式系統必須驗證格式或改用能處理變動長度的解析器，重新量測。</p>
+<h2 id="part-5">業界怎麼看 Rust 的效益？</h2>
+<p>Cloudflare 在 2022 年介紹代理服務 Pingora。相同流量下，新服務比舊服務少用約 70% 的 CPU 和 67% 的記憶體。新架構也改善了跨執行緒共用連線池的方式，減少建立新連線的工作。這份報告能支持整體改造的效益，無法切出光靠 Rust 貢獻了幾個百分點。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>Google 的 Android 團隊在 2025 年報告，對中、大型變更而言，Rust 的變更回復率（rollback rate）約為 C++ 的四分之一，程式碼審查時間也平均少約 25%。這是特定團隊的觀察資料，工作性質、團隊經驗和模組年齡都有可能影響差距。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>Rust 團隊於 2026 年公布的 2025 年度調查收到 7,156 份回覆。這能用來理解參與社群的開發者面臨哪些問題。自願填答者不能代表所有企業，更不能用回覆人數推算 Rust 的市場占有率。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<h2 id="part-6">怎麼把第一個模組安全地換掉？</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="先以相同輸入比對兩版，再決定是否切換" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362.2 620.41" width="362.2" height="620.41" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:363px;max-width:428px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 105.55525,74.9 105.55525,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="166.28,50.900000000000006 166.28,74.9 227.00475,74.9 227.00475,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="105.55525,135.8 105.55525,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.00475,135.8 227.00475,159.8 166.28,159.8 166.28,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="135.52833333333334,337.55833333333334 135.52833333333334,404.31 79.435,404.31 79.435,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="197.03166666666667,337.55833333333334 197.03166666666667,404.31 253.125,404.31 253.125,484.61" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="F" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="253.125,521.51 253.125,569.51" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="E" data-label="否">
+  <rect x="64.435" y="411.31" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="79.2" y="426.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="D" data-to="F" data-label="是">
+  <rect x="238.125" y="411.31" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="252.89" y="426.46" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="node" data-id="A" data-label="保存可重現的輸入" data-shape="rectangle">
+  <rect x="86.025" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="166.28" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">保存可重現的輸入</text>
+</g>
+<g class="node" data-id="B" data-label="舊實作" data-shape="rectangle">
+  <rect x="62.35025" y="98.9" width="86.41" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="105.55525" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">舊實作</text>
+</g>
+<g class="node" data-id="C" data-label="Rust 試作" data-shape="rectangle">
+  <rect x="176.76024999999998" y="98.9" width="100.489" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="227.00475" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Rust 試作</text>
+</g>
+<g class="node" data-id="D" data-label="輸出與錯誤一致？" data-shape="diamond">
+  <polygon points="166.28,183.8 258.53499999999997,276.055 166.28,368.31 74.025,276.055" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="166.28" y="276.055" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">輸出與錯誤一致？</text>
+</g>
+<g class="node" data-id="E" data-label="補上差異案例" data-shape="rectangle">
+  <rect x="14" y="484.61" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="79.435" y="503.06" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">補上差異案例</text>
+</g>
+<g class="node" data-id="F" data-label="比較耗時與記憶體" data-shape="rectangle">
+  <rect x="172.87" y="484.61" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="253.125" y="503.06" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">比較耗時與記憶體</text>
+</g>
+<g class="node" data-id="G" data-label="小範圍啟用並保留回退" data-shape="rectangle">
+  <rect x="158.05" y="569.51" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="253.125" y="587.96" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">小範圍啟用並保留回退</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>先以相同輸入比對兩版，再決定是否切換</figcaption></figure><ol>
+<li>先固定輸入、輸出和錯誤規則。測空檔、末行少換行、非預期編碼、重複資料和超大檔案。</li>
+<li>若原本是 Python，可用 PyO3 將單一運算模組包成 Python 擴充套件。讓 Python 負責介面，整批交給 Rust，記錄傳遞資料的成本。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></li>
+<li>用同一份唯讀輸入比對新舊結果。若工作涉及寫入資料庫或傳送通知，只讓一個版本執行有副作用的操作。</li>
+<li>上線前先訂退出條件，例如任何一筆結果不一致就回退。再量完整工作時間、最慢的那批請求、峰值記憶體與部署失敗率。可延伸閱讀<a href="/blog/architecture-tail-latency/">尾端延遲的判讀</a>。</li>
+</ol>
+<details class="self-check"><summary><span>十秒的程式，只有兩秒在解析。如果產品要求五秒內完成，只改解析器有機會嗎？</span></summary><div>沒有。就算解析時間降到零，其他工作仍需八秒。先確認網路等待能否減少，以及介面是否必須等全部資料到齊。</div></details><h2 id="part-7">參考文獻與重現資訊</h2>
+<p>實驗與網站文件查核日期為 2026 年 12 月 18 日。三版程式、資料生成規則和量測腳本均列於本文，企業數據來自各團隊公開報告。</p>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">What Is Ownership?</a>. The Rust Programming Language, ch. 4.1.</li>
+<li id="ref-2" style="scroll-margin-top:7rem">Klabnik, S., &amp; Nichols, C., with the Rust Community. <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">References and Borrowing</a>. The Rust Programming Language, ch. 4.2.</li>
+<li id="ref-3" style="scroll-margin-top:7rem">Jung, R., Jourdan, J.-H., Krebbers, R., &amp; Dreyer, D. (2018). <a href="https://plv.mpi-sws.org/rustbelt/popl18/">RustBelt: Securing the Foundations of the Rust Programming Language</a>. Proceedings of the ACM on Programming Languages, 2(POPL), Article 66.</li>
+<li id="ref-4" style="scroll-margin-top:7rem">Rust Project. <a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust</a>. 另見 Python Software Foundation 的 <a href="https://docs.python.org/3/reference/datamodel.html">Data model</a> 與 ISO C++ Foundation 的 <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource">C++ Core Guidelines, Resource management</a>.</li>
+<li id="ref-5" style="scroll-margin-top:7rem">Amdahl, G. M. (1967). <a href="https://doi.org/10.1145/1465482.1465560">Validity of the single processor approach to achieving large scale computing capabilities</a>. AFIPS Spring Joint Computer Conference, 483–485. <a href="https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1">Open paper, Duke University</a>.</li>
+<li id="ref-6" style="scroll-margin-top:7rem">Cloudflare (2022-09-14). <a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">How we built Pingora, the proxy that connects Cloudflare to the Internet</a>.</li>
+<li id="ref-7" style="scroll-margin-top:7rem">Vander Stoep, J. (2025-11-13). <a href="https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html">Rust in Android: Move Fast, Fix Things</a>. Google Security Blog.</li>
+<li id="ref-8" style="scroll-margin-top:7rem">Rust Survey Team (2026-03-02). <a href="https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/">2025 State of Rust Survey Results</a>.</li>
+<li id="ref-9" style="scroll-margin-top:7rem">PyO3 Project. <a href="https://pyo3.rs/main/">The PyO3 user guide</a>.</li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-tail-latency/">平均只要 59 毫秒，為什麼還是有人等了一秒？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 4 分鐘</span></a><a href="/blog/system-design-trade-pipeline/">系統架構設計入門：交易資料抓到一半，怎麼接著跑？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="近 30 天不重複瀏覽器，查看統計與排除設定">近 30 天訪客 <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="關閉" autofocus>×</button></form>
+    <h2 id="traffic-title">訪客統計</h2>
+    <p>頁尾顯示近 30 天的不重複瀏覽器數。同一人換裝置或清除資料可能重複計入。閒置滿 30 分鐘才另計一次造訪。</p>
+    <p>此站用隨機代碼辨識瀏覽器，另以帶密鑰的雜湊統計不同 IP，並依網路出口估計國家或地區。統計資料不保存原始 IP，僅站主可查看彙總報表。</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>排除這個瀏覽器</button>
+    <small>排除時會移除目前代碼的紀錄。其他裝置或瀏覽器需分別設定。</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=e0b13da5ae11"></script><script type="module" src="/assets/notes.js?v=ai"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
+</html>
