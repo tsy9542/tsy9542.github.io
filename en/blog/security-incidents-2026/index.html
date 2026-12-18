@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Security incidents in 2026. What role did AI play? · tsy</title>
+  <meta name="description" content="Look for explicit evidence in the reports. Distinguish AI assistance, agent overreach, third-party exposure and models targeted by attackers.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/security-incidents-2026/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Security incidents in 2026. What role did AI play? · tsy">
+  <meta property="og:description" content="Look for explicit evidence in the reports. Distinguish AI assistance, agent overreach, third-party exposure and models targeted by attackers.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/security-incidents-2026/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Security incidents in 2026. What role did AI play?","description":"Look for explicit evidence in the reports. Distinguish AI assistance, agent overreach, third-party exposure and models targeted by attackers.","datePublished":"2026-12-18","articleSection":"Security","keywords":["Security","Financial security","AI Agent","IBM","Data breaches","Supply chain security"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/security-incidents-2026/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/security-incidents-2026/","@id":"https://tsy9542.github.io/en/blog/security-incidents-2026/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://m.moneydj.com/f1a.aspx?a=144D9A89-5B7C-4484-AD7C-79F829DB16D9","https://bank.sinopac.com/sinopacBT/about/news-center/news/content/20261104.html","https://www.cna.com.tw/news/afe/202612080315.aspx","https://www.cna.com.tw/news/afe/202611040331.aspx","https://91app.com/blog/91app-202610-security/","https://www.mjib.gov.tw/news/Details/1/1227","https://newsroom.ibm.com/2026-07-29-ibm-study-one-in-four-malicious-breaches-are-ai-enabled,-costing-companies-6-million-on-average","https://taiwan.newsroom.ibm.com/2026-07-30-IBM-AI-600","https://www.ibm.com/think/insights/every-ai-agent-followed-rules-data-still-leaked","https://www.anthropic.com/news/disrupting-AI-espionage","https://www.businessinsider.tw/article/10790","https://www.fsc.go.kr/no010101/87927","https://www.yna.co.kr/view/AKR20261217145400002","https://www.koreaherald.com/article/10972833","https://mbiz.heraldcorp.com/article/10972834","https://www.ithome.com.tw/news/181423","https://www.cna.com.tw/news/afe/202612080295.aspx","https://www.cna.com.tw/news/afe/202612170337.aspx","https://www.sec.gov/Archives/edgar/data/1074902/000143774926039360/lcnb20261209_8k.htm","https://www.cna.com.tw/news/afe/202612020281.aspx","https://www.ithome.com.tw/node/180997","https://www.cna.com.tw/news/afe/202612030256.aspx","https://www.monogatari.co.jp/news/261126_news/","https://www.sec.gov/Archives/edgar/data/315709/000110465926135614/iboc-20261202x8k.htm","https://www.sec.gov/Archives/edgar/data/887225/000119312526474870/d150579d6k.htm","https://www.ithome.com.tw/news/180684","https://www.cna.com.tw/news/afe/202611120132.aspx","https://www.cna.com.tw/news/afe/202611110023.aspx","https://www.ithome.com.tw/news/180500","https://www.fukuokabank.co.jp/announcement/important/y2026/1105.html","https://www.kumamotobank.co.jp/announcement/important/y2026/20261118josirase.html","https://www.jal.co.jp/en-jp/news/general/2026/other/261028.html","https://www.marketscreener.com/news/state-bank-of-india-reports-cyberattack-involving-nearly-3-900-customer-records-ce785cd8df8cf725","https://moda.gov.tw/ADI/news/latest-news/21118","https://91app.com/91app-202610-security-incident-compensation/","https://www.koreaherald.com/article/10892290","https://en.yna.co.kr/view/AEN20261026010200315","https://www.sec.gov/Archives/edgar/data/1263043/000119312526409712/6k_261001_cybersecurity.htm","https://mbiz.heraldcorp.com/article/10892497","https://openai.com/index/disrupting-a-coordinated-model-distillation-campaign/","https://www.ithome.com.tw/news/179289","https://m.moneydj.com/f1a.aspx?a=86C461B0-C483-45D1-B845-211F14A3058A","https://blog.jetbrains.com/pycharm/2026/08/cadence-security-incident-august-2026/","https://zeabur.com/zh-TW/blogs/august-2026-security-incident","https://www.ithome.com.tw/news/178716","https://moda.gov.tw/ACS/press/news/press/20394","https://www.ithome.com.tw/news/178035","https://huggingface.co/blog/security-incident-july-2026","https://openai.com/index/hugging-face-incident-and-the-road-ahead/","https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/","https://klue.com/blog/an-update-on-recent-klue-security-incident","https://moda.gov.tw/ADI/news/latest-news/19820","https://www.teamplus.tech/every8d-security-improvement/","https://github.blog/security/update-on-the-may-2026-github-security-incident/","https://www.instructure.com/incident_update","https://investor.citizensbank.com/about-us/newsroom/latest-news/2026/2026-04-21.aspx","https://vercel.com/kb/bulletin/vercel-april-2026-security-incident","https://techcrunch.com/2026/04/13/booking-com-confirms-hackers-accessed-customers-data/","https://cert.europa.eu/blog/european-commission-cloud-breach-trivy-supply-chain","https://www.stryker.com/ca/en/about/news/a-message-to-our-customers-03-2026.html","https://aws.amazon.com/blogs/security/ai-augmented-threat-actor-accesses-fortigate-devices-at-scale/","https://www.odido.nl/veiligheid-eng","https://www.ithome.com.tw/news/173574","https://news.cnyes.com/news/id/6296810","https://csrc.nist.gov/pubs/sp/800/61/r3/final","https://cloud.google.com/security/resources/ai-risk-and-resilience-2026","https://www.anthropic.com/threat-intelligence-report-september-2026"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=e517213f4c83">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+<style>
+.reader .incident-log{--line:#405670;--aqua:#98dfd4;margin:1.4em 0 2em}
+.incident-tools:not([hidden]){
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto auto;
+ gap:8px;align-items:center;
+ border-block:1px solid var(--line);padding:14px 0 6px;
+ font-size:.83em
+}
+.incident-tools [role=group],.incident-result{display:flex;align-items:center;gap:2px}
+.incident-tools :is(button,select,input){
+ color:#d6e4f4;border:0;background:transparent;font:inherit;border-radius:7px;
+ min-height:42px;padding:0 .7em;min-width:0
+}
+.incident-tools :is(select,button){cursor:pointer}
+.incident-tools :is(select,input){border:1px solid var(--line);background:#19293b;max-width:100%}
+.incident-tools input::placeholder{color:#acc0d4;opacity:1}
+.incident-tools button[aria-pressed=true]{color:#102638;background:#a9cef4;font-weight:700}
+.incident-tools button:enabled:not([aria-pressed=true]):hover{background:#253a50}
+.incident-tools button:disabled{opacity:.5;cursor:default}
+.incident-log :focus-visible{outline:2px solid #a9cef4;outline-offset:3px}
+.incident-result{grid-column:1/-1;flex-wrap:wrap;font-size:.95em;color:#c0d2e5}
+.incident-result output{margin-right:auto}
+.incident-result button{color:#aed4ff}
+.reader .incident-log details{border:0;padding:0;margin:0;background:none}
+.reader .incident-log summary{list-style:none;cursor:pointer;display:block;position:relative;padding-right:1.3em;line-height:1.55}
+.incident-log summary::-webkit-details-marker{display:none}
+.incident-log summary::after{content:"";width:8px;height:8px;position:absolute;top:.44em;right:.26em;border:solid #a9c8e3;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.incident-log details[open]>summary::after{transform:rotate(225deg);top:.6em}
+.reader .incident-log summary strong{color:#f0f6ff;display:block;margin:.42em 0 .26em;font-size:1.07em;overflow-wrap:anywhere}
+.reader .incident-log summary:hover strong{color:#b5d9ff}
+.reader .incident-log li:not(:has(~ li:not([hidden])))::before{display:none}
+@media(max-width:1200px){
+ .incident-tools:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .incident-tools [role=group]{justify-content:space-between}
+ .incident-tools [role=group] button{flex:1;padding:0 .3em}
+ .incident-tools input{font-size:16px}
+}
+@media(max-width:480px){
+ .incident-tools:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ .incident-tools input{grid-row:1;grid-column:1/-1}
+ .incident-tools [role=group]{grid-column:1/-1}
+ .incident-tools .incident-result{gap:1px;font-size:13px}
+ .incident-result button{padding:0 .36em}
+ .reader .incident-log .incident-meta{font-size:13px;gap:5px 8px}
+}
+.reader .incident-log ol{list-style:none;padding:0;margin:1.5em 0 0 .42em}
+.reader .incident-log li{margin:0;padding:0 0 2em 1.5em;position:relative;list-style:none;break-inside:avoid}
+.incident-log li::before{content:"";position:absolute;top:.7em;left:0;bottom:-.8em;width:1px;background:var(--line)}
+.incident-log li:last-child::before{display:none}
+.incident-log li::after{content:"";position:absolute;top:.44em;left:-.29em;border-radius:50%;width:.62em;height:.62em;background:var(--aqua);box-shadow:0 0 0 5px #1c3342}
+.incident-log [data-region=海外]::after{background:#9ac1f0}
+.incident-meta{font-size:.83em;color:#bfd0e3;display:flex;gap:.8em;align-items:center;flex-wrap:wrap;line-height:1.7}
+.incident-meta time{font-weight:bold;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--aqua)}
+[data-region=海外] .incident-meta time{color:#aecff6}
+.incident-meta b{font-size:.94em;padding:1px .64em;color:#ffe0ac;background:#493a2a;border-radius:5px}
+[data-role=未披露] .incident-meta b{background:#283b50;color:#c5d4e6;font-weight:400}
+.reader .incident-log p{margin:.2em 0;line-height:1.85}
+.reader .incident-log .incident-sources p{font-size:.84em;margin-top:.52em;line-height:1.8}
+.reader .incident-sources a{text-decoration-line:underline}
+.reader .article-content table td:first-child{min-width:6.6em}
+.reader .article-content table td{vertical-align:top}
+@media(max-width:620px){
+ .reader .incident-log li{padding-left:1.05em}
+ .incident-tools :is(button,select){padding:0 .65em;font-size:14px}
+ .reader .article-content .table-scroll table{min-width:0}
+ .reader .article-content .table-scroll :is(table,tbody,tr,td){display:block;width:100%}
+ .reader .article-content .table-scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .reader .article-content .table-scroll td{min-width:0;border:0;padding:4px 14px;overflow-wrap:anywhere}
+ .reader .article-content .table-scroll tr{padding:10px 0;border-bottom:1px solid #394d66}
+ .reader .article-content .table-scroll td[data-column]::before{content:attr(data-column) "　";font-size:.94em;color:var(--muted);font-weight:700}
+ .reader .article-content .table-scroll td:first-child{font-weight:700;font-size:1.1em;color:#a9cff7}
+}
+@media print{.incident-tools:not([hidden]){display:none}.incident-log li[hidden]{display:block}}
+</style><script type="module">(function enableIncidentFilters(){
+  const log = document.querySelector('.incident-log')
+  if (!log) return
+  const tools = log.querySelector('.incident-tools')
+  const buttons = [...tools.querySelectorAll('[data-area]')]
+  const role = tools.querySelector('.incident-role')
+  const sector = tools.querySelector('.incident-sector')
+  const search = tools.querySelector('input')
+  const reset = tools.querySelector('[data-reset]')
+  const order = tools.querySelector('[data-order]')
+  const toggle = tools.querySelector('[data-toggle]')
+  const list = log.querySelector('ol')
+  const cases = [...list.children]
+  const normalize = str=>str.normalize('NFKC').toLowerCase().replaceAll('臺','台')
+  const corpus = cases.map(item=>normalize(item.textContent))
+  let area = '', newest = true
+  function disclosureLabel(){
+    const visible = cases.filter(item=>!item.hidden)
+    toggle.disabled = order.disabled = !visible.length
+    toggle.textContent = visible.some(item=>!item.querySelector('details').open) ? 'Expand all' : 'Collapse all'
+  }
+  function update(){
+    for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.area === area))
+    const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean)
+    let count = 0
+    cases.forEach((item,i)=>{
+      item.hidden = Boolean((area && item.dataset.region !== area) ||
+        (sector.value && sector.value !== item.dataset.sector) ||
+        (role.value && role.value !== item.dataset.role) || !terms.every(t=>corpus[i].includes(t)))
+      if (!item.hidden) count++
+    })
+    reset.hidden = !area && !sector.value && !role.value && !terms.length
+    tools.querySelector('output').textContent = count ? count+' records' : 'No matching records'
+    disclosureLabel()
+    window.dispatchEvent(new Event('scroll'))
+  }
+  for (const button of buttons) button.addEventListener('click',()=>{area=button.dataset.area;update()})
+  for (const menu of [role,sector]) menu.addEventListener('change',update)
+  search.addEventListener('input',update)
+  reset.addEventListener('click',()=>{
+    area = search.value = sector.value = role.value = ''
+    update()
+    search.focus({preventScroll:true})
+  })
+  order.addEventListener('click',()=>{
+    newest = !newest
+    list.replaceChildren(...(newest ? cases : [...cases].reverse()))
+    order.textContent = newest ? 'Newest ↓' : 'Oldest ↑'
+    order.setAttribute('aria-label',newest?'Sort order, newest first':'Sort order, oldest first')
+  })
+  toggle.addEventListener('click',()=>{
+    const expand = cases.some(item=>!item.hidden && !item.querySelector('details').open)
+    for(const item of cases) if(!item.hidden) item.querySelector('details').open = expand
+    disclosureLabel()
+  })
+  list.addEventListener('toggle',disclosureLabel,true)
+  tools.hidden = false
+  update()
+})()</script>
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Security incidents in 2026. What role did AI play?","item":"https://tsy9542.github.io/en/blog/security-incidents-2026/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/security-incidents-2026/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/security-incidents-2026/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/security-incidents-2026/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">Security</a><a class="question-index" href="/en/blog/questions/#security">More questions →</a></nav>
+    <h1><span>2026 security incidents ·</span><span>What role did AI play?</span></h1><p>Look for explicit evidence in the reports. Distinguish AI assistance, agent overreach, third-party exposure and models targeted by attackers.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">2026-12-18</time><span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">Condensed English edition · <a href="https://tsy9542.github.io/blog/security-incidents-2026/">Full article in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Exposure and financial impact</a><a href="#part-2"><span>02</span>Three different denominators</a><a href="#part-3"><span>03</span>Reading the financial sector reports</a><a href="#part-4"><span>04</span>2026 incident timeline</a><a href="#part-5"><span>05</span>Separate the roles</a><a href="#part-6"><span>06</span>After service returns</a><a href="#part-7"><span>07</span>Review the next report</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Security%20incidents">#Security incidents</a><a href="/en/blog/?q=Financial%20security">#Financial security</a><a href="/en/blog/?q=AI%20Agent">#AI Agent</a><a href="/en/blog/?q=IBM">#IBM</a><a href="/en/blog/?q=Data%20breaches">#Data breaches</a><a href="/en/blog/?q=Supply%20chain%20security">#Supply chain security</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Exposure and financial impact</h2><p>TSMC reported employee records on an external site. The matching data did not establish the source. Bank SinoPac reported unauthorized transfers and reimbursement. Separate what happened, who was affected and any remaining losses.</p>
+<h2 id="part-2">Three different denominators</h2><p>A share of malicious breaches, a share of organizations and a share of work within one campaign cannot be added or compared directly. The original note examines the distinct populations in the IBM and Anthropic reports.</p>
+<h2 id="part-3">Reading the financial sector reports</h2><p>The 61 notifications reported on December 8 span several types of incidents and institutions. Distinguish a compromised customer device from an outage or a compromised institution.</p>
+<h2 id="part-4">2026 incident timeline</h2><p>Filter by region, industry and reported AI involvement. Dates refer to the stage shown on each entry. Undisclosed means the available evidence did not establish the role of AI.</p><div class="incident-log">
+    <div class="incident-tools" hidden>
+      <div role="group" aria-label="Filter by region"><button type="button" data-area="" aria-pressed="true">All</button><button type="button" data-area="臺灣" aria-pressed="false">Taiwan</button><button type="button" data-area="海外" aria-pressed="false">International</button></div>
+      <input type="search" aria-label="Search incidents by organization or keyword" placeholder="Company or keyword" autocomplete="off">
+      <select class="incident-sector" aria-label="Filter by sector"><option value="">All sectors</option><option value="銀行金融">Banking</option><option value="保險">Insurance</option><option value="科技製造">Technology &amp; manufacturing</option><option value="零售旅遊">Retail &amp; travel</option><option value="醫療健康">Health</option><option value="公共服務">Public services</option></select>
+      <select class="incident-role" aria-label="Filter by AI involvement"><option value="">All AI roles</option><option value="AI 輔助">AI-assisted</option><option value="AI 線索待核">Unverified AI link</option><option value="代理越界">Agent overreach</option><option value="第三方 AI">Third-party AI</option><option value="模型是目標">Model targeted</option><option value="未披露">Undisclosed</option></select>
+      <div class="incident-result"><output aria-live="polite">43 records</output>
+        <button type="button" data-reset hidden>Clear filters</button>
+        <button type="button" data-order aria-label="Sort order, newest first">Newest ↓</button>
+        <button type="button" data-toggle>Collapse all</button>
+      </div>
+    </div>
+    <ol role="list"><li data-region="海外" data-sector="銀行金融" data-role="AI 線索待核">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-17">12/17 · Report</time><span>International</span><span>Banking</span><b>Unverified AI link</b></span><strong>Woori Bank</strong></summary><p>Partner service application system. The bank reported exposure involving 14,175 employee and applicant records.</p><div class="incident-sources"><p><a href="https://www.yna.co.kr/view/AKR20261217145400002">www.yna.co.kr</a> · <a href="https://www.koreaherald.com/article/10972833">www.koreaherald.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="AI 線索待核">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-17">12/17 · Report</time><span>International</span><span>Banking</span><b>Unverified AI link</b></span><strong>SC First Bank</strong></summary><p>The affected online banking add-on involved 236 customers.</p><div class="incident-sources"><p><a href="https://www.koreaherald.com/article/10972833">www.koreaherald.com</a> · <a href="https://mbiz.heraldcorp.com/article/10972834">mbiz.heraldcorp.com</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-14">12/14 · Disclosure</time><span>Taiwan</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>Acer-managed ticketing services</strong></summary><p>The operator confirmed a breach of member information in a hosted ticketing platform.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/181423">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="保險" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-04">12/04 · Report</time><span>Taiwan</span><span>Insurance</span><b>Undisclosed</b></span><strong>Taiwan Life</strong></summary><p>The regulator reported 545,329 people affected by the insurance proposal system breach.</p><div class="incident-sources"><p><a href="https://www.cna.com.tw/news/afe/202612080295.aspx">www.cna.com.tw</a> · <a href="https://www.cna.com.tw/news/afe/202612170337.aspx">www.cna.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-04">12/04 · Detected</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>LCNB National Bank</strong></summary><p>The bank reported access to an employee computer following social engineering.</p><div class="incident-sources"><p><a href="https://www.sec.gov/Archives/edgar/data/1074902/000143774926039360/lcnb20261209_8k.htm">www.sec.gov</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-12-02">12/02 · Disclosure</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Foxconn</strong></summary><p>The company reported remediation of affected servers and said services were operating.</p><div class="incident-sources"><p><a href="https://www.cna.com.tw/news/afe/202612020281.aspx">www.cna.com.tw</a> · <a href="https://www.ithome.com.tw/node/180997">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="保險" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-29">11/29 · Report</time><span>Taiwan</span><span>Insurance</span><b>Undisclosed</b></span><strong>Shin Kong Life</strong></summary><p>The regulator reported an electronic policy download verification issue affecting 546 people.</p><div class="incident-sources"><p><a href="https://www.cna.com.tw/news/afe/202612030256.aspx">www.cna.com.tw</a> · <a href="https://www.cna.com.tw/news/afe/202612170337.aspx">www.cna.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-26">11/26 · Disclosure</time><span>International</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>The Monogatari Corporation</strong></summary><p>Customer and employee form data were exposed in a system managed by a contractor.</p><div class="incident-sources"><p><a href="https://www.monogatari.co.jp/news/261126_news/">www.monogatari.co.jp</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-26">11/26 · Notification</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>International Bank of Commerce</strong></summary><p>The parent company reported impersonation and customer data theft.</p><div class="incident-sources"><p><a href="https://www.sec.gov/Archives/edgar/data/315709/000110465926135614/iboc-20261202x8k.htm">www.sec.gov</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="公共服務" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-20">11/20 · Confirmed</time><span>International</span><span>Public services</span><b>Undisclosed</b></span><strong>KEPCO</strong></summary><p>The company confirmed exposure through customer support and procurement systems.</p><div class="incident-sources"><p><a href="https://www.sec.gov/Archives/edgar/data/887225/000119312526474870/d150579d6k.htm">www.sec.gov</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="公共服務" data-role="AI 輔助">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-16">11/16 · Disclosure</time><span>Taiwan</span><span>Public services</span><b>AI-assisted</b></span><strong>Emergency dispatch information</strong></summary><p>Investigators alleged the use of multiple AI agents to obtain dispatch information.</p><div class="incident-sources"><p><a href="https://www.mjib.gov.tw/news/Details/1/1227">www.mjib.gov.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-16">11/16 · Discovered</time><span>Taiwan</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>Phoenix Tours</strong></summary><p>The company investigated possible access to passenger and travel details.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/180684">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-12">11/12 · Disclosure</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>TSMC</strong></summary><p>Some current and former employee records appeared on an external site. The disclosures did not establish a breach of TSMC’s own systems.</p><div class="incident-sources"><p><a href="https://m.moneydj.com/f1a.aspx?a=144D9A89-5B7C-4484-AD7C-79F829DB16D9">m.moneydj.com</a> · <a href="https://www.cna.com.tw/news/afe/202611120132.aspx">www.cna.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-10">11/10 · Notification</time><span>Taiwan</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>CYBERBIZ</strong></summary><p>Merchants received notice of unauthorized access to order records.</p><div class="incident-sources"><p><a href="https://www.cna.com.tw/news/afe/202611110023.aspx">www.cna.com.tw</a> · <a href="https://www.ithome.com.tw/news/180500">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-05">11/05 · Disclosure</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>SMBC Consumer Finance</strong></summary><p>The investigation concerned a loan guarantee system used by partner banks.</p><div class="incident-sources"><p><a href="https://www.fukuokabank.co.jp/announcement/important/y2026/1105.html">www.fukuokabank.co.jp</a> · <a href="https://www.kumamotobank.co.jp/announcement/important/y2026/20261118josirase.html">www.kumamotobank.co.jp</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-11-03">11/03 · Incident</time><span>Taiwan</span><span>Banking</span><b>Undisclosed</b></span><strong>Bank SinoPac</strong></summary><p>The bank reported 427 unauthorized transfers affecting 418 customers and said it returned the funds that day.</p><div class="incident-sources"><p><a href="https://bank.sinopac.com/sinopacBT/about/news-center/news/content/20261104.html">bank.sinopac.com</a> · <a href="https://www.cna.com.tw/news/afe/202611040331.aspx">www.cna.com.tw</a> · <a href="https://www.cna.com.tw/news/afe/202612080315.aspx">www.cna.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-23">10/23 · Notification</time><span>International</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>Japan Airlines and Japan Transocean Air</strong></summary><p>Reservation service provider Amadeus notified the airlines of an incident involving booking data.</p><div class="incident-sources"><p><a href="https://www.jal.co.jp/en-jp/news/general/2026/other/261028.html">www.jal.co.jp</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-21">10/21 · Disclosure</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>State Bank of India</strong></summary><p>The bank reported exposure of 3,897 customer records.</p><div class="incident-sources"><p><a href="https://www.marketscreener.com/news/state-bank-of-india-reports-cyberattack-involving-nearly-3-900-customer-records-ce785cd8df8cf725">www.marketscreener.com</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-16">10/16 · Disclosure</time><span>Taiwan</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>91APP</strong></summary><p>The company reported automated access to Commerce Cloud data. Automation alone does not establish AI involvement.</p><div class="incident-sources"><p><a href="https://91app.com/blog/91app-202610-security/">91app.com</a> · <a href="https://moda.gov.tw/ADI/news/latest-news/21118">moda.gov.tw</a> · <a href="https://91app.com/91app-202610-security-incident-compensation/">91app.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-02">10/02 · Disclosure</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>KB Kookmin Bank</strong></summary><p>The bank expanded its review of an employee support system.</p><div class="incident-sources"><p><a href="https://www.koreaherald.com/article/10892290">www.koreaherald.com</a> · <a href="https://en.yna.co.kr/view/AEN20261026010200315">en.yna.co.kr</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-02">10/02 · Disclosure</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>Hana Bank</strong></summary><p>The bank reported disclosure of personal information affecting 89 customers.</p><div class="incident-sources"><p><a href="https://www.koreaherald.com/article/10892290">www.koreaherald.com</a> · <a href="https://www.fsc.go.kr/no010101/87927">www.fsc.go.kr</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="AI 線索待核">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-10-01">10/01 · Disclosure</time><span>International</span><span>Banking</span><b>Unverified AI link</b></span><strong>Shinhan Bank</strong></summary><p>The group disclosed third-party access to customer information related to a loan inquiry service.</p><div class="incident-sources"><p><a href="https://www.sec.gov/Archives/edgar/data/1263043/000119312526409712/6k_261001_cybersecurity.htm">www.sec.gov</a> · <a href="https://www.koreaherald.com/article/10892290">www.koreaherald.com</a> · <a href="https://mbiz.heraldcorp.com/article/10892497">mbiz.heraldcorp.com</a> · <a href="https://www.fsc.go.kr/no010101/87927">www.fsc.go.kr</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="模型是目標">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-09-30">09/30 · Disclosure</time><span>International</span><span>Technology &amp; manufacturing</span><b>Model targeted</b></span><strong>OpenAI</strong></summary><p>The company reported suspected unauthorized model distillation.</p><div class="incident-sources"><p><a href="https://openai.com/index/disrupting-a-coordinated-model-distillation-campaign/">openai.com</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-09-29">09/29 · Detected</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>International Games System</strong></summary><p>The company investigated intrusion into operational equipment and later updated the disclosure.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/179289">www.ithome.com.tw</a> · <a href="https://m.moneydj.com/f1a.aspx?a=86C461B0-C483-45D1-B845-211F14A3058A">m.moneydj.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-08-28">08/28 · Disclosure</time><span>International</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>JetBrains Cadence</strong></summary><p>The provider identified a risk of exposure affecting some cloud computing customers.</p><div class="incident-sources"><p><a href="https://blog.jetbrains.com/pycharm/2026/08/cadence-security-incident-august-2026/">blog.jetbrains.com</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-08-27">08/27 · Incident</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Zeabur</strong></summary><p>The provider reported access to account information and project environment variables.</p><div class="incident-sources"><p><a href="https://zeabur.com/zh-TW/blogs/august-2026-security-incident">zeabur.com</a> · <a href="https://www.ithome.com.tw/news/178716">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="公共服務" data-role="AI 輔助">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-08-13">08/13 · Disclosure</time><span>Taiwan</span><span>Public services</span><b>AI-assisted</b></span><strong>Taiwan government agencies</strong></summary><p>Monitoring and subsequent alerts prompted an investigation into attacks from abroad.</p><div class="incident-sources"><p><a href="https://moda.gov.tw/ACS/press/news/press/20394">moda.gov.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="醫療健康" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-08-10">08/10 · Disclosure</time><span>Taiwan</span><span>Health</span><b>Undisclosed</b></span><strong>Healthcare logistics in Taiwan</strong></summary><p>The company enlisted outside incident responders and initially reported limited operational impact.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/178035">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="代理越界">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-07-16">07/16 · Disclosure</time><span>International</span><span>Technology &amp; manufacturing</span><b>Agent overreach</b></span><strong>Hugging Face</strong></summary><p>The provider reported unauthorized access to parts of production, including limited internal datasets and service credentials.</p><div class="incident-sources"><p><a href="https://huggingface.co/blog/security-incident-july-2026">huggingface.co</a> · <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">openai.com</a> · <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">metr.org</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-06-12">06/12 · Detected</time><span>International</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Klue</strong></summary><p>The investigation linked unusual integration activity to access involving OAuth tokens.</p><div class="incident-sources"><p><a href="https://klue.com/blog/an-update-on-recent-klue-security-incident">klue.com</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-05-18">05/18 · Outage</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>EVERY8D</strong></summary><p>An SMS platform outage initially attributed to hardware was subsequently classified as a security incident.</p><div class="incident-sources"><p><a href="https://moda.gov.tw/ADI/news/latest-news/19820">moda.gov.tw</a> · <a href="https://www.teamplus.tech/every8d-security-improvement/">www.teamplus.tech</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-05-18">05/18 · Detected</time><span>International</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>GitHub</strong></summary><p>The investigation linked the copying of internal repositories to a compromised third-party editor extension.</p><div class="incident-sources"><p><a href="https://github.blog/security/update-on-the-may-2026-github-security-incident/">github.blog</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-04-29">04/29 · Detected</time><span>International</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Canvas</strong></summary><p>Instructure reported two instances of unauthorized access.</p><div class="incident-sources"><p><a href="https://www.instructure.com/incident_update">www.instructure.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="銀行金融" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-04-21">04/21 · Disclosure</time><span>International</span><span>Banking</span><b>Undisclosed</b></span><strong>Citizens Bank</strong></summary><p>The vendor data included mostly masked test records and some customer information.</p><div class="incident-sources"><p><a href="https://investor.citizensbank.com/about-us/newsroom/latest-news/2026/2026-04-21.aspx">investor.citizensbank.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="第三方 AI">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-04-19">04/19 · Disclosure</time><span>International</span><span>Technology &amp; manufacturing</span><b>Third-party AI</b></span><strong>Vercel and Context.ai</strong></summary><p>The incident involved a third-party AI service used by an employee.</p><div class="incident-sources"><p><a href="https://vercel.com/kb/bulletin/vercel-april-2026-security-incident">vercel.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="零售旅遊" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-04-13">04/13 · Response</time><span>International</span><span>Retail &amp; travel</span><b>Undisclosed</b></span><strong>Booking.com</strong></summary><p>The platform replaced some reservation identifiers after unauthorized access to booking information.</p><div class="incident-sources"><p><a href="https://techcrunch.com/2026/04/13/booking-com-confirms-hackers-accessed-customers-data/">techcrunch.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="公共服務" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-03-24">03/24 · Detected</time><span>International</span><span>Public services</span><b>Undisclosed</b></span><strong>European Commission</strong></summary><p>CERT-EU linked the cloud data exposure to the Trivy software supply chain incident.</p><div class="incident-sources"><p><a href="https://cert.europa.eu/blog/european-commission-cloud-breach-trivy-supply-chain">cert.europa.eu</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="醫療健康" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-03-11">03/11 · Outage</time><span>International</span><span>Health</span><b>Undisclosed</b></span><strong>Stryker</strong></summary><p>A disruption to global operations affected orders and deliveries of medical devices.</p><div class="incident-sources"><p><a href="https://www.stryker.com/ca/en/about/news/a-message-to-our-customers-03-2026.html">www.stryker.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="AI 輔助">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-02-20">02/20 · Published</time><span>International</span><span>Technology &amp; manufacturing</span><b>AI-assisted</b></span><strong>FortiGate devices</strong></summary><p>Amazon threat intelligence reported AI assistance in a campaign affecting devices across countries.</p><div class="incident-sources"><p><a href="https://aws.amazon.com/blogs/security/ai-augmented-threat-actor-accesses-fortigate-devices-at-scale/">aws.amazon.com</a></p></div>
+      </details>
+    </li>
+<li data-region="海外" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-02-05">02/05 · Incident</time><span>International</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Odido</strong></summary><p>Callers impersonated IT colleagues to customer service staff.</p><div class="incident-sources"><p><a href="https://www.odido.nl/veiligheid-eng">www.odido.nl</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-01-22">01/22 · Disclosure</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>ASRock Rack</strong></summary><p>The company reviewed the access scope of an exposed contractor account.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/173574">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-01-18">01/18 · Disclosure</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Automotive parts supplier in Taiwan</strong></summary><p>The manufacturer reported encrypted server data and began recovery.</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/173574">www.ithome.com.tw</a></p></div>
+      </details>
+    </li>
+<li data-region="臺灣" data-sector="科技製造" data-role="未披露">
+      <details open>
+        <summary><span class="incident-meta"><time datetime="2026-01-02">01/02 · Detected</time><span>Taiwan</span><span>Technology &amp; manufacturing</span><b>Undisclosed</b></span><strong>Long Chen Paper</strong></summary><p>The company detected ransomware and began restoring systems.</p><div class="incident-sources"><p><a href="https://news.cnyes.com/news/id/6296810">news.cnyes.com</a></p></div>
+      </details>
+    </li></ol>
+  </div>
+<h2 id="part-5">Separate the roles</h2><p>AI can assist the attacker, be part of a compromised third-party service or be the target itself. Record evidence for each role independently.</p>
+<h2 id="part-6">After service returns</h2><p>Check whether records were copied and whether exposed credentials remain usable. Restoring availability does not resolve either question.</p>
+<h2 id="part-7">Review the next report</h2><p>Preserve the original statement, date, affected population and later corrections. Distinguish initial estimates from confirmed findings and automated activity from documented AI use.</p><ul class="source-links"><li><a href="https://m.moneydj.com/f1a.aspx?a=144D9A89-5B7C-4484-AD7C-79F829DB16D9">m.moneydj.com · f1a.aspx</a></li><li><a href="https://bank.sinopac.com/sinopacBT/about/news-center/news/content/20261104.html">bank.sinopac.com · 20261104.html</a></li><li><a href="https://www.cna.com.tw/news/afe/202612080315.aspx">cna.com.tw · 202612080315.aspx</a></li><li><a href="https://www.cna.com.tw/news/afe/202611040331.aspx">cna.com.tw · 202611040331.aspx</a></li><li><a href="https://91app.com/blog/91app-202610-security/">91app.com · 91APP</a></li><li><a href="https://www.mjib.gov.tw/news/Details/1/1227">mjib.gov.tw · 1227</a></li><li><a href="https://newsroom.ibm.com/2026-07-29-ibm-study-one-in-four-malicious-breaches-are-ai-enabled,-costing-companies-6-million-on-average">newsroom.ibm.com · IBM 2026</a></li><li><a href="https://taiwan.newsroom.ibm.com/2026-07-30-IBM-AI-600">taiwan.newsroom.ibm.com · 2026 07 30 IBM AI 600</a></li><li><a href="https://www.ibm.com/think/insights/every-ai-agent-followed-rules-data-still-leaked">ibm.com · every ai agent followed rules data still leaked</a></li><li><a href="https://www.anthropic.com/news/disrupting-AI-espionage">anthropic.com · disrupting AI espionage</a></li><li><a href="https://www.businessinsider.tw/article/10790">businessinsider.tw · Business Insider Taiwan</a></li><li><a href="https://www.fsc.go.kr/no010101/87927">fsc.go.kr · 10   14</a></li><li><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final">csrc.nist.gov · NIST   SP 800-61 Rev. 3</a></li><li><a href="https://cloud.google.com/security/resources/ai-risk-and-resilience-2026">cloud.google.com · Google Mandiant   AI</a></li><li><a href="https://www.anthropic.com/threat-intelligence-report-september-2026">anthropic.com · Anthropic 2026   9</a></li></ul></div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/security-supply-chain/">The Axios incident and the risks of software updates<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 1 min</span></a><a href="/en/blog/security-cloud-access/">How OAuth access exposed support tickets in the Drift incident<span class="duration" title="Estimated reading time for the Chinese text, code and figures"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 1 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="Unique browsers over 30 days. View details and opt out.">Visitors · 30 days <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <h2 id="traffic-title">Visitor statistics</h2>
+    <p>The footer counts unique browsers over the last 30 days. Switching devices or clearing site data may count you again. After 30 minutes of inactivity, a new visit begins.</p>
+    <p>This site assigns a random browser ID, counts distinct IP addresses with a keyed hash and estimates the country or region from the network. Analytics records contain no raw IP addresses. Only the site owner can view aggregate reports.</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
+    <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/notes.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</html>

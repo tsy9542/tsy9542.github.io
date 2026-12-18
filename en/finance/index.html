@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Finance · tsy</title>
+  <meta name="description" content="Explore a financial calendar, stock signals, Bitcoin data and a practice simulator for TAIEX options.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/finance/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Finance · tsy">
+  <meta property="og:description" content="Explore a financial calendar, stock signals, Bitcoin data and a practice simulator for TAIEX options.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/finance/">
+
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/finance.css?v=txo1">
+  <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/en/assets/contact.js?v=a8944fd4ac77"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Finance","item":"https://tsy9542.github.io/en/finance/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://tsy9542.github.io/en/finance/#webpage","name":"Finance","url":"https://tsy9542.github.io/en/finance/","inLanguage":"en","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"isPartOf":{"@type":"WebSite","@id":"https://tsy9542.github.io/en/#website","url":"https://tsy9542.github.io/en/","name":"tsy","inLanguage":"en"},"description":"Explore a financial calendar, stock signals, Bitcoin data and a practice simulator for TAIEX options."}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/finance/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/finance/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=f2abf1f0c5bf"></script>
+</head>
+<body class="view-finance"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a  href="/en/blog/">Notes</a><a aria-current="page" href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/finance/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main">
+<section class="finance-intro shell">
+  <div><p class="section-kicker">MARKET RESEARCH</p><h1>Finance<span class="heading-period">.</span></h1><p>Explore macro releases, price risk and the cost of trading TAIEX options.</p></div>
+</section>
+<section class="shell market-strip" id="market-strip" aria-label="Market overview"><p class="loading-state">Loading the most recent completed session…</p></section>
+<div class="shell finance-tabs" role="tablist" aria-label="Finance tools">
+  <button role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="true" data-tab="calendar">Calendar</button>
+  <button role="tab" id="tab-options" aria-controls="panel-options" aria-selected="false" tabindex="-1" data-tab="options">Options</button>
+  <button role="tab" id="tab-signals" aria-controls="panel-signals" aria-selected="false" tabindex="-1" data-tab="signals">Stocks</button>
+  <button role="tab" id="tab-bitcoin" aria-controls="panel-bitcoin" aria-selected="false" tabindex="-1" data-tab="bitcoin">Bitcoin</button>
+</div>
+<div class="shell finance-body">
+<section id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
+  <div class="calendar-toolbar"><div class="calendar-heading"><h2 id="calendar-title">Calendar</h2><p id="calendar-subtitle">US, Japan, Taiwan and South Korea. Times default to Taipei.</p></div>
+    <div class="calendar-navigation"><button class="icon-button" id="calendar-prev" aria-label="Previous period">‹</button><button class="quiet-button" id="calendar-today">Today</button><button class="icon-button" id="calendar-next" aria-label="Next period">›</button></div>
+    <div class="segmented" role="group" aria-label="Calendar view"><button data-view="week" aria-pressed="true">Week</button><button data-view="month" aria-pressed="false">Month</button><button data-view="year" aria-pressed="false">Year</button></div>
+  </div>
+  <div class="calendar-filters">
+    <label>Go to date<input id="calendar-date" type="date"></label>
+    <label>Region<select id="calendar-region"><option value="all">All regions</option><option value="USD">United States</option><option value="JPY">Japan</option><option value="TWD">Taiwan</option><option value="KRW">South Korea</option></select></label>
+    <label>Events<select id="calendar-kind"><option value="all">Economy &amp; earnings</option><option value="macro">Economic releases</option><option value="earnings">Earnings</option><option value="saved">Saved events</option></select></label>
+    <label>Time zone<select id="calendar-zone"><option value="Asia/Taipei">Taipei UTC+8</option><option value="America/New_York">US Eastern</option><option value="UTC">UTC</option></select></label>
+  </div>
+  <p id="calendar-status" class="data-status" aria-live="polite">Loading calendar…</p>
+  <div id="calendar-grid" class="calendar-grid" aria-label="Financial events"></div>
+  <div class="source-row"><p id="calendar-coverage">Checking source coverage…</p><span class="calendar-scope">US · Japan · Taiwan · South Korea</span></div>
+  <details class="coverage-details"><summary>Sources and coverage</summary><p>US and Japanese releases come from the current Forex Factory calendar, supplemented by the US BLS schedule. Taiwan’s official statistics cover prices, jobs, national accounts, export orders, production, business conditions and finance. The Bank of Korea publishes national accounts, balance of payments, prices and confidence releases. Previously retrieved records are retained. Unconfirmed dates are not estimated.</p><p>Nasdaq provides earnings for US listings, including ADRs. Coverage excludes local listings in Japan, Taiwan and Korea. Open a daily earnings card to search by company. Week and month views fetch the selected period. Year view shows records already retrieved.</p><p>Official schedules may omit consensus, previous or actual values. Missing values appear as N/A. See the coverage dates for each source above.</p><div class="calendar-source-links"><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">Weekly US and Japan events</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener noreferrer">US BLS</a><a href="https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717" target="_blank" rel="noopener noreferrer">Taiwan schedule</a><a href="https://www.bok.or.kr/eng/stats/statsPublictSchdul/listCldr.do?menuNo=400359" target="_blank" rel="noopener noreferrer">Bank of Korea</a></div></details>
+  <div class="research-prompts"><article><span class="prompt-icon">◎</span><h3>Economic data</h3><p>Compare forecasts with releases, then examine rates, the dollar and equities.</p></article><article><span class="prompt-icon">▤</span><h3>Earnings and calls</h3><p>Compare revenue, margins and guidance with expectations.</p></article><article><span class="prompt-icon">⌁</span><h3>Price confirmation</h3><p>Review price and volume after the event to assess the market response.</p></article></div>
+<details class="research-box"><summary>How much do payroll figures change?</summary>
+<p>Monthly US nonfarm payroll changes in 2024, seasonally adjusted. Each bar shows the third estimate minus the first. Blue marks upward revisions and orange downward revisions. The mean absolute revision was about 48,400 jobs.</p><div id="job-bars"></div>
+<a href="/en/blog/jobs-vintages/">Compare surprises and revisions →</a>　<a href="https://www.bls.gov/web/empsit/cesnaicsrev.htm">BLS data ↗</a></details>
+</section>
+<section id="panel-options" role="tabpanel" aria-labelledby="tab-options" hidden class="desk">
+  <header class="desk-top"><div><p class="overline">TXO　/　TAIEX options</p><h2>From an order to a payoff</h2><p>The index can move your way and you can still lose. Try one call.</p></div><a class="desk-guide" href="/en/blog/txo-first-order/">Beginner’s guide ↗</a></header>
+  <nav aria-label="Options research" class="desk-nav"><a href="#practice">Practice</a><a href="#outcome">Payoff</a><a href="#positioning">Put/call</a><a href="#surface">Quotes</a></nav>
+  <div class="desk-pair">
+    <div class="sheet" id="practice">
+      <div class="desk-heading"><h3>01　Practice order</h3><button type="button" id="restart">Reset</button></div>
+      <p class="caption">Fictional quotes. No live orders. The index starts at 24,000. Only opening purchases are simulated. You may lose the full premium plus costs.</p>
+      <form id="ticket">
+        <fieldset id="contract"><legend>Choose an ask to load a contract</legend>
+          <div class="quote-board" id="board"></div>
+          <p class="caption">At expiration a call pays the excess above the strike and a put the shortfall below it, each floored at zero. You can buy either.</p>
+        </fieldset>
+        <div class="ticket-tag" id="identity"></div>
+        <label id="exit-choice" class="desk-fields" hidden><span class="wide">Exit relative to entry<select id="exit-quote"><option value="35">Premium up 35 points</option><option value="-2">Same quote, 2-point spread</option><option value="-40">Premium down 40 points</option></select></span></label>
+        <div id="book"></div>
+        <div class="desk-fields">
+          <label>Limit (pts)<input id="price" type="number" min="0.1" max="100000" step="any" inputmode="decimal" value="120" required></label>
+          <label>Contracts<select id="qty"><option>1</option><option>2</option><option>3</option></select></label>
+          <label class="wide">Time in force<select id="tif"><option value="ROD">ROD · Rest of session</option><option value="IOC">IOC · Immediate or cancel</option><option value="FOK">FOK · Fill or kill</option></select></label>
+        </div>
+        <p id="budget"></p>
+        <div class="desk-actions"><button id="send" class="primary">Simulate buy to open</button><button type="button" id="withdraw" hidden>Cancel remainder</button></div>
+      </form>
+      <div id="receipt" role="status"></div>
+      <details><summary>How do I read orders and fills?</summary><p>Set a buy limit below the ask and submit a ROD order. It is accepted with zero fills. Canceling it creates no profit or loss. Reset and try three contracts to compare IOC and FOK.</p><p>Only one price level is matched, with two contracts offered. The default closing bid is 35 points above entry. You can switch to unchanged or lower prices with enough size to exit. Cancel remaining orders manually. Time, queues and rematching are omitted. Live orders may slip, fail to close or be rejected.</p></details>
+    </div>
+    <div class="sheet" id="outcome">
+      <div class="desk-heading"><h3>02　Holding to expiration</h3><span id="context" class="chip"></span></div>
+      <p class="caption" id="premise"></p>
+      <div id="pay-chart"></div>
+      <div class="slider-top"><label for="terminal">Assumed settlement price</label><output id="chosen" for="terminal"></output></div>
+      <input type="range" min="23400" max="24600" step="1" value="24100" id="terminal">
+      <div class="scenarios"><button data-shift="-200">200 below</button><button data-shift="0">Strike</button><button data-shift="200">200 above</button></div>
+      <div class="score" aria-live="polite" id="pay-detail"></div>
+      <label class="fee">Total extra costs (NT$)<input id="cost" type="number" min="0" step="1" max="50000" value="0" inputmode="numeric"></label>
+      <p class="caption">Fixed costs apply only at expiration here. Fees and taxes default to zero and vary in practice. Early exits use the change in premium separately.</p>
+      <a href="/en/blog/txo-greeks/">Time and volatility before expiration ↗</a>
+    </div>
+  </div>
+  <div class="sheet" id="positioning">
+    <div class="desk-heading"><h3>03　Volume and open interest ratios</h3><span class="chip">Historical sample</span></div>
+    <p>Nov 16–Dec 17, 2026. All TAIEX option expiries. Select a day to compare traded contracts with positions remaining at the close.</p>
+    <div id="ratio-chart"></div><label for="session" class="slider-top">Select session <output id="day-label"></output></label>
+    <input type="range" min="0" max="23" value="23" id="session">
+    <div id="ratio-data" aria-live="polite"></div>
+    <div class="source-links"><a href="/en/blog/txo-open-interest/">How to read ratios ↗</a><button id="download-pcr">24-day CSV</button><a href="https://www.taifex.com.tw/cht/3/pcRatio">TAIFEX statistics ↗</a></div>
+  </div>
+  <div class="sheet" id="surface">
+    <div class="desk-heading"><h3>04　Quotes by strike</h3><span class="chip">Dec 16, 2026 · Day session</span></div>
+    <p>TAIFEX historical snapshot excluding the monthly series expiring that day. Each row represents one strike and option type. See the research notes below.</p>
+    <div class="desk-fields four">
+      <label>Expiry<select id="expiry"></select></label>
+      <label>Type<select id="right"><option value="1">Call</option><option value="7">Put</option></select></label>
+      <label>Sort<select id="sort"><option value="volume">Highest volume</option><option value="oi">Highest open interest</option><option value="strike">Lowest strike</option><option value="spread">Smallest relative spread</option></select></label>
+      <label>Find strike<input type="search" placeholder="All" inputmode="numeric" id="strike"></label>
+    </div>
+    <p id="chain-info" role="status"></p>
+    <div class="desk-scroll" tabindex="0" role="region" aria-label="Historical quotes. Scroll horizontally."><table><thead><tr><th>Strike</th><th>Bid</th><th>Ask</th><th>Relative spread</th><th>Last trade</th><th>Settlement</th><th>Volume</th><th>Open interest</th></tr></thead><tbody id="contracts"></tbody></table></div>
+    <div class="pages"><button id="back-page">Previous</button><span id="page"></span><button id="next-page">Next</button></div>
+    <details><summary>Sample and definitions</summary><p>Eight expiries and 1,359 strike pairs give 2,718 contracts. Only 867 have both a bid and an ask. Relative spread is (ask − bid) / midpoint. A missing side is shown as “—” and does not imply zero cost.</p><p>W and F indicate Wednesday and Friday weeklies. Six digits identify a monthly series. Prices are in points and quantities in contracts. Last trades and quotes may differ in time. This snapshot does not update.</p></details>
+    <div class="source-links"><button id="download-chain">Filtered CSV</button><a href="https://www.taifex.com.tw/cht/3/optDailyMarketReport">TAIFEX quotes ↗</a><a href="https://www.taifex.com.tw/cht/2/tXO">Specifications ↗</a></div>
+  </div>
+  <a href="/en/blog/?topic=金融研究">Read the finance series →</a>
+</section>
+<section id="panel-signals" role="tabpanel" aria-labelledby="tab-signals" hidden>
+  <div class="panel-heading"><div><h2>Price signals</h2><p>Review completed daily bars for 18 US and Taiwanese stocks.</p></div><select id="signal-filter" aria-label="Filter signals"><option value="all">Watchlist</option><option value="high">252-day high</option><option value="low">252-day low</option><option value="trend">Above 20- and 60-day averages</option><option value="美股">US</option><option value="台股">Taiwan stocks</option></select></div>
+  <p id="signals-status" class="data-status" aria-live="polite">Loading…</p><div id="signals-summary" class="signal-summary"></div><details class="research-box" id="risk-summary"><summary>Compare drawdown and volatility</summary>Waiting for daily prices.</details><a class="study-link" href="/en/blog/risk-drawdown/">Same 10% return, different losses →</a><div id="signals-grid" class="signals-grid"></div>
+  <details class="coverage-details"><summary>Rules and coverage</summary><p>Compare the latest completed close with the prior 252 closes. A high or low requires 253 bars. Moving averages are simple. Relative volume uses the previous 20 sessions. Prices reflect splits but may gap on cash dividends.</p><p>The watchlist covers 18 stocks. Refresh times and trading dates are shown separately. Signals and related news alone cannot establish causation.</p></details>
+</section>
+<section id="panel-bitcoin" role="tabpanel" aria-labelledby="tab-bitcoin" hidden>
+  <div class="panel-heading"><div><h2>Bitcoin fundamentals</h2><p>Explore price, network security, block demand and sentiment.</p></div><a href="https://mempool.space/" target="_blank" rel="noopener noreferrer">Block explorer</a></div>
+  <p id="bitcoin-status" class="data-status" aria-live="polite">Loading…</p><div id="bitcoin-grid" class="bitcoin-grid"></div>
+  <details class="research-box"><summary>Fees across 15 blocks</summary><p>Fixed sample of heights 899,986 through 900,000. Each row shows fees in satoshis excluding the subsidy. Fees contributed about 0.69% of miner revenue over these blocks.</p><div id="block-bars"></div><a href="/en/blog/bitcoin-fees/">Block rewards and fee rates →</a>　<a href="https://mempool.space/api/v1/blocks/900000">Raw data ↗</a></details>
+  <div class="btc-context"><div><h3>Supply and demand</h3><p>Bitcoin’s supply cap is about 21 million. The subsidy changes every 210,000 blocks. Compare spot ETF flows, liquidity and holder behavior when studying demand.</p><a href="https://bitcoin.org/en/faq#how-are-bitcoins-created" target="_blank" rel="noopener noreferrer">Bitcoin.org guide</a></div><div><h3>Further reading</h3><a href="https://farside.co.uk/btc/" target="_blank" rel="noopener noreferrer">US spot ETF flows</a><a href="https://mempool.space/graphs/mining/hashrate-difficulty" target="_blank" rel="noopener noreferrer">Hash rate and difficulty</a><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Sentiment methodology</a></div></div>
+</section>
+</div>
+<dialog id="finance-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="section-kicker" id="dialog-kicker"></p><button id="dialog-close" class="icon-button" aria-label="Close details">×</button></div><div id="dialog-content"></div></dialog>
+</main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="Unique browsers over 30 days. View details and opt out.">Visitors · 30 days <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <h2 id="traffic-title">Visitor statistics</h2>
+    <p>The footer counts unique browsers over the last 30 days. Switching devices or clearing site data may count you again. After 30 minutes of inactivity, a new visit begins.</p>
+    <p>This site assigns a random browser ID, counts distinct IP addresses with a keyed hash and estimates the country or region from the network. Analytics records contain no raw IP addresses. Only the site owner can view aggregate reports.</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>Exclude this browser</button>
+    <small>This removes records for your current ID. Set this separately in each browser and on each device.</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/finance.js?v=a8944fd4ac77"></script><script type="module" src="/en/assets/seasons.js?v=a8944fd4ac77"></script></body>
+</html>
