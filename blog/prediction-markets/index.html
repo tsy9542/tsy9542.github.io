@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>預測市場入門：Polymarket 的 62% 怎麼來？ · tsy</title>
+  <meta name="description" content="從一份二元合約讀懂結算規則、買賣價差與市場深度。再用五筆預測算出機率評分，分開檢驗預測準度和交易損益。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/prediction-markets/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="預測市場入門：Polymarket 的 62% 怎麼來？ · tsy">
+  <meta property="og:description" content="從一份二元合約讀懂結算規則、買賣價差與市場深度。再用五筆預測算出機率評分，分開檢驗預測準度和交易損益。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/prediction-markets/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"預測市場入門：Polymarket 的 62% 怎麼來？","description":"從一份二元合約讀懂結算規則、買賣價差與市場深度。再用五筆預測算出機率評分，分開檢驗預測準度和交易損益。","datePublished":"2026-12-18","articleSection":"金融研究","keywords":["預測市場","Polymarket","Prediction Markets","機率校準","Brier Score","社會網絡分析"],"timeRequired":"PT7M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/prediction-markets/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=e517213f4c83">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E9%87%91%E8%9E%8D%E7%A0%94%E7%A9%B6">金融研究</a></nav>
+    <h1>預測市場入門：Polymarket 的 62% 怎麼來？</h1><p>從一份二元合約讀懂結算規則、買賣價差與市場深度。再用五筆預測算出機率評分，分開檢驗預測準度和交易損益。</p>
+    <div class="note-meta"><time>2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="series"><summary>交易研究入門<span>2 / 3</span></summary><nav aria-label="系列文章"><a href="/blog/quant-backtest/"><span>01</span>量化交易入門：回測賺到的錢，當時買得到嗎？</a><a aria-current="page" href="/blog/prediction-markets/"><span>02</span>預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/"><span>03</span>用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a></nav></details><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>先讀合約最後付多少錢</a><a href="#part-2"><span>02</span>Polymarket 畫面上的價格怎麼讀</a><a href="#part-3"><span>03</span>從事件找到可以驗證的資料</a><a href="#part-4"><span>04</span>用五個結果檢查機率預測</a><a href="#part-5"><span>05</span>怎麼延伸到交易網絡</a><a href="#part-6"><span>06</span>文獻與名詞</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E9%A0%90%E6%B8%AC%E5%B8%82%E5%A0%B4">#預測市場</a><a href="/blog/?q=Polymarket">#Polymarket</a><a href="/blog/?q=Prediction%20Markets">#Prediction Markets</a><a href="/blog/?q=%E6%A9%9F%E7%8E%87%E6%A0%A1%E6%BA%96">#機率校準</a><a href="/blog/?q=Brier%20Score">#Brier Score</a><a href="/blog/?q=%E7%A4%BE%E6%9C%83%E7%B6%B2%E7%B5%A1%E5%88%86%E6%9E%90">#社會網絡分析</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">先讀合約最後付多少錢</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p><a href="#term-pm" class="note-term" aria-describedby="term-pm">預測市場</a>讓人買賣與未來結果連動的合約。有人看到新消息後願意出更高的價錢，有人願意在這個價位賣出，報價和成交紀錄就留下了雙方判斷的痕跡。</p>
+<p>以 Polymarket 一般的<a href="#term-binary" class="note-term" aria-describedby="term-binary">二元合約</a>為例。若最後認定答案為「是」（Yes），每份 Yes 可兌回 1 美元，No 歸零。若答案為「否」（No），給付相反。花 0.64 美元買一份 Yes 並持有到一般結算，答對賺 0.36，答錯虧 0.64，先忽略費用。</p>
+<p>這種合約很適合表達機率。假如你估計 Yes 有 63% 的機會，平均每份可收回 0.63 美元。當參與者對風險的態度、資金規模和交易限制不同，市場價格與平均信念就可能有落差。<a href="https://users.nber.org/~jwolfers/papers/InterpretingPredictionMarketPrices%28NBER%29.pdf">Wolfers 與 Zitzewitz（2006）</a>分析了把價格當作機率估計所需要的假設。畫面出現 62%，不能據此推算有多少人站在 Yes 這一邊。</p>
+<h3>同樣是 62%，合約問的可能是不同問題</h3>
+<p>選舉的「勝選機率」與「預期得票率」都能用百分比表示。前者只看最後有沒有贏，後者要看拿到多少票。即使只贏一點點，勝選合約也可能付足 1 美元。</p>
+<p><a href="https://www.biz.uiowa.edu/faculty/trietz/papers/long%20run%20accuracy.pdf">Berg、Nelson 與 Rietz 的研究</a>比較 1988 至 2004 年五次美國總統大選的 964 份民調與同期愛荷華電子市場（Iowa Electronic Markets）預測。約 74% 的比較中，市場更接近最終兩大黨得票占比。<strong>74% 是這批比較裡市場勝過民調的比例</strong>，拿它當成猜中勝選者的機率，便換了研究問題。</p>
+<h2 id="part-2">Polymarket 畫面上的價格怎麼讀</h2>
+<p>看一份假設的 Yes <a href="#term-book" class="note-term" aria-describedby="term-book">委託簿</a>。左邊是買方願意出的價錢，右邊是賣方願意接受的價錢。各列數量都是還在等成交的委託。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th style="text-align:right">買方份數</th>
+<th style="text-align:right">買價（美元）</th>
+<th style="text-align:right">賣價（美元）</th>
+<th style="text-align:right">賣方份數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">80</td>
+<td style="text-align:right">0.60</td>
+<td style="text-align:right">0.64</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">0.59</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">40</td>
+</tr>
+</tbody>
+</table></div><p>最高買價 0.60，最低賣價 0.64，<a href="#term-spread" class="note-term" aria-describedby="term-spread">買賣價差</a>為 0.04。兩者的中間價是 <strong>0.62</strong>，所以畫面可以顯示 62%。依 <a href="https://docs.polymarket.com/concepts/prices-orderbook">Polymarket 的價格說明</a>，價差超過 0.10 美元時，畫面改顯示最近成交價。這筆成交可能已經過了一段時間。</p>
+<p>打算馬上買進，就要看右側。假設委託簿沒有變化，買 20 份得先用 0.64 買 10 份，再用 0.67 買 10 份。總共付 13.10 美元，平均每份 <strong>0.655 美元</strong>。只願意付到 0.64 的話，眼前能買到的就只有 10 份。這是<a href="#term-depth" class="note-term" aria-describedby="term-depth">市場深度</a>對交易的影響。</p>
+<p>現在把 63% 的主觀估計放回來。假設只有一般的 1 或 0 結算，忽略資金占用，持有到結算的預期損益如下。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>用來估算的價格</th>
+<th style="text-align:right">每份預期損益，未扣費</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>畫面中間價 0.62</td>
+<td style="text-align:right">0.63 − 0.62 = ＋0.01 美元</td>
+</tr>
+<tr>
+<td>買入第一份 0.64</td>
+<td style="text-align:right">0.63 − 0.64 = −0.01 美元</td>
+</tr>
+<tr>
+<td>一次買 20 份的均價 0.655</td>
+<td style="text-align:right">0.63 − 0.655 = −0.025 美元</td>
+</tr>
+</tbody>
+</table></div><p>即使你比畫面上的數字更看好 Yes，照現有賣價買進 20 份，預期仍虧 0.50 美元。部分市場還會向主動吃單者（Taker）收費，重建歷史損益時要核對<a href="https://docs.polymarket.com/trading/fees">當時適用的費率</a>。</p>
+<h2 id="part-3">從事件找到可以驗證的資料</h2>
+<p>依<a href="https://docs.polymarket.com/concepts/markets-events">官方資料結構</a>，同一事件可以包含多個市場。把整個事件的最後成交混成一條時間序列，可能會把兩個不同問題的報價接在一起。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="同一事件下，每個市場各有結算條件，兩個結果也各有報價" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495.876 234.70000000000002" width="495.876" height="234.70000000000002" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:496px;max-width:586px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="E" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="258.4733333333333,50.900000000000006 258.4733333333333,68.9 170.3555,68.9 170.3555,86.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="E" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="258.4733333333333,50.900000000000006 258.4733333333333,68.9 416.441,68.9 416.441,86.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="Y" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="170.3555,123.80000000000001 170.3555,147.8 86.104,147.8 86.104,171.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="A" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="170.3555,123.80000000000001 170.3555,147.8 254.60699999999997,147.8 254.60699999999997,171.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="Z" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="416.441,123.80000000000001 416.441,171.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="E" data-label="事件" data-shape="rectangle">
+  <rect x="222.6783333333333" y="14" width="71.59" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="258.4733333333333" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">事件</text>
+</g>
+<g class="node" data-id="A" data-label="市場甲" data-shape="rectangle">
+  <rect x="127.1505" y="86.9" width="86.41" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="170.3555" y="105.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">市場甲</text>
+</g>
+<g class="node" data-id="B" data-label="市場乙" data-shape="rectangle">
+  <rect x="373.236" y="86.9" width="86.41" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="416.441" y="105.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">市場乙</text>
+</g>
+<g class="node" data-id="Y" data-label="甲的 Yes 委託簿" data-shape="rectangle">
+  <rect x="14" y="171.8" width="144.208" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="86.104" y="190.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">甲的 Yes 委託簿</text>
+</g>
+<g class="node" data-id="N" data-label="甲的 No 委託簿" data-shape="rectangle">
+  <rect x="186.20799999999997" y="171.8" width="136.798" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="254.60699999999997" y="190.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">甲的 No 委託簿</text>
+</g>
+<g class="node" data-id="Z" data-label="乙的兩種結果" data-shape="rectangle">
+  <rect x="351.006" y="171.8" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="416.441" y="190.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">乙的兩種結果</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>同一事件下，每個市場各有結算條件，兩個結果也各有報價</figcaption></figure><p>做一份能重查的資料表，可以從三次紀錄開始。</p>
+<ol>
+<li><strong>收錄市場時</strong>，保留事件識別碼、市場識別碼、條件識別碼（Condition ID）、結果名稱，以及對應的資產識別碼。另存完整規則、認定來源、截止時間與時區。標題可能省略「何時宣布才算」這類關鍵條件。</li>
+<li><strong>做預測時</strong>，事先約定同一個觀察點，例如規則所定截止時間前 24 小時。保存當時已取得的最後一份<a href="https://docs.polymarket.com/market-data/prices-order-books">委託簿快照</a>、取得時間、最近成交時間與各檔數量。任一邊缺報價就標為缺值，另報缺值比例。今天看到的掛單無法補回昨天的深度。</li>
+<li><strong>結果確定後</strong>，記下最終判定與判定時間。依<a href="https://docs.polymarket.com/concepts/resolution">結算文件</a>，少數情況可能兩邊各兌回 0.50 美元。研究二元預測時，事前約定把特殊結算和待決案件分列，保留筆數與原因。計算交易損益則依實際給付入帳。</li>
+</ol>
+<h2 id="part-4">用五個結果檢查機率預測</h2>
+<p>一次給出 62% 的預測，最後沒有發生，還不足以說模型高估。要檢查<a href="#term-calibration" class="note-term" aria-describedby="term-calibration">機率校準</a>，可以把所有事前預測介於 60% 到未滿 70% 的案件放在一起，比較這組的平均預測與實際發生比例，並同時列出樣本數。</p>
+<p>再用<a href="#term-brier" class="note-term" aria-describedby="term-brier">布萊爾分數</a>比較兩組預測。這裡用二元事件的單一機率版本，發生記 1，未發生記 0。每筆用「預測機率減實際結果」的平方計分，再取平均，愈低愈好。若原文把 Yes 與 No 兩項誤差平方相加，數值會是這個版本的兩倍。</p>
+<p>把下段存為 <code>score.py</code>，在本機終端機執行 <code>python score.py</code>。五筆是人造資料，每個市場只取一次預測。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">score.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> statistics </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> mean</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">outcomes </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#A9B1D6">forecasts </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#89DDFF">    "</span><span style="color:#9ECE6A">fixed</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">0.62</span><span style="color:#89DDFF">]</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">    "</span><span style="color:#9ECE6A">model</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">0.8</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0.4</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0.7</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0.6</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0.6</span><span style="color:#89DDFF">],</span></span>
+<span class="line"><span style="color:#89DDFF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> name</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> probs </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> forecasts</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">items</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">    assert</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">probs</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">outcomes</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    assert</span><span style="color:#0DB9D7"> all</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">0</span><span style="color:#BB9AF7"> &#x3C;=</span><span style="color:#C0CAF5"> p </span><span style="color:#BB9AF7">&#x3C;=</span><span style="color:#FF9E64"> 1</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> p </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> probs</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    score </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> mean</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">p</span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5">y</span><span style="color:#89DDFF">)**</span><span style="color:#FF9E64">2</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> p</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> y </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> zip</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">probs</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> outcomes</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">name</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> round</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">mean</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">probs</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 3</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> round</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">score</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 4</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><p>兩組平均都預測 62%，實際發生 3 次，占 60%。固定猜 62% 的分數是 <strong>0.2404</strong>，另一組是 <strong>0.162</strong>。後者在這批資料中較能分辨哪些案件會發生。光看整體平均，會漏掉這個差異。五筆資料只能用來驗算，無法證明模型長期更準。</p>
+<h2 id="part-5">怎麼延伸到交易網絡</h2>
+<p>研究「哪些錢包的交易有預測力」時，先用前期交易建立<a href="/blog/shared-markets/">共同交易網絡</a>，固定社群分組，再觀察下一期新事件。先取每個市場的中間價作為基準，再加入社群買賣方向，對同一批案件比較兩組布萊爾分數。</p>
+<p>同一事件下的市場要一起分到訓練期或測試期，避免相近問題跨組。熱門事件可另外分層，檢查結果會不會只來自大家都參與的大市場。一個錢包也未必對應一個人。若要進一步談獲利，還得回到當時能成交的價格、數量和費用。</p>
+<h2 id="part-6">文獻與名詞</h2>
+<p>2026-12-18 查核。制度說明依上列平台文件，價格與評分皆為教學試算，已在本機執行 Python 範例，未連接錢包或交易。</p>
+<ul>
+<li><a href="https://websites.umich.edu/kathrynd/JEP.WolfersandZitzewitz.pdf">Wolfers 與 Zitzewitz（2004），Prediction Markets</a> 討論不同給付設計能彙整哪些預測資訊。</li>
+<li><a href="https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf">Gneiting 與 Raftery（2007），Strictly Proper Scoring Rules, Prediction, and Estimation</a> 說明機率預測的評分方式，以及評分如何鼓勵如實表達機率。</li>
+</ul>
+<details class="term-bank"><summary>名詞解釋 <span>7 則</span></summary><dl><dt>預測市場 <span lang="en">Prediction Market</span></dt><dd id="term-pm">交易與未來結果連動的合約，藉由價格彙整參與者的資訊。</dd><dt>二元合約 <span lang="en">Binary Contract</span></dt><dd id="term-binary">依兩種互斥結果決定給付的合約，特殊情形另依規則辦理。</dd><dt>委託簿 <span lang="en">Order Book</span></dt><dd id="term-book">依價格整理尚未成交的買賣委託和數量。</dd><dt>買賣價差 <span lang="en">Bid–Ask Spread</span></dt><dd id="term-spread">最低賣價減去最高買價。</dd><dt>市場深度 <span lang="en">Market Depth</span></dt><dd id="term-depth">各個價位可供成交的數量。</dd><dt>機率校準 <span lang="en">Probability Calibration</span></dt><dd id="term-calibration">檢查相近預測機率的案件，其實際發生比例是否接近預測值。</dd><dt>布萊爾分數 <span lang="en">Brier Score</span></dt><dd id="term-brier">衡量機率預測與實際結果之間的平均平方誤差，本文採二元單項版本。</dd></dl></details></div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/">兩個錢包買過同一個市場，就算有關聯嗎？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/bitcoin-fees/">一筆比特幣交易付的費用，最後到哪裡？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer"><div class="shell footer-inner"><span>tsy<span class="wordmark-dot">.</span>　© 2026</span><div class="contact-links"><a href="https://github.com/tsy9542">GitHub</a><a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:iy920516@gmail.com" aria-label="使用電子郵件聯絡 tsy">iy920516@gmail.com</a><a href="/rss/">訂閱筆記 RSS</a></div><span class="visits" title="同一瀏覽器在 30 分鐘內連續瀏覽合併為一次造訪">累計造訪　<b id="visit-total">—</b> 次</span><a href="#main">回到頂部 ↑</a></div></footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=78598e1d9359"></script><script type="module" src="/assets/notes.js?v=4771975d76ab"></script><script type="module" src="/assets/seasons.js?v=add4384d7a1d"></script></body>
+</html>
