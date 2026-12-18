@@ -56,13 +56,13 @@ if (panel && location.origin === 'https://tsy9542.github.io') {
   const api = 'https://tsy-personal-site.aptmarmot.chatgpt.site/api/audience'
   const output = document.querySelector('#visit-total')
   const opener = document.querySelector('.privacy-open')
-  const more = panel.querySelector('.privacy-more')
-  const details = panel.querySelector('#privacy-details')
+  const modes = panel.querySelector('#stats-mode')
+  const save = panel.querySelector('.privacy-save')
   const actions = panel.querySelector('.privacy-actions')
   const setting = 'tsy-stats-consent-v1'
   const identity = 'tsy-visitor-v2'
   const legacyOff = 'tsy-observe-off'
-  const seen = 'tsy-stats-notice-v1'
+  const lastDay = 'tsy-visitor-last-day'
   const lifetime = 180 * 86400000
   const blocked = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1'
   const direct = () => location.hash === '#traffic-settings'
@@ -76,15 +76,13 @@ if (panel && location.origin === 'https://tsy9542.github.io') {
     try {return localStorage.getItem(key)} catch {unavailable = true; return null}
   }
   function choice() {
-    // Only an explicit, unexpired opt-in counts. An existing ID is not permission.
-    if (unavailable || blocked()) return null
-    const raw = get(setting)
-    const off = get(legacyOff)
-    if (!raw) return off ? 'no' : null
+    if (blocked() || unavailable) return 'no'
+    const raw = get(setting) || ''
     const [value,until] = raw.split(':')
-    if (!Number.isSafeInteger(+until) || +until <= Date.now()) return null
-    if (value === 'no' || off) return 'no'
-    return value === 'yes' && !unavailable ? 'yes' : null
+    // Retain both generations of explicit refusals, including expired ones.
+    if (get(legacyOff) || unavailable || value === 'no') return 'no'
+    if (value === 'yes' && Number.isSafeInteger(+until) && +until > Date.now()) return 'yes'
+    return 'basic'
   }
 
   // GET reads an aggregate, independently of consent. It has no visitor payload.
@@ -119,7 +117,10 @@ if (panel && location.origin === 'https://tsy9542.github.io') {
     if (!get(legacyOff)) return true
     const id = get(identity)
     if (id && /^[a-f0-9]{32}$/.test(id) && !await send('remove '+id)) return false
-    if (get(identity) === id && get(legacyOff)) localStorage.removeItem(identity)
+    if (get(identity) === id && get(legacyOff)) {
+      localStorage.removeItem(identity)
+      localStorage.removeItem(lastDay)
+    }
     return true
   }
 
@@ -178,104 +179,91 @@ if (panel && location.origin === 'https://tsy9542.github.io') {
       if(pending)flush()
     })
   }
+  // 'visit' increments the existing 30-day counter without a page, referrer,
+  // timer or click mask. A detailed view includes that same count, never both.
   function sync() {
-    if (choice() !== 'yes' || current?.id !== get(identity)) stop()
-    if (!visible() || current || direct() || navigator.webdriver || choice() !== 'yes') return
+    const mode = choice()
+    if (current && (mode !== 'yes' || get(identity) !== current.id)) {
+      current.controller.abort()
+    }
+    if (current && get(identity) !== current.id) current = null
+    if (!visible() || current || direct() || navigator.webdriver || mode === 'no') return
     locked(async () => {
-      if (!visible() || current || direct() || choice() !== 'yes') return
+      const selected = choice()
+      if (!visible() || current || direct() || selected === 'no') return
       let id = get(identity)
-      if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+      // Rotate a dormant ID once it has dropped out of the rolling total.
+      const today = Math.floor((Date.now() + 8 * 3600000) / 86400000)
+      const last = Number(get(lastDay))
+      if (!id || !/^[a-f0-9]{32}$/.test(id) || (last && today-last >= 30)) {
         id = crypto.randomUUID().replaceAll('-','')
         localStorage.setItem(identity,id)
       }
-      if (choice() !== 'yes' || get(identity) !== id) return
-      current = {id, controller:new AbortController()}
-      await measure(id,current.controller.signal)
+      if (last !== today) localStorage.setItem(lastDay,String(today))
+      if (get(identity) !== id || choice() !== selected) return
+      current = {id,controller:new AbortController()}
+      if (selected === 'yes') await measure(id,current.controller.signal)
+      else if (!await send('visit '+id)) await send()
     }).catch(storageError)
   }
 
   function describe() {
     const selected = choice()
     const pending = get(legacyOff) && get(identity)
-    const status = unavailable ? 'unavailable' : pending ? 'pending' : blocked() ? 'signal' : selected
+    const status = unavailable ? 'unavailable' : pending ? 'pending' : blocked() ? 'signal' : null
     for (const message of panel.querySelectorAll('[data-message]')) {
       message.hidden = message.dataset.message !== status
     }
+    modes.value = selected
     actions.hidden = unavailable || (blocked() && !get(identity))
-    for (const btn of actions.querySelectorAll('button')) {
-      btn.disabled = busy || (btn.dataset.stats === 'yes' && blocked())
-      btn.setAttribute('aria-pressed',String(selected === btn.dataset.stats))
-    }
+    modes.disabled = busy || blocked()
+    save.disabled = busy
   }
   function storageError() {
     unavailable = true
     stop()
     describe()
   }
-  function expand(show) {
-    details.hidden = !show
-    more.setAttribute('aria-expanded',String(show))
-  }
-  function openPanel(atFooter) {
-    document.body.classList.toggle('has-privacy-notice',!atFooter)
-    if (atFooter) document.querySelector('#contact').after(panel)
-    else document.querySelector('#main').before(panel)
-    opener.setAttribute('aria-expanded',String(atFooter))
-    expand(false)
+  function openPanel() {
     describe()
+    opener.setAttribute('aria-expanded','true')
     panel.hidden = false
-    if (atFooter) {
-      more.focus({preventScroll:true})
-      panel.scrollIntoView({block:'nearest'})
-    }
+    panel.focus({preventScroll:true})
+    panel.scrollIntoView({block:'nearest'})
   }
   function closePanel() {
-    const footer = opener.getAttribute('aria-expanded') === 'true'
-    document.body.classList.remove('has-privacy-notice')
     panel.hidden = true
     opener.setAttribute('aria-expanded','false')
     if (direct()) history.replaceState(null,'',location.pathname+location.search+'#contact')
-    if (footer) opener.focus({preventScroll:true})
+    opener.focus({preventScroll:true})
   }
   opener.hidden = false
-  opener.addEventListener('click', () => {
-    if (opener.getAttribute('aria-expanded') === 'true') closePanel()
-    else openPanel(true)
-  })
-  more.addEventListener('click', () => {
-    expand(details.hidden)
-    if (!details.hidden && opener.getAttribute('aria-expanded') === 'true') {
-      panel.scrollIntoView({block:'nearest'})
-    }
-  })
+  opener.addEventListener('click', () => panel.hidden ? openPanel() : closePanel())
   panel.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (details.hidden) closePanel()
-      else {expand(false); more.focus()}
-    }
+    if (e.key === 'Escape') closePanel()
   })
 
-  actions.addEventListener('click',async e => {
-    const answer = e.target.closest('[data-stats]')?.dataset.stats
-    if (busy || !answer || unavailable || (answer === 'yes' && blocked())) return
+  save.addEventListener('click',async () => {
+    const answer = modes.value
+    if (busy || unavailable || (answer !== 'no' && blocked())) return
     busy = true
     try {
       if (answer === 'no') {
-        // Stop immediately, even if a previous view request is still in flight.
         stop()
         localStorage.setItem(legacyOff,'1')
-        localStorage.setItem(setting,'no:' + (Date.now()+lifetime))
+        localStorage.setItem(setting,'no')
         if (get(identity)) {
           describe()
           if (!await locked(remove)) return
         }
       } else {
-        // A pending removal must never reactivate the identifier being deleted.
         if (get(legacyOff) && get(identity)) {
           describe()
           if (!await locked(remove)) return
         }
-        localStorage.setItem(setting,'yes:' + (Date.now()+lifetime))
+        // Only a deliberate choice on this screen can authorize detailed events.
+        if (answer === 'yes') localStorage.setItem(setting,'yes:' + (Date.now()+lifetime))
+        else localStorage.removeItem(setting)
         localStorage.removeItem(legacyOff)
       }
       closePanel()
@@ -288,28 +276,17 @@ if (panel && location.origin === 'https://tsy9542.github.io') {
     if (!visible()) return
     document.removeEventListener('visibilitychange',start)
     document.removeEventListener('prerenderingchange',start)
-    const selected = choice()
-    if (direct()) openPanel(true)
-    else if (!selected && !blocked() && !unavailable) {
-      // A non-identifying tab flag suppresses repeat prompts when left unanswered.
-      try {
-        if (!sessionStorage.getItem(seen)) {
-          openPanel(false)
-          sessionStorage.setItem(seen,'1')
-        }
-      } catch {openPanel(false)}
-    }
+    if (direct()) openPanel()
     if (get(legacyOff) && get(identity)) locked(remove).then(describe).catch(storageError)
     sync()
     window.addEventListener('pageshow',sync)
     document.addEventListener('visibilitychange',sync)
   }
-  window.addEventListener('hashchange',()=>{if (direct()) openPanel(true)})
+  window.addEventListener('hashchange',()=>{if (direct()) openPanel()})
   window.addEventListener('storage',e=>{
     if (![setting,identity,legacyOff,null].includes(e.key)) return
     sync()
-    if (!panel.hidden && choice() && opener.getAttribute('aria-expanded') === 'false') closePanel()
-    describe()
+    if (!panel.hidden) describe()
   })
   document.addEventListener('visibilitychange',start)
   document.addEventListener('prerenderingchange',start)
