@@ -3,7 +3,7 @@ const motionPreference = window.tsyMotion;
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  const played=new WeakSet()
  const running=new Set()
- const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.section-heading,.home-projects .project-grid,.experience-row,.article-item,.close-grid')
+ const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.section-heading,.home-projects .project-book,.experience-row,.article-item,.close-grid')
  const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting,intersectionRatio} of entries){
    if(!isIntersecting){
@@ -15,11 +15,10 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
    played.add(target)
    target.classList.add('title-revealed')
    const lines=target.querySelectorAll('.about-title-line')
-   const parts=lines.length?lines:target.matches('.project-grid')
-     ?target.querySelectorAll('.project-card:not([inert])'):[target]
+   const parts=lines.length?lines:[target]
    parts.forEach((part,i)=>{
     const title=lines.length||part.matches('.section-heading')
-    const stagger=part.matches('.project-card')?i*90:i*145
+    const stagger=i*145
     const animation=part.animate([
      {opacity:.24,transform:title?'translateY(32px) rotate(-1.5deg)':'translateY(22px)'},
      {opacity:1,transform:'translateY(0)'}
@@ -61,123 +60,163 @@ if (orbitNav) {
   orbitNav.addEventListener('keydown', event => { if (event.key === 'Escape') clearSelection(); });
 }
 
-// Build controls from the same project cards as the portfolio. No autoplay.
-function setupProjectPager(section) {
-  const grid = section.querySelector('.project-grid')
-  const cards = Array.from(grid.children)
-  if (!cards.length) return
-  const small = matchMedia('(max-width:800px)')
+// A single spread per project. Only the two sides of the turning sheet move.
+function setupProjectBook(section) {
+  const book = section.querySelector('.project-book')
+  if (!book || !book.children.length) return
+  const spreads = Array.from(book.children)
   const nav = section.querySelector('.project-pager')
   const pages = nav.querySelector('.project-pages')
   const [previous, next] = nav.querySelectorAll('.page-step')
   const status = section.querySelector('.project-status')
-  const groupSize = () => small.matches ? 1 : 2
-  const path = card => card.querySelector('h3 a').getAttribute('href')
-  let anchor = Math.max(0, cards.findIndex(card => path(card) === history.state?.homeProject))
+  const small = matchMedia('(max-width:740px)')
+  const narrow = matchMedia('(max-width:359px)')
+  const path = spread => spread.querySelector('h3 a').getAttribute('href')
+  const title = spread => spread.querySelector('h3').textContent
+  const total = spreads.length
   let page = -1
-  let size = groupSize()
-  let total = Math.ceil(cards.length / size)
-  let buttons = []
+  let finishTurn = () => {}
+
+  function turn(old, current, direction) {
+    if (!book.animate || motionPreference.reduced) return
+    if (small.matches) {
+      // On narrow screens a page slides across the previous one, within the cover.
+      old.dataset.departing = ''
+      const full = {clipPath:'inset(0 0 0 0 round 6px)'}
+      const folded = {clipPath:'inset(0 100% 0 0 round 6px)'}
+      const sheet = direction > 0 ? old : current
+      sheet.dataset.sliding = ''
+      const slide = sheet.animate(direction > 0 ? [full,folded] : [folded,full],
+        {duration:330,easing:'cubic-bezier(.3,.07,.15,1)',fill:'both'})
+      finishTurn = () => {
+        slide.onfinish = slide.oncancel = null
+        slide.cancel()
+        delete old.dataset.departing
+        delete sheet.dataset.sliding
+        finishTurn = () => {}
+      }
+      slide.onfinish = slide.oncancel = finishTurn
+      return
+    }
+    const front = old.querySelector(direction > 0 ? '.book-copy' : '.book-art')
+    const back = current.querySelector(direction > 0 ? '.book-art' : '.book-copy')
+    old.dataset.departing = ''
+    front.dataset.turning = back.dataset.turning = ''
+    const angle = degrees => ({transform:`perspective(5600px) rotateY(${degrees}deg)`})
+    const out = front.animate([angle(0),angle(-90*direction)],
+      {duration:245,easing:'ease-in',fill:'both'})
+    const into = back.animate([angle(90*direction),angle(0)],
+      {delay:245,duration:285,easing:'ease-out',fill:'both'})
+    finishTurn = () => {
+      into.onfinish = into.oncancel = null
+      out.cancel()
+      into.cancel()
+      delete old.dataset.departing
+      delete front.dataset.turning
+      delete back.dataset.turning
+      finishTurn = () => {}
+    }
+    into.onfinish = into.oncancel = finishTurn
+  }
+
+  const buttons = spreads.map((spread, i) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('aria-controls',book.id)
+    button.setAttribute('aria-label',`第 ${i+1} 頁，${title(spread)}`)
+    button.title = title(spread)
+    button.addEventListener('click',()=>show(i))
+    return button
+  })
+  pages.replaceChildren(...buttons)
+  nav.hidden = total < 2
 
   function updateNumbers() {
-    // Keep targets large on narrow screens, even when more projects are added.
-    const limit = small.matches && innerWidth < 360 ? 5 : 8
+    const limit = narrow.matches ? 5 : 8
     const first = Math.max(0, Math.min(page - Math.floor(limit / 2), total - limit))
     buttons.forEach((button, i) => {
       button.hidden = i < first || i >= first + limit
+      button.textContent = String(i+1).padStart(small.matches ? 1 : 2,'0')
       if (i === page) button.setAttribute('aria-current','page')
       else button.removeAttribute('aria-current')
     })
     previous.setAttribute('aria-disabled', String(page === 0))
-    next.setAttribute('aria-disabled', String(page === total - 1))
+    next.setAttribute('aria-disabled', String(page === total-1))
   }
 
-  function show(target, manual = false) {
-    if (target < 0 || target >= total || target === page) return
+  function show(target) {
+    if (target < 0 || target >= total || page === target) return
+    finishTurn()
+    const old = spreads[page]
+    const current = spreads[target]
+    const refocus = book.contains(document.activeElement)
     const direction = Math.sign(target - page)
     page = target
-    const start = page * size
-    const focusCard = grid.contains(document.activeElement)
-    const visible = cards.slice(start, start + size)
-    for (const card of cards) {
-      card.toggleAttribute('inert', !visible.includes(card))
-      if (manual) card.getAnimations?.().forEach(a => a.cancel())
-    }
+    spreads.forEach(spread => spread.toggleAttribute('inert', spread !== current))
     updateNumbers()
-    if (manual) {
-      anchor = start
+    if (old) {
       try {
-        history.replaceState({...history.state, homeProject:path(cards[anchor])}, '')
-      } catch { /* Navigation still works if the history API is unavailable. */ }
-      if (!motionPreference.reduced && grid.animate) {
-        visible.forEach((card,i)=>card.animate([
-          {opacity:.55, transform:`translateX(${direction*14}px)`},
-          {opacity:1, transform:'translateX(0)'}
-        ],{duration:245,delay:i*32,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'}))
-      }
+        history.replaceState({...history.state,homeProject:path(current)},'')
+      } catch { /* Back navigation can fall back to the first page. */ }
+      turn(old,current,direction)
+      if (refocus) current.querySelector('h3 a').focus({preventScroll:true})
     }
-    if (focusCard && !visible.some(card => card.contains(document.activeElement))) {
-      visible[0].querySelector('h3 a').focus({preventScroll:true})
-    }
-    const titles = visible.map(card => card.querySelector('h3').textContent)
-    status.textContent = `第 ${page+1} 頁，共 ${total} 頁。${titles.join('、')}`
+    status.textContent = `第 ${page+1} 頁，共 ${total} 頁。${title(current)}`
   }
 
-  function layout() {
-    const refocus = pages.contains(document.activeElement)
-    const focused = cards.findIndex(card => card.contains(document.activeElement))
-    if (focused !== -1) anchor = focused
-    size = groupSize()
-    total = Math.ceil(cards.length / size)
-    nav.hidden = total < 2
-    buttons = Array.from({length:total}, (_, i) => {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = String(i+1).padStart(small.matches ? 1 : 2, '0')
-      button.setAttribute('aria-controls',grid.id)
-      button.setAttribute('aria-label',`第 ${i+1} 頁，共 ${total} 頁`)
-      button.addEventListener('click',()=>show(i,true))
-      return button
-    })
-    pages.replaceChildren(...buttons)
-    page = -1
-    show(Math.floor(anchor / size))
-    section.dataset.paged = ''
-    if (refocus && total > 1) buttons[page].focus({preventScroll:true})
-  }
-
-  previous.addEventListener('click',()=>show(page - 1,true))
-  next.addEventListener('click',()=>show(page + 1,true))
+  previous.addEventListener('click',()=>show(page - 1))
+  next.addEventListener('click',()=>show(page + 1))
   section.addEventListener('keydown',event=>{
-    if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const key = event.key
     const target = key==='ArrowLeft' ? page-1 : key==='ArrowRight' ? page+1
       : nav.contains(event.target) && key==='Home' ? 0
       : nav.contains(event.target) && key==='End' ? total-1 : null
-    if(target === null) return
+    if (target === null) return
     event.preventDefault()
-    show(target,true)
+    show(target)
     if (pages.contains(event.target)) buttons[page].focus({preventScroll:true})
   })
 
+  // Drag the illustration with a mouse. Leave text selection and links native.
+  let drag = null
+  book.addEventListener('pointerdown',e=>{
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('.book-art')) return
+    drag = {pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY}
+    book.setPointerCapture(e.pointerId)
+  })
+  book.addEventListener('lostpointercapture',()=>{drag=null})
+  book.addEventListener('pointerup',e=>{
+    if (!drag || e.pointerId !== drag.pointerId) return
+    const dx = e.clientX - drag.clientX
+    const dy = e.clientY - drag.clientY
+    drag = null
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)*1.6) show(page + (dx < 0 ? 1 : -1))
+  })
+
   let start = null
-  grid.addEventListener('touchstart',e=>{
+  book.addEventListener('touchstart',e=>{
     start = e.touches.length === 1 ? e.touches[0] : null
   },{passive:true})
-  grid.addEventListener('touchcancel',()=>{start=null},{passive:true})
-  grid.addEventListener('touchend',e=>{
+  book.addEventListener('touchcancel',()=>{start=null},{passive:true})
+  book.addEventListener('touchend',e=>{
     if (!start || e.touches.length) return
     const dx = e.changedTouches[0].clientX - start.clientX
     const dy = e.changedTouches[0].clientY - start.clientY
     start = null
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)*1.6) return
     if (e.cancelable) e.preventDefault()
-    show(page + (dx < 0 ? 1 : -1),true)
+    show(page + (dx < 0 ? 1 : -1))
   },{passive:false})
-  small.addEventListener('change',layout)
-  matchMedia('(max-width:359px)').addEventListener('change',updateNumbers)
-  layout()
+  small.addEventListener('change',()=>{finishTurn();updateNumbers()})
+  narrow.addEventListener('change',updateNumbers)
+  window.addEventListener('tsy-motion',()=>finishTurn())
+  window.addEventListener('pagehide',()=>finishTurn())
+  const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+  const saved = returning ? spreads.findIndex(s => path(s) === history.state?.homeProject) : -1
+  show(Math.max(0,saved))
+  section.dataset.paged = ''
 }
 
 const homeProjects = document.querySelector('.home-projects')
-if (homeProjects) setupProjectPager(homeProjects)
+if (homeProjects) setupProjectBook(homeProjects)
