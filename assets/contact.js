@@ -69,7 +69,7 @@ if (stats) {
     if(!live) return false
     try {
       const res=await fetch(api,{
-        method:body?'POST':'GET',body,credentials:'omit',referrerPolicy:'no-referrer',
+        method:body?'POST':'GET',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',
         cache:'no-store',signal:AbortSignal.timeout(8500)
       })
       const {total}=await res.json()
@@ -98,19 +98,73 @@ if (stats) {
     } catch {status.textContent='無法儲存，請檢查瀏覽器設定。'}
     finally {toggle.disabled=false}
   })
+  // Fixed labels only. Never send a raw referrer, search text or URL parameters.
+  function channel() {
+    let host
+    try { host=new URL(document.referrer).hostname } catch { return 'direct' }
+    if(host===location.hostname)return 'internal'
+    if(/(^|\.)google\.(com|com\.tw|co\.jp|co\.uk|de|fr|ca|com\.hk)$/.test(host))return 'google'
+    for(const [suffix,name] of [['github.com','github'],['linkedin.com','linkedin'],['lnkd.in','linkedin'],['chatgpt.com','chatgpt'],['chat.openai.com','chatgpt'],['bing.com','bing']]){
+      if(host===suffix||host.endsWith('.'+suffix))return name
+    }
+    return 'other'
+  }
+  function measure(id) {
+    const page=location.pathname.replace(/index\.html$/,'')
+    if(!/^\/(?:en\/)?(?:(?:finance|rss)\/|(?:blog|projects)\/(?:[a-z0-9_-]{1,120}\/)?|)$/.test(page))return send()
+    const key=crypto.randomUUID().replaceAll('-','').slice(0,16)
+    let shown=performance.now(),ms=0,mask=0,previous='',ready=false,pending=false
+    function active(){
+      return !localStorage.getItem(opted)&&localStorage.getItem(identity)===id
+    }
+    function flush(){
+      if(!active())return
+      if(!ready){pending=true;return}
+      const seconds=Math.min(1800,Math.floor((ms+(shown===null?0:performance.now()-shown))/1000))
+      const payload='event '+id+' '+key+' '+seconds+' '+mask
+      if(payload===previous)return
+      previous=payload
+      fetch(api,{method:'POST',body:payload,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{if(previous===payload)previous=''})
+    }
+    function hide(){
+      if(shown!==null){ms+=performance.now()-shown;shown=null}
+      flush()
+    }
+    function show(){if(shown===null&&!document.hidden)shown=performance.now()}
+    document.addEventListener('visibilitychange',()=>document.hidden?hide():show())
+    window.addEventListener('pagehide',hide)
+    window.addEventListener('pageshow',show)
+    function contact(e){
+      if(!e.isTrusted || (e.type==='auxclick'&&e.button!==1))return
+      const target=e.target.closest('#contact a, #contact .copy-address')
+      if(!target)return
+      const bit=target.matches('.copy-address')?4:target.protocol==='mailto:'?1:target.hostname==='www.linkedin.com'?2:0
+      if(bit){mask|=bit;flush()}
+    }
+    document.addEventListener('click',contact,true)
+    document.addEventListener('auxclick',contact,true)
+    // A checkpoint limits loss when mobile browsers close without pagehide.
+    setTimeout(()=>{if(!document.hidden)flush()},15000)
+    return send('view '+id+' '+key+' '+channel()+' '+page).then(ok=>{
+      ready=ok
+      if(!ok)return send()
+      if(pending)flush()
+    })
+  }
   async function observe() {
     if(!live) return
-    if(!available || privacySignal || direct() || navigator.webdriver) return send()
+    if(!available || privacySignal || direct()) return send()
     if(localStorage.getItem(opted)) {
       if(localStorage.getItem(identity)) return remove()
       return send()
     }
+    if(navigator.webdriver)return send("automation")
     let id=localStorage.getItem(identity)
     if (!id || !/^[a-f0-9]{32}$/.test(id)) {
       id=crypto.randomUUID().replaceAll('-','')
       localStorage.setItem(identity,id)
     }
-    if (!await send('visit '+id)) await send()
+    await measure(id)
   }
   function visible() {
     if(document.hidden || document.prerendering) return
