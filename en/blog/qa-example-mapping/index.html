@@ -21,12 +21,12 @@
   
   <link rel="stylesheet" href="/assets/theme.css">
   <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
-  <link rel="stylesheet" href="/assets/notes.css?v=add473873e">
+  <link rel="stylesheet" href="/assets/notes.css?v=722c6005e7">
   
-  <link rel="stylesheet" href="/assets/extra.css?v=add473873e">
+  <link rel="stylesheet" href="/assets/extra.css?v=722c6005e7">
   
   <link rel="stylesheet" href="/assets/contact.css?v=ecd55bfd2dee">
-  <script type="module" src="/en/assets/contact.js?v=9a87d74a72ce"></script>
+  <script type="module" src="/en/assets/contact.js?v=8d418d298bee"></script>
   
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <meta name="author" content="tsy">
@@ -123,7 +123,7 @@ window.tsyMotion = (() => {
     <h1>What counts as one visit? Clarifying rules with examples</h1><p>At 09:00, 09:20 and 09:40 a fixed window counts two visits. A timer that resets at every visit counts one.</p>
     <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
    <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/qa-example-mapping/">Read in Chinese</a></p></header>
-   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Three pages, how many visits?</a><a href="#part-2"><span>02</span>Two valid interpretations</a><a href="#part-3"><span>03</span>Map the examples</a><a href="#part-4"><span>04</span>Make errors visible</a><a href="#part-5"><span>05</span>Make it executable</a><a href="#part-6"><span>06</span>Name the metric</a><a href="#part-7"><span>07</span>Sources</a></nav>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Three pages, how many visits?</a><a href="#part-2"><span>02</span>Two valid interpretations</a><a href="#part-3"><span>03</span>Map the examples</a><a href="#part-4"><span>04</span>Make errors visible</a><a href="#part-5"><span>05</span>Make it executable</a><a href="#part-6"><span>06</span>Conclusion · One browser can make two visits</a><a href="#part-7"><span>07</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=QA">#QA</a><a href="/en/blog/?q=Example%20Mapping">#Example Mapping</a><a href="/en/blog/?q=Requirements%20analysis">#Requirements analysis</a><a href="/en/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">Three pages, how many visits?</h2>
 <p>Read one note and open two more. You might say “I visited once today,” while the site records three page views. Grouping consecutive views into one session requires agreement on when the session starts and ends.</p>
@@ -135,41 +135,41 @@ window.tsyMotion = (() => {
 <div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
 <tr>
 <th>Page opened</th>
-<th style="text-align:right">Time since last visit</th>
-<th style="text-align:right">30 minutes from first visit</th>
-<th style="text-align:right">Restart timer on each visit</th>
+<th>Time since last visit</th>
+<th>30 minutes from first visit</th>
+<th>Restart timer on each visit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>09:00</td>
-<td style="text-align:right">First</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">1</td>
+<td>First</td>
+<td>1</td>
+<td>1</td>
 </tr>
 <tr>
 <td>09:20</td>
-<td style="text-align:right">20 min</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">1</td>
+<td>20 min</td>
+<td>1</td>
+<td>1</td>
 </tr>
 <tr>
 <td>09:40</td>
-<td style="text-align:right">20 min</td>
-<td style="text-align:right">2</td>
-<td style="text-align:right">1</td>
+<td>20 min</td>
+<td>2</td>
+<td>1</td>
 </tr>
 <tr>
 <td>10:10</td>
-<td style="text-align:right">30 min</td>
-<td style="text-align:right">3</td>
-<td style="text-align:right">2</td>
+<td>30 min</td>
+<td>3</td>
+<td>2</td>
 </tr>
 </tbody>
 </table></div><p>Both columns start a new visit at exactly 30 minutes. I would hide the two right columns and ask product, development and QA to write down four numbers independently. Discuss the first answer that differs.</p>
 <h2 id="part-3">Map the examples</h2>
 <p>Example Mapping breaks a requirement into a story, rules, concrete examples and open questions. For each rule, try writing an example that distinguishes two interpretations. See <a href="https://cucumber.io/blog/bdd/example-mapping-introduction/">Matt Wynne’s introduction</a> and David Ko’s book on clarifying requirements through examples.</p>
-<p>We’ll restart the clock on every page view and use this site’s counter for practice.</p>
+<p>For this exercise, a simplified session counter restarts the timer with each page load.</p>
 <ul>
 <li>Story · The owner wants an approximate visit count without inflating it as readers flip through pages.</li>
 <li>Rule · In the same browser, a gap under 30 minutes since the previous page belongs to the same visit. Each page restarts the timer.</li>
@@ -201,7 +201,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">deepEqual</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">visits</span><span style="color:#9ABDF5">([</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1799</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#9ABDF5"> [</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">])</span></span>
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">deepEqual</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">visits</span><span style="color:#9ABDF5">([</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1800</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#9ABDF5"> [</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#9ABDF5">])</span></span></code></pre></figure><p>Move <code>last = now</code> inside the condition and rerun. The first two views still work. At the third, the program treats 09:00 as the last activity. That small edit changes the rule and the product’s behavior.</p>
 <h3>Which question remains open?</h3>
-<p>Someone opens a background tab and switches to it an hour later. When should it count? To measure a chance to read, visibility is closer to the goal than download time. This site counts at first visibility, which still cannot prove someone finished reading.</p>
+<p>If a reader opens an article in a background tab and switches to it an hour later, when should it count? Visibility is closer to an opportunity to read than download time. This exercise assumes consent to analytics and starts the timer when the page first becomes visible. Visibility alone cannot prove someone finished reading.</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="Decide whether to add a visit only when the page is visible and local storage is readable and writable." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 461.04499999999996 751.42" width="461.04499999999996" height="751.42" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:462px;max-width:545px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -258,8 +258,9 @@ window.tsyMotion = (() => {
   <text x="359.38" y="718.97" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55" textLength="163.33" lengthAdjust="spacingAndGlyphs">Update time and count visit</text>
 </g>
 </svg></div><figcaption><span>Fig. 01</span>Decide whether to add a visit only when the page is visible and local storage is readable and writable.</figcaption></figure><p>The unit test above covers timing only. Two tabs reading the same old timestamp, storage failure and network interruption during submission need separate integration tests. Listing open questions prevents one passing test from being mistaken for complete coverage.</p>
-<h2 id="part-6">Name the metric</h2>
-<p>This site only reads the total if local storage is unavailable. Switching devices can overcount one person, and sharing a browser can undercount several people. The footer says “Total visits.” It cannot tell us how many people read the résumé.</p>
+<h2 id="part-6">Conclusion · One browser can make two visits</h2>
+<p>Return to the page loads at 09:00, 09:20, 09:40 and 10:10. Under the chosen rule, that makes <strong>4 page views, 2 sessions and 1 browser</strong>. This site’s visitor count covers distinct browsers recorded over the last 30 days. Someone switching devices may count more than once. Several people sharing a browser may count as one.</p>
+<p>Before accepting the feature, ask everyone to write the unit next to the number. If people disagree on what counts as one, the tests can pass while the page answers the wrong question.</p>
 <details class="self-check"><summary><span>For page opens at 09:00, 09:29 and 09:58, how many visits does each rule count?</span></summary><div>The fixed start gives two because 09:58 is past 09:30. With a rolling timer, each gap is 29 minutes, so all three pages belong to one visit.</div></details><h2 id="part-7">Sources</h2>
 <ul>
 <li><a href="https://www.drmaster.com.tw/Bookinfo.asp?BookID=MP22612">David Ko, Clarifying Requirements Through Examples, overview and chapters</a></li>
@@ -332,5 +333,5 @@ window.tsyMotion = (() => {
         <p>This browser remembers your choice for 180 days. Change it in the footer at any time. Withdrawal stops analytics and requests deletion of records associated with the ID. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
       </div>
     </div>
-  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=9a87d74a72ce"></script><script type="module" src="/en/assets/notes.js?v=9a87d74a72ce"></script><script type="module" src="/en/assets/seasons.js?v=9a87d74a72ce"></script></body>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=8d418d298bee"></script><script type="module" src="/en/assets/notes.js?v=8d418d298bee"></script><script type="module" src="/en/assets/seasons.js?v=8d418d298bee"></script></body>
 </html>

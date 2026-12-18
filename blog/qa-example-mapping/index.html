@@ -21,9 +21,9 @@
   
   <link rel="stylesheet" href="/assets/theme.css">
   <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
-  <link rel="stylesheet" href="/assets/notes.css?v=add473873e">
+  <link rel="stylesheet" href="/assets/notes.css?v=722c6005e7">
   
-  <link rel="stylesheet" href="/assets/extra.css?v=add473873e">
+  <link rel="stylesheet" href="/assets/extra.css?v=722c6005e7">
   
   <link rel="stylesheet" href="/assets/contact.css?v=ecd55bfd2dee">
   <script type="module" src="/assets/contact.js?v=ecd55bfd2dee"></script>
@@ -123,7 +123,7 @@ window.tsyMotion = (() => {
     <h1>「半小時內算一次」怎麼驗收？用範例釐清需求</h1><p>讓同一位讀者在 09:00、09:20、09:40 造訪。從第一次起算會得到兩次，從最近一次活動起算只得到一次。這個範例能讓團隊先選定計時規則。</p>
     <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-18">更新於 2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>翻三頁，算幾次造訪？</a><a href="#part-2"><span>02</span>兩種寫法都能通過第一個測試</a><a href="#part-3"><span>03</span>把討論寫成四種卡片</a><a href="#part-4"><span>04</span>讓範例自己抓出錯誤</a><a href="#part-5"><span>05</span>將規則寫成可執行的範例</a><a href="#part-6"><span>06</span>數字要怎麼命名</a><a href="#part-7"><span>07</span>參考資料</a></nav>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>翻三頁，算幾次造訪？</a><a href="#part-2"><span>02</span>兩種寫法都能通過第一個測試</a><a href="#part-3"><span>03</span>把討論寫成四種卡片</a><a href="#part-4"><span>04</span>讓範例自己抓出錯誤</a><a href="#part-5"><span>05</span>將規則寫成可執行的範例</a><a href="#part-6"><span>06</span>結論｜同一個瀏覽器，可以有兩次造訪</a><a href="#part-7"><span>07</span>參考資料</a></nav>
    <div class="note-keywords"><a href="/blog/?q=QA">#QA</a><a href="/blog/?q=Example%20Mapping">#Example Mapping</a><a href="/blog/?q=%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">#需求分析</a><a href="/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">翻三頁，算幾次造訪？</h2>
 <p>看一篇筆記，接著點進另外兩篇。你可能會說「我今天來過一次」，網站卻可以記下三次頁面瀏覽（Page View）。要把連續的瀏覽歸在同一次造訪（Session），團隊得先約定這一次從何時開始、在何時結束。</p>
@@ -135,41 +135,41 @@ window.tsyMotion = (() => {
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
 <th>開頁時刻</th>
-<th style="text-align:right">與上次間隔</th>
-<th style="text-align:right">固定從首次算 30 分鐘</th>
-<th style="text-align:right">每次開頁重新計時</th>
+<th>與上次間隔</th>
+<th>固定從首次算 30 分鐘</th>
+<th>每次開頁重新計時</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>09:00</td>
-<td style="text-align:right">首次</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">1</td>
+<td>首次</td>
+<td>1</td>
+<td>1</td>
 </tr>
 <tr>
 <td>09:20</td>
-<td style="text-align:right">20 分鐘</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">1</td>
+<td>20 分鐘</td>
+<td>1</td>
+<td>1</td>
 </tr>
 <tr>
 <td>09:40</td>
-<td style="text-align:right">20 分鐘</td>
-<td style="text-align:right">2</td>
-<td style="text-align:right">1</td>
+<td>20 分鐘</td>
+<td>2</td>
+<td>1</td>
 </tr>
 <tr>
 <td>10:10</td>
-<td style="text-align:right">30 分鐘</td>
-<td style="text-align:right">3</td>
-<td style="text-align:right">2</td>
+<td>30 分鐘</td>
+<td>3</td>
+<td>2</td>
 </tr>
 </tbody>
 </table></div><p>這裡兩欄都採用「剛好滿 30 分鐘就另計」的約定。討論時，我會先遮住右邊兩欄，請產品、開發和測試各寫出四個數字。大家寫下的第一個不同答案，就是最值得討論的地方。</p>
 <h2 id="part-3">把討論寫成四種卡片</h2>
 <p>範例對照法（Example Mapping）把一句需求分成故事、規則、具體例子和未決問題。每看到一條規則，就試著寫出一個能分辨兩種解讀的例子。這個方法可參考 <a href="https://cucumber.io/blog/bdd/example-mapping-introduction/">Matt Wynne 的介紹</a>和敏捷三叔公柯仁傑的《範例驅動的需求澄清術》。</p>
-<p>以下選擇每次開頁重新計時，用本站計數器練習。</p>
+<p>以下用簡化的造訪計數器練習，採用每次開頁重新計時的規則。</p>
 <ul>
 <li>故事（Story）　站主要知道網站大約被造訪幾次，讀者連續翻頁不該讓數字暴增。</li>
 <li>規則（Rule）　同一瀏覽器距上次開頁未滿 30 分鐘，沿用同一次造訪。每次開頁都更新計時起點。</li>
@@ -201,7 +201,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">deepEqual</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">visits</span><span style="color:#9ABDF5">([</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1799</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#9ABDF5"> [</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">])</span></span>
 <span class="line"><span style="color:#C0CAF5">assert</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">deepEqual</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">visits</span><span style="color:#9ABDF5">([</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1800</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#9ABDF5"> [</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#9ABDF5">])</span></span></code></pre></figure><p>把 <code>last = now</code> 移到條件式裡，再執行一次。你會看到前兩次開頁仍然正確，到了第三次，程式把 09:00 當作最近一次活動。這是一個很小的變更，卻足以把規則換成另一種產品行為。</p>
 <h3>哪個問題還沒被回答？</h3>
-<p>當讀者在背景分頁開啟文章，一小時後才切過去，應該算在哪個時間點？如果想衡量「有機會讀到內容」，可見時刻比下載時刻更接近目標。本站以頁面首次可見作為計數時機，但這仍無法證明讀者有看完。</p>
+<p>當讀者在背景分頁開啟文章，一小時後才切過去，應該算在哪個時間點？如果想衡量「有機會讀到內容」，可見時刻比下載時刻更接近目標。這個練習假設讀者已同意統計，從頁面首次可見時開始計時。即使頁面可見，也無法證明讀者有看完。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="只有頁面可見且能讀寫本機紀錄時，才判斷是否新增造訪" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 461.04499999999996 751.42" width="461.04499999999996" height="751.42" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:462px;max-width:545px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -258,8 +258,9 @@ window.tsyMotion = (() => {
   <text x="359.38" y="718.97" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">更新時間並送出計數</text>
 </g>
 </svg></div><figcaption><span>圖 01</span>只有頁面可見且能讀寫本機紀錄時，才判斷是否新增造訪</figcaption></figure><p>上面的單元測試（Unit Test）只涵蓋時間判斷。兩個分頁同時讀到舊時間、儲存失敗，或送出計數時網路中斷，都要另做整合測試。將它們列為未解問題，可以避免在一個測試通過後就以為整套流程都正確。</p>
-<h2 id="part-6">數字要怎麼命名</h2>
-<p>本站遇到本機儲存不可用時只讀取總數。同一人換裝置可能多算，幾個人共用瀏覽器也可能少算。因此頁尾寫「累計造訪」，從這個數字無法推算有多少人看過履歷。</p>
+<h2 id="part-6">結論｜同一個瀏覽器，可以有兩次造訪</h2>
+<p>回到 09:00、09:20、09:40、10:10 這四次開頁。照選定的規則，記錄是 <strong>4 次瀏覽、2 次造訪、1 個瀏覽器</strong>。本站頁尾「近 30 天訪客」計算的是期間內有紀錄的不重複瀏覽器。同一人換裝置可能多算，幾個人共用瀏覽器也可能少算。</p>
+<p>驗收前，請每個人把數字和單位一起寫下來。連「一次」指的是什麼都還沒對齊，就算測試通過，畫面也可能回答了另一個問題。</p>
 <details class="self-check"><summary><span>09:00、09:29、09:58 各開一頁，兩套規則各算幾次？</span></summary><div>固定從第一次起算會得到兩次，因為 09:58 已過 09:30。若每次開頁重新計時，兩段間隔都是 29 分鐘，三頁都算同一次。</div></details><h2 id="part-7">參考資料</h2>
 <ul>
 <li><a href="https://www.drmaster.com.tw/Bookinfo.asp?BookID=MP22612">柯仁傑，《範例驅動的需求澄清術》書介與章節</a></li>
@@ -332,5 +333,5 @@ window.tsyMotion = (() => {
         <p>偏好在此瀏覽器記住 180 天，可隨時在頁尾更改。撤回時會停止統計並要求移除該代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
       </div>
     </div>
-  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=add473873e"></script><script type="module" src="/assets/notes.js?v=add473873e"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=722c6005e7"></script><script type="module" src="/assets/notes.js?v=722c6005e7"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
 </html>
