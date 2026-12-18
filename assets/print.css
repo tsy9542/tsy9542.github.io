@@ -7,8 +7,35 @@
 .wordmark{display:flex;align-items:center;font-size:25px;letter-spacing:.01em;gap:1px}.wordmark:before{content:"";width:30px;height:30px;border-radius:50%;background:url(mark.svg) center/cover;margin-right:9px}
 .site-header nav a,.header-cta,#search-open{font-size:15px;color:#dae5ef;letter-spacing:.065em}.header-cta{border:0;padding:0}.header-inner{gap:32px}.site-header nav a[aria-current]{position:relative;color:#fff}.site-header nav a[aria-current]:after{content:'';position:absolute;bottom:-11px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--blue)}
 .panorama{position:relative;isolation:isolate;background:linear-gradient(#101c30 4%,#223653 55%,#7b92b4 87%,#233b52);overflow:hidden}
-.scenery{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.view-home .season-canvas{z-index:2}.season-canvas{pointer-events:none}
+/* The bitmap atlas holds 90% sky and 35% shoreline. Images scale with CSS. */
+.panorama{isolation:isolate}
+.scenery,.scene-paint{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scenery{z-index:-1}
+.scene-paint>div{position:absolute;left:0;width:100%;background-repeat:no-repeat}
+.scene-paint .sky{top:0;height:90%;background-size:100% 138.888889%;transform:translateY(var(--sky-y,0))}
+.scene-paint .shore{bottom:0;height:35%;background-size:100% 357.142857%;background-position:bottom;transform:translateY(var(--lake-y,0))}
+.scene-paint .near{bottom:0;width:var(--edge-size,340px);height:var(--edge-size,340px);background-size:100% 100%;transform-origin:left bottom;transform:scale(var(--edge-zoom,1))}
+.scenery:after{content:"";position:absolute;inset:0;background:url(/assets/scenes/paper.webp) repeat}
+.season-field{position:fixed;inset:0;overflow:hidden;user-select:none;pointer-events:none;z-index:0}
+.panorama .season-field{position:absolute;z-index:2}
+html[data-season=off] .season-field{display:none}
+.season-field i,.season-field b{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.season-field .flake,.mill i{background-position:center;background-repeat:no-repeat;background-size:contain}
+[data-season=winter] .flake{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg stroke='%23e8f5ff' fill='none' stroke-width='1.5'%3E%3Cpath id='s' d='M8 0V16M5 2L8 5L11 2M5 14L8 11L11 14'/%3E%3Cuse href='%23s' transform='rotate(60 8 8)'/%3E%3Cuse href='%23s' transform='rotate(120 8 8)'/%3E%3C/g%3E%3C/svg%3E")}
+[data-season=spring] .flake{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3ClinearGradient id='p'%3E%3Cstop stop-color='%23df94bb'/%3E%3Cstop offset='.48' stop-color='%23ffe7ef'/%3E%3Cstop offset='1' stop-color='%23f6b2c1'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23p)' d='M12 24C-1 22 3 0 9 1L12 5L15 1C23 2 24 21 12 24'/%3E%3Cpath stroke='%23e88aad' opacity='.55' d='M12 7V22'/%3E%3C/svg%3E")}
+[data-season=autumn] .flake{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe698'/%3E%3Cstop offset='1' stop-color='%23da8332'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M12 18Q5 10 0 9Q1 1 10 2L12 8L14 2Q23 1 24 9Q17 10 12 18'/%3E%3Cpath stroke='%23ffe39b' fill='none' d='M5 6L12 18L19 6M12 18L14 24'/%3E%3C/svg%3E")}
+[data-season=summer] .flake,.mill i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2386d7cf' d='M24 24L48 18L36 38ZM24 24L0 30L12 10Z'/%3E%3Cpath fill='%23f9e9c6' d='M24 24L18 0L38 12ZM24 24L30 48L10 36Z'/%3E%3Cpath fill='%2325536e88' d='M24 24L36 38L31 28ZM24 24L12 10L17 20ZM24 24L38 12L28 17ZM24 24L10 36L20 31Z'/%3E%3Ccircle cx='24' cy='24' r='2' fill='%23ffe4a1'/%3E%3C/svg%3E")}
+[data-season=summer] .panorama .flake{background:radial-gradient(circle,#ffffcb,#e4ff86a0 15%,transparent 70%)}
+.season-field .mill{display:none;width:1px;height:86px;background:#bfddff;transform-origin:0 0}
+[data-season=summer] .season-field .mill{display:block}
+.mill i{width:48px;height:48px;margin:-24px}
+.lake-light{position:absolute;top:86%;height:14%;width:100%}
+.lake-light i{height:1px;background:#ffecca;animation:glimmer 2.8s ease-in-out infinite alternate}
+.lake-light b{width:138px;height:26px;margin:-13px -69px;border:1px solid #ffecca;border-radius:50%;animation:ripple 990ms both}
+@keyframes glimmer{from{opacity:.02;transform:translateX(-5px)}to{opacity:.42;transform:translateX(5px)}}
+@keyframes ripple{from{opacity:.65;transform:scale(.06)}to{opacity:0;transform:scale(1)}}
+html[data-motion=off] .lake-light{display:none}
+
 .hero{padding:90px 0 160px;min-height:clamp(665px,85svh,875px);grid-template-columns:1.2fr 1fr;gap:35px}
 .hero h1{font-size:clamp(40px,4.2vw,57px);letter-spacing:.045em;margin:22px 0}.hero h1 em{letter-spacing:.04em;color:#c3ddfe}.hero-lead{font-size:17px;color:#e1e9f3;line-height:2.05}.hero-actions{margin-top:30px;gap:30px}.hero-actions .button,.button-dark{border-radius:30px;background:#c3dcfa;color:#152436;padding:13px 26px;font-size:15px}.hero-actions .text-link{color:#eff5ff;font-size:15px;border-bottom:1px solid #e0ebfe80;padding-bottom:5px}.eyebrow{font-size:14px;color:#c1d9f6;letter-spacing:.15em}.eyebrow-line{width:32px}
 .hero-side .hero-orbit{width:min(100%,425px);background:none;border:none}.hero-orbit:before{background:none;border:1px dashed #c2d6f524;inset:0}.hero-side .orbit-center{inset:33%;border-radius:50%;background-color:#f7e8cc;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.54' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' opacity='.36' d='M0 0h140v140H0z'/%3E%3C/svg%3E");box-shadow:0 0 90px #ffe1b325}.hero-orbit .orbit-circle{border-color:#cfdef552}.hero-orbit .orbit-planet{border:0;background:#a8c9ec}.hero-orbit .orbit-notes .orbit-planet{background:#d8dfec}.hero-orbit .orbit-projects .orbit-planet{background:#afc3dc}.hero-caption.orbit-caption{display:none}.hero-orbit .orbit-label{background:#152334;color:#f5ecd7;border:1px solid #acc4dc55;white-space:nowrap}
@@ -22,7 +49,7 @@ html[data-season=autumn] .panorama{background:linear-gradient(#1d1e34,#4c3849 51
 html[data-season=spring] .hero-side .orbit-center{background-color:#fff0f2}
 html[data-season=summer] .hero-side .orbit-center{background-color:#dcf4ef}
 html[data-season=autumn] .hero-side .orbit-center{background-color:#ffda93}
-html[data-season=off] .season-canvas{display:none}
+
 .hero-side .orbit-center{transition:background-color .65s}
 @media(max-width:800px){.hero{padding-bottom:145px}.hero-side .hero-orbit{width:min(66vw,275px)}}
 @media(max-width:800px){.hero-lead{text-wrap:balance}}
@@ -36,7 +63,7 @@ html[data-season=off] .season-canvas{display:none}
 .shoji span{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#172a40;color:#ffedcc;border:1px solid #dfcc9f;outline:5px solid #172a40;border-radius:50%;display:grid;place-items:center;width:68px;height:68px;font-size:21px;letter-spacing:.08em;animation:seal .3s .19s both}
 @keyframes slide{to{transform:translateX(-102%)}}
 @keyframes seal{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
-@keyframes entry{0%,93%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes entry{0%,99%{visibility:visible}100%{visibility:hidden}}
 html{--porcelain:#dae6f4;--planet-ink:#6480a1;--sand:#e1cba1}
 html[data-season=spring]{--porcelain:#ffe1ed;--planet-ink:#ac789c;--sand:#efbbbc}
 html[data-season=summer]{--porcelain:#ccece2;--planet-ink:#458988;--sand:#f0dda8}

@@ -1,4 +1,4 @@
-// A single lightweight canvas owns all four scenes. No animation library required.
+// Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
 const scenes = {spring:'春・櫻花',summer:'夏・小風車',autumn:'秋・銀杏',winter:'冬・雪景',off:'關閉背景'};
 let scene=document.documentElement.dataset.season;
@@ -54,244 +54,222 @@ trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttr
 controls.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();trigger.focus()}});
 document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))closePanel()},{passive:true});
 document.addEventListener('focusin',e=>{if(!controls.contains(e.target))closePanel()});
-const canvas=document.createElement('canvas');canvas.className='season-canvas';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
-const ctx=canvas.getContext('2d');
-let width=0,height=0,particles=[],frame=0,last=0,clock=0,scroll=scrollY;
-let pointer={x:-1000,y:-1000};
-const panorama=document.querySelector('.panorama');
-let landscapeHeight=0;
-const orbit=document.querySelector('.hero-side');
-let copyBox=null, peakX=.71, resolution=0, sceneScale=1;
-const copy=document.querySelector('.hero-content');
-function particleCount(w,h,season,home){
-  if(season==='off')return 0;
-  if(!home){
-    const edgeCount=Math.max(3,Math.min(16,Math.round(h/120)));
-    return season==='summer'?Math.min(6,edgeCount):edgeCount*2;
+// Only small individual sprites move. No transparent fullscreen canvas and no
+// devicePixelRatio-sized buffers when a window crosses between displays.
+const panorama = document.querySelector('.panorama')
+const orbit = document.querySelector('.hero-side')
+const copy = document.querySelector('.hero-content')
+const field = document.createElement('div')
+field.className = 'season-field'
+field.setAttribute('aria-hidden','true')
+;(panorama || document.body).prepend(field)
+const nodes = []
+let width=0, height=0, scroll=0, scale=1, peak=.71, box=null
+let frame=0, last=0, clock=0, resizeFrame=0
+let pointer={x:-1000,y:-1000}
+const water = document.createElement('div')
+water.className = 'lake-light'
+const mills = []
+if (panorama) {
+  field.append(water)
+  for (let j=0; j<20; j++) {
+    const line=document.createElement('i')
+    const t=(j*.381966)%1
+    line.style.cssText=`left:${Math.sin(j*9.7)*(.018+.043*t)*100}%;top:${t*100}%;width:${4+t*15}px;animation-delay:-${j*.39}s`
+    water.append(line)
   }
-  const area=w*h;
-  if(season==='summer')return Math.max(9,Math.min(52,Math.round(area/55000)));
-  return Math.max(22,Math.min(190,Math.round(area/15000)));
-}
-function resetParticles(){
-  const count=particleCount(width,height,scene,!!panorama);
-  const random=Math.random;
-  particles=Array.from({length:count},(_,i)=>({
-    x:random()*width,side:i%2,
-    // Stagger starting heights to avoid a bare sky after wide-screen resizes.
-    y:(i+random())*(height+60)/count,
-    size:(scene==='winter'?2.25+random()*2.4:7+random()*6)*sceneScale,
-    depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,
-    vx:0,vy:0,spin:random()>.5?1:-1
-  }));
-}
-function resize(){
-  scroll=Math.max(0,window.scrollY);
-  landscapeHeight=panorama?.offsetHeight||0;
-  // Canvas pixels map to the visible sky, not the entire physical display.
-  const w=document.documentElement.clientWidth||innerWidth;
-  const h=panorama?Math.min(innerHeight,landscapeHeight):innerHeight;
-  if(!w||!h)return;
-  if(panorama)peakX=Number(getComputedStyle(panorama).getPropertyValue('--peak-x'))||.71;
-  if(copy){
-    const r=copy.getBoundingClientRect();
-    copyBox={left:r.left-12,right:r.right+12,top:r.top+scroll-12,bottom:r.bottom+scroll+12};
+  for(const [x,b,size] of [[52,188,27],[157,136,19],[236,85,14]]) {
+    const el=document.createElement('i')
+    el.className='mill'
+    el.append(document.createElement('i'))
+    field.append(el)
+    mills.push({x,b,size,el,angle:0,speed:0})
   }
-  const dpr=motion.scale(w,h);
-  if(w!==width||h!==height||resolution!==dpr){
-    width=w;height=h;resolution=dpr;
-    sceneScale=panorama?Math.max(.93,Math.min(1.52,Math.sqrt(width*height/1030000))):1;
-    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    canvas.style.width=width+'px';canvas.style.height=height+'px';
-    ctx?.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-    resetParticles();
-  }
-  schedule();
 }
-function petal(size){
-  ctx.scale(.7,1)
 
-  const silk=ctx.createLinearGradient(-size,0,size,0)
-  silk.addColorStop(0,'#df94bb');silk.addColorStop(.48,'#ffe7ef');silk.addColorStop(1,'#f6b2c1')
-  ctx.fillStyle=silk;ctx.beginPath();ctx.moveTo(0,size);ctx.bezierCurveTo(-size*1.1,size*.1,-size*.7,-size,0,-size*.5);ctx.bezierCurveTo(size*.7,-size,size*1.1,size*.1,0,size);ctx.fill();
-  ctx.strokeStyle='#f0cddc';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(0,size*.6);ctx.lineTo(0,-size*.2);ctx.stroke();
-}
-function ginkgo(size){
-  const fan=ctx.createLinearGradient(0,-size,0,size)
-  fan.addColorStop(0,'#ffe698');fan.addColorStop(1,'#da8332')
-  ctx.fillStyle=fan;ctx.beginPath();ctx.moveTo(0,size*.8);ctx.quadraticCurveTo(-size*.6,0,-size,-size*.6);ctx.quadraticCurveTo(-size*.6,-size*1.25,-size*.1,-size*.8);ctx.lineTo(0,-size*.4);ctx.lineTo(size*.1,-size*.8);ctx.quadraticCurveTo(size*.6,-size*1.25,size,-size*.6);ctx.quadraticCurveTo(size*.6,0,0,size*.8);ctx.fill();
-  ctx.strokeStyle='#f1d39a';ctx.lineWidth=.6;for(const x of [-.6,0,.6]){ctx.beginPath();ctx.moveTo(0,size*.7);ctx.lineTo(size*x,-size*.55);ctx.stroke()}ctx.beginPath();ctx.moveTo(0,size*.7);ctx.lineTo(size*.15,size*1.3);ctx.stroke();
-}
-function snow(size){ctx.strokeStyle='#e8f5ff';ctx.lineWidth=.9;ctx.beginPath();for(let n=0;n<3;n++){const angle=n*Math.PI/3,x=Math.cos(angle)*size,y=Math.sin(angle)*size;ctx.moveTo(-x,-y);ctx.lineTo(x,y);if(size>3.4)for(const side of [-1,1])for(const sign of [-1,1]){ctx.moveTo(side*x*.52,side*y*.52);ctx.lineTo(side*x*.8-sign*y*.22,side*y*.8+sign*x*.22)}}ctx.stroke()}
-function pinwheel(size,rotation){
-  ctx.strokeStyle='#9ac1f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,size*3.6);ctx.stroke();ctx.save();ctx.rotate(rotation);
-  for(let n=0;n<4;n++){ctx.rotate(Math.PI/2);ctx.fillStyle=n%2?'#f9e9c6':'#86d7cf';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(size,-size*.25);ctx.lineTo(size*.6,-size);ctx.quadraticCurveTo(-size*.2,-size*.7,0,0);ctx.fill();ctx.fillStyle='#25536e88';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(size*.6,-size);ctx.lineTo(size*.31,-size*.16);ctx.fill()}ctx.fillStyle='#ffe4a1';ctx.beginPath();ctx.arc(0,0,1.6,0,Math.PI*2);ctx.fill();ctx.restore();
-}
-function render(time=0){
-  frame=0;if(!ctx)return;
-  const active=!motion.reduced&&!document.hidden&&scene!=='off';
-  const delta=active?Math.min(last?time-last:16,80):0;last=time;
-  if(active)clock+=delta;
-  ctx.clearRect(0,0,width,height);
-  if(orbit){const offset=motion.reduced||scene==='off'?0:Math.min(scroll,innerHeight)*.045;orbit.style.setProperty('--parallax-y',`${offset.toFixed(1)}px`)}
-  if(panorama){ctx.save();ctx.beginPath();ctx.rect(0,0,width,Math.max(0,landscapeHeight-scroll));ctx.clip()}
-  if(active&&panorama&&scroll<landscapeHeight){
-    const water=landscapeHeight*.86-scroll+scroll*.032
-    const mid=width*peakX
-    ctx.save();ctx.strokeStyle='#ffecca'
-    for(let j=0;j<28;j++){
-      const t=(j*.381966)%1
-      const x=mid+Math.sin(j*9.7)*width*(.018+.043*t)+Math.sin(clock*.001+j)*5
-      const y=water+t*landscapeHeight*.14
-      ctx.globalAlpha=.2+.19*Math.sin(j*5+clock*.002)
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3+t*15,y);ctx.stroke()
-    }
-    const age=performance.now()-ripple.time
-    if(age<1450){
-      ctx.save();ctx.beginPath();ctx.rect(width*.51,water,width*.28,landscapeHeight*.14);ctx.clip()
-      for(const delay of [0,230,460]){
-        const t=(age-delay)/990
-        if(t<=0||t>=1)continue
-        ctx.globalAlpha=.65*(1-t)
-        ctx.beginPath();ctx.ellipse(ripple.x,water+ripple.y,3+t*66,1+t*12,0,0,Math.PI*2);ctx.stroke()
-      }
-      ctx.restore()
-    }
-    ctx.restore()
+const random = Math.random
+const clamp = (min,n,max)=>Math.min(max,Math.max(min,n))
+function populate() {
+  const count=scene==='off'?0:panorama
+    ? scene==='summer' ? clamp(9,Math.round(width*height/55000),38)
+                      : clamp(22,Math.round(width*height/16500),124)
+    : scene==='summer'?6:2*clamp(3,Math.round(height/120),16)
+  while(nodes.length>count) nodes.pop().el.remove()
+  while(nodes.length<count){
+    const el=document.createElement('i')
+    el.className='flake'
+    field.append(el)
+    nodes.push({el,x:random()*width,y:random()*(height+60),side:nodes.length%2,
+      depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,vx:0,vy:0,
+      spin:random()>.5?1:-1,size:random()})
   }
-  if(scene==='summer'&&panorama){
-    const k=Math.min(width/1100,landscapeHeight/710,1.45)*(1+(motion.reduced?0:Math.min(scroll,landscapeHeight)*.00016))
-    for(const [x,b,size] of [[52,188,27],[157,136,19],[236,85,14]]){
-      const y=landscapeHeight-scroll-b*k
-      if(y < -120 || y>height+90)continue
-      const near=Math.hypot(pointer.x-x*k,pointer.y-y)<100
-      const p=particles[x%particles.length]
-      p.vx+=((near?.0046:.00065)-p.vx)*(1-Math.exp(-delta/340));p.rotation+=delta*p.vx*(28/size)
-      ctx.save();ctx.translate(x*k,y);ctx.scale(k,k);pinwheel(size,p.rotation);ctx.restore()
-    }
+  for (const p of nodes){
+    const size=(scene==='winter'?5+p.size*5:scene==='summer'&&panorama?8+p.size*9:14+p.size*12)*scale
+    p.el.style.width=size+'px'
+    p.el.style.height=size+'px'
   }
-  if(scene!=='off'&&(!panorama||scroll<landscapeHeight))for(const p of particles){
-    // Keep the inner pages alive without letting a particle cross the text.
-    // Skipping particles which drifted into the content used to freeze them.
-    if(!panorama){
-      const margin=Math.min(width*.065,Math.max(14,(width-1120)*.4));
-      const inset=margin*(.5+.32*Math.sin(clock*.00046+p.phase));
-      p.x=p.side?width-inset:inset;
-    }
-    if(active&&scene!=='summer'){
-      p.y+=delta*(scene==='winter'?.034:.037)*p.depth*sceneScale;
-      if(panorama)p.x+=Math.sin(clock*.00062+p.phase)*delta*.021*sceneScale;
-      const dx=p.x-pointer.x,dy=((p.y-scroll*p.depth*.10)%(height+60)+(height+60))%(height+60)-30-pointer.y,d=Math.hypot(dx,dy);if(d>0&&d<128){
-        const force=(1-d/128)**2*delta*.002
-        p.vx+=(dx-dy*.62*p.spin)/d*force
-        p.vy+=(dy+dx*.62*p.spin)/d*force
-      }
-      const drag=Math.exp(-delta/275)
-      p.vx*=drag;p.vy*=drag
-      if(panorama)p.x+=p.vx*delta;
-      p.y+=p.vy*delta
-      p.rotation+=delta*p.spin*((scene==='winter'?.00022:.00045)+Math.hypot(p.vx,p.vy)*.018)
-      if(p.y< -29)p.y=-29
-      if(p.y>height+40){p.y=-25;if(panorama)p.x=Math.random()*width}if(p.x>width+25)p.x=-25;if(p.x< -25)p.x=width+25;
-    }
-    const shift=motion.reduced?0:scroll*p.depth*.10;
-    let y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30;
-    const breeze=clock*.00063+p.phase
-    if(scene==='summer'&&panorama){
-      let x=p.x+Math.sin(breeze)*14
-      y=landscapeHeight*(.74+.22*p.depth)-scroll+Math.cos(breeze*1.2)*24
-      if(y<0||y>height)continue
-      const distance=Math.hypot(x-pointer.x,y-pointer.y)
-      if(distance<145){
-        const pull=.45*(1-distance/145)
-        x+=(pointer.x-x)*pull;y+=(pointer.y-y)*pull
-      }
-      ctx.save();ctx.globalAlpha=.5+.42*Math.sin(breeze*2.3)
-      const glow=ctx.createRadialGradient(x,y,0,x,y,10)
-      glow.addColorStop(0,'#ffffbd');glow.addColorStop(.2,'#e4ff8690');glow.addColorStop(1,'#cde67800')
-      ctx.fillStyle=glow;ctx.fillRect(x-10,y-10,20,20);ctx.restore();continue
-    }
-    ctx.save();ctx.translate(p.x,y)
-    const overCopy=copyBox&&p.x>copyBox.left&&p.x<copyBox.right&&y+scroll>copyBox.top&&y+scroll<copyBox.bottom
-    ctx.globalAlpha=(scene==='winter'?.38+p.depth*.51:.32+p.depth*.52)*(overCopy?.25:panorama&&y+scroll<landscapeHeight?1:.48)
-
-    if(scene==='summer'){const near=Math.hypot(pointer.x-p.x,pointer.y-y)<110;if(active)p.rotation+=delta*(near?.00125:.00045)*p.spin;pinwheel(p.size,p.rotation+p.phase)}
-    else{ctx.rotate(p.phase+p.rotation+Math.sin(breeze)*.84);ctx.scale(scene==="winter"?1:.62+.38*Math.sin(breeze*1.6+p.rotation),1);if(scene==='spring')petal(p.size);else if(scene==='autumn')ginkgo(p.size);else snow(p.size)}ctx.restore();
+}
+function measure(){
+  resizeFrame=0
+  const w=document.documentElement.clientWidth, h=panorama?.clientHeight || innerHeight
+  if(!w || !h) return
+  // Preserve normalised positions, velocities and phases through a display switch.
+  if (width && height && (width!==w || height!==h)){
+    for(const p of nodes){p.x*=w/width;p.y*=(h+60)/(height+60)}
   }
-  if(panorama)ctx.restore();
-  if(active&&(!panorama||scroll<landscapeHeight))frame=requestAnimationFrame(render);
-  else last=0;
-}
-function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;if(document.hidden)return;frame=requestAnimationFrame(render)}
-// Freeze only the scenery during the dissolve, keeping navigation interactive.
-function dissolve(){
-  if(!panorama || motion.reduced || !Element.prototype.animate)return
-  const sky=panorama.querySelector('canvas.scenery')
-  if(!sky || !sky.width || !sky.clientWidth || !sky.clientHeight)return
-  panorama.querySelector('.previous-scene')?.remove()
-  const old=sky.cloneNode(false)
-  old.classList.add('previous-scene')
-  old.style.background=getComputedStyle(panorama).backgroundImage
-  old.style.pointerEvents='none'
-  const rect=panorama.getBoundingClientRect()
-  old.style.transform='none'
-  const paint=old.getContext('2d')
-  paint.scale(old.width/rect.width,old.height/rect.height)
-  for(const layer of panorama.querySelectorAll('canvas.scenery')){
-    const box=layer.getBoundingClientRect()
-    paint.drawImage(layer,box.x-rect.x,box.y-rect.y,box.width,box.height)
+  width=w; height=h
+  scroll=Math.max(0,scrollY)
+  scale=panorama?clamp(.93,Math.sqrt(w*h/1030000),1.52):1
+  if(panorama){
+    peak=Number(getComputedStyle(panorama).getPropertyValue('--peak-x'))||.71
+    water.style.left=peak*100+'%'
+    const r=copy.getBoundingClientRect()
+    box={left:r.left-12,right:r.right+12,top:r.top+scroll-12,bottom:r.bottom+scroll+12}
   }
-  panorama.append(old)
-  const fade=old.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-in-out'})
-  fade.onfinish=fade.oncancel=()=>old.remove()
+  populate()
+  onScroll()
 }
-function setScene(next){
-  if(scene===next)return;
-  dissolve();
-  scene=next;
-  try{localStorage.setItem('tsy-season',scene)}catch{}
-  updateControl();resetParticles();schedule();
+function queueMeasure(){
+  if(!resizeFrame&&!document.hidden) resizeFrame=requestAnimationFrame(measure)
 }
-controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{
-  setScene(button.dataset.season);
-  closePanel();trigger.focus({preventScroll:true});
-}));
-let ripple={time:-Infinity}
-function stir(e){
-  if(motion.reduced||scene==='off')return
-  const x=e.clientX,y=e.clientY
-  pointer={x,y}
-  const lakeY=y+scroll*.968-landscapeHeight*.86
-  const now=performance.now()
-  if(panorama&&x>width*.51&&x<width*.79&&lakeY>=0&&lakeY<landscapeHeight*.14&&now-ripple.time>520)
-    ripple={x,y:lakeY,time:now}
-}
-window.addEventListener('pointermove',stir,{passive:true})
-window.addEventListener('pointerdown',stir,{passive:true})
-function release(e){if(e.pointerType!=='mouse')pointer={x:-1000,y:-1000}}
-window.addEventListener('pointerup',release)
-window.addEventListener('pointercancel',release)
-document.addEventListener('pointerleave',()=>{pointer={x:-1000,y:-1000}});
-window.addEventListener('scroll',()=>{
-  const wasVisible=!panorama||scroll<landscapeHeight;
-  scroll=Math.max(0,scrollY);
-  if(!frame && (wasVisible||!panorama||scroll<landscapeHeight))schedule();
-},{passive:true});
-if(panorama){
-  const observer=new ResizeObserver(resize);
-  observer.observe(panorama);
-  if(copy)observer.observe(copy);
+function visible(){return !document.hidden && (!panorama || scroll<height)}
+function active(){return visible() && !motion.reduced && scene!=='off'}
+function schedule(){
+  if(!frame && visible() && scene!=='off')frame=requestAnimationFrame(render)
 }
 function suspend(){
-  if(frame)cancelAnimationFrame(frame);
-  frame=0;last=0;pointer={x:-1000,y:-1000};
+  cancelAnimationFrame(frame);frame=0;last=0
+  cancelAnimationFrame(resizeFrame);resizeFrame=0
+  pointer={x:-1000,y:-1000}
 }
-window.addEventListener('resize',resize,{passive:true});
-window.addEventListener('pagehide',suspend);
-window.addEventListener('pageshow',resize);
-document.addEventListener('visibilitychange',()=>document.hidden?suspend():resize());
-window.addEventListener('tsy-motion',()=>{suspend();updateControl();resize()});
-updateControl();resize();
+function resume(){
+  suspend()
+  queueMeasure()
+}
+function onScroll(){
+  scroll=Math.max(0,scrollY)
+  if(panorama){
+    const offset=motion.reduced||scene==='off'?0:Math.min(scroll,height)
+    orbit.style.setProperty('--parallax-y',(offset*.045).toFixed(1)+'px')
+    water.style.transform=`translateY(${offset*.032}px)`
+  }
+  if(!visible())suspend()
+  else schedule()
+}
+function render(time){
+  frame=0
+  if (!visible() || scene==='off')return
+  const play=active()
+  // Cap updates on high-refresh monitors while keeping time-based movement.
+  if (play && last && time-last<1000/40-1) {schedule();return}
+  const dt=play?clamp(0,last?time-last:16,65):0
+  last=play?time:0
+  clock+=dt
+  const scrollOffset=panorama?scroll:0
+  if(scene==='summer' && panorama){
+    const k=Math.min(width/1100,height/710,1.45)*(1+(play?scroll*.00016:0))
+    for(const m of mills){
+      const x=m.x*k, y=height-m.b*k
+      const near=Math.hypot(pointer.x-x,pointer.y+scroll-y)<100
+      m.speed+=((near?.0046:.00065)-m.speed)*(1-Math.exp(-dt/340))
+      m.angle+=dt*m.speed*(28/m.size)
+      m.el.style.transform=`translate(${x}px,${y}px) scale(${k*m.size/24})`
+      m.el.firstChild.style.transform=`rotate(${m.angle}rad)`
+    }
+  }
+  for(const p of nodes){
+    const breeze=clock*.00063+p.phase
+    if(!panorama){
+      const margin=Math.min(width*.065,Math.max(14,(width-1120)*.4))
+      const inset=margin*(.5+.32*Math.sin(clock*.00046+p.phase))
+      p.x=p.side?width-inset:inset
+    }
+    const shift=play?scroll*p.depth*.1:0
+    let x=p.x,y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30
+    if(scene==='summer'&&panorama){
+      x+=Math.sin(breeze)*14
+      y=height*(.74+.22*p.depth)-scroll+Math.cos(breeze*1.2)*24
+      const pull=play?.45*Math.max(0,1-Math.hypot(x-pointer.x,y-pointer.y)/145):0
+      x+=(pointer.x-x)*pull;y+=(pointer.y-y)*pull
+      p.el.style.opacity=(.5+.42*Math.sin(breeze*2.3)).toFixed(2)
+    }else{
+      const dx=x-pointer.x,dy=y-pointer.y,d=Math.hypot(dx,dy)
+      if(scene==='summer'){
+        p.rotation+=dt*(d<110?.00125:.00045)*p.spin
+      }else if(play){
+        if(d>0 && d<128){
+          const force=(1-d/128)**2*dt*.002
+          p.vx+=(dx-dy*.62*p.spin)/d*force
+          p.vy+=(dy+dx*.62*p.spin)/d*force
+        }
+        const drag=Math.exp(-dt/275)
+        p.vx*=drag;p.vy*=drag
+        if(panorama)p.x+=(Math.sin(clock*.00062+p.phase)*.021*scale+p.vx)*dt
+        p.y+=dt*((scene==='winter'?.034:.037)*p.depth*scale+p.vy)
+        p.rotation+=dt*p.spin*((scene==='winter'?.00022:.00045)+Math.hypot(p.vx,p.vy)*.018)
+        if(p.y>height+60){p.y=0;if(panorama)p.x=random()*width}
+        if(p.x>width+25)p.x=-25
+        if(p.x< -25)p.x=width+25
+        p.y=Math.max(0,p.y)
+      }
+      const over=box && x>box.left && x<box.right && y+scrollOffset>box.top && y+scrollOffset<box.bottom
+      p.el.style.opacity=((scene==='winter'?.38+p.depth*.51:.32+p.depth*.52)*(over?.25:panorama?1:.48)).toFixed(2)
+    }
+    const angle=p.phase+p.rotation+(scene==='summer'?0:Math.sin(breeze)*.84)
+    const tilt=scene==='spring'||scene==='autumn'?.62+.38*Math.sin(breeze*1.6+p.rotation):1
+    p.el.style.transform=`translate3d(${x.toFixed(1)}px,${(y+scrollOffset).toFixed(1)}px,0) translate(-50%,-50%) rotate(${angle.toFixed(3)}rad) scaleX(${tilt.toFixed(2)})`
+  }
+  if(play)schedule()
+}
+function setScene(next){
+  if(scene===next)return
+  scene=next
+  try{localStorage.setItem('tsy-season',scene)}catch{}
+  updateControl()
+  for(const p of nodes)p.el.remove()
+  nodes.length=0
+  resume()
+}
+controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{
+  setScene(button.dataset.season)
+  closePanel();trigger.focus({preventScroll:true})
+}))
+let lastRipple=-Infinity
+function stir(e){
+  if(!active())return
+  pointer={x:e.clientX,y:e.clientY}
+  const lakeY=pointer.y+scroll*.968-height*.86
+  const now=performance.now()
+  if(!panorama || pointer.x<width*.51 || pointer.x>width*.79 || lakeY<0 || lakeY>height*.14 || now-lastRipple<520)return
+  lastRipple=now
+  for(const delay of [0,230,460]){
+    const wave=document.createElement('b')
+    wave.style.left=pointer.x-width*peak+'px'
+    wave.style.top=lakeY+'px'
+    wave.style.animationDelay=delay+'ms'
+    water.append(wave)
+    setTimeout(()=>wave.remove(),1500)
+  }
+}
+for(const event of ['pointermove','pointerdown']) addEventListener(event,stir,{passive:true})
+function release(){pointer={x:-1000,y:-1000}}
+for(const event of ['pointerup','pointercancel']) addEventListener(event,e=>{if(e.pointerType!=='mouse')release()})
+document.addEventListener('pointerleave',release)
+addEventListener('scroll',onScroll,{passive:true})
+addEventListener('resize',queueMeasure,{passive:true})
+if(panorama){
+  const observer=new ResizeObserver(queueMeasure)
+  observer.observe(panorama)
+  if(copy)observer.observe(copy)
+}
+addEventListener('pagehide',suspend)
+addEventListener('pageshow',resume)
+addEventListener('focus',resume)
+document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
+addEventListener('tsy-motion',()=>{updateControl();resume()})
+updateControl()
+measure()
+
 
 // Count sessions on Pages, never previews or prerendered tabs.
 async function visit(){
