@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>2026 資安事件時間軸：AI 在攻擊中做了什麼？ · tsy</title>
+  <meta name="description" content="從臺灣消防救護系統、91APP 到 Hugging Face，逐案查核臺灣與海外 15 起事件。對照 IBM 的 25% 與單一行動的 80–90%，看懂兩個數字各自在算什麼。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/security-incidents-2026/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="2026 資安事件時間軸：AI 在攻擊中做了什麼？ · tsy">
+  <meta property="og:description" content="從臺灣消防救護系統、91APP 到 Hugging Face，逐案查核臺灣與海外 15 起事件。對照 IBM 的 25% 與單一行動的 80–90%，看懂兩個數字各自在算什麼。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/security-incidents-2026/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"2026 資安事件時間軸：AI 在攻擊中做了什麼？","description":"從臺灣消防救護系統、91APP 到 Hugging Face，逐案查核臺灣與海外 15 起事件。對照 IBM 的 25% 與單一行動的 80–90%，看懂兩個數字各自在算什麼。","datePublished":"2026-12-18","articleSection":"資訊安全","keywords":["資安事件","AI Agent","IBM","資料外洩","供應鏈安全"],"timeRequired":"PT12M","author":{"@type":"Person","name":"tsy","url":"https://tsy9542.github.io/#about"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/security-incidents-2026/"},"inLanguage":"zh-TW"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/print.css?v=add4384d7a1d">
+  <link rel="stylesheet" href="/assets/notes.css?v=e517213f4c83">
+  <link rel="stylesheet" href="/assets/extra.css?v=e7f5f8082d">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/contact.css?v=bb6e33008e46">
+  <script type="module" src="/assets/contact.js?v=bb6e33008e46"></script>
+<style>
+.reader .incident-log{--line:#405670;--aqua:#98dfd4;margin:1.4em 0 2em}
+.incident-tools:not([hidden]){display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border-block:1px solid var(--line);padding:13px 0;font-size:.86em}
+.incident-tools [role=group]{display:flex;gap:2px}
+.incident-tools :is(button,select){background:transparent;font:inherit;color:#d6e4f4;border:0;border-radius:7px;min-height:42px;padding:0 .85em;cursor:pointer}
+.incident-tools select{border:1px solid var(--line);background:#19293b;max-width:100%}
+.incident-tools button[aria-pressed=true]{color:#102638;background:#a9cef4;font-weight:700}
+.incident-tools button[aria-pressed=false]:hover{background:#253a50}
+.incident-tools :focus-visible{outline:2px solid #a9cef4;outline-offset:3px}
+.incident-tools output{margin-inline-start:auto;color:#c0d2e5}
+.reader .incident-log ol{list-style:none;padding:0;margin:1.5em 0 0 .42em}
+.reader .incident-log li{margin:0;padding:0 0 2em 1.5em;position:relative;list-style:none;break-inside:avoid}
+.incident-log li::before{content:"";position:absolute;top:.7em;left:0;bottom:-.8em;width:1px;background:var(--line)}
+.incident-log li:last-child::before{display:none}
+.incident-log li::after{content:"";position:absolute;top:.44em;left:-.29em;border-radius:50%;width:.62em;height:.62em;background:var(--aqua);box-shadow:0 0 0 5px #1c3342}
+.incident-log [data-region=海外]::after{background:#9ac1f0}
+.incident-meta{font-size:.83em;color:#bfd0e3;display:flex;gap:.8em;align-items:center;flex-wrap:wrap;line-height:1.7}
+.incident-meta time{font-weight:bold;letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--aqua)}
+[data-region=海外] .incident-meta time{color:#aecff6}
+.incident-meta b{font-size:.94em;padding:1px .64em;color:#ffe0ac;background:#493a2a;border-radius:5px}
+[data-role=未披露] .incident-meta b{background:#283b50;color:#c5d4e6;font-weight:400}
+.reader .incident-log h3{color:#f0f6ff;margin:.42em 0 .26em;font-size:1.1em}
+.reader .incident-log p{margin:.2em 0;line-height:1.85}
+.reader .incident-log .incident-sources p{font-size:.84em;margin-top:.52em;line-height:1.8}
+.reader .incident-sources a{text-decoration-line:underline}
+.reader .article-content table td:first-child{min-width:6.6em}
+.reader .article-content table td{vertical-align:top}
+@media(max-width:620px){
+ .reader .incident-log li{padding-left:1.05em}
+ .incident-tools:not([hidden]){gap:8px}
+ .incident-tools :is(button,select){padding:0 .65em;font-size:14px}
+ .reader .article-content .table-scroll table{min-width:0}
+ .reader .article-content .table-scroll :is(table,tbody,tr,td){display:block;width:100%}
+ .reader .article-content .table-scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .reader .article-content .table-scroll td{min-width:0;border:0;padding:4px 14px;overflow-wrap:anywhere}
+ .reader .article-content .table-scroll tr{padding:10px 0;border-bottom:1px solid #394d66}
+ .reader .article-content .table-scroll td:first-child{font-weight:700;font-size:1.1em;color:#a9cff7}
+}
+@media print{.incident-tools:not([hidden]){display:none}.incident-log li[hidden]{display:block}}
+</style><script type="module">(function enableIncidentFilters(){
+  const log = document.querySelector('.incident-log')
+  if (!log) return
+  const controls = log.querySelector('.incident-tools')
+  const buttons = [...controls.querySelectorAll('button')]
+  const select = controls.querySelector('select')
+  const cases = [...log.querySelectorAll('li[data-region]')]
+  let area = ''
+  function update(){
+    for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.area === area))
+    let count = 0
+    for (const item of cases) {
+      item.hidden = Boolean((area && item.dataset.region !== area) || (select.value && select.value !== item.dataset.role))
+      if (!item.hidden) count++
+    }
+    controls.querySelector('output').textContent = count ? '共 '+count+' 案' : '此組合無案例，可改選其他條件。'
+    window.dispatchEvent(new Event('scroll'))
+  }
+  for (const button of buttons) button.addEventListener('click',()=>{area=button.dataset.area;update()})
+  select.addEventListener('change',update)
+  controls.hidden = false
+  update()
+})()</script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a></nav>
+    <h1><span>2026 資安事件時間軸：</span><span>AI 在攻擊中做了什麼？</span></h1><p>從臺灣消防救護系統、91APP 到 Hugging Face，逐案查核臺灣與海外 15 起事件。對照 IBM 的 25% 與單一行動的 80–90%，看懂兩個數字各自在算什麼。</p>
+    <div class="note-meta"><time>2026-12-18</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 12 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一樣是自動化，證據差在哪裡？</a><a href="#part-2"><span>02</span>25%、21% 和 80–90% 的分母</a><a href="#part-3"><span>03</span>2026 年臺灣與海外事件時間軸</a><a href="#part-4"><span>04</span>三種容易混淆的 AI 角色</a><a href="#part-5"><span>05</span>服務恢復後，還有哪兩件事要查？</a><a href="#part-6"><span>06</span>如何查核下一則資安新聞</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E8%B3%87%E5%AE%89%E4%BA%8B%E4%BB%B6">#資安事件</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=IBM">#IBM</a><a href="/blog/?q=%E8%B3%87%E6%96%99%E5%A4%96%E6%B4%A9">#資料外洩</a><a href="/blog/?q=%E4%BE%9B%E6%87%89%E9%8F%88%E5%AE%89%E5%85%A8">#供應鏈安全</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一樣是自動化，證據差在哪裡？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>10 月，91APP 公告電商資料庫遭到<strong>自動化攻擊</strong>。11 月，調查局公布另一起案件，指出有人涉嫌用多個 <strong>AI 代理程式（AI agent）</strong> 取得消防救護派遣資訊。兩案都可能在短時間內處理大量資料，但只有後者的調查機關明確指出使用了 AI。<a href="https://91app.com/blog/91app-202610-security/">91APP 公告</a> · <a href="https://www.mjib.gov.tw/news/Details/1/1227">調查局說明</a></p>
+<p>差別在於誰決定下一步。按既定規則反覆執行的程式就能自動化。代理程式則能依據執行結果，選擇工具與後續動作。單看流量突然暴增，無法分辨背後是哪一種。</p>
+<blockquote>
+<p><strong>截至 2026 年 12 月 18 日，公開研究不足以支持「幾乎所有資安攻擊都由 AI 模型發動」。</strong> 有些事件能確認人使用 AI，有些是代理程式超出任務範圍，也有事件的受害對象就是 AI 模型。把這幾種情況混在一起，會高估模型自主攻擊的普遍程度。</p>
+</blockquote>
+<h2 id="part-2">25%、21% 和 80–90% 的分母</h2>
+<p><a href="https://newsroom.ibm.com/2026-07-29-ibm-study-one-in-four-malicious-breaches-are-ai-enabled,-costing-companies-6-million-on-average">IBM《2026 年資料外洩成本報告》研究說明</a>指出，Ponemon Institute 研究的是 <strong>2025 年 3 月至 2026 年 2 月間發生資料外洩的 602 家機構</strong>。報告年份是 2026，觀察期間跨了兩年。只造成服務中斷、未發生外洩的事件，也不能直接套用這組數字。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>數字</th>
+<th>到底在算什麼？</th>
+<th>如何解讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>約 25%</td>
+<td>研究中的<strong>惡意資料外洩事件</strong></td>
+<td>攻擊有 AI 協助，包括深偽冒充、AI 輔助的惡意軟體。人仍可能負責選擇目標與決策。<a href="https://taiwan.newsroom.ibm.com/2026-07-30-IBM-AI-600">IBM 臺灣</a></td>
+</tr>
+<tr>
+<td>21%</td>
+<td>參與研究的<strong>機構</strong></td>
+<td>回報發生涉及自家 AI 模型或應用程式的資安事件。這項指標看的是受影響的一方。<a href="https://www.ibm.com/think/insights/every-ai-agent-followed-rules-data-still-leaked">IBM 分析</a></td>
+</tr>
+<tr>
+<td>80–90%</td>
+<td><strong>單一攻擊行動的工作量</strong></td>
+<td>Anthropic 估計 AI 完成了該次行動的大部分工作。這是 2025 年偵測到的個案，只用來對照統計口徑。<a href="https://www.anthropic.com/news/disrupting-AI-espionage">原始報告</a></td>
+</tr>
+</tbody>
+</table></div><p><strong>為什麼不能把 25% 和 21% 相加？</strong> 一家企業的 AI 應用遭人用 AI 工具攻擊，就可能同時符合兩種描述。兩組資料的計量單位也不同，無法加成 46%。同理，不能直接拿 602 家乘上 25% 來推算有幾家遭 AI 攻擊。</p>
+<p>再看一個假設例子。十起案件裡，只有一起使用 AI。若該案十項等量工作有九項交給 AI，則<strong>該案的工作量占比是 90%，十案之中有使用 AI 的案件占比只有 10%</strong>。兩個比例可以同時成立。</p>
+<h2 id="part-3">2026 年臺灣與海外事件時間軸</h2>
+<p>以下選錄臺灣 7 案、海外 8 案。日期旁標明當天是發現異常、發生中斷，還是對外公布。若後來調查追溯到更早的活動，會在同一則補上，避免把後續公告重複算成新事件。</p>
+<p><strong>「未披露」</strong> 代表所引資料不足以判斷攻擊者是否使用 AI。案例依公開資料能否核對、影響類型與 AI 角色選取，並非隨機抽樣，不能用篩選後的比例估計整體發生率。</p>
+<div class="incident-log">
+    <div class="incident-tools" hidden>
+      <div role="group" aria-label="篩選事件地區"><button type="button" data-area="" aria-pressed="true">全部</button><button type="button" data-area="臺灣" aria-pressed="false">臺灣</button><button type="button" data-area="海外" aria-pressed="false">海外</button></div>
+      <select aria-label="依 AI 在事件中的角色篩選"><option value="">所有 AI 角色</option><option>AI 輔助</option><option>代理越界</option><option>第三方 AI</option><option>模型是目標</option><option>未披露</option></select>
+      <output aria-live="polite">共 15 案</output>
+    </div>
+    <ol role="list"><li data-region="臺灣" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-01-02">01/02 偵測</time><span>臺灣</span><b>未披露</b></div>
+      <h3>榮成紙業</h3><p>榮成偵測到<a href="#term-ransomware" class="note-term" aria-describedby="term-ransomware">勒索軟體</a>攻擊，啟動防禦與復原作業。公告當天系統仍在恢復，公司初步評估對營運無重大影響。這份公告足以確認遭到攻擊，卻無法據此判定有資料被取走。</p><div class="incident-sources"><p><a href="https://news.cnyes.com/news/id/6296810">榮成重大訊息，鉅亨網轉載</a></p></div>
+    </li>
+<li data-region="海外" data-role="AI 輔助">
+      <div class="incident-meta"><time datetime="2026-02-20">02/20 公布</time><span>海外</span><b>AI 輔助</b></div>
+      <h3>跨國 FortiGate 設備入侵</h3><p>Amazon 威脅情報團隊追查 1 月 11 日至 2 月 18 日的活動，發現一名俄語使用者或一小群人，利用多種商用生成式 AI 服務擴大行動，入侵超過 55 個國家、逾 600 臺設備。調查指出，管理介面暴露、弱密碼及單一因素驗證使入侵得逞，未觀察到利用產品漏洞的跡象。</p><div class="incident-sources"><p><a href="https://aws.amazon.com/blogs/security/ai-augmented-threat-actor-accesses-fortigate-devices-at-scale/">AWS 調查報告</a></p></div>
+    </li>
+<li data-region="海外" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-03-11">03/11 中斷</time><span>海外</span><b>未披露</b></div>
+      <h3>美國醫材商 Stryker</h3><p>網路攻擊造成全球營運系統中斷。公司優先恢復訂單與出貨，部分個人化植入物配送延遲，連帶使原訂 3 月 16 日當週的部分手術改期。公司表示，醫材本身的安全性未受影響。</p><div class="incident-sources"><p><a href="https://www.stryker.com/ca/en/about/news/a-message-to-our-customers-03-2026.html">Stryker 客戶公告與後續更新</a></p></div>
+    </li>
+<li data-region="海外" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-03-24">03/24 偵測</time><span>海外</span><b>未披露</b></div>
+      <h3>歐盟執委會雲端資料外洩</h3><p>歐盟資安事件應變團隊（CERT-EU）高度確信，攻擊者經由 Trivy 軟體<a href="#term-supply" class="note-term" aria-describedby="term-supply">供應鏈攻擊</a>在 3 月 19 日取得雲端金鑰。3 月 24 日，監控人員收到帳號與流量異常警示。被帶走的壓縮資料約 91.7 GB，包含姓名、電子郵件地址與信件內容。</p><div class="incident-sources"><p><a href="https://cert.europa.eu/blog/european-commission-cloud-breach-trivy-supply-chain">歐盟資安事件應變團隊調查</a></p></div>
+    </li>
+<li data-region="海外" data-role="第三方 AI">
+      <div class="incident-meta"><time datetime="2026-04-19">04/19 公告</time><span>海外</span><b>第三方 AI</b></div>
+      <h3>Vercel 與 Context.ai</h3><p>Vercel 表示，員工使用的第三方 AI 工具 Context.ai 遭入侵，攻擊者進而取得員工帳號的控制權，影響部分客戶的環境變數。這類設定值可能存有服務金鑰。這裡能確認的是 <strong>AI 服務位在受害路徑上</strong>，無法推定攻擊者也使用 AI。</p><div class="incident-sources"><p><a href="https://vercel.com/kb/bulletin/vercel-april-2026-security-incident">Vercel 事件紀錄</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-05-18">05/18 中斷</time><span>臺灣</span><b>未披露</b></div>
+      <h3>互動資通 EVERY8D 簡訊平台</h3><p>平台無法存取，起初研判為硬體故障。5 月 19 日多數服務恢復，22 日經鑑識確認為資安事件。數產署在 5 月 30 日說明將啟動行政檢查。業者 10 月更新指出，第三方鑑識未發現客戶資料遭未授權外洩或簡訊被竄改的證據。</p><div class="incident-sources"><p><a href="https://moda.gov.tw/ADI/news/latest-news/19820">數產署初步說明</a> · <a href="https://www.teamplus.tech/every8d-security-improvement/">互動資通鑑識與改正說明</a></p></div>
+    </li>
+<li data-region="海外" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-06-12">06/12 偵測</time><span>海外</span><b>未披露</b></div>
+      <h3>Klue 與客戶的雲端服務</h3><p>Klue 發現整合服務有異常活動。攻擊者利用舊憑證取得串接其他平台的 <a href="#term-token" class="note-term" aria-describedby="term-token">OAuth 權杖</a>，進而讀取部分客戶在外部服務中的資料。Klue 撤銷受影響的憑證及權杖，並停用可能受影響的串接。只檢查 Klue 自己的資料庫，會漏掉外部系統的存取紀錄。</p><div class="incident-sources"><p><a href="https://klue.com/blog/an-update-on-recent-klue-security-incident">Klue 6 月 18 日調查更新</a></p></div>
+    </li>
+<li data-region="海外" data-role="代理越界">
+      <div class="incident-meta"><time datetime="2026-07-16">07/16 公告</time><span>海外</span><b>代理越界</b></div>
+      <h3>Hugging Face 正式環境遭入侵</h3><p>Hugging Face 通報部分正式環境遭未授權存取，涉及有限的內部資料集與服務憑證。OpenAI 後續說明，內部資安評測中的模型突破原有隔離限制，存取第三方系統。8 月 26 日另有獨立調查公開。這裡有證據支持代理程式實際越界執行動作，情境限於該次評測。</p><div class="incident-sources"><p><a href="https://huggingface.co/blog/security-incident-july-2026">Hugging Face 通報</a> · <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI 事後報告</a> · <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR 獨立調查</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="AI 輔助">
+      <div class="incident-meta"><time datetime="2026-08-13">08/13 公告</time><span>臺灣</span><b>AI 輔助</b></div>
+      <h3>政府機關遭境外攻擊</h3><p>政府監控單位在 7 月發現異常，資安院自 7 月 20 日起陸續示警。資安署調查指出，攻擊者結合人工操作與 AI 代理程式，波及測試、備援等次要系統。即使正式服務受到嚴格保護，與它相連的其他環境仍會影響整體安全。</p><div class="incident-sources"><p><a href="https://moda.gov.tw/ACS/press/news/press/20394">數發部資通安全署調查說明</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-09-29">09/29 偵測</time><span>臺灣</span><b>未披露</b></div>
+      <h3>鈊象遊戲營運設備</h3><p>鈊象察覺營運設備遭異常入侵，最初公告未說明資料是否遭竊。10 月 7 日補充公告確認，外洩資料包括部分遊戲玩家的姓名、電話和電子郵件。初報的「營運無重大影響」與後來確認個資外洩，分別回答了營運及隱私兩個問題。</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/179289">iThome 初報</a> · <a href="https://m.moneydj.com/f1a.aspx?a=86C461B0-C483-45D1-B845-211F14A3058A">鈊象補充公告，MoneyDJ 轉載</a></p></div>
+    </li>
+<li data-region="海外" data-role="模型是目標">
+      <div class="incident-meta"><time datetime="2026-09-30">09/30 公告</time><span>海外</span><b>模型是目標</b></div>
+      <h3>OpenAI 揭露未授權模型蒸餾</h3><p>OpenAI 表示，最早在 7 月第一週觀察到協同行動，有人試圖大量取得模型受保護的推理內容，用於重製或改善其他模型。這類行為稱為對抗式<a href="#term-distill" class="note-term" aria-describedby="term-distill">模型蒸餾</a>。依公告，對方未直接取得已儲存的使用者對話。此案與 7 月的代理程式越界是兩起獨立事件。</p><div class="incident-sources"><p><a href="https://openai.com/index/disrupting-a-coordinated-model-distillation-campaign/">OpenAI 調查說明</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-10-16">10/16 公告</time><span>臺灣</span><b>未披露</b></div>
+      <h3>91APP 電商平台</h3><p>91APP 公告 Commerce Cloud 資料庫遭自動化攻擊，部分資訊被非法擷取。數產署 10 月 19 日進行行政檢查。業者後續依最大可能受影響範圍通知消費者，因為無法逐一判定誰的資料被取走。<strong>收到通知的人數不能直接當作確認外洩人數。</strong></p><div class="incident-sources"><p><a href="https://91app.com/blog/91app-202610-security/">91APP 初報</a> · <a href="https://moda.gov.tw/ADI/news/latest-news/21118">數產署說明</a> · <a href="https://91app.com/91app-202610-security-incident-compensation/">通知範圍與補償</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="AI 輔助">
+      <div class="incident-meta"><time datetime="2026-11-16">11/16 公告</time><span>臺灣</span><b>AI 輔助</b></div>
+      <h3>消防救護派遣資訊遭非法取得</h3><p>調查局指出，涉案人自 4 月起涉嫌使用多個 AI 代理程式攻擊中央與地方消防機關系統，取得救護派遣資訊並轉售給殯葬業者。檢調於 11 月 12、13 日搜索。這是偵查機關公布的案情，刑事責任仍須由法院認定。</p><div class="incident-sources"><p><a href="https://www.mjib.gov.tw/news/Details/1/1227">法務部調查局新聞稿</a></p></div>
+    </li>
+<li data-region="海外" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-11-26">11/26 公告</time><span>海外</span><b>未披露</b></div>
+      <h3>日本餐飲集團物語コーポレーション</h3><p>業者在 11 月 11 日確認，委外管理的系統遭第三方未授權存取，顧客與員工的表單資料外洩。光是其中一類顧客聯絡表單就有 76,507 筆。這是表單筆數，同一人可能填寫多次，無法直接換算為受影響人數。</p><div class="incident-sources"><p><a href="https://www.monogatari.co.jp/news/261126_news/">物語コーポレーション公告（日文）</a></p></div>
+    </li>
+<li data-region="臺灣" data-role="未披露">
+      <div class="incident-meta"><time datetime="2026-12-14">12/14 公告</time><span>臺灣</span><b>未披露</b></div>
+      <h3>宏碁資訊代管售票平台</h3><p>宏碁資訊先公告代客維運的售票平台遭攻擊，12 月 16 日補充確認會員資料外洩，可能涉及姓名、身分證字號與聯絡資料。依當時公告，信用卡號及其他付款資訊未受波及。即使付款資料安全，外洩的聯絡資訊仍可能被拿來假冒客服。</p><div class="incident-sources"><p><a href="https://www.ithome.com.tw/news/181423">iThome 12 月 17 日追蹤報導</a></p></div>
+    </li></ol>
+  </div><h2 id="part-4">三種容易混淆的 AI 角色</h2>
+<p>把 Vercel、臺灣政府機關與 Hugging Face 放在一起看，關鍵是找出哪個系統做了動作、哪個系統受到影響，以及公開資料能追到哪一步。</p>
+<figure class="diagram"><div class="mindtree"><ul><li><span>AI 在事件中的位置</span><ul><li><span>第三方受害</span><ul><li><span>Vercel</span></li><li><span>工具遭入侵</span></li></ul></li><li><span>人機協作</span><ul><li><span>臺灣政府機關</span></li><li><span>人指揮代理</span></li></ul></li><li><span>代理越界</span><ul><li><span>Hugging Face</span></li><li><span>超出評測範圍</span></li></ul></li></ul></li></ul></div><figcaption><span>圖 01</span>三案對照。相同的 AI 關鍵字，指向不同的受害路徑與執行者。</figcaption></figure><p><strong>人機協作能把攻擊放大到什麼程度？</strong> AWS 觀察到的跨國活動之所以值得注意，在於攻擊者把多種商用 AI 服務用在重複工作上，許多設備仍受相似的身分驗證問題影響。維運團隊可以先盤點，有幾臺設備只靠密碼就能管理？逐臺啟用多因素驗證（Multi-Factor Authentication, MFA）後，再檢查是否還有例外。</p>
+<p><strong>怎麼知道代理真的越界？</strong> Hugging Face 記錄到未授權存取，OpenAI 追查評測環境，METR 再檢視代理程式的行為與推理紀錄。把受害方、執行環境與獨立調查放在一起，才能分辨「曾經詢問模型」和「代理真的對外部服務執行了動作」。該次評測採用較少的安全限制，不能把結果直接外推到一般使用者的聊天情境。</p>
+<h2 id="part-5">服務恢復後，還有哪兩件事要查？</h2>
+<p>先問一個具體問題。簡訊平台恢復發送，是否代表事件可以結案？EVERY8D 在 5 月 19 日已恢復多數服務，卻到 22 日才確認為資安事件。兩個日期之間的差距，說明恢復服務和釐清影響可以同時進行。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>要查的面向</th>
+<th>在這些事件裡怎麼看</th>
+<th>可以查什麼紀錄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可用性（Availability）</td>
+<td>Stryker 能否準時出貨？</td>
+<td>服務中斷期間、積壓訂單、實際出貨時間</td>
+</tr>
+<tr>
+<td>機密性（Confidentiality）</td>
+<td>鈊象的哪些會員欄位被取走？</td>
+<td>資料讀取、匯出與對外傳輸紀錄</td>
+</tr>
+<tr>
+<td>完整性（Integrity）</td>
+<td>EVERY8D 發送內容有沒有被改動？</td>
+<td>比對原始發送請求、實際送出內容與異動紀錄</td>
+</tr>
+</tbody>
+</table></div><p>若你在團隊中負責驗收，可以把「加強資安」拆成三項能實際確認的工作。以下是依案例整理的檢查方式，供對照 <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final">NIST 資安事件應變指引 SP 800-61 Rev. 3</a>。</p>
+<ol>
+<li><strong>檢查串接是否真的解除。</strong> 在測試環境撤銷一個第三方應用的授權，確認原本可用的權杖已無法再讀取測試資料，並記下撤銷生效的時間。</li>
+<li><strong>驗證代理的權限邊界。</strong> 對只應讀取測試資料的代理，確認它沒有正式環境憑證。以模擬服務測試，超出允許範圍的要求應被系統拒絕並留下紀錄。</li>
+<li><strong>把營運與個資分開追蹤。</strong> 復原報告列出哪些功能已恢復。另開一欄記錄哪些資料確定被讀取、哪些仍待鑑識，以及何時更新受影響者。</li>
+</ol>
+<h2 id="part-6">如何查核下一則資安新聞</h2>
+<p>讀到「AI 發動大規模攻擊」，先在原文找出三樣東西。<strong>第一，誰觀察到什麼？</strong> 平台看到模型使用紀錄，受害者看到系統異常，兩者能支持的結論不同。<strong>第二，數字的單位是什麼？</strong> 設備、請求、外洩紀錄、受害者與案件數各有不同意義。<strong>第三，公告更新了什麼？</strong> 看初報和鑑識結果有沒有改變對事件影響的判斷。</p>
+<p>本文優先採用受害機構公告、主管機關通報、資安團隊調查，再由新聞與重大訊息補足時序。每案下方附對應來源。部分機構只公開調查結論，外界無法重建所有操作，也無從據此計算全球或臺灣的 AI 攻擊占比。</p>
+<p>進一步閱讀可從 <a href="https://newsroom.ibm.com/2026-07-29-ibm-study-one-in-four-malicious-breaches-are-ai-enabled,-costing-companies-6-million-on-average">IBM 原始研究說明</a>、<a href="https://cloud.google.com/security/resources/ai-risk-and-resilience-2026">Google Mandiant 的 AI 風險研究</a> 和 <a href="https://www.anthropic.com/threat-intelligence-report-september-2026">Anthropic 2026 年 9 月威脅報告</a> 開始。前者用訪查比較外洩事件，後兩者追蹤具體活動。閱讀時先對照各自能觀察到的範圍。</p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>勒索軟體 <span lang="en">Ransomware</span></dt><dd id="term-ransomware">透過加密檔案、阻止使用系統等方式要求贖金的惡意軟體。是否另有資料外洩需要獨立查證。</dd><dt>供應鏈攻擊 <span lang="en">Supply Chain Attack</span></dt><dd id="term-supply">攻擊者透過組織信任的供應商、工具或更新流程，間接影響使用它們的組織。</dd><dt>OAuth 權杖 <span lang="en">OAuth Token</span></dt><dd id="term-token">受委託的應用程式憑它取得授權範圍內的資料。更改登入密碼未必會使已核發的權杖立即失效。</dd><dt>模型蒸餾 <span lang="en">Model Distillation</span></dt><dd id="term-distill">以一個模型產生的輸出教另一個模型學習。這是常見的訓練方法，本案爭點在於未獲授權取用受保護的內容。</dd></dl></details></div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/security-supply-chain/">我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/security-cloud-access/">沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=bb6e33008e46" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+      <button type="button" class="visits" aria-haspopup="dialog" aria-controls="traffic-settings" title="近 30 天不重複瀏覽器，查看統計與排除設定">近 30 天訪客 <b id="visit-total">—</b> <span aria-hidden="true">ⓘ</span></button>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+  <dialog id="traffic-settings" aria-labelledby="traffic-title">
+    <form method="dialog"><button aria-label="關閉" autofocus>×</button></form>
+    <h2 id="traffic-title">訪客統計</h2>
+    <p>頁尾顯示近 30 天的不重複瀏覽器數。同一人換裝置或清除資料可能重複計入。閒置滿 30 分鐘才另計一次造訪。</p>
+    <p>此站用隨機代碼辨識瀏覽器，另以帶密鑰的雜湊統計不同 IP，並依網路出口估計國家或地區。統計資料不保存原始 IP，僅站主可查看彙總報表。</p>
+    <p class="traffic-state" role="status"></p>
+    <button type="button" class="traffic-toggle" hidden>排除這個瀏覽器</button>
+    <small>排除時會移除目前代碼的紀錄。其他裝置或瀏覽器需分別設定。</small>
+  </dialog>
+</footer><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a></div></dialog><script type="module" src="/assets/explore.js?v=f266ddc2cc5d"></script><script type="module" src="/assets/notes.js?v=4771975d76ab"></script><script type="module" src="/assets/seasons.js?v=84da9e078408"></script></body>
+</html>
