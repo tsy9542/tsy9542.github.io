@@ -269,30 +269,3 @@ document.addEventListener('visibilitychange',()=>document.hidden?suspend():resum
 addEventListener('tsy-motion',()=>{updateControl();resume()})
 updateControl()
 measure()
-
-
-// Count sessions on Pages, never previews or prerendered tabs.
-async function visit(){
- const output=document.querySelector('#visit-total')
- if(!output)return
- const key='tsy-last-visit'
- let add=location.origin==='https://tsy9542.github.io'
- try{
-  const prev=Number(localStorage.getItem(key))
-  if(prev && Date.now()-prev<1800000)add=false
-  localStorage.setItem(key,String(Date.now()))
- }catch{add=false}
- try{
-  const res=await fetch('https://tsy-personal-site.aptmarmot.chatgpt.site/api/visits',{method:add?'POST':'GET',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)})
-  const {total}=await res.json()
-  if(res.ok&&Number.isSafeInteger(total))output.textContent=total.toLocaleString('zh-TW')
- }catch{}
-}
-function countVisible(){
- if(document.hidden)return
- document.removeEventListener('visibilitychange',countVisible)
- if(navigator.locks)navigator.locks.request('tsy-visits',visit)
- else visit()
-}
-document.addEventListener('visibilitychange',countVisible)
-countVisible()
