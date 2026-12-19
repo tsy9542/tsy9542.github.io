@@ -10,24 +10,24 @@
   <meta name="theme-color" content="#faf8f2">
   <link rel="canonical" href="https://tsy9542.github.io/aji-graph/">
   <link rel="stylesheet" href="assets/leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="assets/leaflet.js"></script>
-  <script type="module" src="app.mjs"></script>
+  <script type="module" src="app.mjs?v=2"></script>
 </head>
 <body>
   <header><div class="frame bar">
     <a href="#home" class="brand" aria-label="味旅首頁"><b>味旅</b><span>AJI</span></a>
     <nav aria-label="探索方式">
       <a href="#home" data-tab="home"><svg class="icon"><use href="assets/icons.svg#globe"/></svg>探索</a>
-      <a href="#map" data-tab="map"><svg class="icon"><use href="assets/icons.svg#map"/></svg>街區地圖</a>
+      <a href="#map" data-tab="map"><svg class="icon"><use href="assets/icons.svg#map"/></svg>找地區</a>
       <a href="#graph" data-tab="graph"><svg class="icon"><use href="assets/icons.svg#waypoints"/></svg>風味關係</a>
       <a href="#saved" data-tab="saved"><svg class="icon"><use href="assets/icons.svg#bookmark"/></svg>收藏<span id="n"></span></a>
     </nav>
     <div class="tools"><button data-do="openSearch" aria-label="搜尋"><svg class="icon"><use href="assets/icons.svg#search"/></svg></button><button data-do="help" aria-label="使用說明"><svg class="icon"><use href="assets/icons.svg#circle-help"/></svg></button></div>
   </div></header>
-  <main class="frame" id="app" tabindex="-1"><div class="empty">正在展開世界地圖…<noscript>請開啟 JavaScript 以使用互動地圖。</noscript></div></main>
+  <div id="loadState" class="frame" role="status"></div><main class="frame" id="app" tabindex="-1"><div class="empty">正在展開世界地圖…<noscript>請開啟 JavaScript 以使用互動地圖。</noscript></div></main>
   <footer class="frame">
-    <div><a href="#home" class="brand"><b>味旅</b><span>AJI</span></a><button data-do="help">資料與評價說明</button><a href="https://github.com/tsy9542/tsy9542.github.io/tree/main/aji-graph">GitHub</a><a href="https://tsy9542.github.io/projects/">Seren 的作品集</a></div>
+    <div><a href="#home" class="brand"><b>味旅</b><span>AJI</span></a><button data-do="audit">資料更新紀錄</button><button data-do="help">資料與評價說明</button><a href="https://github.com/tsy9542/tsy9542.github.io/tree/main/aji-graph">GitHub</a><a href="https://tsy9542.github.io/projects/">Seren 的作品集</a></div>
     <div>店家資料與街道 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>　地名 <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　國界示意 <a href="https://www.naturalearthdata.com/">Natural Earth</a>　<button data-do="credits">攝影與授權</button></div>
   </footer>
   <dialog id="panel" aria-label="味旅資訊"><button class="close" data-do="close" aria-label="關閉"><svg class="icon"><use href="assets/icons.svg#x"/></svg></button><div id="body"></div></dialog>

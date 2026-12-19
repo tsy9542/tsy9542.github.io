@@ -1,4 +1,6 @@
-import {decorate,distance,edge,freshness,km,matches,norm,rank,reviews,safeLink,topics} from './engine.mjs'
+import {manifests,loadParts} from './catalog.mjs?v=2'
+import {buildLocalities} from './localities.mjs?v=2'
+import {searchKey,decorate,distance,edge,freshness,km,norm,rank,reviews,safeLink,topics} from './engine.mjs?v=2'
 import {localTime,scheduled,weekly} from './hours.mjs'
 import {foodLayer} from './layer.mjs'
 
@@ -14,23 +16,28 @@ const storageKey='aji-graph:bookmarks:v1'
 const isLive=p=>p.id.startsWith('live-')
 const photo=p=>photos[p.id]? `<img loading="lazy" src="assets/${esc(photos[p.id].file)}" alt="${esc(p.name)} 實景，攝影 ${esc(photos[p.id].author)}">`:''
 const symbol={正餐:'utensils',咖啡:'coffee',甜點:'cake-slice',麵包:'croissant',小吃:'sandwich',飲品:'glass-water',酒吧:'wine'}
-const cityLabel=p=>[region(p.country),p.city].filter(Boolean).filter((v,i,a)=>i===a.indexOf(v)).join(' ・ ')
+const cityLabel=p=>[region(p.country),p.city,p.district].filter(Boolean).filter((v,i,a)=>i===a.indexOf(v)).join(' ・ ')
 const fetchData=async key=>{
-  const r=await fetch('data/'+key+'.json',{credentials:'omit'})
+  const r=await fetch('data/'+key+'.json',{credentials:'omit',cache:'no-cache'})
   if(!r.ok)throw Error(key)
   return r.json()
 }
-let countries,land,centers,photos,guide,all=[],areas=[],cities=[],shards,byId=new Map(),book=new Set()
-let fullCatalog,cityPromise,page='home',destroyMap,changeMap,live=[],lastA,toastTimer,filter='',query='',scope='',showCount=24
-let graphPrefs={mode:'mix',tag:'',country:''},currentA,currentB,searchMode='place',searchCC='',photoStart=0
+let countries,land,centers,photos,guide,all=[],areas=[],cities=[],byId=new Map(),book=new Set()
+let fullCatalog,cityPromise,page='home',destroyMap,changeMap,live=[],toastTimer,filter='',query='',showCount=24
+let currentA,currentB,searchMode='place',searchCC='',photoStart=0
 const ccNames=new Intl.DisplayNames(['zh-Hant-TW'],{type:'region'})
 const region=c=>c==='TW'?'台灣':c&&/^[A-Z]{2}$/.test(c)?ccNames.of(c):''
 const localKey=(c,s)=>norm([c,region(c),countries[c]?.[0],s].join(' '))
-const venue=(p)=>decorate(p,localKey(p.country,p.city)+(areas.find(a=>a.name===p.city)?.key||''))
-const get=id=>byId.get(id)||live.find(p=>p.id===id)||[currentA,currentB].find(p=>p?.id===id)
+const venue=p=>decorate(p,cityKeys.get(p.country+p.city)||'')
+const rich=p=>!p||p.type?p:venue(p)
+const get=id=>rich(byId.get(id))||live.find(p=>p.id===id)||[currentA,currentB].find(p=>p?.id===id)
 const timeByCity=new Map()
 const clock=p=>localTime(timeByCity.get(p.city))
-const ready=p=>!['資料已逾 30 天','待查證'].includes(freshness(p))
+let holds=new Set(),statusDB={}
+const stateOf=id=>statusDB[id]?.state||statusDB[id]?.status
+const excluded=id=>holds.has(id)||['temporary','closed','moved'].includes(stateOf(id))
+const outdated=p=>p.edited&&Date.parse(p.checked)-Date.parse(p.edited)>730*86400000
+const ready=p=>stateOf(p.id)!=='uncertain'&&!outdated(p)&&!['資料已逾 30 天','待查證'].includes(freshness(p))
 function toast(text){
   clearTimeout(toastTimer)
   ;(panel.open?panel:document.body).append($('#toast'))
@@ -43,21 +50,62 @@ function popup(html,cls=''){
   if(!panel.open) panel.showModal()
   panel.scrollTop=0
 }
+
+const levels=['country','city','district','street']
+const labels=['國家或地區','縣市','行政區','街道']
+const cityKeys=new Map()
+
+let index,complete=false,selected={country:'TW'},position=null,geoAttempt=0,radius=1,geoError=''
+let options={hours:false,official:false},visible=[],searchTimer,sets=[]
+let scopeMode='any',graphPrefs={mode:'mix',tag:'',country:''},connections=[],originList=null,activeRow=0
+let keyCache=new WeakMap()
+const words=s=>s.trim().split(/\s+/).map(norm).filter(Boolean)
+function testPlace(p,tokens,t){
+  if(!tokens.length&&!t)return true
+  let key=keyCache.get(p)
+  if(!key){key=searchKey(p,cityKeys.get(p.country+p.city)||'');keyCache.set(p,key)}
+  return tokens.every(x=>key.includes(x))&&(!t||key.includes(t))
+}
+function statusLine(p){
+  if(stateOf(p.id)==='uncertain')return '營業狀態有待確認，請先查閱店家公告。'
+  if(outdated(p))return '節點已超過兩年未更新，營業狀態待查。'
+  if(!ready(p))return '資料過期或未經核對，請向店家查證。'
+  if(p.note)return '選店有人工整理的來源，未向現場確認開店。'
+  if(!p.hours)return '有地圖紀錄，缺少可靠的營業時間。'
+  return '已排除來源中明確標註停業的紀錄，仍可能搬遷或臨休。'
+}
 function addRows(rows){
-  for(const v of rows){
-    if(byId.has(v.id)||!v.name||!Array.isArray(v.tags)||!Number.isFinite(v.lat)||!Number.isFinite(v.lon))continue
-    const p=venue(v)
-    byId.set(v.id,p)
+  for(const p of rows)if(!excluded(p.id)&&!byId.has(p.id)){
+    byId.set(p.id,p)
     all.push(p)
   }
 }
 async function loadCatalog(){
   if(!fullCatalog)fullCatalog=(async()=>{
-    const jobs=shards.slice()
-    const pick=async()=>{while(jobs.length){const k=jobs.shift();addRows(await fetchData(k))}}
-    await Promise.all([pick(),pick(),pick()])
-  })().catch(()=>{fullCatalog=null;toast('部分地區暫時無法載入，稍後可再試一次。')})
-  return fullCatalog
+    const progress=(n,total)=>{
+      if($('#loading'))$('#loading').textContent=`載入公開店家資料　${n} / ${total}`
+    }
+    sets=await manifests()
+    const rows=await loadParts(sets,progress)
+    for(const [cc,name,lat,lon,zone,alias] of sets.flatMap(m=>m.centers)){
+      const key=localKey(cc,name+' '+alias)
+      areas.push({cc,name,lat,lon,key})
+      cityKeys.set(cc+name,key)
+      timeByCity.set(name,zone)
+    }
+    addRows(rows)
+    index=buildLocalities(all)
+    complete=true
+    $('#loadState').innerHTML=''
+    if($('#hits'))updateHits()
+    if($('#coverage'))$('#coverage').textContent=coverage()
+  })().catch(err=>{
+    console.error(err)
+    fullCatalog=null;sets=[]
+    index=buildLocalities(all)
+    $('#loadState').innerHTML='完整目錄暫時無法載入，目前只顯示選店。請使用支援解壓縮的新版瀏覽器。 '+btn('retry','重試','','under')
+  })
+  await fullCatalog
 }
 function loadCities(){
   if(!cityPromise)cityPromise=Promise.all([0,1,2,3,4].map(i=>fetchData('cities'+i))).then(arrays=>{
@@ -66,21 +114,44 @@ function loadCities(){
   return cityPromise
 }
 async function init(){
-  ;[countries,land,centers,photos,guide,shards]=await Promise.all(['countries','land','centers','photos','guide','shards'].map(fetchData))
-  for(const [cc,name,lat,lon,zone,alias] of centers) {
-    areas.push({cc,name,lat,lon,key:localKey(cc,name+alias)})
-    timeByCity.set(name,zone)
-  }
+  ;[countries,land,photos,guide]=await Promise.all(['countries','land','photos','guide'].map(fetchData))
+  const [blocked,review]=await Promise.all(['hold','status'].map(fetchData))
+  holds=new Set(blocked);statusDB=review
+  guide=guide.filter(p=>!excluded(p.id))
   addRows(guide)
-  try {
+
+  try{
     const ids=JSON.parse(localStorage.getItem(storageKey)||'[]')
-    if(Array.isArray(ids))book=new Set(ids.filter(x=>typeof x==='string'&&x.length<100).slice(0,2000))
+    if(Array.isArray(ids))book=new Set(ids.filter(x=>typeof x==='string'&&/^(?:[a-z]{2}-[a-z0-9-]+|(?:node|way|relation)\/\d+)$/.test(x)).slice(0,2000))
   }catch{}
+  // 所有瀏覽者預取相同的 8 張公開縮圖，不按查看店家的行為向主機索取特定照片。
+  for(const f of Object.values(photos))if(/^[a-z0-9-]+\.jpg$/.test(f.file)){
+    const i=new Image()
+    i.src='assets/'+f.file
+  }
   count()
-  await render()
   window.addEventListener('hashchange',render)
+  render()
   loadCatalog()
 }
+function coverage(){
+  return complete?`${all.length.toLocaleString('en-US')} 家店　·　${index.options('country',{}).length} 個國家與地區`:'查看資料更新進度'
+}
+function demo(){
+  const a=get('fr-flore'),b=get('jp-ginza-kimuraya')
+  if(!a||!b)return
+  const e=edge(a,b,'taste')
+  $('#sample').innerHTML=`<div class="line">${heading('TASTE GRAPH','兩家店，為什麼相連？')}${btn('audit',esc(coverage()),'','under totals')}</div>
+    <div class="pair">
+      ${btn('detail','<small>巴黎</small><b>'+esc(a.name)+'</b>',a.id,'station')}
+      <div class="bridge"><strong>${esc(e.shared.filter(t=>t!==a.type).join('、')||'共同標籤')}</strong><span>口味關聯 ${e.score} 分</span></div>
+      ${btn('detail','<small>東京</small><b>'+esc(b.name)+'</b>',b.id,'station')}
+      ${btn('example','看推薦理由 '+icon('arrow-right'),'','primary')}
+    </div>`
+  $('.totals').id='coverage'
+}
+
+
 function count(){$('#n').textContent=book.size?book.size:''}
 function saveButton(p){
   return `<button class="bookmark ${book.has(p.id)?'marked':''}" aria-label="${book.has(p.id)?'移除收藏':'收藏'} ${esc(p.name)}" aria-pressed="${book.has(p.id)}" data-do="save" data-v="${esc(p.id)}">${icon('bookmark')}</button>`
@@ -125,20 +196,23 @@ function home(){
     <div class="intro">
       <div class="overline"><span></span>WORLD FOOD ATLAS</div>
       <h1>從喜歡的味道，<br>找到<span>下一家。</span></h1>
-      <p>選一座城市，沿著口味探索各地餐桌。</p>
-      <button class="searchbar" data-do="openSearch">${icon('search')}搜尋城市、店名或料理<span>${icon('arrow-right')}</span></button>
-      <div class="popular"><small>熱門</small>${['台北','東京','福岡','巴黎'].map(s=>btn('city',s,s)).join('')}</div>
+      <p>一間愛店，能帶你找到哪些相似的味道？</p>
+      <button class="searchbar" data-do="openSearch">${icon('search')}搜尋街道、店名或料理<span>${icon('arrow-right')}</span></button>
+      <div class="quick">${btn('zone',icon('map-pin')+' 選縣市與街道','','outline')}${btn('nearby',icon('locate-fixed')+' 找我附近','','outline')}</div>
+      <div class="popular"><small>試試</small>${['台北','嘉義','東京','福岡'].map(s=>btn('city',s,s)).join('')}</div>
     </div>
     ${atlas()}
   </section>
   <section class="flavors">${Object.keys(topics).map(t=>btn('topic',icon(symbol[t])+t,t)).join('')}${btn('surprise',icon('shuffle')+'隨機探索')}</section>
-  <section class="feature"><div class="line">${heading('FIELD NOTES','城市選店')}<div class="row">${btn('roll',icon('rotate-ccw')+' 換一批')}${btn('all','全部店家 '+icon('arrow-right'))}</div></div><div id="featured"></div></section>
-  <section class="invite"><div>${heading('TASTE GRAPH','風味關係')}<p>喜歡咖啡，也喜歡老店的氣氛？選兩家店，找出兩者的交集。</p></div><a class="primary" href="#graph/fr-flore/jp-ginza-kimuraya">試試巴黎與東京的咖啡館${icon('arrow-right')}</a></section>`
+  <section class="preview" id="sample"></section><section class="feature"><div class="line">${heading('FIELD NOTES','城市選店')}<div class="row">${btn('roll',icon('rotate-ccw')+' 換一批')}${btn('all','全部店家 '+icon('arrow-right'))}</div></div><div id="featured"></div></section>
+  <section class="invite"><div>${heading('TASTE GRAPH','風味關係')}<p>喜歡咖啡，也喜歡老店的氣氛？選兩家店，找出兩者的交集。</p></div><a class="primary" href="#graph/fr-flore/jp-ginza-kimuraya/taste">試試巴黎與東京的咖啡館${icon('arrow-right')}</a></section>`
   featured()
+  demo()
 }
 function featured(){
   const list=Object.keys(photos).map(get).filter(Boolean)
-  const src=list.length>=4?list:guide.map(x=>get(x.id))
+  const src=list.length>=4?list:guide.map(x=>get(x.id)).filter(Boolean)
+  if(!src.length)return
   const items=Array.from({length:4},(_,i)=>src[(photoStart+i)%src.length])
   $('#featured').innerHTML=items.map((p,i)=>`<article class="story">
     <button data-do="detail" data-v="${esc(p.id)}" class="storylink">
@@ -147,87 +221,175 @@ function featured(){
     ${saveButton(p)}<div class="storyfoot">${btn('graph',icon('waypoints')+' 相似店家',p.id)}${photos[p.id]?btn('credits','攝影來源',p.id):''}</div></article>`).join('')
 }
 function item(p,op='detail',end='',saveable=true){
+  p=rich(p)
   const sub=p.tags.filter(t=>t!==p.type).slice(0,2).join(' · ')
   return `<div class="item"><button class="choose" data-do="${op}" data-v="${esc(p.id)}">
     <span class="type">${icon(symbol[p.category[0]]||'store')}</span>
-    <span><b>${esc(p.name)}</b><small>${esc([p.city||region(p.country),p.type,sub].filter(Boolean).join(' · '))}</small></span>
-    ${end?'<em>'+esc(end)+'</em>':''}</button>${saveable&&!isLive(p)?saveButton(p):''}</div>`
+    <span><b>${esc(p.name)}</b><small>${esc([p.city||region(p.country),p.district,p.street,p.type,sub].filter(Boolean).join(' · '))}</small></span>
+    ${end?'<em>'+esc(end)+'</em>':''}</button>${saveable?btn('graph',icon('waypoints')+' 看關聯',p.id,'hop quick-graph'):''}${saveable&&!isLive(p)?saveButton(p):''}</div>`
 }
 function areaRows(list){
   return list.map(c=>btn('area',icon('map-pin')+`<b>${esc(c.name)}</b><small>${esc(region(c.cc))}</small>`+icon('arrow-right'),JSON.stringify([c.cc,c.name,c.lat,c.lon]),'area')).join('')
 }
+
+const joinArea=s=>[region(s.country),s.city,s.district,s.street].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' ・ ')
+const countText=n=>n.toLocaleString('en-US')
+const cleanSelection=s=>Object.fromEntries(levels.filter(k=>s[k]).map(k=>[k,s[k]]))
 function searchBox(mode='place',cc='',start=''){
   searchMode=mode;searchCC=cc
-  const title=mode==='second'?'加入第二家店':mode==='first'?'選擇起點':cc?region(cc):mode==='world'?'選擇國家或地區':'探索城市與店家'
+  const title=mode==='second'?'加入第二家店':mode==='first'?'選擇起點':cc?region(cc):mode==='world'?'選擇國家或地區':'找地區或店家'
   popup(`${heading('SEARCH',esc(title))}
-    <div class="field">${icon('search')}<input type="search" id="find" placeholder="${['second','first'].includes(mode)?'輸入店名、地區或標籤':'輸入國家、城市、店名或料理'}" value="${esc(start)}" maxlength="90" autocomplete="off"></div>
+    <div class="field">${icon('search')}<input type="search" id="find" placeholder="例如：大安區、永康街、福岡 拉麵" value="${esc(start)}" maxlength="90" autocomplete="off" spellcheck="false" autocorrect="off" enterkeyhint="search"></div>
     <div id="hits"></div>`,'search-panel')
   $('#find').focus()
   updateHits()
   Promise.all([loadCatalog(),loadCities()]).then(()=>{if($('#hits'))updateHits()})
 }
 function updateHits(){
+  if(!$('#find'))return
   const q=$('#find').value.trim(),key=norm(q),cc=searchCC,mode=searchMode
+  const choose=['first','second'].includes(mode)
+  if(!index){$('#hits').innerHTML='<p id="loading">載入地區索引中…</p>';return}
   const ccs=Object.keys(countries).filter(k=>!cc&&localKey(k,'').includes(key)).sort((a,b)=>region(a).localeCompare(region(b),'zh-Hant'))
-  const options=areas.filter(a=>(!cc||cc===a.cc)&&a.key.includes(key))
-  const shown=options.slice(0,q?4:cc?14:6)
-  const moreCities=cc||q?cities.filter(c=>(!cc||c.cc===cc)&&c.key.includes(key)&&!shown.some(z=>z.cc===c.cc&&Math.abs(c.lat-z.lat)<.09&&Math.abs(c.lon-z.lon)<.09)):[]
-  const related=moreCities.slice(0,cc?18:4)
-  const choose=['second','first'].includes(mode)
-  const matchesHere=all.filter(p=>(!cc||cc===p.country)&&matches(p,q)&&!(mode==='second'&&p.id===currentA?.id))
+  const shown=areas.filter(a=>(!cc||cc===a.cc)&&a.key.includes(key)).slice(0,q?5:cc?24:5)
+  const more=cc||q?cities.filter(c=>(!cc||c.cc===cc)&&c.key.includes(key)&&!shown.some(z=>z.cc===c.cc&&Math.abs(c.lat-z.lat)<.09&&Math.abs(c.lon-z.lon)<.09)).slice(0,cc?12:4):[]
+  const regions=cc?btn('cc',icon('arrow-left')+' 所有國家或地區','','under'):!q&&mode!=='world'?'':`<div class="chips">${ccs.slice(0,q?7:250).map(k=>btn('cc',esc(region(k)),k)).join('')}</div>`
+  let locs=q?index.suggest(q,{country:cc},5):[]
+  if(!locs.length)locs=shown.map(c=>({country:c.cc,city:c.name}))
+  const addresses=locs.map(loc=>btn('selectArea',icon('map-pin')+'<b>'+esc(joinArea(loc))+'</b><small>'+(loc.count?countText(loc.count)+' 家':'')+'</small>'+icon('arrow-right'),JSON.stringify(cleanSelection(loc)),'area')).join('')
+  const where=addresses?'<h4>選這一帶的店</h4><div class="paths">'+addresses+'</div>':''
+  const tokens=words(q)
+  const matchesHere=all.filter(p=>(!cc||cc===p.country)&&!(mode==='second'&&p.id===currentA?.id)&&testPlace(p,tokens,''))
   if(choose&&!q)matchesHere.sort((a,b)=>Number(book.has(b.id))-Number(book.has(a.id)))
-  const switches=cc?btn('cc',icon('arrow-left')+' 所有國家或地區','','under'):''
-  const regions=cc||!q&&mode!=='world'?'':`<div class="chips">${ccs.slice(0,q?7:250).map(k=>btn('cc',esc(region(k)),k)).join('')}</div>`
-  const dest=shown.concat(related)
-  const rows=dest.length?`<h4>${q||cc?'前往街區地圖':'常用城市'}</h4><div class="cityrows">${areaRows(dest)}</div>${moreCities.length>related.length?'<small>還有其他地名，輸入城市名稱可縮小範圍。</small>':''}`:''
-  let results=matchesHere.slice(0,choose?40:8)
+  const results=matchesHere.slice(0,choose?40:10)
   const op=mode==='second'?'other':mode==='first'?'graph':'detail'
-  const exact=matchesHere.filter(p=>norm(p.name)===key)
-  if(exact.length)results=[...new Set([...exact.slice(0,3),...results])]
-  $('#hits').innerHTML=(choose?'':switches+regions+rows)+(mode==='world'&&!q?'':results.length?
-    `<h4>${q||cc?'店家':'選店'} · ${matchesHere.length}</h4>${results.map(p=>item(p,op,'',false)).join('')}`+
+  const shops=results.length?
+    `<h4>${q||cc?'店家':'選店'} · ${countText(matchesHere.length)}</h4>${results.map(p=>item(p,op,'',false)).join('')}`+
     (!choose?btn('results','查看全部結果 '+icon('arrow-right'),'','under'):''):
-    '<p class="muted">這個條件沒有符合的編目店家。可改用城市名稱或地圖查找。</p>'+
-    (choose?'':out('https://www.google.com/maps/search/?api=1&query='+enc([region(cc),q||'餐廳'].join(' ')),'在 Google 地圖查詢','under')))
+    '<p class="muted">沒有符合的店，試試其他關鍵字。</p>'
+  const maps=more.length?`<h4>更多地名 · 線上地圖</h4><div class="cityrows">${areaRows(more)}</div>`:''
+  $('#hits').innerHTML=choose?shops:regions+(mode==='world'&&!q?'':(!cc&&!q?btn('zone',icon('map-pin')+' 選縣市、行政區、街道','','under'):'')+where+(results.length?shops+maps:maps+shops))
 }
 function chips(chosen,action){
   return `<div class="chips">${['',...Object.keys(topics)].map(t=>btn(action,t||'全部',t,t===chosen?'on':'')).join('')}</div>`
 }
-function listPage(saved=false){
-  app.innerHTML=`<section class="sub">
-    <div class="line">${heading(saved?'MY PLACES':'DIRECTORY',saved?'我的收藏':'全球店家索引')}${btn('cc',icon('globe')+' 換地區','','under')}</div>
-    <p class="muted">${saved?'收藏只儲存在這台裝置的瀏覽器。':'搜尋已編目的店家。其他地區請用街區地圖。'}</p>
-    <div class="filters"><div class="field">${icon('search')}<input id="keyword" type="search" maxlength="90" value="${esc(query)}" placeholder="城市、菜色或店名"></div>
-    <select id="scope" aria-label="國家或地區">${selectCountry(scope)}</select>
-    <label><input id="guide" type="checkbox"> 有店家來源</label>
-    <label><input id="hours" type="checkbox"> 符合一般時段</label></div>
-    <div id="categories">${chips(filter,'filter')}</div>
-    <div id="list"></div></section>`
-  listUpdate()
+function clearPosition(){geoAttempt++;position=null;geoError=''}
+function clearArea(){clearPosition();visible=[];selected={};originList=null;filter='';query='';showCount=24;options={hours:false,official:false}}
+function openArea(s={},text='',topic=''){
+  clearArea()
+  selected=cleanSelection(s);query=text;filter=topic
+  go('list')
+}
+function geo(){
+  clearArea()
+  const request=geoAttempt
+  geoError='正在取得這一次的位置…'
+  go('list')
+  const stop=message=>{
+    if(geoAttempt!==request)return
+    geoError=message
+    if(page==='list'&&index)listPage()
+  }
+  if(!navigator.geolocation)return stop('無法使用定位，請直接選擇縣市與街道。')
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+    if(geoAttempt!==request||page!=='list')return
+    position={lat:coords.latitude,lon:coords.longitude,accuracy:Math.round(coords.accuracy)}
+    geoError='';radius=1
+    if(index)listPage()
+  },()=>stop('未取得位置。可直接選擇縣市與街道，或稍後再試。'),{timeout:10000,maximumAge:0,enableHighAccuracy:false})
 }
 function selectCountry(cc){
-  return '<option value="">所有地區</option>'+[...new Set(all.map(p=>p.country))].sort().map(k=>`<option value="${k}" ${k===cc?'selected':''}>${esc(region(k))}</option>`).join('')
+  return '<option value="">所有地區</option>'+index.options('country',{}).map(({value:k})=>`<option value="${k}" ${k===cc?'selected':''}>${esc(region(k))}</option>`).join('')
+}
+function areaSelect(s,key,i){
+  if(i>0&&!s[levels[i-1]]&&!(i===3&&s.city))return ''
+  let list=index.options(key,s)
+  if(key==='country')list=list.slice().sort((a,b)=>(a.value==='TW'?-2:a.value==='JP'?-1:0)-(b.value==='TW'?-2:b.value==='JP'?-1:0))
+  if(!list.length)return ''
+  return `<label>${labels[i]}<select autocomplete="off" data-level="${key}" aria-label="${labels[i]}"><option value="">全部${labels[i]}</option>${list.map(({value:v,count:n})=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(i===0?region(v):v)}（${n}）</option>`).join('')}</select></label>`
+}
+function listPage(saved=false){
+  showCount=24
+  const headingText=saved?'我的收藏':position?'我附近的店':'從地區找美食'
+  app.innerHTML=`<section class="sub browse">
+  <div class="line">${heading(saved?'MY PLACES':'NEIGHBORHOOD',headingText)}
+  ${saved?btn('all','全部店家','','under'):btn('nearby',icon('locate-fixed')+' 只定位一次','','outline')}</div>
+  ${saved?'<p class="muted">收藏僅留在這台裝置。若店家已移出新目錄，將不再顯示。</p>':`<div class="privacyline">${icon('info')} 查詢與定位僅用於本頁，不寫入網址或搜尋紀錄。${btn('clearArea','清除本次位置與搜尋','','under')}</div>`}
+  ${geoError?`<p role="status">${esc(geoError)}</p>`:''}
+  ${position?`<div class="chips">${[.3,.5,1,3,5,10].map(r=>btn('radius',distance(r),r,radius===r?'on':'')).join('')}<small>定位精度約 ${position.accuracy} 公尺</small></div>`:
+    `<div class="local-select">${levels.map((k,i)=>areaSelect(selected,k,i)).join('')}</div>`}
+  <div class="filters"><div class="field">${icon('search')}<input id="keyword" type="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="90" value="${esc(query)}" placeholder="輸入街道、店名或料理"></div>
+  <label><input id="guide" type="checkbox" ${options.official?'checked':''}> 有店家來源</label>
+  <label><input id="hours" type="checkbox" ${options.hours?'checked':''}> 符合一般時段</label>
+  </div>
+  <div id="quickstreet"></div><div id="categories">${chips(filter,'filter')}</div>
+  <div id="list" aria-live="polite"></div></section>`
+  listUpdate()
 }
 function listUpdate(){
-  const dt=new Map(centers.map(([c,name,x,y,z])=>[name,localTime(z)]))
-  const active=$('#hours').checked
-  const results=all.filter(p=>(page!=='saved'||book.has(p.id))&&(!scope||scope===p.country)&&
-    (!$('#guide').checked||p.note)&&(!active||ready(p)&&scheduled(p.hours,dt.get(p.city))===true)&&matches(p,query,filter))
-  $('#list').innerHTML=`<p class="muted">共 ${results.length.toLocaleString()} 家　${active?'當地時間符合每週時段，未計假日和臨時異動。':'營業狀態請向店家確認。'}</p>`+
-    (results.length?`<div class="listgrid">${results.slice(0,showCount).map(p=>item(p,'detail',p.note?'選店':'')).join('')}</div>`+
-      (results.length>showCount?btn('more','再看更多','','outline more'):''):
-    `<div class="empty">${page==='saved'&&!book.size?'點店名旁的書籤，把想去的店留在這裡。':'沒有符合的店家，試試其他條件或街區地圖。'}<br>${btn('all','瀏覽全部店家','','under')}</div>`)
+  if(!$('#list'))return
+  const timeCache=new Map(),tokens=words(query)
+  const check=p=>{
+    if(page==='saved'&&!book.has(p.id)||options.official&&!p.note||!testPlace(p,tokens,filter))return false
+    if(!options.hours)return true
+    if(!p.hours||!ready(p))return false
+    if(!timeCache.has(p.city))timeCache.set(p.city,clock(p))
+    return scheduled(p.hours,timeCache.get(p.city))===true
+  }
+  if(position){
+    visible=[]
+    for(const p of all){
+      const d=km(p,position)
+      if(d<=radius&&check(p))visible.push({p,d})
+    }
+    visible.sort((a,b)=>a.d-b.d)
+    visible=visible.map(r=>r.p)
+  }else visible=index.resolve(selected).filter(check)
+  const suggestions=query&&!position&&page!=='saved'?index.suggest(query,selected,5):[]
+  $('#quickstreet').innerHTML=suggestions.length?'<div class="chips">'+suggestions.map(s=>btn('selectArea',icon('map-pin')+' '+esc(joinArea(s))+' · '+s.count,JSON.stringify(cleanSelection(s)))).join('')+'</div>':''
+  const destination=position?'距離我 '+distance(radius)+' 內':joinArea(selected)||'全部地區'
+  const list=visible.slice(0,showCount)
+  $('#list').innerHTML=`<div class="list-summary"><div><b>${esc(destination)} · ${countText(visible.length)} 家</b>
+    <small>${options.hours?'當地時間符合一般時段，未排除臨時變動。':'點「看關聯」，以該店為起點比較其他店家。'}</small></div>
+    <div class="row">${visible.length?btn('localGraph',icon('waypoints')+' 看這區的關聯','','primary'):''}
+    ${position||visible.length?btn('localMap',icon('map')+' 街區地圖','','outline'):''}</div></div>`+
+    (list.length?`<div class="listgrid">${list.map(p=>item(p,'detail',position?distance(km(position,p)):p.note?'選店':'')).join('')}</div>`+
+    (visible.length>showCount?btn('more','再看更多','','outline more'):''):
+    `<div class="empty">${page==='saved'&&!book.size?'點店名旁的書籤，把想去的店留在這裡。':position?'附近沒有符合條件的店，試試放大範圍。':'目前沒有符合的店家，試試其他地區或放寬條件。'}<br>${btn('all','瀏覽全部店家','','under')}</div>`)
+}
+function districtFrom(p){
+  return cleanSelection({country:p.country,city:p.city,district:p.district,street:p.street})
+}
+function mapConsent(p){
+  if(!p)return
+  pendingMap=p
+  popup(`${heading('MAP','開啟線上街區地圖')}<p class="disclose">地圖會向 OpenStreetMap 和 OpenFreeMap 下載圖磚。供應商可看到你的 IP 與地圖範圍。${position?'目前使用了定位，這個範圍可能接近你的位置。':''}不想連線時可留在本機清單與關係圖。</p><div class="actions">${btn('mapYes','載入這次的地圖','','primary')}${btn('close','先不要','','outline')}</div>`)
+}
+let pendingMap
+function showMap(){
+  const p=pendingMap
+  if(!p)return
+  pendingMap=null
+  dismiss()
+  destroyMap?.()
+ 
+  page='map'
+  history.replaceState(null,'','#map')
+  updateNav()
+  window.scrollTo(0,0)
+  mapPage(p.country||'',p.city||'目前範圍',p.lat,p.lon)
 }
 
+
 function mapPage(cc,name,lat,lon){
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat>85||lat< -85||Math.abs(lon)>180||!Object.hasOwn(countries,cc)) return go('map')
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat>85||lat< -85||Math.abs(lon)>180||(cc&&!Object.hasOwn(countries,cc))) return go('list')
   app.innerHTML=`<section class="sub mapview"><div class="line">
     <div class="heading"><h2>${esc(name)}</h2><span>${esc(region(cc))}</span></div>
-    <div class="row">${btn('openSearch',icon('search')+' 換城市','','outline')}${btn('locate',icon('locate-fixed')+' 我附近','','outline')}</div>
+    <div class="row">${btn('backList',icon('list')+' 回地區清單','','outline')}${btn('zone',icon('map-pin')+' 換地區','','outline')}</div>
     </div><div class="maplayout">
     <div id="map" aria-label="街區地圖"></div>
     <aside>
-      <div class="field">${icon('search')}<input id="mapword" type="search" placeholder="搜尋這一區的店名與分類" maxlength="70"></div>
+      <div class="field">${icon('search')}<input id="mapword" autocomplete="off" type="search" autocorrect="off" spellcheck="false" placeholder="搜尋這一區的店名與分類" maxlength="70"></div>
       <div id="mchips">${chips('','mfilter')}</div>
       <div id="mstatus" role="status"></div>
       <div id="near"></div>
@@ -247,7 +409,7 @@ function mapPage(cc,name,lat,lon){
       status=s
       const center=map.getCenter()
       const local=km({lat,lon},{lat:center.lat,lon:center.lng})<18
-      live=rows.filter(p=>!byId.has(p.source.replace('https://www.openstreetmap.org/',''))&&
+      live=rows.filter(p=>!excluded(p.source.replace('https://www.openstreetmap.org/',''))&&!byId.has(p.source.replace('https://www.openstreetmap.org/',''))&&
         !guide.some(v=>norm(v.name)===norm(p.name)&&km(p,v)<.1))
         .map(p=>venue({...p,country:local?cc:'',city:local?name:''}))
       update()
@@ -256,7 +418,7 @@ function mapPage(cc,name,lat,lon){
   })
   function update(){
     const word=$('#mapword').value,bounds=map.getBounds(),center={lat:map.getCenter().lat,lon:map.getCenter().lng}
-    const fits=p=>matches(p,word,category)
+    const fits=p=>testPlace(p,words(word),category)
     const local=all.filter(p=>bounds.contains([p.lat,p.lon])&&fits(p))
     const online=live.filter(fits)
     const ids=new Set(online.map(p=>p.id))
@@ -271,9 +433,9 @@ function mapPage(cc,name,lat,lon){
     }
     const msg={loading:'讀取線上圖層中…',partial:'部分點位，請放大地圖查看更多',ready:'',error:'線上圖層暫時無法讀取',zoom:'放大到街區即可讀取更多店家'}[status]
     $('#mstatus').textContent=rows.length+' 家　'+msg
-    $('#near').innerHTML=rows.slice(0,limit).map(({p,d})=>item(p,'detail',distance(d),false)).join('')+
+    $('#near').innerHTML=rows.slice(0,limit).map(({p,d})=>item(p,'detail',distance(d),true)).join('')+
       (rows.length>limit?btn('mMore','顯示更多','','under'):'')+
-      (!rows.length&&status!=='loading'?`<div class="empty">這個範圍找不到符合的店。<br>${btn('mZoom','放大至街道','','under')} ${out('https://www.google.com/maps/search/?api=1&query='+enc((word||category||'餐廳')+' '+center.lat.toFixed(5)+','+center.lon.toFixed(5)),'到 Google 地圖查詢','under')}</div>`:'')
+      (!rows.length&&status!=='loading'?`<div class="empty">這個範圍找不到符合的店。<br>${btn('mZoom','放大至街道','','under')}</div>`:'')
   }
   map.on('moveend',()=>{
     const c=map.getCenter()
@@ -289,15 +451,6 @@ function mapPage(cc,name,lat,lon){
     if(op==='mfilter'){category=v;$('#mchips').innerHTML=chips(v,'mfilter')}
     if(op==='mMore')limit+=45
     else if(op==='mZoom')map.setZoom(Math.min(19,Math.max(16,map.getZoom()+1)))
-    else if(op==='locate'){
-      if(!navigator.geolocation)return toast('瀏覽器未支援定位。')
-      navigator.geolocation.getCurrentPosition(({coords})=>{
-        if(page!=='map'||!map.getContainer().isConnected)return
-        map.setView([coords.latitude,coords.longitude],16)
-        $('.mapview h2').textContent='我附近'
-        $('.mapview .heading span').textContent=''
-      },()=>toast('未能取得位置。可用城市搜尋或移動地圖。'),{timeout:10000,maximumAge:60000})
-    }
     update()
   }
   $('#mapword').oninput=()=>changeMap('word')
@@ -306,6 +459,7 @@ function mapPage(cc,name,lat,lon){
 }
 function detail(p){
   if(!p)return toast('這家店已離開地圖範圍，請重新選擇。')
+  p=rich(p)
   const t=clock(p),slot=ready(p)?scheduled(p.hours,t):null
   const phone=p.phone?.replace(/[\s()\-.]/g,'')
   const link=p.web||p.source
@@ -317,12 +471,15 @@ function detail(p){
     <div class="crumb">${icon('map-pin')}${esc(cityLabel(p)||'地圖上的店家')}</div>
     <div class="line"><h2>${esc(p.name)}</h2>${isLive(p)?'':saveButton(p)}</div>
     <div class="tags">${tagList(p)}</div>
+    ${p.district||p.street?btn('fromStore',icon('map-pin')+' 看'+esc(p.street||p.district)+'的其他店',p.id,'under'):''}
+    ${p.nameTags?.length?'<small>從店名辨識的線索：'+esc(p.nameTags.join('、'))+'，請以店家菜單為準。</small>':''}
     ${p.note?'<p>'+esc(p.note)+'</p>':''}
     <div class="actions">${btn('graph',icon('waypoints')+' 從這家探索',p.id,'primary')}
     ${isLive(p)?'':btn('point',icon('map')+' 看位置',p.id,'outline')}${!isLive(p)?btn('share',icon('share-2')+' 分享',p.id,'outline'):''}</div>
     <section class="check"><b>${icon('clock-3')}${timeLabel}</b>
     <small>${esc(t?'當地'+t.text+'  ·  ':'')}${esc(freshness(p))}。出發前請查公告或電話確認。</small>
     <p>${esc(weekly(p.hours))}</p></section>
+    ${!isLive(p)?'<p class="auditline">'+esc(statusLine(p))+'</p>':''}
     <dl><dt>地址</dt><dd>${esc(p.address||'僅有地圖參考位置')}<small>${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}　${btn('copy','複製',p.address||p.lat+','+p.lon,'under')}</small></dd>
     ${phone&&/^\+?[0-9]{7,15}$/.test(phone)?`<dt>電話</dt><dd><a href="tel:${phone}">${esc(p.phone)}</a></dd>`:''}
     <dt>交通</dt><dd>${out('https://www.google.com/maps/dir/?api=1&destination='+enc(p.lat+','+p.lon),'規劃到此處的路線')}<small>位置僅供參考，請核對分店地址。</small></dd>
@@ -331,167 +488,300 @@ function detail(p){
     <p class="muted">開啟外部平台或限定網站搜尋。請核對同名店家與分店地址。</p>
     <hr><small>${ref} ${esc(p.checked||'· 無店家核對日期')} ${p.edited?'／ 節點更新 '+esc(p.edited):''}<br>
     ${out(p.source,'原始資料')}　${p.geoSource?out(p.geoSource,'位置來源'):''}　${btn('help','判讀方式','','under')}</small>
+    ${statusDB[p.id]?.date?'<p class="muted">最近複核 '+esc(statusDB[p.id].date)+'　'+out(statusDB[p.id].url,'查閱店家來源')+'</p>':''}
     ${isLive(p)?'<p class="muted">這是地圖的即時顯示點，只在目前探索中使用。可開啟原始資料或在外部地圖儲存。</p>':''}
     </div>`,'drawer')
 }
+
+const graphCache=new WeakMap()
+const evidence=e=>[...e.dishes,...e.cuisines,...e.styles]
+function explanation(e,p){
+  if(e.fallback)return '只有店型相同，缺少共同餐點資料。'
+  const match=evidence(e)
+  const place=e.sameStreet?'同在'+p.street:e.sameDistrict?'同在'+p.district:e.sameCity?'同在'+p.city:''
+  const span=distance(e.d)
+  const main=match.length?'都有「'+match.slice(0,3).join('」、「')+'」的線索':'沒有共同餐點或用餐情境，僅依距離推薦'
+  return main+'。'+(place?place+'，':'')+'兩店直線距離 '+span+'。'
+}
+function shortReason(e){
+  return e.fallback?'同店型':e.nearbyOnly?(e.sameStreet?'同街 ':'距離 ')+distance(e.d):evidence(e)[0]||'附近'
+}
+const amount=x=>Number(x.toFixed(1))
+function compareCard(e,a,p,number){
+  const badges=labels=>labels.map(t=>`<span>${esc(t)}</span>`).join('')
+  const unique=(x,y)=>x.signals.filter(s=>!y.tags.includes(s.label)&&s.kind!=='service'&&s.kind!=='type').map(s=>s.label).slice(0,4)
+  const l=unique(a,p),r=unique(p,a),taste=amount(e.tastePoints),near=amount(e.nearPoints)
+  const text=e.fallback?'同類型備選，最高 10 分':e.nearbyOnly?'只看距離':e.ceiling===.35?'僅有共同用餐情境，口味相似度上限為 35%':e.ceiling===.45?'僅有共同菜系，口味相似度上限為 45%':e.ceiling===.65?'僅有品類、菜系或店名線索，口味相似度上限為 65%':'依兩家店的標籤計算'
+  const fromName=e.inferred.length?'「'+e.inferred.join('、')+'」有部分依據來自店名。':''
+  const metrics=`<div class="metric"><span>口味 ${taste} 分</span><span>距離 ${near} 分</span></div>
+      <div class="stack" aria-hidden="true"><i style="width:${taste}%"></i><i style="width:${near}%"></i></div>`
+  return `<div class="compare-block">
+    <div class="from">${number} 與 ${esc(a.name)} 相比 <b>${e.score} 分</b></div>
+    <p>${esc(explanation(e,a))}</p>${metrics}
+    <div class="tags">${badges(evidence(e))}</div>
+    ${e.preferred.length?'<small>你選了「'+esc(e.preferred.join('、'))+'」，共同權重加倍。</small>':''}
+    ${fromName?'<small>'+esc(fromName)+'</small>':''}
+    ${l.length||r.length?`<div class="diff">${l.length?'<div><small>起點另有</small>'+esc(l.join('、'))+'</div>':''}${r.length?'<div><small>這家另有</small>'+esc(r.join('、'))+'</div>':''}</div>`:''}
+    <details class="math"><summary>計分依據與資料來源</summary>
+      <small>${esc(text)}。${e.fallback?'備選依距離遞減，不代表口味相似。':e.nearbyOnly?'兩店暫時沒有足以計入口味分數的共同標籤。':`共同標籤權重 ${Number(e.commonWeight.toFixed(2))} × 2 ÷ ${Number(e.denominator.toFixed(2))}，套用上限後相似度為 ${amount(100*e.taste)}%。顯示分數經四捨五入。`}</small>
+      ${e.evidence?.filter(t=>t.weight&&e.taste>0).map(t=>'<small>'+esc(t.label)+'　'+Number(t.weight.toFixed(2))+'　'+[t.sourceA,t.sourceB].map(s=>({name:'店名',kind:'店型',tag:'標籤',cuisine:'料理欄位'}[s]||'標籤')).join(' × ')+'</small>').join('')}
+      ${e.services.length?'<small>共同服務「'+esc(e.services.join('、'))+'」不加分。</small>':''}
+      <small>${out(a.source,'起點資料')}　${out(p.source,'候選店資料')}</small>
+    </details></div>`
+}
+function graphFocus(i){
+  const row=connections[i]
+  if(!row)return
+  activeRow=i
+  const {p,left,right,score}=row
+  document.querySelectorAll('.network [data-rank]').forEach(el=>{
+    el.classList.toggle('active',+el.dataset.rank===i)
+    if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',String(+el.dataset.rank===i))
+  })
+  const summary=$('.phone-reason')
+  if(summary){
+    summary.innerHTML=`<b>${esc(p.name)} · ${score} 分</b><span>${right?'兩個起點分別為 '+left.score+'、'+right.score+' 分':esc(shortReason(left))+'　口味 '+amount(left.tastePoints)+' ＋ 距離 '+amount(left.nearPoints)}</span><em>看依據 ↓</em>`
+  }
+  $('#explanation').innerHTML=`<div class="line"><small>${esc(cityLabel(p))}</small>${isLive(p)?'':saveButton(p)}</div>
+    <h3>${esc(p.name)}</h3>
+    <div class="actions">${btn('detail','店家詳情',p.id,'outline')}${btn('continue','從這家繼續 '+icon('arrow-right'),p.id,'primary')}</div>
+    ${right?`<p class="dual-score">雙店關聯 ${score} 分　<small>兩側 ${left.score} 分與 ${right.score} 分的調和平均</small></p>`:''}
+    ${compareCard(left,currentA,p,right?'①':'')}${right?compareCard(right,currentB,p,'②'):''}
+    <small>關聯分數不代表店家星等或喜歡的機率。</small>${btn('toGraph','回到關聯圖 ↑','','under to-graph')}`
+}
 function graph(a,b){
-  if(!a)return go('graph/tw-yongkang-beef')
-  if(a===b)b=null
+  if(!a)return openArea({country:'TW'})
+  a=rich(a);b=b&&a.id!==b.id?rich(b):null
   currentA=a;currentB=b
-  if(!isLive(a))lastA=a.id
   const pref=graphPrefs
-  if(!isLive(a)&&(!b||!isLive(b))){
-    const parts=['graph',a.id,b?.id||'',pref.mode==='mix'?'':pref.mode,pref.tag,pref.country]
-    while(!parts.at(-1))parts.pop()
-    history.replaceState(null,'','#'+parts.map(enc).join('/'))
+  const tags=[...new Set(a.signals.filter(t=>t.kind!=='type'&&t.kind!=='service').map(t=>t.label))]
+  let pool=all
+  if(isLive(a)||b&&isLive(b))pool=all.concat(live)
+  if(scopeMode==='selection'&&originList)pool=originList
+  else if(scopeMode==='street'||scopeMode==='district'||scopeMode==='city'){
+    const s=districtFrom(a)
+    if(scopeMode!=='street')delete s.street
+    if(scopeMode==='city')delete s.district
+    pool=index.resolve(s)
   }
-  const tags=[...new Set([...a.tags,...(b?.tags||[])])]
-  const rows=rank(isLive(a)||b&&isLive(b)?all.concat(live):all,a,{...pref,b})
-  const positions=b?[[16,15],[84,15],[16,50],[84,50],[16,85],[84,85]]:[[17,23],[83,23],[50,15],[17,77],[83,77],[50,85]]
-  const centers=b?[[50,36],[50,64]]:[[50,50]]
-  function node(p,[x,y],root,score){
-    const text=p.name.length>14?p.name.slice(0,13)+'…':p.name
-    return `<button data-do="detail" data-v="${esc(p.id)}" class="node ${root?'root':''}" style="left:${x}%;top:${y}%" title="${esc(p.name)}"><small>${esc(p.city||p.type)} ${score? ' · '+score+' 分':''}</small><b>${esc(text)}</b></button>`
-  }
-  const wires=rows.map(({left,right},i)=>centers.map(([x,y],j)=>{
-    const v=j?right:left
-    return `<line x1="${x}%" y1="${y}%" x2="${positions[i][0]}%" y2="${positions[i][1]}%" stroke="${j?'#43776d':'#c04b30'}" stroke-opacity="${.32+v.score*.006}" stroke-width="${.7+v.score*.038}"/>`
+  const rows=rank(pool,a,{b,...pref,cache:graphCache,prefer:pref.tag?[pref.tag]:[],limit:5})
+  connections=rows
+  const at=i=>100*(i+.5)/Math.max(rows.length,1)
+  const mid=b?[32,68]:[50]
+  const lines=rows.map((r,i)=>mid.map((y,j)=>{
+    const e=j?r.right:r.left
+    return `<path data-rank="${i}" class="${j?'second':''} ${e.nearbyOnly||e.fallback?'local-edge':''}" d="M24 ${y} C36 ${y} 32 ${at(i)} 43 ${at(i)} H65" stroke-width="${1.2+e.score/25}"/>`
   }).join('')).join('')
-  const why=(e,who)=>`<small>${who}${esc(e.shared.join('、')||'無共同標籤')} · ${distance(e.d)} · ${e.score} 分</small>`
-  app.innerHTML=`<section class="sub">
+  const start=(p,i)=>`<button class="startnode" data-do="detail" data-v="${esc(p.id)}" style="top:${mid[i]}%"><small>${b?i?'起點 ②':'起點 ①':'起點'} · ${esc(p.district||p.city)}</small><b>${esc(p.name)}</b></button>`
+  function node({p,left,right,score},i){
+    const pair=right?shortReason(left)+' / '+shortReason(right):shortReason(left)
+    return `<button class="choice" data-rank="${i}" data-do="focus" data-v="${i}" style="top:${at(i)}%" aria-label="${esc(p.name+'，'+pair+'，'+score+' 分')}">
+      <span class="evidence">${esc(pair)}</span>
+      <span class="candidate"><b>${esc(p.name)}</b><small>${esc(p.district||p.city||p.type)} · ${distance(left.d)}</small><em>${score}</em></span></button>`
+  }
+  const scopeTitle=position?'距離我 '+distance(radius):selected.street||selected.district||selected.city||region(selected.country)||'剛才的範圍'
+  const sizes=[...(originList?[['selection',scopeTitle]]:[]),...(a.street?[['street','同街道']]:[]),...(a.district?[['district','同行政區']]:[]),...(a.city?[['city','同縣市']]:[]),['any','世界各地']]
+  app.innerHTML=`<section class="sub graphpage">
     <div class="line">${heading('TASTE GRAPH','風味關係')}${btn('help',icon('info')+' 連線怎麼算','','under')}</div>
     <div class="anchors">${btn('first',icon('search')+esc(a.name),a.id,'outline')}<span>＋</span>
     ${btn('second',b?esc(b.name):'加入第二家店','','outline')}${b?btn('clearB',icon('x')+' 移除第二家','','under'):''}
-    ${!isLive(a)&&!b?.id.startsWith('live-')?btn('shareGraph',icon('share-2')+' 分享','','under'):''}</div>
+    ${!isLive(a)&&!b?.id.startsWith('live-')?btn('shareGraph',icon('share-2')+' 分享起點','','under'):''}</div>
+    <div class="gfilters">
+      <span class="gfield">${icon('map-pin')}<select id="graphplace" aria-label="推薦範圍" autocomplete="off">${sizes.map(([k,v])=>`<option value="${k}" ${scopeMode===k?'selected':''}>${esc(v)}${k==='selection'||k===scopeMode?' · '+pool.length+' 家':''}</option>`).join('')}</select></span>
+      ${scopeMode==='any'?`<select id="graphcc" aria-label="限定推薦地區" autocomplete="off">${selectCountry(pref.country)}</select>`:''}
+      ${btn('backList',icon('list-filter')+' 選地區與街道','','under')}
+      <div class="chips modes">${[['mix','綜合'],['taste','相似口味'],['walk','附近 3 公里']].map(([m,s])=>btn('mode',s,m,m===pref.mode?'on':'')).join('')}</div>
+    </div>
+    ${tags.length?`<div class="priority"><b>想保留什麼？</b><div class="chips">${['',...tags].map(t=>btn('tag',esc(t||'不限'),t,t===pref.tag?'on':'')).join('')}</div></div>`:''}
     <div class="graphlayout"><div>
-    <div class="chips modes">${[['mix','綜合'],['taste','相似口味'],['walk',b?'第一家 3 公里內':'起點 3 公里內']].map(([m,s])=>btn('mode',s,m,m===pref.mode?'on':'')).join('')}
-    <select id="graphcc" aria-label="限定推薦地區">${selectCountry(pref.country)}</select></div>
-    <div class="network"><svg width="100%" height="100%" aria-hidden="true">${wires}</svg>
-    ${node(a,centers[0],true)}${b?node(b,centers[1],true):''}
-    ${rows.map((r,i)=>node(r.p,positions[i],false,r.score)).join('')}</div>
-    <p class="muted">點店名看詳情。線愈粗，兩家店關聯愈強。分數只代表關聯程度。</p>
-    </div><aside class="reasons"><h3>想保留哪種特色？</h3>
-    <div class="chips">${['',...tags].map(t=>btn('tag',esc(t||'不限'),t,t===pref.tag?'on':'')).join('')}</div>
-    ${rows.length?rows.map(({p,left,right,score})=>`<div class="reason"><button data-do="detail" data-v="${esc(p.id)}"><b>${esc(p.name)}</b>
-    ${why(left,b?'① ':'')}${right?why(right,'② '):''}</button>${btn('graph','接著探索 '+icon('arrow-right'),p.id,'hop')}</div>`).join(''):
-    '<div class="empty">沒有店家同時符合這些條件。<br>'+btn('resetGraph','放寬條件','','under')+'</div>'}
-    </aside></div></section>`
+    ${rows.length?`<button class="phone-reason" data-do="explain" aria-label="看完整依據"></button><div class="network relation" style="--rows:${rows.length}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">${lines}</svg>
+      ${start(a,0)}${b?start(b,1):''}${rows.map(node).join('')}</div>
+    <div class="graphkey"><b>實線</b> 有共同特色　<span>虛線</span> 地點或店型備選　點店名看依據</div>`:
+    `<div class="empty">這個範圍沒有足夠的關聯證據。<br>${btn('resetGraph','放寬至所有地區與標籤','','under')}</div>`}
+    </div><aside id="explanation" aria-live="polite"></aside></div>
+    ${rows.length?`<details class="detailslist"><summary>逐家對照這 ${rows.length} 家店</summary>${rows.map((r,i)=>`<div class="reason"><button data-do="focus" data-v="${i}"><b>${esc(r.p.name)}　${r.score} 分</b><small>${esc(explanation(r.left,a))}</small>${r.right?'<small>'+esc(explanation(r.right,b))+'</small>':''}</button>${btn('continue','接著探索 '+icon('arrow-right'),r.p.id,'hop')}</div>`).join('')}</details>`:''}
+    </section>`
+  graphFocus(0)
+}
+function audit(){
+  popup(`<article class="guide">${heading('UPDATES','店家資料更新紀錄')}
+    <p>${esc(coverage())}。下列日期是原始地圖快照的日期。查核排除明確停業或衝突紀錄，並保留未能證實的狀態。地圖有標記不代表店家仍然營業。</p>
+    ${sets.map(m=>`<h3>${{tw:'台灣',jp:'日本',world:'其他國家與地區'}[m.scope]} · ${countText(m.count)} 筆地圖資料</h3>
+      <small>${m.checked}${m.latest!==m.checked?' 至 '+m.latest:''}　·　${m.centers.length} 個縣市或搜尋區域</small>
+      <p>新增 ${countText(m.summary.added)}，資料異動 ${countText(m.summary.changed)}，本期未收錄 ${countText(m.summary.removed)}。其中 ${m.summary.removedClosed??0} 筆為停業或資料衝突候選，缺少營業時間的店家有 ${countText(m.summary.unknownHours)} 家。</p>`).join('')}
+    <p>另有 ${guide.length} 家選店，各有獨立來源日期。店名與地址重疊的不同來源可能指向同一家店。營業時間與最近編輯日期都無法證明當下是否營業。</p>
+    ${out('https://github.com/tsy9542/tsy9542.github.io/tree/main/aji-graph/tools','檢視核對流程與資料來源','under')}</article>`)
 }
 
-function help(){
-  popup(`<article class="guide">${heading('GUIDE','味旅使用指南')}
-  <h3>可以查到哪些店？</h3>
-  <p>街區地圖使用 Leaflet、OpenStreetMap 與 OpenFreeMap。點選國家或地區，再選城市。放大至第 15 級後顯示視窗內最多 350 個線上餐飲點。手機可用雙指縮放，電腦可用地圖上的加減鍵。</p>
-  <p>目前編目包含 70 座城市的店家樣本與 37 家選店。選店核對日為 2026 年 12 月 19 日，開放地圖快照為 12 月 12 日或 18 日。全球地名搜尋另有 GeoNames 地名索引。不同地區的資料筆數、欄位及精確度會有差異。</p>
-  <h3>出發前先確認</h3>
-  <p>編目時排除有明確停業、施工或時間矛盾的地圖紀錄。每週時段只採用可判讀的規則，依當地時區計算。超過 30 天、缺少資料或含特殊規則時，不判定時段。連假、售完、最後點餐和臨時休息，請向店家確認。</p>
-  <p>請點店家頁的 Google 地圖與在地平台查看近期評論。部分連結是限定平台的搜尋結果，需自行核對分店。本站不保存第三方星等與評論。照片為拍攝當時的歷史實景。</p>
-  <h3>風味關係怎麼算？</h3>
-  <p>綜合分數採 68% 共同標籤、32% 鄰近程度。標籤相似度使用加權 Dice 係數，常見店型和設施的權重為 0.35，其他為 1。標籤太少時會下修分數。直線距離每增加 1.5 公里，距離分數分母加 1。</p>
-  <p>「相似口味」只比較標籤。「起點 3 公里內」把距離權重提高至 76%。選兩家店時用兩邊分數的調和平均，挑出同時相關的候選店。最多顯示六家。這些分數無法代表食物品質或真實步行時間。</p>
-  <h3>資料與隱私</h3>
-  <p>編目店家的收藏識別碼留在此瀏覽器。即時地圖點只在目前探索中使用。開啟街區地圖會向圖磚服務請求當前區域。只有按「我附近」並同意後才會使用定位，本站不保存定位紀錄。外連會前往各網站，請留意對方的資料政策。</p>
-  <p>${out('https://github.com/tsy9542/tsy9542.github.io/tree/main/aji-graph','資料來源、授權與技術文件','under')}　${btn('credits','照片與授權','','under')}</p>
-  </article>`)
-}
+
 function credits(id){
   popup(`<article class="guide">${heading('CREDITS','攝影與授權')}<p>照片來自 Wikimedia Commons，使用原站提供的縮圖。點作品名可查看拍攝細節與原檔。這些照片呈現拍攝當時的樣貌。</p>
     ${Object.entries(photos).filter(([k])=>!id||k===id).map(([k,f])=>`<p><b>${esc(get(k)?.name)}</b><br>${out(f.url,esc(f.title))}<br>© ${esc(f.author)}　${out(f.licenseUrl,esc(f.license))}</p>`).join('')}
     ${id?btn('detail','回到店家',id,'under'):''}
     <p>地名取自 GeoNames，已篩選與重排。國界使用 Natural Earth 簡化資料。地圖與店家資料依頁尾授權條款提供。字型採源泉圓體月 TW、Noto Serif CJK、Bebas Neue 與裝置字型，圖示來自 Lucide。</p></article>`)
 }
-function go(hash){
-  if(panel.open)panel.close()
-  if(location.hash==='#'+hash)render()
-  else location.hash=hash
-}
-function jump(a,b){
-  graphPrefs={mode:'mix',tag:'',country:''}
-  if(!a)return toast('請重新選擇起點。')
-  if(isLive(a)||b&&isLive(b)){currentA=a;currentB=b}
-  go('graph/'+enc(a.id)+(b?'/'+enc(b.id):''))
-}
 async function copy(value){
   try{await navigator.clipboard.writeText(value);toast('已複製')}
   catch{window.prompt('請複製下方內容',value)}
 }
+
+
+function help(){
+  popup(`<article class="guide">${heading('ABOUT AJI','從一間喜歡的店開始')}
+    <p>先在「找地區」選縣市、行政區與街道，或直接輸入街名。點「看關聯」就能以那家店為起點。按線上的文字或候選店會展開理由。加入第二間店，找兩者都有連結的選擇。</p>
+    <h3>為什麼推薦這家？</h3>
+    <p>從料理欄位、店家資料和店名找共同線索。明確菜色權重為 1，品類、菜系和店名線索最高 0.65，用餐情境 0.45，店型 0.35。外帶等服務不加分。指定偏好後只看符合的店，相關共同標籤的權重會加倍。</p>
+    <p>口味使用加權戴斯相似係數（weighted Dice coefficient）。共同權重乘二，除以兩店的總權重，分母至少 2.2。只有情境、只有菜系、僅有品類或店名推測，分別最高 35%、45%、65%。店型相同且線索不足時才列為備選，最高 10 分。</p>
+    <p>綜合模式中口味占 68 分、距離占 32 分。相似口味只看口味。附近模式以第一家為中心 3 公里，口味占 24 分、距離占 76 分。距離分數在直線 1.5 公里時減半，同街或同區不重複加分。雙起點以調和平均（harmonic mean）選出兩邊都有關聯的店。</p>
+    <h3>店家狀態和評價</h3>
+    <p>地圖快照會篩除明確停業和資料衝突的候選店。時段只按當地一般週期估算，臨時公休與假日可能不同。少了時段、資料過期或太久沒更新，就不推定營業。日本與其他國家的城市以採樣中心為準。</p>
+    <p>店內資訊提供 Google 地圖、日本食べログ和各地評價平台的查詢入口。請核對分店。站內關聯分數未採用外站星等或未授權的評論。</p>
+    <h3>你的位置留在哪裡？</h3>
+    <p>地區、街名、搜尋和定位只用於這一頁。按「找我附近」才向瀏覽器請求單次定位，距離由裝置計算。可用「清除本次位置與搜尋」移除。只有按下收藏的店家代碼會保留在這個瀏覽器。</p>
+    <p>街區地圖需另外同意載入圖磚，供應商可看見 IP 與瀏覽範圍。開啟外站、分享起點或規劃路線會帶入店家資訊。伺服器與作業系統本身仍可能有連線或權限紀錄。</p>
+    ${btn('audit','資料更新紀錄','','under')}　${btn('credits','攝影與授權','','under')}</article>`)
+}
 let epoch=0
+const defaults=()=>({mode:'mix',tag:'',country:''})
+function updateNav(){
+  document.querySelectorAll('[data-tab]').forEach(n=>n.setAttribute('aria-current',n.dataset.tab===(page==='list'?'map':page)?'page':'false'))
+}
+function dismiss(){
+  clearTimeout(searchTimer)
+  if(panel.open)panel.close()
+  body.replaceChildren()
+  pendingMap=null
+  searchCC='';searchMode='place'
+}
+function resetMemory(){
+  clearArea()
+  visible=[];live=[];currentA=currentB=null
+  graphPrefs=defaults();scopeMode='any';connections=[]
+  dismiss()
+}
+function go(next){
+  history.replaceState(null,'','#'+next)
+  return render()
+}
+function jump(a,b,example=false,continued=false){
+  if(!a)return toast('請重新選擇起點。')
+  if(!continued){
+    const inList=['list','saved'].includes(page)&&visible.some(v=>v.id===a.id)
+    originList=inList?visible:null
+    scopeMode=inList?'selection':'any'
+    if(inList&&visible.length===1){
+      scopeMode=a.street&&index.resolve(districtFrom(a)).length>1?'street':a.district?'district':a.city?'city':'any'
+      
+      toast('清單只有一家店，已擴大推薦範圍。')
+    }
+    graphPrefs=defaults()
+    if(inList&&visible.length===1&&scopeMode==='any')graphPrefs.mode='walk'
+    if(example)graphPrefs.mode='taste'
+  }else if(!a.tags?.includes(graphPrefs.tag))graphPrefs.tag=''
+  currentA=rich(a);currentB=rich(b)
+  go('graph')
+}
 async function render(){
   const step=++epoch
-  if(panel.open)panel.close()
+  dismiss()
   destroyMap?.()
   let parts
-  try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}
-  catch{return go('home')}
-  const [name,x,y,z,w]=parts
-  page=['saved','graph','map','list','place'].includes(name)?name:'home'
-  document.querySelectorAll('[data-tab]').forEach(n=>n.setAttribute('aria-current',n.dataset.tab===(['place','list'].includes(page)?'home':page)?'page':'false'))
+  try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{parts=[]}
+  const [name,x,y,z]=parts
+  page=['saved','graph','list','place'].includes(name)?name:name==='map'?'list':'home'
+  if(name==='map'&&!selected.country&&!position&&!query)selected={country:'TW'}
+  if(page==='home'||page==='saved'||page==='place')resetMemory()
+  if(parts.length>1||name==='map')history.replaceState(null,'','#'+(page==='place'?'home':page))
+  if(page!=='graph'){live=[];currentA=currentB=null;connections=[];originList=null}
+  updateNav()
+  window.scrollTo(0,0)
   if(page!=='home'){
+    if(!complete)app.innerHTML='<div class="empty" id="loading" role="status">載入店家目錄中…</div>'
     await loadCatalog()
     if(step!==epoch)return
   }
-  window.scrollTo(0,0)
-  if(page!=='graph'){live=[];currentA=undefined;currentB=undefined}
   if(page==='graph'){
-    const a=get(x||lastA||'tw-yongkang-beef'),b=get(y)
-    graphPrefs={mode:['taste','walk'].includes(z)?z:'mix',tag:(w||'').slice(0,48),country:Object.hasOwn(countries,parts[5])?parts[5]:''}
-    if(!a||y&&!b){toast('此店家無法從連結重新載入。');return go('graph/tw-yongkang-beef')}
+    if(x){resetMemory();graphPrefs.mode=['taste','walk'].includes(z)?z:'mix'}
+    const a=x?get(x):currentA||get('tw-yongkang-beef')||get(all[0]?.id)
+    const b=x?get(y):currentB
+    if(!a||y&&!b){toast('分享的店家已不在本期目錄中。');return openArea({country:'TW'})}
     graph(a,b)
-  }else if(page==='map'){
-    live=[]
-    if(x&&Object.hasOwn(countries,x)&&y&&z&&w)mapPage(x,y.slice(0,90),Number(z),Number(w))
-    else mapPage('TW','台北',25.0328,121.5297)
   }else if(page==='list'||page==='saved'){
-    filter=Object.hasOwn(topics,y)?y:''
-    scope=Object.hasOwn(countries,z)?z:''
-    query=(x||'').slice(0,90)
-    showCount=24
     listPage(page==='saved')
   }else{
     home()
     if(page==='place'){
-      const p=byId.get(x)
-      if(p)detail(p);else toast('這家店目前不在目錄內。')
+      page='home';updateNav()
+      if(get(x))detail(get(x));else toast('這家店目前不在目錄內。')
     }
   }
 }
-const area=(c,n,x,y)=>go(['map',c,enc(n),x,y].join('/'))
 function handle(e){
+  const nav=e.target.closest('a[href^="#"]')
+  if(nav&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    e.preventDefault()
+    const key=nav.hash.slice(1)
+    if(key==='graph'&&page!=='graph'){
+      if(page==='list'&&visible.length)return jump(get(visible[0].id))
+      resetMemory()
+    }
+    go(key);return
+  }
   const target=e.target.closest('[data-do]')
   if(!target)return
   const {do:op,v=''}=target.dataset
   const p=get(v)
   switch(op){
-    case 'close':panel.close();break
+    case 'close':dismiss();break
     case 'credits':credits(v);break
     case 'help':help();break
+    case 'audit':loadCatalog().then(audit);break
+    case 'retry':loadCatalog().then(render);break
     case 'openSearch':searchBox();break
     case 'cc':searchBox(v?'area':'world',v);break
     case 'first':searchBox('first');break
     case 'second':searchBox('second');break
-    case 'other':jump(currentA,p);break
-    case 'clearB':jump(currentA);break
+    case 'other':jump(currentA,p,false,true);break
+    case 'clearB':jump(currentA,null,false,true);break
     case 'city':{
-      const c=areas.find(a=>a.name===v)
-      if(c)area(c.cc,c.name,c.lat,c.lon)
+      const c=areas.find(a=>a.name===v||a.name===v+'市')
+      if(c)openArea({country:c.cc,city:c.name})
       else searchBox('place','',v)
       break
     }
-    case 'point':area(p.country,p.city,p.lat,p.lon);break
-    case 'area':area(...JSON.parse(v));break
-    case 'mfilter':case 'mZoom':case 'mMore':case 'locate':changeMap?.(op,v);break
+    case 'point':mapConsent(p);break
+    case 'area':{
+      const [country,city,lat,lon]=JSON.parse(v)
+      mapConsent({country,city,lat,lon});break
+    }
+    case 'zone':openArea({country:'TW'});break
+    case 'clearArea':resetMemory();openArea();break
+    case 'nearby':geo();break
+    case 'radius':radius=+v;listPage();break
+    case 'selectArea':openArea(JSON.parse(v));break
+    case 'fromStore':openArea(districtFrom(p));break
+    case 'localGraph':if(visible.length)jump(get(visible[0].id));break
+    case 'localMap':mapConsent(position?{...position,city:'目前範圍',country:''}:visible[0]);break
+    case 'mapYes':showMap();break
+    case 'backList':if(!originList&&!visible.length)openArea(currentA?.city?{country:currentA.country,city:currentA.city}:{country:'TW'});else go('list');break
+    case 'mfilter':case 'mZoom':case 'mMore':changeMap?.(op,v);break
     case 'detail':detail(p);break
     case 'save':save(p);break
     case 'share':copy(location.origin+location.pathname+'#place/'+enc(v));break
-    case 'shareGraph':copy(location.href);break
+    case 'shareGraph':copy(location.origin+location.pathname+'#graph/'+enc(currentA.id)+'/'+enc(currentB?.id||'')+'/'+graphPrefs.mode);break
     case 'copy':copy(v);break
-    case 'graph':jump(p);break
+    case 'graph':jump(p,null,false,page==='graph'&&!$('#find'));break
+    case 'continue':jump(p,null,false,true);break
+    case 'example':jump(get('fr-flore'),get('jp-ginza-kimuraya'),true);break
+    case 'focus':graphFocus(+v);$('#explanation').scrollIntoView({block:'nearest'});break
+    case 'explain':$('#explanation').scrollIntoView({block:'start'});break
+    case 'toGraph':$('.phone-reason').scrollIntoView({block:'start'});break
     case 'tag':case 'mode':graphPrefs[op]=v;graph(currentA,currentB);break
-    case 'resetGraph':graphPrefs={mode:'mix',tag:'',country:''};graph(currentA,currentB);break
+    case 'resetGraph':graphPrefs=defaults();scopeMode='any';graph(currentA,currentB);break
     case 'surprise':detail(all[Math.floor(Math.random()*all.length)]);break
-    case 'topic':go('list//'+enc(v));break
-    case 'results':go('list/'+enc($('#find').value)+'//'+searchCC);break
-    case 'all':go('list');break
+    case 'topic':openArea({},'',v);break
+    case 'results':openArea({country:searchCC},$('#find').value);break
+    case 'all':openArea();break
     case 'filter':filter=v;showCount=24;$('#categories').innerHTML=chips(v,'filter');listUpdate();break
     case 'more':showCount+=32;listUpdate();break
     case 'roll':photoStart=(photoStart+4)%Math.max(8,Object.keys(photos).length);featured();break
@@ -499,25 +789,45 @@ function handle(e){
 }
 document.addEventListener('click',handle)
 document.addEventListener('input',e=>{
-  if(e.target.id==='find')updateHits()
-  if(e.target.id==='keyword'){query=e.target.value;showCount=24;listUpdate()}
+  if(!['find','keyword'].includes(e.target.id))return
+  clearTimeout(searchTimer)
+  if(e.target.id==='find')searchTimer=setTimeout(updateHits,130)
+  else{query=e.target.value;showCount=24;searchTimer=setTimeout(listUpdate,130)}
 })
 document.addEventListener('change',e=>{
-  if(['scope','hours','guide'].includes(e.target.id)){scope=$('#scope').value;showCount=24;listUpdate()}
-  if(e.target.id==='graphcc'){graphPrefs.country=e.target.value;graph(currentA,currentB)}
+  const {id,value,dataset,checked}=e.target
+  if(dataset.level){
+    for(const key of levels.slice(levels.indexOf(dataset.level)))delete selected[key]
+    if(value)selected[dataset.level]=value
+    listPage(page==='saved')
+  }
+  if(['hours','guide'].includes(id)){
+    options[id==='guide'?'official':'hours']=checked;showCount=24;listUpdate()
+  }
+  if(id==='graphplace'){scopeMode=value;graphPrefs.country='';graph(currentA,currentB)}
+  if(id==='graphcc'){graphPrefs.country=value;graph(currentA,currentB)}
 })
 document.addEventListener('keydown',e=>{
   if(e.isComposing)return
   if(e.key==='/'&&!panel.open&&!e.target.closest('input,select,textarea')){e.preventDefault();searchBox()}
   if(e.key==='Enter'&&e.target.id==='find'){
+    clearTimeout(searchTimer);updateHits()
     const choice=$('#hits .area')||$('#hits .choose')||$('#hits .chips button')
     choice?.click()
   }
 })
 panel.addEventListener('click',e=>{
   const r=panel.getBoundingClientRect()
-  if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))panel.close()
+  if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dismiss()
 })
+panel.addEventListener('close',()=>{if(!panel.open){body.replaceChildren();pendingMap=null}})
+window.addEventListener('pagehide',()=>{
+  epoch++
+  destroyMap?.()
+  resetMemory()
+  app.replaceChildren()
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)go('home')})
 init().catch(err=>{
   console.error(err)
   app.innerHTML='<div class="empty">資料讀取失敗，請檢查連線。<br><a href="./" class="under">重新載入</a></div>'

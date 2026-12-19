@@ -26,3 +26,16 @@ CREATE TABLE IF NOT EXISTS batch (
     records INTEGER NOT NULL,
     withdrawn INTEGER NOT NULL
 ) STRICT;
+
+-- Source membership only. A missing observation never proves closure.
+-- No wall-clock values here, so two snapshots can be compared at the same cutoff.
+CREATE VIEW IF NOT EXISTS venue_audit AS
+SELECT v.id, v.country, v.city, v.region,
+       json_extract(v.data, '$.district') AS district,
+       json_extract(v.data, '$.street') AS street,
+       v.checked, json_extract(v.data, '$.edited') AS edited,
+       CASE WHEN h.id IS NOT NULL THEN 'held'
+            WHEN v.listed = 0 THEN 'not_listed'
+            ELSE 'listed_unverified'
+       END AS snapshot_state
+FROM venue AS v LEFT JOIN hold AS h ON h.id = v.id;

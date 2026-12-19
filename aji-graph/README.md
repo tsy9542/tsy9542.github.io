@@ -1,79 +1,80 @@
 # 味旅 AJI ｜ 世界美食地圖
 
-[開啟味旅](https://tsy9542.github.io/aji-graph/) · [雙店比較](https://tsy9542.github.io/aji-graph/#graph/fr-flore/jp-ginza-kimuraya) · [店家索引](https://tsy9542.github.io/aji-graph/#list) · [資料採集](collector/README.md) · [安全設計](SECURITY.md)
+[開啟味旅](https://tsy9542.github.io/aji-graph/) · [找地區](https://tsy9542.github.io/aji-graph/#map) · [試看風味關係](https://tsy9542.github.io/aji-graph/#graph) · [雙店比較](https://tsy9542.github.io/aji-graph/#graph/fr-flore/jp-ginza-kimuraya/taste) · [資料維護](tools/MAINTAIN.md) · [安全設計](SECURITY.md)
 
-喜歡一家店的什麼？從餐點、老店氣氛或步行範圍出發，沿著共同標籤找到下一家。設計延續[餘韻](https://tsy9542.github.io/yoin-graph/)的選點、偏好標籤、雙起點和可解釋連線。
+從一間喜歡的店出發，沿著共同的餐點、用餐情境或距離找下一站。互動方式延續[餘韻](https://tsy9542.github.io/yoin-graph/)的雙起點、偏好標籤與逐條解釋。
 
-## 可以這樣用
+## 怎麼找到附近感興趣的店
 
-- **附近的下一站**　開啟[台北永康街](https://tsy9542.github.io/aji-graph/#map/TW/台北/25.0328/121.5297)，選取店家後按「從這家探索」，把風味關係切到「起點 3 公里內」。直線距離只作為篩選依據，實際路程請看導航。
-- **跨國比較**　試試[巴黎花神咖啡館與東京銀座木村家](https://tsy9542.github.io/aji-graph/#graph/fr-flore/jp-ginza-kimuraya/taste)，選「甜點」或「咖啡」，查看兩側各自的共同標籤。按「接著探索」即可切換起點。
-- **旅行規劃**　按斜線鍵開啟搜尋。輸入「福岡 拉麵」「Taipei coffee」或店名，點書籤儲存編目店家。可以只看目前當地時間符合一般時段的店。點開店名核對截至何日、電話、地址與參考連結。
-- **出發前**　點 Google 地圖和當地平台，檢查是否為正確分店和近期評論。日本 8 家選店有食べログ直接店頁，其他日本店家採限定網站搜尋。台灣、韓國、港澳、英美、泰國等依地區提供愛食記、Naver 地圖、OpenRice、Yelp、Wongnai 等，未對應者使用 Tripadvisor 搜尋。平台沒有該店的可能性始終存在。
+1. 從「找地區」依序選台灣、台北市、大安區、永康街。也可以輸入「大安區 永康街」。只要選到想看的層級就能開始。沒有街道資料的店仍可由縣市、行政區、餐點和店名找到。
+2. 按「看這區的關聯」以清單第一家為起點，或按任一家店旁的「看關聯」。點候選店會顯示理由、分項得分、兩家各自的特色與來源。虛線代表僅靠距離或店型補足的候選。分數無法解讀為星等或喜愛機率。
+3. 選「相似口味」「附近 3 公里」或指定共同標籤。關係圖可限定剛才的清單、同街、同區、同市、其他國家。加入第二間店會同時顯示兩邊的連線與分數。
+4. 開啟店家資訊，查原始資料、一般營業時段、可用電話、地址與交通。Google 地圖、食べログ、愛食記、Naver、OpenRice、Yelp 等提供外部查詢。部分日本店家有食べログ直達頁，其餘多為站內或限定網站搜尋。請核對分店。沒有抓取、重製或混算外站星等與評論。
+5. 按「找我附近」才請求一次定位。拒絕定位仍可從地區選單查詢。要清除本次條件，按「清除本次位置與搜尋」或回首頁。開啟線上街區地圖前會詢問是否同意下載圖磚。
 
-## 資料範圍
+## 資料涵蓋
 
-| 資料 | 首版規模 | 如何判讀 |
-| --- | ---: | --- |
-| 店家來源選店 | 37 家 | 2026-12-19 整理，依來源列出時段與限制。沒有電話逐店訪查 |
-| 開放街圖編目 | 6,473 筆 | 70 個城市範圍、52 個國家與地區。2026-12-12、12-18 資料快照，附節點 ID 及更新日 |
-| 線上餐飲圖層 | 依目前視窗決定 | 縮放 15 級起，最多 350 個點。全球涵蓋程度受當地圖資與連線影響 |
-| 地名索引 | 34,298 個地名 | GeoNames 城市資料，供地圖定位，地名數不代表店家覆蓋 |
-| 實景照片 | 8 張 | 來源、作者與各自授權見[照片清單](data/photos.json)及網站「攝影與授權」 |
+下表為 2026-12-19 第二版的發布基準。即時版本請看網站頁尾「資料更新紀錄」或各區發布清單。
 
-編目合計 6,510 筆。開放街圖樣本限具名、時間可解析、近兩年編輯的節點。排除有明確歇業、私人、季節性、施工等訊號的紀錄。要求快照起算 14 天內至少有一段表定可營業時間，並採同城品牌去重及店型配額。這會低估連鎖分店、小攤及更新較少的地區。詳見[抽樣與限制](tools/osm/README.md)。線上圖層保留目前視窗內的具名飲食點，沒有同等審核，不寫回目錄。使用者移動視窗跨越行政邊界時，地區提示可能仍沿用選取城市，請以原站為準。
+|區域|地圖店家|選店|合計|範圍|
+|---|---:|---:|---:|---|
+|[台灣](data/tw.json)|27,276|7|27,283|22 縣市，338 個鄉鎮市區|
+|[日本](data/jp.json)|12,901|8|12,909|72 個搜尋中心|
+|[其他國家與地區](data/world.json)|16,867|22|16,889|50 國家與地區，54 個搜尋中心|
+|總計|57,044|37|57,081|52 國家與地區|
 
-**營業狀態**　來源快照日、地圖編輯日、一般營業時段和現場營業狀態分開處理。從當地時間推算每週含跨夜時段，遇到特殊節日、衝突、超過 30 天的資料或無法判讀的規則，停止時段推估。店家仍可能搬遷、臨休或售完。舊版目錄仍可供檢索。更新時重新查證來源，避免僅修改日期。
+台灣 20,422 筆有街道、10,679 筆有電話、8,701 筆有時段文字。時段文字可能含例外或欠缺收店時間。其他國家的搜尋中心依採樣半徑劃分，可能跨行政界。即時圖層可查看更廣的區域，未核對的圖層點位不計入目錄。
 
-## 架構
+### 營業狀態怎麼判讀
 
-1. [Rust 採集器](collector/) 支援指定小區域查詢、OSM PBF 區域檔、離線 Overpass JSON 及既有資料匯入。以 SQLite 交易儲存，保留來源、批次、日期與暫停上架名單。公用服務不適合當正式網站後端，也不用它拼接世界資料。
-2. [離線篩選工具](tools/osm/) 使用開放的 BBBike、Geofabrik 區域檔與 Python 的 OSM、電話、營業時段解析套件。首版用 58 份區域快照完成初篩，透過 Rust 匯入完整 SQLite，再匯出、分檔與測試。原始檔及工作資料庫留在維護端。
-3. [發布工具](tools/pack.py) 將已審核輸出拆成選店與每檔至多 700 筆的有序地圖資料，清單在 [shards.json](data/shards.json)。GitHub Pages 只提供靜態內容。網站不執行伺服器程式，也不會定期自動發佈未經核對的結果。
-4. 前端先載入選店與世界輪廓，再以最多三條並行連線載入店家目錄。地名索引在打開搜尋時才讀取。Leaflet 只在街區地圖取得底圖，OpenFreeMap 的可見點位在 Web Worker 解碼。地圖供應商中斷時仍能用編目搜尋及風味圖。
-5. 目前一次排名掃描所有已載入候選並排序，無須事先生成全世界兩兩組合。擴充至數十萬筆後，應按區域與標籤建立倒排索引、以地理範圍預選候選，再由前端抓取少量分檔。若需要多裝置同步、即時商業資料、集中查核與快取，到時再增設具權限控管的服務。
+- [台灣建置](tools/taiwan/)涵蓋整份區域檔的餐飲點、建物輪廓與關係物件。檢查行政界、重複地址、撤店、施工、限制進入、時間與資料衝突。第一批 58,929 筆候選中，有 3,130 筆被標為停用或衝突候選。這個數量不能用來統計倒店。
+- 兩年內未編輯的台灣地圖紀錄須有可用電話或時段，且編輯距快照不超過五年。這類舊紀錄暫不參與「符合一般時段」篩選。[日本與其他地區](tools/world/)採兩年內的大致範圍，另有品質檢查、分店去重與取樣上限。
+- 來源快照、地圖編輯、店家公告與現場營業是不同證據。來源日期超過 30 天、例外規則不明、缺時區或有爭議的資料不推定現在營業。選店查核有獨立日期。查詢店家公開資訊時，地圖紀錄消失或網站暫時無法連線均不足以斷定停業。
+- [資料來源憑證](data/tw-sources.json)記錄各份區域檔的日期與 SHA-256。另見[日本](data/jp-sources.json)、[各國](data/world-sources.json)與[選店來源](data/guide.json)。三區按各自更新進度發布。
 
-## 風味關係的分數
+## 關聯分數怎麼算
 
-[engine.mjs](engine.mjs) 的加權 Dice 相似度為兩倍共同標籤權重除以兩店權重總和，分母下限 2.2。常見店型及設施每項 0.35，其他每項 1。這能抑制只知道「餐廳」就得到滿分的情況。鄰近程度為 1 / (1 + 公里數 / 1.5)，距離用球面大圓距離估算。
+[評分程式](engine.mjs)依據店家與料理欄位產生標籤，店名的字面線索另行標記。具體菜色權重 1，品類、菜系與店名線索 0.65，用餐情境 0.45，店型 0.35，服務選項 0。兩家共同詞取較低權重。設定偏好會先篩選，再將符合的共同權重與兩側分母對應項目加倍。
 
-| 模式 | 標籤 | 鄰近程度 | 附加條件 |
-| --- | ---: | ---: | --- |
-| 綜合 | 68% | 32% | 可跨國 |
-| 相似口味 | 100% | 0% | 至少一項共同標籤 |
-| 3 公里內 | 24% | 76% | 距離第一家最多 3 公里 |
+- 加權戴斯相似係數（weighted Dice coefficient）為共同權重乘二，除以兩側權重總和，分母下限 2.2。僅有情境、菜系、品類或店名線索時，相似度上限依序為 35%、45%、65%。沒有菜色、菜系或情境交集時口味為零。
+- 以直線距離估算鄰近度 `1 / (1 + 公里數 / 1.5)`。綜合口味與距離各占 68、32 分，附近模式為 24、76 分並限第一起點 3 公里，純口味為 100、0 分。同街與同區只做解釋和篩選。
+- 無共同特色時，僅限 3 公里內按距離連線。綜合模式在單一起點只有店型、且無其他適合候選時才可補遠距同型備選，最高 10 分。雙起點以兩側分數的調和平均（harmonic mean）排序，僅保留兩側皆有分數的店。每次保留前五名。
+- 例如第二版永康街清單中，思慕昔本館與小茶栽堂永康門市有甜點和台式料理兩個共同線索，直線距離約 59 公尺。綜合分數為口味 18.2 分與距離 30.8 分，合計約 49 分。店名或品類不能證明精確的菜單和口感。
 
-兩家店各自分數取調和平均。數字為初版設計參數，尚未用偏好問卷或評價訓練。第三方評論、星等不參與計分。Google 與食べログ保留在原平台，詳見 [Google Places 政策](https://developers.google.com/maps/documentation/places/web-service/policies)、[Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) 和 [食べログ規約](https://tabelog.com/help/rules/)。
+## 資料流與維護
 
-## 本機執行與資料維護
+1. 排程在維護端取得 [Geofabrik](https://download.geofabrik.de/) 與 [BBBike](https://download.bbbike.org/osm/bbbike/) 的 OpenStreetMap（OSM）區域檔。[Python 工具](tools/maintain.py)處理區域界線、資料正規化及品質篩選。[Rust 採集器](collector/)可直接處理 OSM 擷取與 PBF 匯入，正式整區批次由 Rust 負責驗證、寫入 SQLite、匯出與回讀核對。
+2. [差異與發布工具](tools/refresh.py)會跟前次的店家識別碼、城市範圍和來源日期比較。縮減異常、損毀、來源缺失、匯入與回讀不一致都會阻擋更新。無變更時不寫入。保留 Git 歷史以便回查及回復特定批次。
+3. GitHub Pages 僅託管靜態檔。每份 `data/{tw,jp,world}.json` 提供欄位順序與 `parts` 清單。依序以 gzip 解開各 `.bin` 的 JSON 陣列，再用 `fields` 對應欄位。可用[讀取器](catalog.mjs)或建立本機 SQLite。新舊快取混用會被 SHA-256 及筆數檢查擋下。
+4. 瀏覽器取得相同的三區店家資料，在本機建立[分層地名索引](localities.mjs)並計算推薦，不按定位下載分區。每筆搜尋、距離計算與重新排名都在頁面中處理。只保存使用者主動收藏的店家 ID。外部圖磚、分享與評價入口的資料界線見[安全說明](SECURITY.md)。
+5. 定期更新由獨立的排程服務執行，複製此專案不會自動啟動排程。現行規劃採台北時間週日處理台灣、週二處理日本、週四處理其他地區。每次完整重建指定區域並輪查選店。數量可能因停業、資訊異動和品質檢查增減。
 
-從 aji-graph 目錄執行。前端無須 npm 安裝。
+## 在自己的電腦執行
 
-~~~sh
-node --test tests/engine.test.mjs
+在本目錄啟動本機伺服器，瀏覽 `http://127.0.0.1:8080/`。需支援 DecompressionStream 和 Web Crypto 的現代瀏覽器。部署時請使用 HTTPS。
+
+```sh
 python -m http.server 8080 --bind 127.0.0.1
-~~~
+```
 
-開啟 http://127.0.0.1:8080/ 。維護者執行 Rust 測試後，可將各分檔還原為本機資料庫。以下使用 Bash 和新的工作目錄。
+編譯、更新和建立工作副本的詳細流程見[定期更新說明](tools/MAINTAIN.md)。本地資料庫可查詢 `places`、`place_tags`、`city_summary`、`district_summary`、`publication`、`sources`、`parts`。產物只能寫入新的檔案。
 
-~~~sh
+```sh
+cargo build --release --locked --manifest-path collector/Cargo.toml
+python tools/snapshot.py --collector collector/target/release/aji-collector --out ../aji.sqlite
+node --test tests/*.test.mjs
 cargo test --locked --manifest-path collector/Cargo.toml
-cargo build --locked --release --manifest-path collector/Cargo.toml
-bin=collector/target/release/aji-collector
-mkdir -p ../aji-work
-"$bin" curated ../aji-work/guide.sqlite data/guide.json
-for part in data/places-*.json; do
-  "$bin" snapshot ../aji-work/guide.sqlite "$part" || exit 1
-done
-"$bin" export ../aji-work/guide.sqlite > ../aji-work/export.json &&
-  python tools/pack.py ../aji-work/export.json ../aji-work/stage
-~~~
+python -m unittest discover -s tools
+python -m unittest discover -s tools/taiwan
+python -m unittest discover -s tools/world
+python -m unittest discover -s tools/osm
+```
 
-過期資料不會從 SQLite 匯出。正式更新使用[重新建置流程](tools/osm/README.md)下載最新資料，重新核對選店。全量替換用新的資料庫，移入既有停用名單，避免讓已移除的舊節點留在增量匯入結果。比較新增、移除、電話變更、時區和來源日期。更新城市時同步校正 centers.json 的時區與別名。先在暫存目錄驗證，再同次發布清單與分檔。確認來源或測試失敗時保留上版。工具限制見[採集手冊](collector/README.md)。
+安裝 Playwright 與 Chromium 後執行 `python tests/browser.py`，可檢查手機、桌面、網路中斷、位置遭拒、重新整理與記錄清除。
 
 ## 授權
 
-- 店家地圖資料與相關座標 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料庫依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。可直接讀取本目錄 data/places-*.json。地圖參照 [OSM 圖磚政策](https://operations.osmfoundation.org/policies/tiles/)、[OpenFreeMap](https://openfreemap.org/)、[OpenMapTiles](https://openmaptiles.org/)。
+- 店家地圖資料與相關座標 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料庫依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。可依各區清單讀取本目錄 data/ 中的壓縮分檔。地圖參照 [OSM 圖磚政策](https://operations.osmfoundation.org/policies/tiles/)、[OpenFreeMap](https://openfreemap.org/)、[OpenMapTiles](https://openmaptiles.org/)。
 - [GeoNames](https://download.geonames.org/export/dump/) cities15000 與 countryInfo 依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，重排、取代部分城市名稱並簡化欄位。首頁國界為 [Natural Earth](https://www.naturalearthdata.com/) 1:110m 公共領域地理資料的簡化投影。首頁跨國虛線示意探索方向，與兩店實際評分分開。
 - Wikimedia Commons 八張原站 JPEG 縮圖以[逐張列明的授權](data/photos.json)提供。保留檔案、作者、標題、原始頁面與授權。作品集縮圖為本網站實際地圖畫面。
 - 套件與字型授權見 assets 目錄的 LICENSE 檔。包含 Leaflet 1.9.4、Lucide 0.468.0、向量圖磚解析器、源泉圓體月 TW 2.100、Bebas Neue 和 Noto Serif CJK TC 字型子集。以上素材各自保留原授權。

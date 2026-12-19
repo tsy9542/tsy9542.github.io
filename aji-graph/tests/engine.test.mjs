@@ -10,9 +10,7 @@ import {localTime, scheduled, weekly} from '../hours.mjs'
 const data = new URL('../data/', import.meta.url)
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', data), 'utf8'))
 const cc = read('countries')
-const centers = read('centers')
 const guide = read('guide')
-const manifest = read('shards')
 const fixed = new Date('2026-01-04T16:30:00Z')
 const make = (id, lon, tags, kind = 'cafe', country = 'TW') =>
   decorate({id, name:id, country, city:'台北', lat:0, lon, tags, kind})
@@ -264,7 +262,7 @@ test('世界地圖路徑只含繪圖指令，所有國別都能查到地名資�
   }
 })
 
-test('城市索引皆有有效座標與國別，店家時區表無同名覆蓋', () => {
+test('世界地名索引皆有有效座標與國別', () => {
   const cityFiles = readdirSync(data).filter(n=>/^cities\d+\.json$/.test(n))
   assert.ok(cityFiles.length)
   for (const file of cityFiles) {
@@ -277,74 +275,24 @@ test('城市索引皆有有效座標與國別，店家時區表無同名覆蓋',
       coordinates(lat,lon,name)
     }
   }
-  const names = new Set()
-  for (const [code,name,lat,lon,zone] of centers) {
-    assert.ok(Object.hasOwn(cc,code),code)
-    assert.ok(!names.has(name),name)
-    names.add(name)
-    coordinates(lat,lon,name)
-    assert.ok(localTime(zone,fixed),name+' '+zone)
-  }
 })
 
-test('分片清單與檔名一致，不接受路徑跳脫、重複或失聯分片', () => {
-  const shards = readdirSync(data).filter(n=>/^places-\d+\.json$/.test(n)).sort()
-  assert.ok(manifest.length)
-  for (const name of manifest) assert.match(name,/^places-\d+$/)
-  assert.deepEqual(manifest.map(s=>s+'.json').sort(),shards)
-})
-
-test('地圖來源快照、搜尋半徑、各區名額與資料年齡符合產生器規則', () => {
-  const directory = new URL('../tools/osm/',import.meta.url)
-  const snapshots = JSON.parse(readFileSync(new URL('snapshots.json',directory),'utf8'))
-  const table = readFileSync(new URL('regions.tsv',directory),'utf8').trim().split(/\r?\n/)
-  const limits = new Map()
-  const dates = new Set()
-  for (const {url,timestamp,sha256} of snapshots) {
-    assert.ok(safeLink(url),url)
-    assert.ok(['download.bbbike.org','download.geofabrik.de'].includes(new URL(url).hostname))
-    assert.match(sha256,/^[0-9a-f]{64}$/)
-    dates.add(new Date(timestamp).toISOString().slice(0,10))
-  }
-  assert.equal(new Set(snapshots.map(x=>x.url)).size,snapshots.length)
-  for (const line of table) {
-    const [,code,name,lat,lon,radius,max] = line.split('\t')
-    const center = {lat:Number(lat),lon:Number(lon)}
-    coordinates(center.lat,center.lon,name)
-    limits.set(code+'/'+name,{center,radius:Number(radius),max:Number(max),count:0})
-  }
-  for (const name of manifest) {
-    assert.match(name,/^places-\d+$/)
-    for (const p of read(name)) {
-      const limit = limits.get(p.country+'/'+p.city)
-      assert.ok(limit,p.id)
-      // 容許經緯度四捨五入造成的小誤差。
-      assert.ok(km(p,limit.center)<=limit.radius+.01,p.id)
-      assert.ok(++limit.count<=limit.max,p.city)
-      assert.ok(dates.has(p.checked),p.id)
-      assert.ok(Date.parse(p.checked)-Date.parse(p.edited)<=730*86400000,p.id)
-      filled(p.hours,p.id)
-    }
-  }
-})
-
-test('編目與地圖來源分開，逐筆檢核 ID、日期、時間區域、聯絡欄位與來源', () => {
-  const keys = new Set(centers.map(([c,n])=>c+'/'+n))
-  const ids = new Set(), sources = new Set(), points = new Set()
-  function verify(p,isGuide) {
+// 分區清單、時區、店家跨來源去重與分檔驗證見 catalog.test.mjs。
+test('精選店家的日期、電話、姓名與來源均可核對，食べログ連結只供日本店家使用', () => {
+  const ids = new Set()
+  assert.ok(guide.length)
+  for (const p of guide) {
     const id = p.id
+    assert.match(id,/^[a-z0-9-]+$/)
     assert.ok(!ids.has(id),'重複 ID '+id)
     ids.add(id)
-    assert.ok(keys.has(p.country+'/'+p.city),id)
-    filled(p.name,id)
+    assert.ok(Object.hasOwn(cc,p.country),id)
+    for (const field of ['name','note','city']) filled(p[field],id)
     coordinates(p.lat,p.lon,id)
     assert.ok(Object.hasOwn(kinds,p.kind),id+' '+p.kind)
     assert.ok(Array.isArray(p.tags) && p.tags.length,id)
     assert.equal(new Set(p.tags).size,p.tags.length,id)
     for (const tag of p.tags) filled(tag,id)
-    const key = JSON.stringify([p.name,p.lat,p.lon])
-    assert.ok(!points.has(key),'同址同名 '+id)
-    points.add(key)
     isoDay(p.checked,id)
     if (p.edited) {
       isoDay(p.edited,id)
@@ -352,33 +300,13 @@ test('編目與地圖來源分開，逐筆檢核 ID、日期、時間區域、�
     }
     assert.ok(safeLink(p.source),id)
     if (p.web) assert.ok(safeLink(p.web),id)
+    if (p.geoSource) assert.ok(safeLink(p.geoSource),id)
     if (p.phone) assert.match(p.phone,/^[+\d\s().-]+$/,id)
     if (p.tabelog) {
       assert.equal(p.country,'JP',id)
       assert.ok(safeLink(p.tabelog,'tabelog.com'),id)
     }
-    if (isGuide) {
-      assert.match(id,/^[a-z0-9-]+$/)
-      filled(p.note,id)
-      if (p.geoSource) {
-        assert.ok(safeLink(p.geoSource),id)
-        sources.add(p.geoSource)
-      }
-    } else {
-      assert.match(id,/^(node|way|relation)\/[1-9]\d*$/)
-      assert.equal(p.source,'https://www.openstreetmap.org/'+id)
-      assert.ok(!sources.has(p.source),'編目店家與地圖資料重複 '+id)
-      assert.ok(!p.note,id)
-    }
     for (const [,url] of reviews(p)) assert.ok(safeLink(url),id)
-  }
-  assert.ok(guide.length)
-  for (const p of guide) verify(p,true)
-  for (const name of manifest) {
-    assert.match(name,/^places-\d+$/)
-    const rows = read(name)
-    assert.ok(rows.length,name)
-    for (const p of rows) verify(p,false)
   }
 })
 

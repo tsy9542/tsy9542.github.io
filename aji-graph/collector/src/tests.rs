@@ -200,3 +200,132 @@ fn regional_exports_keep_well_formed_tags_and_bind_sql_values() {
     assert_eq!(out[0].tags, vec!["tea", "bubble_tea"]);
     assert_eq!(out[0].id, "node/1");
 }
+
+#[test]
+fn districts_and_streets_round_trip_across_chunks_and_old_data() {
+    let mut db = connect(":memory:").unwrap();
+    let legacy = row(10);
+    let mut tw = row(20);
+    tw.district = Some("大安區".into());
+    tw.street = Some("信義路二段".into());
+    let mut jp = row(30);
+    jp.country = "JP".into();
+    jp.city = "東京都".into();
+    jp.district = Some("中央区".into());
+    jp.street = Some("".into());
+    store(&mut db, "snapshot", &[legacy, tw], day()).unwrap();
+    store(&mut db, "snapshot", &[jp], day()).unwrap();
+
+    let data = serde_json::to_value(list(&db, day())).unwrap();
+    assert_eq!(data.as_array().unwrap().len(), 3);
+    assert!(data[0].get("district").is_none());
+    assert!(data[0].get("street").is_none());
+    assert_eq!(data[1]["district"], "大安區");
+    assert_eq!(data[1]["street"], "信義路二段");
+    assert_eq!(data[2]["district"], "中央区");
+    assert_eq!(data[2]["street"], "");
+
+    let mut corrected = row(20);
+    corrected.district = Some("大安區".into());
+    corrected.street = Some("永康街".into());
+    store(&mut db, "snapshot", &[corrected], day()).unwrap();
+    let after = list(&db, day());
+    assert_eq!(after.len(), 3);
+    assert_eq!(after[1].street.as_deref(), Some("永康街"));
+    let mut sanitized = row(40);
+    sanitized.id = "jp-first".into();
+    sanitized.country = "JP".into();
+    sanitized.city = "京都".into();
+    sanitized.district = Some("中京区".into());
+    sanitized.street = Some("三条通".into());
+    store(&mut db, "curated", &[sanitized], day()).unwrap();
+    assert_eq!(list(&db, day())[0].street.as_deref(), Some("三条通"));
+}
+
+#[test]
+fn rejects_bad_address_fields_without_committing_a_partial_chunk() {
+    let mut db = connect(":memory:").unwrap();
+    store(&mut db, "snapshot", &[row(1)], day()).unwrap();
+    for field in ["district", "street"] {
+        for invalid in [json!(null), json!(true), json!({}), json!([]), json!(123)] {
+            let mut data = serde_json::to_value(row(2)).unwrap();
+            data[field] = invalid;
+            assert!(serde_json::from_value::<Venue>(data).is_err());
+        }
+        for invalid in [
+            "<b>資料</b>",
+            "a\0b",
+            "x\nY",
+            "a\u{202e}b",
+            "a\u{2066}b",
+            "Y\u{200f}",
+            "a\u{2028}b",
+        ] {
+            let mut data = serde_json::to_value(row(2)).unwrap();
+            data[field] = json!(invalid);
+            let bad: Venue = serde_json::from_value(data).unwrap();
+            assert!(store(&mut db, "snapshot", &[row(3), bad], day()).is_err());
+        }
+    }
+    let mut bad = row(4);
+    bad.district = Some("界".repeat(54));
+    assert!(bad.validate(false, day()).is_err());
+    bad.district = None;
+    bad.street = Some("街".repeat(107));
+    assert!(bad.validate(false, day()).is_err());
+    assert_eq!(list(&db, day()).len(), 1);
+}
+
+#[test]
+fn osm_uses_explicit_address_components_only() {
+    let objects = response(json!([
+        node(
+            1,
+            json!({"name":"咖啡","amenity":"cafe","addr:district":"中正區","addr:street":"青島東路"})
+        ),
+        node(
+            2,
+            json!({"name":"甜點","shop":"pastry","addr:city_district":"中央区","addr:block_number":"三丁目"})
+        ),
+        node(
+            3,
+            json!({"name":"茶屋","shop":"tea","addr:full":"只有地址，無分欄"})
+        )
+    ]));
+    let rows = area().decode(&objects).unwrap();
+    assert_eq!(rows[0].district.as_deref(), Some("中正區"));
+    assert_eq!(rows[0].street.as_deref(), Some("青島東路"));
+    assert_eq!(rows[1].district.as_deref(), Some("中央区"));
+    assert!(rows[1].street.is_none());
+    assert!(rows[2].district.is_none() && rows[2].street.is_none());
+}
+
+#[test]
+fn lifecycle_view_distinguishes_source_membership_from_business_status() {
+    let mut db = connect(":memory:").unwrap();
+    let mut a = row(1);
+    a.district = Some("大安區".into());
+    let key = area().key(false);
+    store(&mut db, &key, &[row(2), row(3)], day()).unwrap();
+    store(&mut db, &key, &[a, row(3)], day()).unwrap();
+    db.execute("INSERT INTO hold(id,reason) VALUES('node/3','review')", [])
+        .unwrap();
+    db.execute_batch(include_str!("schema.sql")).unwrap();
+    let states: Vec<_> = db
+        .prepare("SELECT snapshot_state,district FROM venue_audit ORDER BY id")
+        .unwrap()
+        .query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+        })
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        states,
+        vec![
+            ("listed_unverified".into(), Some("大安區".into())),
+            ("not_listed".into(), None),
+            ("held".into(), None)
+        ]
+    );
+}

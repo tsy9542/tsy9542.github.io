@@ -65,7 +65,7 @@ cargo run --release --locked -- release osm.sqlite node/123
 
 ## 輸入格式與容量
 
-人工資料與 OSM 快照使用 JSON 陣列。每一筆都要有 `id`、`name`、`country`、`city`、`lat`、`lon`、`kind`、`cuisine`、`address`、`hours`、`phone`、`web`、`tags`、`source`、`checked`。座標為數值，標籤為字串陣列，其餘為字串。無資料的聯絡方式留空。選填 `edited`、`note`、`geoSource`、`tabelog`，不接受額外欄位。OSM 的識別碼為 `node/123`、`way/123` 或 `relation/123` 形式，`source` 必須對應同一物件的完整 www.openstreetmap.org HTTPS 網址。
+人工資料與 OSM 快照使用 JSON 陣列。每一筆都要有 `id`、`name`、`country`、`city`、`lat`、`lon`、`kind`、`cuisine`、`address`、`hours`、`phone`、`web`、`tags`、`source`、`checked`。座標為數值，標籤為字串陣列，其餘為字串。無資料的聯絡方式留空。選填 `district`、`street`、`edited`、`note`、`geoSource`、`tabelog`，不接受額外欄位。OSM 的識別碼為 `node/123`、`way/123` 或 `relation/123` 形式，`source` 必須對應同一物件的完整 www.openstreetmap.org HTTPS 網址。
 
 - 每批 JSON 上限 12 MiB、20,000 筆。Overpass 回應若有錯誤備註或超過 3,000 個物件即拒絕，網路查詢每邊最多 0.05 度。
 - PBF 每邊最多 1 度，保留最多約 200 萬個區內節點。僅使用有同步時間、節點排在路徑之前的可信任當期區域檔。支援點與所有節點都在界內的路徑。路徑使用外接矩形中心，非入口位置。PBF 關係物件及跨界路徑會略過。

@@ -39,6 +39,18 @@ struct Venue {
     kind: String,
     cuisine: String,
     address: String,
+    #[serde(
+        default,
+        deserialize_with = "optional_text",
+        skip_serializing_if = "Option::is_none"
+    )]
+    district: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "optional_text",
+        skip_serializing_if = "Option::is_none"
+    )]
+    street: Option<String>,
     hours: String,
     phone: String,
     web: String,
@@ -57,6 +69,23 @@ struct Venue {
         skip_serializing_if = "String::is_empty"
     )]
     geo_source: String,
+}
+
+// Preserve the distinction between absent fields and explicit empty strings.
+// JSON null and structured data are not valid address components.
+fn optional_text<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
+
+fn address_part(value: Option<&str>, limit: usize) -> bool {
+    value.is_none_or(|s| {
+        clean(s, limit)
+            && !s.contains([
+                '<', '>', '\u{061c}', '\u{200e}', '\u{200f}', '\u{2028}', '\u{2029}', '\u{feff}',
+            ])
+    })
 }
 
 fn clean(s: &str, limit: usize) -> bool {
@@ -127,6 +156,11 @@ impl Venue {
             "closure marker"
         );
         ensure!(area_ok(&self.country, &self.city), "invalid area");
+        ensure!(
+            address_part(self.district.as_deref(), 160),
+            "invalid district"
+        );
+        ensure!(address_part(self.street.as_deref(), 320), "invalid street");
         ensure!(
             (-90.0..=90.0).contains(&self.lat) && (-180.0..=180.0).contains(&self.lon),
             "invalid coordinates"

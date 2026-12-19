@@ -306,6 +306,9 @@ impl<'a> Area<'a> {
             .collect::<Vec<_>>()
             .join(" ")
         };
+        // Preserve only explicit address tags. A numbered Japanese block is not a street.
+        let district = pick(&["addr:district", "addr:city_district"]);
+        let street = pick(&["addr:street"]);
         let cuisine = pick(&["cuisine"]);
         let mut tags: Vec<_> = cuisine
             .split(';')
@@ -347,6 +350,8 @@ impl<'a> Area<'a> {
             kind: kind.into(),
             cuisine: cuisine.into(),
             address,
+            district: (!district.is_empty()).then(|| district.to_owned()),
+            street: (!street.is_empty()).then(|| street.to_owned()),
             hours: hours.into(),
             phone: phone.into(),
             tags,

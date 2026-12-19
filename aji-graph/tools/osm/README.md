@@ -1,4 +1,5 @@
 # 味旅的 OpenStreetMap 離線目錄
+此目錄保留首版參數與共用的下載、解析工具。現行正式流程見 [定期更新](../MAINTAIN.md)、[台灣](../taiwan/) 與 [日本及各國](../world/)。
 
 資料 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。此衍生資料庫以 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)（ODbL）提供。監看來源和授權時請保留這段標示。公開展示時，請在資料附近保留可點選的來源與授權連結。
 
