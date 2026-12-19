@@ -1,0 +1,29 @@
+.project-detail{padding-block:clamp(24px,4vw,52px) 72px}
+.project-detail .back-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;font-size:14px}
+.project-detail .section-kicker{margin:clamp(24px,4vw,42px) 0 10px;color:var(--blue)}
+.project-detail h1{margin:0 0 14px;text-wrap:balance}
+.project-detail .article-summary{font-size:17px;line-height:1.85;padding:0;margin:0;border:0}
+.project-actions{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:22px 0 30px}
+.project-actions a,.project-implementation a{display:inline-flex;align-items:center;min-height:44px;gap:8px;font-size:15px;color:var(--blue);font-weight:600}
+.project-actions .launch{padding:0 18px;background:#9ac1f029;border:1px solid #9ac1f063;color:#daebff;border-radius:8px}
+.project-actions .launch:hover{background:#9ac1f043;border-color:var(--blue)}
+.project-actions small,.project-status-note{font-size:14px;color:var(--muted)}
+.project-status-note{margin:20px 0 28px}
+.project-detail .project-art{margin-block:0}
+.project-detail .article-content h2,.project-implementation h2{font-size:clamp(21px,3vw,25px);line-height:1.5;margin:1.7em 0 .5em;text-wrap:pretty}
+.project-detail .article-content p{margin:0}
+.project-implementation{border-block:1px solid var(--line);padding:26px 0 18px;margin:36px 0 24px}
+.project-implementation .code-label{color:var(--blue);font-size:14px;display:flex;align-items:center;gap:9px}
+.project-implementation h2{margin-top:12px}
+.project-implementation p{line-height:1.9;margin:0 0 8px;font-size:17px;color:var(--muted)}
+.project-implementation a{flex-wrap:wrap;gap:4px 10px;max-width:100%}
+.project-implementation code{font-size:13px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+.project-detail a:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
+.project-detail a:not(.launch):hover{text-decoration:underline;text-underline-offset:4px;color:var(--blue)}
+@media(max-width:540px){
+ .project-actions{gap:6px 16px;margin:18px 0 24px}
+ .project-actions .launch{padding-inline:12px}
+ .project-actions small{display:none}
+ .project-detail .article-content p,.project-detail .article-summary,.project-implementation p{font-size:16px;line-height:1.9}
+ .project-implementation a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+}
