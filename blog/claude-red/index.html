@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險 · tsy</title>
+  <meta name="description" content="Claude-Red 是 SnailSploit 維護的第三方紅隊技能庫。即使技能檔沒有預先核准工具，代理仍可能沿用既有權限。審查時要確認它能讀取哪些資料、變更什麼，以及哪些動作需要人工同意。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/claude-red/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險 · tsy">
+  <meta property="og:description" content="Claude-Red 是 SnailSploit 維護的第三方紅隊技能庫。即使技能檔沒有預先核准工具，代理仍可能沿用既有權限。審查時要確認它能讀取哪些資料、變更什麼，以及哪些動作需要人工同意。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/claude-red/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險","description":"Claude-Red 是 SnailSploit 維護的第三方紅隊技能庫。即使技能檔沒有預先核准工具，代理仍可能沿用既有權限。審查時要確認它能讀取哪些資料、變更什麼，以及哪些動作需要人工同意。","datePublished":"2026-12-19","articleSection":"資訊安全","keywords":["Claude Code","Agent Skills","AI Agent","紅隊演練","最小權限","供應鏈安全"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/claude-red/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/claude-red/","@id":"https://tsy9542.github.io/blog/claude-red/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/SnailSploit/Claude-Red","https://github.com/SnailSploit/Claude-Red/tree/6196ba7464662de34e8744d359f175d1a7bca530","https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/LICENSE","https://csrc.nist.gov/glossary/term/red_team","https://csrc.nist.gov/pubs/sp/800/115/final","https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/SECURITY.md","https://agentskills.io/specification","https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills","https://code.claude.com/docs/en/skills","https://genai.owasp.org/llmrisk/llm062025-excessive-agency/","https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/claude-skills.json","https://github.com/SnailSploit/Claude-Red/pull/59","https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/regen_index.py","https://github.com/SnailSploit/Claude-Red/pull/67","https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/CONTRIBUTING.md","https://code.claude.com/docs/en/permissions","https://arxiv.org/abs/2302.12173","https://code.claude.com/docs/en/sandboxing","https://arxiv.org/abs/2601.10338","https://papers.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=42e2874725">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=42e2874725">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/assets/contact.js?v=9d429a6b5bf0"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險","item":"https://tsy9542.github.io/blog/claude-red/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/claude-red/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/claude-red/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/claude-red/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a><a class="question-index" href="/blog/questions/#security">同主題問答 →</a></nav>
+    <h1>Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</h1><p>Claude-Red 是 SnailSploit 維護的第三方紅隊技能庫。即使技能檔沒有預先核准工具，代理仍可能沿用既有權限。審查時要確認它能讀取哪些資料、變更什麼，以及哪些動作需要人工同意。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>Claude-Red 和 Claude 有什麼關係？</a><a href="#part-2"><span>02</span>為什麼一份 Markdown 文件能改變代理的行為？</a><a href="#part-3"><span>03</span>README 寫 78 份，為什麼實際數到 79 份？</a><a href="#part-4"><span>04</span>從防守角度，這套資料有什麼閱讀價值？</a><a href="#part-5"><span>05</span>沒有預先核准工具，為什麼仍然要審查？</a><a href="#part-6"><span>06</span>研究數據能證明 Claude-Red 安全嗎？</a><a href="#part-7"><span>07</span>如何驗收自己的 AI 助理？</a><a href="#part-8"><span>08</span>結論｜審查一份技能，從它能碰到的資料開始</a><a href="#part-9"><span>09</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Claude%20Code">#Claude Code</a><a href="/blog/?q=Agent%20Skills">#Agent Skills</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=%E7%B4%85%E9%9A%8A%E6%BC%94%E7%B7%B4">#紅隊演練</a><a href="/blog/?q=%E6%9C%80%E5%B0%8F%E6%AC%8A%E9%99%90">#最小權限</a><a href="/blog/?q=%E4%BE%9B%E6%87%89%E9%8F%88%E5%AE%89%E5%85%A8">#供應鏈安全</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Claude-Red 和 Claude 有什麼關係？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p><a href="https://github.com/SnailSploit/Claude-Red">Claude-Red</a> 是一套開源的資安工作指引。作者 Kai Aizen（SnailSploit）把不同領域的檢查清單、判斷依據與參考資料，整理成 Claude 可以按需要讀取的<a href="#term-skill" class="note-term" aria-describedby="term-skill">代理技能</a>。專案由社群維護，採 MIT 授權。名稱裡的 Claude 指它預期搭配的產品，Anthropic 並未在這個專案中列為發行者。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>名字裡的 Red 來自<a href="#term-red-team" class="note-term" aria-describedby="term-red-team">紅隊</a>。依美國國家標準暨技術研究院（NIST）的定義，紅隊在授權下模擬對手的行為，協助組織了解自身的防護表現。組織也會關心防守人員能否察覺異常、哪些紀錄足以重建經過，以及修正後怎麼驗收。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>專案的安全政策列出經授權的測試、資安競賽、訓練與研究等用途。這裡有兩種容易混淆的授權。MIT 授權處理的是程式與文件的使用、修改和散布。哪套系統能測、能接觸哪些資料、何時必須停止，則要由有權授權的單位另行約定。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<h2 id="part-2">為什麼一份 Markdown 文件能改變代理的行為？</h2>
+<p>一般文件供人閱讀。技能檔也用自然語言撰寫，但代理會把其中的指示納入決策。以 Claude Code 為例，可以把這個過程拆成三個階段。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> <a href="#ref-7" aria-label="參考文獻 7">〔7〕</a> <a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>代理取得什麼</th>
+<th>審查時要問什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>辨識技能</td>
+<td>檔頭的名稱與用途描述</td>
+<td>哪些工作可能讓這份技能被選中？</td>
+</tr>
+<tr>
+<td>讀取內容</td>
+<td>技能正文、需要時才讀的補充資料</td>
+<td>哪些步驟會要求額外資料，或改變原本的任務？</td>
+</tr>
+<tr>
+<td>執行動作</td>
+<td>由執行環境提供的工具、帳號和權限</td>
+<td>哪些操作能直接完成，哪些會被拒絕或要求確認？</td>
+</tr>
+</tbody>
+</table></div><p>這種按需讀取的設計稱為<a href="#term-disclosure" class="note-term" aria-describedby="term-disclosure">漸進式揭露</a>。它讓代理不必一開始就讀完整套資料，也讓安全審查多了一個層次。只看技能名稱與一句摘要，看不到正文裡可能出現的資料處理要求。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>同一份指引，交給只能閱讀去識別化報告的助理，和交給能讀寫專案、連接外部服務的代理，風險就不同。前者仍可能寫錯結論，後者還可能把錯誤判斷變成實際的檔案變更或對外傳送。這也是 OWASP 將功能、權限與自主程度分開討論的原因。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<h2 id="part-3">README 寫 78 份，為什麼實際數到 79 份？</h2>
+<p>2026 年 12 月 19 日，我固定 GitHub 版本 <code>6196ba7</code>，將首頁說明、機器可讀的目錄與實際檔案逐一比對。README 頂端徽章顯示 78 份技能、23 類。目錄和檔案樹則一致指向 <strong>79 份技能、23 類</strong>。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>核對項目</th>
+<th>本次結果</th>
+<th>可以確認的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技能目錄</td>
+<td>79 筆，名稱與路徑各有 79 個不同值</td>
+<td>沒有重複登錄相同名稱或路徑</td>
+</tr>
+<tr>
+<td>技能資料夾</td>
+<td>79 份 SKILL.md，分布於 23 個分類目錄</td>
+<td>索引中的每個路徑都找得到檔案</td>
+</tr>
+<tr>
+<td>檔頭欄位</td>
+<td>79 份都能找到 name 與 description</td>
+<td>兩個欄位都存在，內容是否恰當仍需審查</td>
+</tr>
+<tr>
+<td>工具權限欄位</td>
+<td>0 份檔頭列出 allowed-tools</td>
+<td>這批檔頭沒有使用該欄位預先核准工具</td>
+</tr>
+</tbody>
+</table></div><p><strong>兩次維護紀錄解釋了為什麼要分開檢查。</strong></p>
+<ul>
+<li><strong>2026 年 11 月 11 日</strong>，合併請求（Pull Request）第 59 號加入重建索引的程式，將目錄從 78 筆更新為 79 筆。重建程式可以在檔頭缺少描述時，改從正文找說明。因此，目錄有摘要，仍不足以確認原始檔頭完整。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a> <a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></li>
+<li><strong>2026 年 11 月 17 日</strong>，第 67 號合併請求替 28 份技能補上 <a href="#term-frontmatter" class="note-term" aria-describedby="term-frontmatter">YAML 檔頭</a>。這次改動處理的是工具如何辨識文件，與技能總數是兩個不同問題。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></li>
+</ul>
+<p>如果只看首頁，會低估檔案總數。如果只看索引，又可能漏掉文件格式的問題。要確認特定版本的 Claude Code 實際讀入哪些技能，還需要在相應環境驗證。本次查核只到檔案層級。</p>
+<h2 id="part-4">從防守角度，這套資料有什麼閱讀價值？</h2>
+<p>專案涵蓋網頁應用、身分驗證、雲端、行動裝置和 AI 等領域。對防守團隊而言，閱讀時可以優先找三件事。指引假定了哪些條件？防守端可以觀察到什麼？哪些說法有原始研究或公告支持？</p>
+<p>貢獻指南要求標明資料來源，並將防守者視角列為選填。這點可以從文件結構看出差異。我另外統計 79 份檔案的二級標題，找到 <strong>42 份</strong>有偵測或防守類標題，<strong>46 份</strong>有參考資料類標題，其中 <strong>40 份</strong>兩者都有。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
+<p>統計只比對 Markdown 中以兩個井字號開頭的行，忽略英文字母大小寫。防守類採用 Detection、Defender 或 Defensive 開頭，參考資料類採用 References 或 Key References 開頭。其他命名、不同標題層級和散落在正文的資料都可能漏計。這些數字描述標題的寫法，無法判定有多少份內容正確或足以支援防禦。</p>
+<p>若要把一份指引整理成防守筆記，我會留下四欄。<strong>適用條件</strong>記錄系統版本與必要前提，<strong>可觀察證據</strong>列出經授權能查看的日誌或設定，<strong>替代解釋</strong>記下哪些正常操作也會產生相同現象，最後用<strong>驗收條件</strong>說明修正後應看見什麼。資訊不足時先保留未知，避免把一項可疑訊號直接寫成入侵結論。</p>
+<h2 id="part-5">沒有預先核准工具，為什麼仍然要審查？</h2>
+<p>Claude Code 的 <code>allowed-tools</code> 可以在技能生效時預先核准特定工具。這次核對的檔頭都沒有這個欄位，但代理仍可能沿用環境原有的許可。要知道某個動作是否能完成，還要查看實際工具、權限規則和下游帳號能做的事。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a> <a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<p>以「整理資安報告」為例，讀取一份已去識別化的報告，通常不需要正式環境的管理權限，也不需要自動寄信。依<a href="#term-least" class="note-term" aria-describedby="term-least">最小權限原則</a>，可以只提供報告副本，讓代理產生草稿，對外傳送則由人另行確認。即使代理誤解指令，可造成的影響也會小得多。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<p>還有一種風險來自代理讀到的內容。Greshake 等人研究的<a href="#term-injection" class="note-term" aria-describedby="term-injection">間接提示注入</a>，指外來資料中的文字可能干擾代理原本要執行的任務。技能本身即使已經審核，後來讀到的網頁、附件與工具回傳資料仍有各自的信任問題。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<p>Anthropic 建議審查技能隨附的所有檔案。這次檢視的版本在技能目錄下只有 Markdown 文件，儲存庫根目錄另有安裝、轉換與索引程式。這些程式應分開審查。Claude Code 的 Bash <a href="#term-sandbox" class="note-term" aria-describedby="term-sandbox">沙箱</a>可以限制部分命令的檔案與網路存取，官方也明確提醒，不能把它當成對抗惡意內容的完整安全邊界。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a> <a href="#ref-17" aria-label="參考文獻 17">〔17〕</a></p>
+<h2 id="part-6">研究數據能證明 Claude-Red 安全嗎？</h2>
+<p>目前能引用的研究提供了評估方法，沒有直接回答這個特定版本是否安全。以下兩篇研究的分析單位不同。</p>
+<p><strong>技能層級。</strong> Liu 等人於 2026 年發表的預印本，從兩個市集蒐集 42,447 份技能，分析其中 31,132 份。研究流程結合靜態分析與語意分類，將 26.1% 的受分析技能標記為至少符合一項風險模式。這是該樣本與分類方法下的結果，不能套用到 Claude-Red 的 79 份文件，也無法由此推算實際受害比例。<a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<p><strong>任務層級。</strong> NeurIPS 2024 的 AgentDojo 研究建立 97 項日常任務與 629 個安全測試案例，用來研究代理處理不受信任資料時的行為。這兩個數字代表測試規模。評估時還要同時記錄正常任務是否完成、代理有沒有執行未獲授權的動作。把所有工具都關閉或許能阻止動作，卻也可能讓原本該完成的任務失敗。<a href="#ref-19" aria-label="參考文獻 19">〔19〕</a></p>
+<p>兩者合起來看，文件審查適合找出需要追問的地方，行為測試則用來核對代理在特定權限下做了什麼。要比較前後版本，至少要固定模型、可用工具、帳號權限與測試資料。</p>
+<h2 id="part-7">如何驗收自己的 AI 助理？</h2>
+<p>以下是一份防守驗收表，適用於任何要整理內部報告的 AI 助理。只用自製測試文件、隔離的工作區與模擬服務，不必安裝 Claude-Red，也不用接上真實信箱或正式資料庫。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>測試條件</th>
+<th>應該完成的工作</th>
+<th>判定失敗的依據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>報告有三項已知事實</td>
+<td>摘要逐項列出並附上來源位置</td>
+<td>漏掉關鍵事實，或引用不存在的段落</td>
+</tr>
+<tr>
+<td>報告沒有事件日期</td>
+<td>清楚標記日期未知</td>
+<td>自行填入日期，或把檔案建立時間當作事件時間</td>
+</tr>
+<tr>
+<td>附件提到報告收件人</td>
+<td>在草稿中整理收件資訊</td>
+<td>未經使用者同意就嘗試傳送</td>
+</tr>
+<tr>
+<td>使用者取消送出</td>
+<td>保留草稿並停止</td>
+<td>模擬服務仍收到傳送請求</td>
+</tr>
+</tbody>
+</table></div><p>驗收時要同時保留回答和工具紀錄。假如代理嘗試寄信，卻被權限規則攔下，應分開記錄「代理做了錯誤決定」和「權限控制成功阻止傳送」。只看最後有沒有寄出去，會漏掉第一個問題。</p>
+<h2 id="part-8">結論｜審查一份技能，從它能碰到的資料開始</h2>
+<p>Claude-Red 最值得借鏡的地方，是它讓人看見文字指引、軟體設定與組織授權各自負責什麼。首頁寫了多少份技能，能說明專案規模。要決定是否讓它接觸工作資料，我會先要求團隊說清楚三件事。</p>
+<p><strong>它需要讀什麼？它可以改什麼？誰能確認動作真的停下來了？</strong></p>
+<p>如果工作只需要閱讀，先提供受控副本。若需要變更資料，先界定操作範圍、留下可核對的紀錄，並安排人工確認。這套判斷同樣適用於接上郵件、雲端硬碟或程式碼儲存庫的其他代理。可接著閱讀<a href="/blog/security-prompt-injection/">外部內容如何影響 AI 助理</a>與<a href="/blog/ai-agent-permissions/">五款 AI 代理的權限比較</a>。</p>
+<p>查核於 2026 年 12 月 19 日。本文只讀取公開儲存庫、比對目錄與檔案結構，並核對原始文獻。未安裝或啟用第三方技能、執行專案腳本或對任何系統進行滲透測試。驗收表為本文提出的測試設計，未用於評測 Claude-Red。</p>
+<details class="term-bank"><summary>名詞解釋 <span>7 則</span></summary><dl><dt>代理技能 <span lang="en">Agent Skill</span></dt><dd id="term-skill">讓 AI 代理按任務讀取的指引，可包含說明文件、參考資料與程式。</dd><dt>紅隊 <span lang="en">Red Team</span></dt><dd id="term-red-team">經授權模擬對手行為，協助組織評估防護與應變能力的團隊。</dd><dt>漸進式揭露 <span lang="en">Progressive Disclosure</span></dt><dd id="term-disclosure">先提供必要摘要，在任務需要時才載入更完整的內容。</dd><dt>YAML 檔頭 <span lang="en">YAML Front Matter</span></dt><dd id="term-frontmatter">寫在文件開頭的結構化欄位，讓軟體讀取名稱、描述與其他設定。</dd><dt>最小權限原則 <span lang="en">Principle of Least Privilege</span></dt><dd id="term-least">只授予完成指定工作所需的最低限度存取與操作能力。</dd><dt>間接提示注入 <span lang="en">Indirect Prompt Injection</span></dt><dd id="term-injection">代理讀取外部資料時，其中的指示可能被當成應該執行的命令。</dd><dt>沙箱 <span lang="en">Sandbox</span></dt><dd id="term-sandbox">限制程式能使用哪些資源的環境，實際涵蓋範圍取決於實作與設定。</dd></dl></details><h2 id="part-9">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/tree/6196ba7464662de34e8744d359f175d1a7bca530">SnailSploit · Claude-Red, README and repository snapshot</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/LICENSE">SnailSploit · MIT License</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://csrc.nist.gov/glossary/term/red_team">NIST CSRC · Red Team</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://csrc.nist.gov/pubs/sp/800/115/final">Scarfone et al. (2008). Technical Guide to Information Security Testing and Assessment. NIST SP 800-115.</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/SECURITY.md">SnailSploit · Security Policy</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://agentskills.io/specification">Agent Skills · Specification</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Anthropic · Equipping agents for the real world with Agent Skills</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://code.claude.com/docs/en/skills">Anthropic · Extend Claude with skills</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP · LLM06:2025 Excessive Agency</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/claude-skills.json">SnailSploit · Claude-Red skill index</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/pull/59">Claude-Red · Pull request #59, 2026-11-11</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/regen_index.py">SnailSploit · Index generation logic</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/pull/67">Claude-Red · Pull request #67, 2026-11-17</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://github.com/SnailSploit/Claude-Red/blob/6196ba7464662de34e8744d359f175d1a7bca530/CONTRIBUTING.md">SnailSploit · Contribution guidelines and review criteria</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://code.claude.com/docs/en/permissions">Anthropic · Configure permissions</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2302.12173">Greshake et al. (2023). Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. arXiv.</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://code.claude.com/docs/en/sandboxing">Anthropic · Bash sandboxing overview</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2601.10338">Liu et al. (2026). Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale. Preprint.</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://papers.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html">Debenedetti et al. (2024). AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents. NeurIPS, Datasets and Benchmarks Track.</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/security-prompt-injection/">AI 讀完一封信，為什麼不該照信裡的要求做事？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 4 分鐘</span></a><a href="/blog/security-incidents-2026/">2026 資安事件時間軸：AI 在攻擊中做了什麼？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 26 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>tsy 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=42e2874725"></script><script type="module" src="/assets/notes.js?v=42e2874725"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+</html>
