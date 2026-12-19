@@ -19,7 +19,7 @@
   width:fit-content;position:relative;font:400 clamp(102px,min(10.3vw,17svh),185px)/.96 var(--serif);
   letter-spacing:-.052em;margin:0 0 .20em -.032em;color:#f3f6ff;
 }
-.hero-signature:after,[data-season=moon] .orbit-center:after{
+.hero-signature:after,[data-season=moon] .orbit-center:after,.shoji-star:after{
   content:"";position:absolute;background:currentColor;
   clip-path:polygon(50% 0,56% 34%,65% 43%,100% 50%,65% 57%,56% 66%,50% 100%,44% 66%,35% 57%,0 50%,35% 43%,44% 34%);
 }
@@ -114,7 +114,6 @@ html[data-season=moon] .view-home{--accent:#d2ddef;--paper:#151f30;--rule:#39455
   content:"";position:absolute;left:-12%;top:0;width:24%;height:100%;
   background:radial-gradient(ellipse at 50% 12%,#e4edff52,transparent 59%);mix-blend-mode:screen;
 }
-[data-season=moon] .shoji i{border-color:#1c293e;background-color:#b3c0d7;filter:saturate(.35)}
 [data-season=moon] .season-trigger,[data-season=moon] .season-controls .season-panel{
   color:#e8efff;background:#152033f7;border-color:#a2b3cf73;
 }
@@ -151,4 +150,119 @@ html[lang=en] h1 .heading-star{vertical-align:.35em;margin-inline-start:.15em}
 .profile-reflection{
   order:2;flex:none;width:11px;height:13px;overflow:visible;pointer-events:none;
   position:relative;z-index:1;color:var(--accent);
+}
+
+/* Moonlit shoji. Each leaf shows its own half of one continuous paper screen. */
+.shoji{
+  --sky:#1c304f;--mist:#94afd3;--shine:#edf5ff;--rim:clamp(7px,.82vw,16px);
+  --pane:16.666667%;--moon-x:71%;--moon-size:min(3.1vw,5.1vh);
+  position:fixed;inset:0;width:100%;height:100%;z-index:9999;display:flex;
+  align-items:stretch;isolation:isolate;overflow:hidden;margin:0;padding:0;border:none;
+  appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;
+  color:var(--shine);animation:shoji-end 1.54s both;
+}
+[data-season=spring] .shoji{--sky:#3e304a;--mist:#dfacc2;--shine:#fff0f4}
+[data-season=summer] .shoji{--sky:#113648;--mist:#80c7c0;--shine:#dbfff3}
+[data-season=autumn] .shoji{--sky:#392d3c;--mist:#d69971;--shine:#ffebc9}
+[data-season=winter] .shoji{--sky:#243c5a;--mist:#add7f2;--shine:#e3f5ff}
+.shoji i{
+  position:relative;display:block;overflow:hidden;width:50%;height:100%;flex:none;
+  background:var(--sky);animation:shoji-open .87s .39s cubic-bezier(.64,0,.19,1) both;
+}
+.shoji i+i{--slide:101%}
+.shoji i::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:200%;
+  background:
+    url(/assets/scenes/paper.webp) repeat,
+    linear-gradient(90deg,#020b1a8c,transparent 36%,transparent 70%,#020b1a66),
+    radial-gradient(circle at var(--moon-x) 34.5%,var(--shine) 0, #e3efffda calc(var(--moon-size) - 1px),
+      #dceaff50 calc(var(--moon-size) + 1px),#dceaff18 calc(var(--moon-size) * 1.8),transparent calc(var(--moon-size) * 3.4)),
+    radial-gradient(ellipse 43% 55% at 50% 51%,#e3edff38,transparent),
+    linear-gradient(175deg,#060e20 0%,var(--sky) 32%,var(--mist) 73%,#0e192c 99%);
+}
+.shoji i+i::before{left:-100%}
+.shoji i span::before,.shoji i span::after{
+  content:"";position:absolute;top:20%;left:24%;width:clamp(7px,1.2vmin,15px);
+  aspect-ratio:4/5;clip-path:var(--seren-star);background:currentColor;opacity:.7;
+}
+.shoji i span::after{top:37%;left:71%;scale:.65;opacity:.52}
+.shoji i+i span::before{top:17%;left:23%;scale:.72}
+.shoji i+i span::after{top:47%;left:87%;scale:.85}
+/* Fine, backlit wooden muntins and a recessed pull on each door. */
+.shoji i::after{
+  content:"";position:absolute;inset:0;box-sizing:border-box;z-index:1;
+  border:var(--rim) solid #0b1423;border-bottom-width:clamp(22px,6vh,88px);
+  background:
+    linear-gradient(90deg,#0a1526 0 3px,#a9c9e444 3px 4px,transparent 4px) 0 0 / var(--pane) 100%,
+    linear-gradient(#0a1526 0 3px,#d9eaff52 3px 4px,transparent 4px) 0 0 / 100% 14.285714%,
+    linear-gradient(transparent 2.2%,#101c2d 2.2% calc(2.2% + 4px),transparent calc(2.2% + 4px) 97.5%,
+      #101c2d 97.5% calc(97.5% + 4px),transparent calc(97.5% + 4px));
+  box-shadow:inset 0 0 0 3px #0b1526,inset 0 0 20px 4px #07112287;
+}
+/* Reuse the two bands of the homepage scene, muted behind the lattice. */
+.shoji i b{
+  position:absolute;inset:0 auto 0 0;width:200%;opacity:.66;mix-blend-mode:luminosity;
+  mask-image:linear-gradient(transparent 35%,#000 74%);-webkit-mask-image:linear-gradient(transparent 35%,#000 74%);
+}
+.shoji i+i b{left:-100%}
+.shoji i b::before{
+  content:"";position:absolute;inset:0 0 10%;
+  background:var(--land) center top / 100% 138.888889% no-repeat;
+}
+.shoji i b::after{
+  content:"";position:absolute;inset:65% 0 0;
+  background:var(--land) center bottom / 100% 357.142857% no-repeat;
+}
+.shoji i em{
+  position:absolute;z-index:2;top:58%;right:calc(var(--rim) - 6px);
+  width:10px;height:clamp(42px,7.8vmin,76px);border-radius:12px;
+  background:#050c17;border:1px solid #a6b6d3a6;box-shadow:0 0 0 4px #0b1423,inset 2px 1px 3px #000;
+}
+.shoji i+i em{left:calc(var(--rim) - 6px);right:auto}
+.shoji-ray{
+  position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;
+  background:linear-gradient(transparent,currentColor 21% 79%,transparent);
+  box-shadow:0 0 8px 1px currentColor,0 0 30px 4px var(--mist);
+  animation:shoji-ray .69s both;
+}
+.shoji-star,.shoji-dust{
+  position:absolute;left:50%;top:50%;width:clamp(32px,6vmin,65px);aspect-ratio:18/23.5;
+  translate:-50% -50%;pointer-events:none;
+}
+.shoji-star::before{
+  content:"";position:absolute;inset:-160%;
+  background:radial-gradient(ellipse closest-side,#fff9,transparent 34%),
+    radial-gradient(ellipse closest-side,var(--mist),transparent 74%);
+  animation:shoji-aura 1.47s both;
+}
+.shoji-star::after{
+  inset:0;background:linear-gradient(135deg,#fff 34%,var(--shine) 58%,var(--accent));
+  animation:shoji-ignite .56s both;
+}
+.shoji-dust{opacity:0}
+.shoji-dust::after{
+  content:"";position:absolute;inset:41%;background:currentColor;clip-path:var(--seren-star)
+}
+.shoji-dust:nth-of-type(3)::after{inset:44%}
+.shoji-dust:nth-of-type(4)::after{inset:46%}
+.intro-active .hero-signature::after{visibility:hidden}
+.intro-active .hero-content > :not(.hero-signature){
+  animation:shoji-copy .44s .78s ease-out backwards;
+}
+@keyframes shoji-copy{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes shoji-end{0%,99%{visibility:visible}100%{visibility:hidden}}
+@keyframes shoji-open{to{transform:translateX(var(--slide,-101%))}}
+@keyframes shoji-ray{
+  0%,8%{transform:scaleY(0);opacity:0}
+  54%,67%{transform:scaleY(1);opacity:.95}
+  100%{transform:scaleY(1);opacity:0}
+}
+@keyframes shoji-aura{0%{opacity:0}24%{opacity:.78}53%{opacity:.35}100%{opacity:0}}
+@keyframes shoji-ignite{
+  0%{transform:scale(.18) rotate(-24deg);opacity:.3}
+  65%{transform:scale(1.17) rotate(3deg);opacity:1}
+  100%{transform:scale(1)}
+}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+  .shoji{--pane:33.333333%;--moon-x:75%;--moon-size:min(5.9vw,5.1vh)}
 }
