@@ -82,8 +82,16 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
 .view-home main{background:var(--ink)}
 .view-home .section{padding-block:clamp(52px,6vw,84px);color:#f5f6f6}
 .view-home .section-tint,.view-home .section-close{background:var(--paper);border-block:1px solid var(--rule)}
-.view-home .section .section-kicker{font-size:12px;color:var(--accent);letter-spacing:.18em;margin:0 0 12px;display:flex;align-items:center;gap:15px}
-.view-home .section-kicker:after{content:'';width:52px;height:1px;background:currentColor;opacity:.6}
+.view-home .section .section-kicker{font-size:12px;color:var(--accent);letter-spacing:.18em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+/* Place both ornaments after the label. Only the rule shrinks on narrow screens. */
+.view-home .section-kicker::before{
+  content:'';order:1;margin-inline-start:7px;width:52px;min-width:16px;height:1px;
+  background:currentColor;opacity:.6;
+}
+.view-home .section-kicker::after{
+  content:'';order:2;flex:none;width:11px;height:13px;background:currentColor;
+  clip-path:polygon(50% 0,58% 32%,67% 43%,100% 50%,68% 57%,58% 68%,50% 100%,42% 68%,32% 57%,0 50%,32% 43%,42% 32%);
+}
 .view-home .section h2{color:#f4f6fa;font-size:clamp(27px,2.3vw,35px);letter-spacing:.055em;margin:0}
 .view-home .section-heading{margin-bottom:30px;gap:12px}
 .view-home .section-link,.view-home .card-bottom a{color:var(--accent);font-size:15px}
@@ -151,7 +159,6 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
 .view-home .article-item>span{line-height:1.7}
 .view-home .section-heading .section-kicker{white-space:nowrap}
 @media(max-width:480px){
- .view-home .section-heading .section-kicker:after{display:none}
  .view-home .section-heading .section-kicker{letter-spacing:.12em}
  .view-home .section-heading .section-link{font-size:13px}
  .view-home .section-heading .section-link:after{margin-left:4px}
