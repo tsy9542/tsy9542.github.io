@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Google GraphFlow basics | Why can the same second appear on both sides of a time split? · tsy</title>
+  <meta name="description" content="Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Google GraphFlow basics | Why can the same second appear on both sides of a time split? · tsy">
+  <meta property="og:description" content="Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","description":"Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.","datePublished":"2026-12-19","articleSection":"Methods","keywords":["GraphFlow","Google Research","Temporal GNN","Social network analysis","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/distributed-graphflow/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/distributed-graphflow/","@id":"https://tsy9542.github.io/en/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/en/assets/contact.js?v=b8861c8f321d"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","item":"https://tsy9542.github.io/en/blog/distributed-graphflow/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/distributed-graphflow/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/distributed-graphflow/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">Methods</a></nav>
+    <h1>Google GraphFlow basics | Why can the same second appear on both sides of a time split?</h1><p>Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/distributed-graphflow/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What is GraphFlow?</a><a href="#part-2"><span>02</span>Choose the prediction target before the function</a><a href="#part-3"><span>03</span>Can you compare the introductory example with published scores?</a><a href="#part-4"><span>04</span>Reproduce an overlap with five records</a><a href="#part-5"><span>05</span>Two more times to check in a prediction market</a><a href="#part-6"><span>06</span>Conclusion | When could you have known each value?</a><a href="#part-7"><span>07</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=GraphFlow">#GraphFlow</a><a href="/en/blog/?q=Google%20Research">#Google Research</a><a href="/en/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/en/blog/?q=Social%20network%20analysis">#Social network analysis</a><a href="/en/blog/?q=Python">#Python</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">What is GraphFlow?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>Distributed GraphFlow (DGF, also written as Distributed Graph Flow in the documentation) is an open-source Python library from Google. It turns tables, relationships and events over time into graphs for training, evaluating and deploying <a href="#term-gnn" class="note-term" aria-describedby="term-gnn">graph neural networks</a>. The package name is <code>dgf</code>. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>Consider the citation network in GraphFlow’s introductory example. Each paper is a node. A citation forms a directed edge from one paper to another. Titles and abstracts tell a model which words the authors used. The links let it draw on neighboring papers as well. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p>To count markets shared by two wallets, just take the intersection. A model comparison makes sense when you want to know whether relationships help predict a new event.</p>
+<h2 id="part-2">Choose the prediction target before the function</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Research question</th>
+<th>Model output</th>
+<th>DGF function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What field does the paper belong to?</td>
+<td>A class for each paper</td>
+<td><code>train_node_model</code></td>
+</tr>
+<tr>
+<td>Will this wallet trade in this market next week?</td>
+<td>A score for a potential link</td>
+<td><code>train_link_model</code></td>
+</tr>
+<tr>
+<td>Which nodes have similar relationships?</td>
+<td>A <a href="#term-embedding" class="note-term" aria-describedby="term-embedding">node embedding</a> for comparison</td>
+<td><code>train_node_embedding_model</code></td>
+</tr>
+</tbody>
+</table></div><p>All three functions live under <code>dgf.learning</code>. The first two need a target to learn. The third can learn representations from graph structure itself. Two wallets may have similar vectors simply because they both trade in popular markets. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<h2 id="part-3">Can you compare the introductory example with published scores?</h2>
+<p>Check the split first. GraphFlow’s introductory example loads <code>ogbn-arxiv</code> and reports 152,409 training nodes and 16,934 validation nodes. Together they account for all 169,343 papers in the dataset. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p>The original Open Graph Benchmark (OGB) uses papers published through 2017 for training, those from 2018 for validation and those from 2019 onward for testing. The example and the benchmark use the same dataset but score different papers. To compare with the leaderboard, follow its split and scoring rules. <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>A separate DGF tutorial demonstrates <code>time_aware=True</code>. For that node prediction task, the library orders target nodes by creation time and uses <code>validation_ratio</code> to set aside the later records. <strong>What happens when two records have the same timestamp right at the boundary?</strong> <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<h2 id="part-4">Reproduce an overlap with five records</h2>
+<p><strong class="tip-label">Purpose</strong> Check whether any <a href="#term-ts" class="note-term" aria-describedby="term-ts">timestamp</a> appears in both the training and validation sets. This matters when several events are recorded within a second and the clock only records whole seconds.</p>
+<p><strong class="tip-label">Method</strong> First use DGF’s temporal split to reserve the last 40% for validation. Then take the first validation time as a cutoff and move every record at that time into validation. The synthetic times below are offsets in seconds. The value 12 appears twice on purpose. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p><strong class="tip-label benefit">Check</strong> Compare the times and counts in the two splits. If every training observation must precede every validation observation, the last assertion should pass. The resulting ratio will change.</p>
+<p><strong class="tip-label">Version</strong> I tested DGF 0.3.0 on Linux x86-64 with Python 3.12. The package lists Python 3.11–3.13 on Linux x86-64 and Apple Silicon Macs. Native Windows is not listed. The project also notes that Google does not provide official product support. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>Run these commands in a Linux or macOS terminal to create a fresh virtual environment.</p>
+<figure class="snippet"><figcaption><span>Shell</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">python3.12</span><span style="color:#E0AF68"> -m</span><span style="color:#9ECE6A"> venv</span><span style="color:#9ECE6A"> .venv</span></span>
+<span class="line"><span style="color:#0DB9D7">source</span><span style="color:#9ECE6A"> .venv/bin/activate</span></span>
+<span class="line"><span style="color:#C0CAF5">python</span><span style="color:#E0AF68"> -m</span><span style="color:#9ECE6A"> pip</span><span style="color:#9ECE6A"> install</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">dgf==0.3.0</span><span style="color:#89DDFF">"</span></span></code></pre></figure><p>Save the following as <code>split.py</code> and run <code>python split.py</code> in the same terminal.</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> dgf</span></span>
+<span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> numpy </span><span style="color:#7DCFFF">as</span><span style="color:#A9B1D6"> np</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">t </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">array</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">12</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 10</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 11</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 12</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 13</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">train</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> valid </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> dgf</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">util</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">split_train_valid_temporal</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#C0CAF5">    t</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> validation_ratio</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">0.4</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> verbose</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">False</span></span>
+<span class="line"><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">intersect1d</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">]))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">cut </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">valid</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">min</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">train </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">flatnonzero</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t </span><span style="color:#BB9AF7">&#x3C;</span><span style="color:#C0CAF5"> cut</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">valid </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">flatnonzero</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t </span><span style="color:#BB9AF7">>=</span><span style="color:#C0CAF5"> cut</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">max</span><span style="color:#9ABDF5">()</span><span style="color:#BB9AF7"> &#x3C;</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">valid</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">min</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">]))</span></span></code></pre></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Split rule</th>
+<th>Training times</th>
+<th>Validation times</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sort and split by count</td>
+<td>10、11、12</td>
+<td>12、13</td>
+</tr>
+<tr>
+<td>Keep the entire cutoff second in validation</td>
+<td>10、11</td>
+<td>12、12、13</td>
+</tr>
+</tbody>
+</table></div><p>The first intersection was <code>[12]</code>. I compared the installed 0.3.0 function with the source. It uses a stable sort and splits by count. Ties retain their input order, with no guarantee they will stay together. The second split leaves only two training records and raises the validation share from 40% to 60%. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>An overlap alone does not prove <a href="#term-leak" class="note-term" aria-describedby="term-leak">data leakage</a>. A reliable event sequence or independent observations within a second might justify a different split. If all records share one second, the second approach leaves the training set empty. You need finer timing or a longer observation period.</p>
+<h2 id="part-5">Two more times to check in a prediction market</h2>
+<p>Suppose that every Monday you predict whether a wallet will trade in a particular market over the next seven days. Keep wallets and markets as distinct node types, connected by timestamped trades. This is an illustrative research design using no actual account data.</p>
+<p><strong>When did the data become available?</strong> A wallet’s historical win rate today may include markets that were unresolved last Monday. Joining that rate to old trades exposes future outcomes even if the trades were sorted first. Recompute features using only information available at each prediction time.</p>
+<p><strong>When is the outcome known?</strong> To confirm that no trade occurred, you need to wait seven days. If validation begins sooner, the training label is still incomplete at that point. Drop training examples whose observation windows have not closed and check for trades shared across the split.</p>
+<p>Hold the time split, candidate markets and scoring rule constant. Start with trade counts, then add <a href="/en/blog/shared-markets/">shared-market statistics</a>, then try a graph model. If the second step accounts for most of the gain, you have a reason to keep the more interpretable approach.</p>
+<h2 id="part-6">Conclusion | When could you have known each value?</h2>
+<p>Write down three times before training. When do you make the prediction? When does the final input become available? When can you confirm the outcome? Inspect a few examples at the boundary. They may tell you more about the score than swapping models would.</p>
+<p>Further reading includes <a href="/en/blog/temporal-gnn/">How can a temporal GNN predict the next step in a walk?</a> and the <a href="/en/blog/google-research-2026/">Google Research 2026 review</a>.</p>
+<p>Checked on December 19, 2026. I installed the package, split five synthetic records and ran the assertion. I did not retrain the citation model or measure trading forecast performance.</p>
+<details class="term-bank"><summary>Glossary <span>4 terms</span></summary><dl><dt><span lang="en">Graph neural network</span></dt><dd id="term-gnn">A model that learns by combining information about a node with information from its neighbors.</dd><dt><span lang="en">Node embedding</span></dt><dd id="term-embedding">A vector representing a node so its similarity to other nodes can be measured.</dd><dt><span lang="en">Timestamp</span></dt><dd id="term-ts">A value recording the time of an event. If only seconds are recorded, ordering within a second requires another field.</dd><dt><span lang="en">Data leakage</span></dt><dd id="term-leak">A model receives information during training or evaluation that would have been unavailable at prediction time.</dd></dl></details><h2 id="part-7">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow">Google · Distributed Graph Flow, GitHub</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/">Graph Flow · Simple usage example, ogbn-arxiv</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/api/">Graph Flow · Python API</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://ogb.stanford.edu/docs/nodeprop/">Open Graph Benchmark · Node property prediction, ogbn-arxiv</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/">Graph Flow · Temporal node prediction with timeseries data</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383">Google · split_train_valid_temporal, util.py, lines 286–383</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://pypi.org/project/dgf/0.3.0/">PyPI · dgf 0.3.0</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/shared-markets/">Does trading in the same markets imply copying?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/google-deep-review/">How does Google Deep Review check a paper? What 29 known errors tell us<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>tsy uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=b8861c8f321d"></script><script type="module" src="/en/assets/notes.js?v=b8861c8f321d"></script><script type="module" src="/en/assets/seasons.js?v=b8861c8f321d"></script></body>
+</html>

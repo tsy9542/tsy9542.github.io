@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？ · tsy</title>
+  <meta name="description" content="Distributed GraphFlow 是 Google 開源的圖神經網路函式庫。用五筆資料重現時間切分的邊界問題，再看預測市場的錢包與交易紀錄該如何建圖。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/distributed-graphflow/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？ · tsy">
+  <meta property="og:description" content="Distributed GraphFlow 是 Google 開源的圖神經網路函式庫。用五筆資料重現時間切分的邊界問題，再看預測市場的錢包與交易紀錄該如何建圖。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/distributed-graphflow/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？","description":"Distributed GraphFlow 是 Google 開源的圖神經網路函式庫。用五筆資料重現時間切分的邊界問題，再看預測市場的錢包與交易紀錄該如何建圖。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["GraphFlow","Google Research","Temporal GNN","社會網絡分析","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/distributed-graphflow/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/distributed-graphflow/","@id":"https://tsy9542.github.io/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/assets/contact.js?v=9d429a6b5bf0"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？","item":"https://tsy9542.github.io/blog/distributed-graphflow/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/distributed-graphflow/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/distributed-graphflow/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a></nav>
+    <h1>Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</h1><p>Distributed GraphFlow 是 Google 開源的圖神經網路函式庫。用五筆資料重現時間切分的邊界問題，再看預測市場的錢包與交易紀錄該如何建圖。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>GraphFlow 是什麼？</a><a href="#part-2"><span>02</span>先決定預測對象，再選函式</a><a href="#part-3"><span>03</span>官方範例跑得通，能直接拿分數和論文比嗎？</a><a href="#part-4"><span>04</span>五筆資料重現時間重疊</a><a href="#part-5"><span>05</span>換成預測市場，還有哪兩個時間要查？</a><a href="#part-6"><span>06</span>結論｜先說出每一列在何時可知</a><a href="#part-7"><span>07</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=GraphFlow">#GraphFlow</a><a href="/blog/?q=Google%20Research">#Google Research</a><a href="/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/blog/?q=%E7%A4%BE%E6%9C%83%E7%B6%B2%E7%B5%A1%E5%88%86%E6%9E%90">#社會網絡分析</a><a href="/blog/?q=Python">#Python</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">GraphFlow 是什麼？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>Distributed GraphFlow（DGF，專案文件也寫作 Distributed Graph Flow）是 Google 團隊開源的 Python 函式庫。它能把表格、關聯資料和隨時間發生的事件整理成圖，讓你訓練、評估與部署<a href="#term-gnn" class="note-term" aria-describedby="term-gnn">圖神經網路</a>模型。安裝時的套件名稱是 <code>dgf</code>。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>拿論文分類來說，一篇論文是節點，引用另一篇論文就形成一條有方向的邊。只看標題和摘要，模型能學到作者用了哪些詞。再看引用關係，模型還能參考相鄰論文的資訊。GraphFlow 首頁用的正是這類引用網絡。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>若只想知道兩個錢包交易過幾個相同市場，直接計算交集就夠了。若想檢查「加入關係資訊之後，能否更準確地預測一個新事件」，才值得多訓練一個模型來比較。</p>
+<h2 id="part-2">先決定預測對象，再選函式</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>研究問題</th>
+<th>模型要產生什麼</th>
+<th>DGF 入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>這篇論文屬於哪個領域？</td>
+<td>每篇論文的類別</td>
+<td><code>train_node_model</code></td>
+</tr>
+<tr>
+<td>這個錢包下週會參與這個市場嗎？</td>
+<td>兩個節點形成連結的分數</td>
+<td><code>train_link_model</code></td>
+</tr>
+<tr>
+<td>哪些節點在圖上具有相似的關係？</td>
+<td>可用來比較的<a href="#term-embedding" class="note-term" aria-describedby="term-embedding">節點嵌入</a></td>
+<td><code>train_node_embedding_model</code></td>
+</tr>
+</tbody>
+</table></div><p>三個函式都在 <code>dgf.learning</code> 下。前兩種需要定義要學習的結果，第三種可以用圖本身的結構來學表示。向量相近，仍可能只代表兩個錢包都參與熱門市場。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<h2 id="part-3">官方範例跑得通，能直接拿分數和論文比嗎？</h2>
+<p>先看資料怎麼切。GraphFlow 的入門範例載入 <code>ogbn-arxiv</code>，範例輸出列出 152,409 個訓練節點與 16,934 個驗證節點。兩數相加就是資料集的全部 169,343 篇論文。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>原始基準 Open Graph Benchmark（OGB）則規定，2017 年以前及當年發表的論文用於訓練，2018 年用於驗證，2019 年起用於測試。兩份文件用的是同一個資料集，評分對象卻不同。若要和排行榜比較，必須沿用官方切分和評分規則。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>另一份 DGF 時序教學示範了 <code>time_aware=True</code>。在該節點預測設定下，程式依目標節點的建立時間排序，再依 <code>validation_ratio</code> 切出較晚的資料。這裡值得多問一句。<strong>如果剛好有兩筆資料的時間相同，切分點會落在哪裡？</strong> <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<h2 id="part-4">五筆資料重現時間重疊</h2>
+<p><strong class="tip-label">用途</strong>　確認同一個<a href="#term-ts" class="note-term" aria-describedby="term-ts">時間戳記</a>是否同時出現在訓練集與驗證集。資料只記到秒、同一批事件卻在一秒內寫入時，這項檢查特別有用。</p>
+<p><strong class="tip-label">操作</strong>　先用 DGF 的時間切分函式保留最後 40% 做驗證，再改用第一筆驗證資料的時間當界線，將同一時刻的資料一起移到驗證集。以下是刻意放入兩個 12 的合成資料，數字代表相對秒數。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p><strong class="tip-label benefit">效益</strong>　比較兩次切分的時間和筆數。若研究要求每一筆訓練資料都早於驗證資料，最後的檢查式應通過。這個做法會改變原定比例。</p>
+<p><strong class="tip-label">版本</strong>　本文實測 Linux x86-64、Python 3.12、DGF 0.3.0。套件頁列出的環境為 Python 3.11 至 3.13、Linux x86-64 或 Apple Silicon Mac。原生 Windows 未列在支援清單。專案也註明 Google 未提供正式產品支援。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>在 Linux 或 macOS 終端機執行，以下使用新的虛擬環境。</p>
+<figure class="snippet"><figcaption><span>Shell</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">python3.12</span><span style="color:#E0AF68"> -m</span><span style="color:#9ECE6A"> venv</span><span style="color:#9ECE6A"> .venv</span></span>
+<span class="line"><span style="color:#0DB9D7">source</span><span style="color:#9ECE6A"> .venv/bin/activate</span></span>
+<span class="line"><span style="color:#C0CAF5">python</span><span style="color:#E0AF68"> -m</span><span style="color:#9ECE6A"> pip</span><span style="color:#9ECE6A"> install</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">dgf==0.3.0</span><span style="color:#89DDFF">"</span></span></code></pre></figure><p>把下方程式存成 <code>split.py</code>，在同一個終端機執行 <code>python split.py</code>。</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> dgf</span></span>
+<span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> numpy </span><span style="color:#7DCFFF">as</span><span style="color:#A9B1D6"> np</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">t </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">array</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">12</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 10</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 11</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 12</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 13</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">train</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> valid </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> dgf</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">util</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">split_train_valid_temporal</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#C0CAF5">    t</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> validation_ratio</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">0.4</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> verbose</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">False</span></span>
+<span class="line"><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">intersect1d</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">]))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">cut </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">valid</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">min</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">train </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">flatnonzero</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t </span><span style="color:#BB9AF7">&#x3C;</span><span style="color:#C0CAF5"> cut</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">valid </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">flatnonzero</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t </span><span style="color:#BB9AF7">>=</span><span style="color:#C0CAF5"> cut</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">assert</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">train</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">max</span><span style="color:#9ABDF5">()</span><span style="color:#BB9AF7"> &#x3C;</span><span style="color:#A9B1D6"> t</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">valid</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">min</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">train</span><span style="color:#9ABDF5">])</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> np</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">t</span><span style="color:#9ABDF5">[</span><span style="color:#C0CAF5">valid</span><span style="color:#9ABDF5">]))</span></span></code></pre></figure><div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>切分方式</th>
+<th>訓練時間</th>
+<th>驗證時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先排序再按筆數切</td>
+<td>10、11、12</td>
+<td>12、13</td>
+</tr>
+<tr>
+<td>同一秒全部留在驗證集</td>
+<td>10、11</td>
+<td>12、12、13</td>
+</tr>
+</tbody>
+</table></div><p>第一次的交集是 <code>[12]</code>。我對照了 0.3.0 安裝檔和原始碼，函式會穩定排序，再按筆數切開。相同時間的列會保留輸入順序，程式沒有承諾把它們分到同一邊。第二次只剩兩筆訓練資料，驗證比例從 40% 變成 60%。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>時間重疊本身不能證明發生了<a href="#term-leak" class="note-term" aria-describedby="term-leak">資料洩漏</a>。若有可靠的事件序號，或同一秒內的資料彼此獨立，仍可能有合理的切法。若所有紀錄都在同一秒，這個例子的第二種切法會讓訓練集變空。此時需要更細的時間資訊或更長的觀測期間。</p>
+<h2 id="part-5">換成預測市場，還有哪兩個時間要查？</h2>
+<p>以「每週一預測錢包接下來七天會不會交易某個市場」為例。可以保留錢包和市場兩類節點，讓每筆成交帶著時間連接兩端。這是研究設計示例，沒有使用實際帳戶資料。</p>
+<p><strong>資料何時可用？</strong> 某個錢包今天顯示的歷史勝率，可能包含上週一還沒結算的市場。即使先把成交紀錄按時間切好，再把今天的勝率接回舊資料，模型還是看見了未來。每個預測時點都要重算當時可取得的特徵。</p>
+<p><strong>結果何時才知道？</strong> 一筆訓練樣本要等七天才能確認沒有交易。若在這七天結束前就開始驗證，當時的研究者還拿不到完整標籤。可先移除尚未走完觀察期的訓練樣本，再檢查兩邊是否共用了同一筆成交。</p>
+<p>最後用相同的時間切分、候選市場與評分方式，比較只看交易次數、再加入<a href="/blog/shared-markets/">共同市場統計</a>、最後加入圖模型的表現。若第二步已經解釋了大部分差距，就有理由保留較容易解讀的做法。</p>
+<h2 id="part-6">結論｜先說出每一列在何時可知</h2>
+<p>訓練之前，先列出三個時間。哪一刻做預測、最後一項輸入何時可用、結果何時才能確認。把這三欄印出來檢查幾筆跨界樣本，往往比先換一個模型更能說明分數從哪裡來。</p>
+<p>延伸閱讀：<a href="/blog/temporal-gnn/">時間 GNN 如何預測走路的下一步？</a>與 <a href="/blog/google-research-2026/">Google Research 2026 年度回顧</a>。</p>
+<p>查核於 2026 年 12 月 19 日。實測範圍為套件安裝、五筆合成資料的切分與檢查式。未重訓引用網絡模型，也未估計交易預測績效。</p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>圖神經網路 <span lang="en">Graph neural network</span></dt><dd id="term-gnn">把節點本身和相鄰節點的資訊合起來學習的模型。</dd><dt>節點嵌入 <span lang="en">Node embedding</span></dt><dd id="term-embedding">用一組數字表示圖中的節點，讓模型能比較它與其他節點的相似程度。</dd><dt>時間戳記 <span lang="en">Timestamp</span></dt><dd id="term-ts">標記事件時間的值。若只記到秒，同一秒內的先後順序就需要其他欄位判斷。</dd><dt>資料洩漏 <span lang="en">Data leakage</span></dt><dd id="term-leak">模型在訓練或評估時，取得實際預測當下無法使用的資訊。</dd></dl></details><h2 id="part-7">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow">Google · Distributed Graph Flow, GitHub</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/">Graph Flow · Simple usage example, ogbn-arxiv</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/api/">Graph Flow · Python API</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://ogb.stanford.edu/docs/nodeprop/">Open Graph Benchmark · Node property prediction, ogbn-arxiv</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/">Graph Flow · Temporal node prediction with timeseries data</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383">Google · split_train_valid_temporal, util.py, lines 286–383</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://pypi.org/project/dgf/0.3.0/">PyPI · dgf 0.3.0</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/">兩個錢包在同一市場交易，就代表有人跟單嗎？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a><a href="/blog/google-deep-review/">Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>tsy 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=27660b4588"></script><script type="module" src="/assets/notes.js?v=27660b4588"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers · tsy</title>
+  <meta name="description" content="Google brings AI into three stages of research. From writing code and investigating flood alerts to reviewing papers, where does it save work and what still needs a human check?">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/google-research-2026/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers · tsy">
+  <meta property="og:description" content="Google brings AI into three stages of research. From writing code and investigating flood alerts to reviewing papers, where does it save work and what still needs a human check?">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/google-research-2026/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers","description":"Google brings AI into three stages of research. From writing code and investigating flood alerts to reviewing papers, where does it save work and what still needs a human check?","datePublished":"2026-12-19","articleSection":"AI trends","keywords":["Google Research","Co-Scientist","ERA","Deep Review","GraphFlow"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/google-research-2026/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/google-research-2026/","@id":"https://tsy9542.github.io/en/blog/google-research-2026/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/","https://www.nature.com/articles/s41586-026-10644-y","https://www.nature.com/articles/s41586-026-10658-6","https://research.google/blog/analyzing-technical-documents-with-deep-review/","https://research.google/blog/unlocking-dependable-responses-with-gemini-enterprise-agent-platforms-agentic-rag/","https://research.google/blog/protecting-cities-with-ai-driven-flash-flood-forecasting/","https://arxiv.org/html/2611.02016v2"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=27660b4588">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/en/assets/contact.js?v=b8861c8f321d"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers","item":"https://tsy9542.github.io/en/blog/google-research-2026/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/google-research-2026/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/google-research-2026/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/google-research-2026/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%B6%A8%E5%8B%A2">AI trends</a></nav>
+    <h1>Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</h1><p>Google brings AI into three stages of research. From writing code and investigating flood alerts to reviewing papers, where does it save work and what still needs a human check?</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/google-research-2026/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What does the Google Research annual review cover?</a><a href="#part-2"><span>02</span>One research question, three decisions for people</a><a href="#part-3"><span>03</span>Where does the claim of up to 34% improvement come from?</a><a href="#part-4"><span>04</span>If a flood never makes the news, was the alert wrong?</a><a href="#part-5"><span>05</span>Seven points higher, but what did students learn?</a><a href="#part-6"><span>06</span>Which other results need separate measures?</a><a href="#part-7"><span>07</span>Conclusion | Let AI explore, then reserve a test of your own</a><a href="#part-8"><span>08</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Google%20Research">#Google Research</a><a href="/en/blog/?q=Co-Scientist">#Co-Scientist</a><a href="/en/blog/?q=ERA">#ERA</a><a href="/en/blog/?q=Deep%20Review">#Deep Review</a><a href="/en/blog/?q=GraphFlow">#GraphFlow</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">What does the Google Research annual review cover?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>Google Research works on machine learning, quantum computing, weather, health and education. On December 15, 2026, its head, Yossi Matias, published a selection of the team’s results. Journal articles, product usage figures and ongoing trials all feature in the review. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>Three tools are worth examining together. Co-Scientist helps generate hypotheses, ERA turns ideas into runnable programs and Deep Review checks manuscripts. Putting them side by side raises a question. <strong>When AI can try more approaches in less time, who decides which results deserve our trust?</strong></p>
+<h2 id="part-2">One research question, three decisions for people</h2>
+<p><strong>Proposing hypotheses.</strong> Co-Scientist is a Gemini-based <a href="#term-agents" class="note-term" aria-describedby="term-agents">multi-agent system</a>. Researchers specify a goal. Agents use existing evidence to propose hypotheses and refine them through pairwise comparisons, criticism and revision. Rankings can guide which experiment to run first. To test the hypothesis, you still need an observation that would distinguish it from competing explanations. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p><strong>Running experiments.</strong> Empirical Research Assistance (ERA) searches the literature, writes programs and runs experiments. It uses <a href="#term-tree" class="note-term" aria-describedby="term-tree">tree search</a> to choose which versions to refine. The metric a researcher gives it shapes the solution it finds. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>The time-series experiment in Nature used GIFT-Eval, which covers 28 datasets across seven domains. The team asked ERA to find a solution for each dataset, then to develop one method for all of them. The first question concerns accuracy on a specific dataset. The second asks whether a method can carry over to other datasets. For a new market, I would also reserve markets that played no role in method selection for <a href="#term-oos" class="note-term" aria-describedby="term-oos">out-of-sample validation</a>. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p><strong>Reviewing papers.</strong> Deep Review divides a manuscript into sections, examines them and checks contradictions against the whole paper. Google reports over 16,000 manuscripts in four conference pilots of its predecessor PAT and over 80,000 documents reviewed by Deep Review to date. The counts cover different populations. We cannot add them or infer how many errors went undetected. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>I have grouped the tools by their role in research. Google reported results for the individual systems. Those figures cannot tell us how many days a paper would save from the initial idea to submission.</p>
+<h2 id="part-3">Where does the claim of up to 34% improvement come from?</h2>
+<p>Google’s agentic <a href="#term-rag" class="note-term" aria-describedby="term-rag">retrieval-augmented generation</a> (Agentic RAG) adds a check. The system compares the question, retrieved documents and draft answer. It identifies missing evidence and searches for it. For example, knowing the two most watched TV finales still leaves you looking for both running times before you can say how many minutes separated them. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<p>The team used a language model to compare answers with the reference answers on 824 FramesQA questions. The original corpus contained 2,676 PDFs. A cross-corpus test added three distracting collections. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Approach</th>
+<th style="text-align:right">Accuracy</th>
+<th style="text-align:right">Gain over standard retrieval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard RAG</td>
+<td style="text-align:right">67.8%</td>
+<td style="text-align:right">Baseline</td>
+</tr>
+<tr>
+<td>Agentic, one corpus</td>
+<td style="text-align:right">90.8%</td>
+<td style="text-align:right">+23.0 percentage points</td>
+</tr>
+<tr>
+<td>Agentic, multiple corpora</td>
+<td style="text-align:right">90.1%</td>
+<td style="text-align:right">+22.3 percentage points</td>
+</tr>
+</tbody>
+</table></div><p>Divide the gain of 23.0 percentage points by the original 67.8% and you get a relative increase of about 33.9%. That explains the annual review’s “up to 34%.” For a literature review, I would also inspect a sample of cited pages to see whether the source supports the specific claim. Answer correctness and citation accuracy can be tested separately.</p>
+<h2 id="part-4">If a flood never makes the news, was the alert wrong?</h2>
+<p>Google used Groundsource to compile over 2.6 million historical flood records from news reports. The team trained a model to estimate urban flash flood risk up to 24 hours ahead. Here is the tricky part. News reports supply training data, and the researchers also compare alerts against the news archive to assess performance. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>A flood can go unreported, making a correct alert look like a <a href="#term-fp" class="note-term" aria-describedby="term-fp">false positive</a>. The team randomly audited 100 alerts per continent and confirmed that some apparent false alarms corresponded to real floods. Missing records depress the estimated share of alerts followed by flooding. The report gives no single global correction factor. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>This was my biggest takeaway from the review. <strong>When a prediction and a record disagree, audit the record you are treating as the answer.</strong> Trading research faces a similar problem. One platform’s records might show no sale. Knowing whether the holder hedged elsewhere requires other evidence.</p>
+<h2 id="part-5">Seven points higher, but what did students learn?</h2>
+<p>Vantage lets students practice discussing ideas, comparing options and making decisions with AI teammates. A randomized controlled trial (RCT) in entrepreneurship camps gave the control group access to general AI tools too. The impact analysis included 52 students at four sites with random assignment and recorded business plan scores. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Set</th>
+<th style="text-align:right">Students</th>
+<th style="text-align:right">Mean business plan score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vantage group</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">67.6%</td>
+</tr>
+<tr>
+<td>Control group</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">60.5%</td>
+</tr>
+</tbody>
+</table></div><p>The difference was 7.1 percentage points. Adjusting for differences between sites gave an estimated gap of 6.67 points. The preprint supports a specific finding about performance on this assignment. Assessing whether students make better decisions independently six months later would require a follow-up test. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<h2 id="part-6">Which other results need separate measures?</h2>
+<ul>
+<li><strong>Neuroscience and health.</strong> A map of the male fruit fly brain and central nervous system covers over 166,000 neurons and 125 million synaptic connections. MedGemma’s ten million-plus downloads measure distribution. Patient benefit requires evidence from a specific care setting. <a href="#ref-1" aria-label="Reference 1">[1]</a></li>
+<li><strong>Quantum computing.</strong> In an experiment preparing particular quantum states, Willow reduced the error rate to about one fortieth of the original rate. That factor applies to a particular step and tells us little about the speed of the whole computer. <a href="#ref-1" aria-label="Reference 1">[1]</a></li>
+<li><strong>Data analysis.</strong> TimesFM and TabFM handle time-series and tabular prediction respectively. If your question concerns who is connected to whom and when a connection formed, start with Google’s open-source <a href="/en/blog/distributed-graphflow/">Distributed GraphFlow</a>. <a href="#ref-1" aria-label="Reference 1">[1]</a></li>
+</ul>
+<h2 id="part-7">Conclusion | Let AI explore, then reserve a test of your own</h2>
+<p>If I could change one research habit, I would start by writing down what would change my conclusion. Let AI explore solutions on development data. Hold back the final period or a new sample until the method is fixed. Keep disappointing results too, so you can see where the method stops working.</p>
+<p>For a practical starting point, use the <a href="/en/blog/distributed-graphflow/">GraphFlow time split example</a> to check what your model could see. After drafting a paper, use the <a href="/en/blog/google-deep-review/">Deep Review checklist</a> to verify the evidence behind a reviewer’s comments.</p>
+<p>Checked on December 19, 2026 using Google’s annual review, original papers and public evaluations. I did not rerun the studies.</p>
+<details class="term-bank"><summary>Glossary <span>5 terms</span></summary><dl><dt><span lang="en">Multi-agent system</span></dt><dd id="term-agents">Several programs propose, evaluate or execute tasks and exchange results.</dd><dt><span lang="en">Tree search</span></dt><dd id="term-tree">Treat each revision as a branch and use scores to choose what to explore next.</dd><dt><span lang="en">Out-of-sample validation</span></dt><dd id="term-oos">Evaluate on data that played no role in training or choosing the method.</dd><dt><span lang="en">Retrieval-augmented generation</span></dt><dd id="term-rag">Retrieve evidence from external sources before generating an answer based on it.</dd><dt><span lang="en">False positive</span></dt><dd id="term-fp">An event is predicted but marked absent in the reference record. Incomplete records can create this discrepancy.</dd></dl></details><h2 id="part-8">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/">Google Research · Asking bold questions, accelerating breakthroughs, 2026-12-15</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://www.nature.com/articles/s41586-026-10644-y">Accelerating scientific discovery with Co-Scientist · Nature, 2026</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://www.nature.com/articles/s41586-026-10658-6">An AI system to help scientists write expert-level empirical software · Nature, 2026</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://research.google/blog/analyzing-technical-documents-with-deep-review/">Google Research · Analyzing technical documents with Deep Review</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://research.google/blog/unlocking-dependable-responses-with-gemini-enterprise-agent-platforms-agentic-rag/">Google Research · Agentic RAG, FramesQA results and comparison chart</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://research.google/blog/protecting-cities-with-ai-driven-flash-flood-forecasting/">Google Research · Protecting cities with AI-driven flash flood forecasting</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://arxiv.org/html/2611.02016v2">Globerson et al. · Improving Entrepreneurial Skills by Practicing with AI, Figure 5 and Table 2, arXiv v2</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/google-deep-review/">How does Google Deep Review check a paper? What 29 known errors tell us<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/openai-skydive/">How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 11 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>tsy uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=b8861c8f321d"></script><script type="module" src="/en/assets/notes.js?v=b8861c8f321d"></script><script type="module" src="/en/assets/seasons.js?v=b8861c8f321d"></script></body>
+</html>
