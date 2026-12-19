@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>How to use Immersive Section to build scroll-driven animations with AI · tsy</title>
+  <meta name="description" content="Immersive Section gives AI a design process for a single web section. Start with a movement that scrolls forward and backward. Then decide how to frame the scene, where to pause for reading and how to present the content with motion turned off.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/immersive-section-skill/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to use Immersive Section to build scroll-driven animations with AI · tsy">
+  <meta property="og:description" content="Immersive Section gives AI a design process for a single web section. Start with a movement that scrolls forward and backward. Then decide how to frame the scene, where to pause for reading and how to present the content with motion turned off.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/immersive-section-skill/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to use Immersive Section to build scroll-driven animations with AI","description":"Immersive Section gives AI a design process for a single web section. Start with a movement that scrolls forward and backward. Then decide how to frame the scene, where to pause for reading and how to present the content with motion turned off.","datePublished":"2026-12-19","articleSection":"AI & dev","keywords":["Agent Skills","Claude Code","ChatGPT","Three.js","Web design","Scroll animation","Accessibility"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/immersive-section-skill/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/immersive-section-skill/","@id":"https://tsy9542.github.io/en/blog/immersive-section-skill/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/DanteboIz420/immersive-section-skill","https://supply.madebyoversight.com/sections/portfolio-halation","https://github.com/DanteboIz420/immersive-section-skill/releases/latest/download/SKILL.md","https://github.com/DanteboIz420/immersive-section-skill/tree/ff352f733b12d7769806bb68f2d31861d750ace7","https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/skills/immersive-section/SKILL.md#L129-L170","https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion","https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API","https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html","https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/LICENSE"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=21cf78f3e7">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=21cf78f3e7">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/en/assets/contact.js?v=b7e869fbbdcc"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"How to use Immersive Section to build scroll-driven animations with AI","item":"https://tsy9542.github.io/en/blog/immersive-section-skill/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/immersive-section-skill/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/immersive-section-skill/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/immersive-section-skill/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>How to use Immersive Section to build scroll-driven animations with AI</h1><p>Immersive Section gives AI a design process for a single web section. Start with a movement that scrolls forward and backward. Then decide how to frame the scene, where to pause for reading and how to present the content with motion turned off.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/immersive-section-skill/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>How does a picture become a scrollable scene?</a><a href="#part-2"><span>02</span>A prompt for your first attempt</a><a href="#part-3"><span>03</span>Why does scrolling 40% stop the scene at 50%?</a><a href="#part-4"><span>04</span>When is 3D worth using?</a><a href="#part-5"><span>05</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Agent%20Skills">#Agent Skills</a><a href="/en/blog/?q=Claude%20Code">#Claude Code</a><a href="/en/blog/?q=ChatGPT">#ChatGPT</a><a href="/en/blog/?q=Three.js">#Three.js</a><a href="/en/blog/?q=Web%20design">#Web design</a><a href="/en/blog/?q=Scroll%20animation">#Scroll animation</a><a href="/en/blog/?q=Accessibility">#Accessibility</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">How does a picture become a scrollable scene?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p><a href="https://github.com/DanteboIz420/immersive-section-skill">Immersive Section</a> is an <a href="#term-skill" class="note-term" aria-describedby="term-skill">agent skill</a> by Oversight Supply for AI assistants such as Claude and ChatGPT. Its <code>SKILL.md</code> walks the assistant through designing one section of a website. Given a reference image or a few sentences, the assistant chooses a movement the reader can control by scrolling and writes the code. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>For a quick look, open the creator’s <a href="https://supply.madebyoversight.com/sections/portfolio-halation">Halation demo</a>. A strip of film travels across the screen and into a projector, where each frame becomes a project you can open. <strong>The same strip guides your eye and then lets you choose a film.</strong> The author calls this the <a href="#term-signature" class="note-term" aria-describedby="term-signature">signature move</a>. <a href="#ref-2" aria-label="Reference 2">[2]</a> <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<h2 id="part-2">A prompt for your first attempt</h2>
+<p>Download <a href="https://github.com/DanteboIz420/immersive-section-skill/releases/latest/download/SKILL.md">SKILL.md</a> from the project page and read through it. Attach the file to a chat that accepts uploads and paste the prompt below. Include your own photo if you have one. A description alone works too. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>For this exercise, build a small feature for a record shop’s new release. Keep it separate so you can open it on its own.</p>
+<figure class="snippet"><figcaption><span>Plain text</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Use the attached SKILL.md to build a new album feature for a record shop.</span></span>
+<span class="line"><span>Start with a paper sleeve and a sliver of vinyl showing on the right.</span></span>
+<span class="line"><span>As I scroll down, slide the record out to the right to reveal its brick-red label.</span></span>
+<span class="line"><span>Once the label is fully visible, hold the record still so I can read the track list.</span></span>
+<span class="line"><span>When I scroll back up, slide the record back into the sleeve along the same path.</span></span>
+<span class="line"><span>On phones, put the tracks below the record. With reduced motion, show the full list immediately.</span></span>
+<span class="line"><span>Use sample track titles, tell me where to replace them, and deliver a single index.html file.</span></span></code></pre></figure><p>Open the file, <strong>scroll halfway down, then back up</strong>. If the animation has to finish before the record will reverse, try this follow-up.</p>
+<blockquote>
+<p>Keep the colors of the sleeve and label. Tie the amount of vinyl showing to the scroll position. When I stop, the record should stay there. Make sure it never covers the track list on the way back.</p>
+</blockquote>
+<p>This feedback specifies what to keep, how to reproduce the problem and what the result should look like. You can check each point without knowing how to code an animation.</p>
+<h2 id="part-3">Why does scrolling 40% stop the scene at 50%?</h2>
+<p>I put the scroll code from section 6 of <code>SKILL.md</code> on a blank page in Chromium 133. The section started at the top of the page and was 2,700 pixels high. The browser <a href="#term-viewport" class="note-term" aria-describedby="term-viewport">viewport</a> was 900 pixels high. That left 1,800 pixels of travel from the moment the top edges aligned until the bottom edges aligned. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>Scrolling down 720 pixels gives 720 ÷ 1,800, or 40%. I recorded the value of <code>progress</code> under both settings once it settled.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Action</th>
+<th>Default</th>
+<th>Reduced motion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scroll to 720 px</td>
+<td>40%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Scroll to 900 px</td>
+<td>50%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Align bottom edges</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Return to 720 pixels</td>
+<td>40%</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table></div><p>The clue is <code>BEATS = 5</code>. When the browser reports a preference for <a href="#term-motion" class="note-term" aria-describedby="term-motion">reduced motion</a>, the sample snaps to one of five stops at 0%, 25%, 50%, 75% and 100%. The closest stop to 40% is 50%, so the view jumps to the middle. For the record design, check what the reader can see at each stop. <a href="#ref-3" aria-label="Reference 3">[3]</a> <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>When I scrolled the entire section out of view, the update loop stopped in both modes. The sample uses <code>IntersectionObserver</code> to determine whether the section is still in view. I tested the progress calculation and the loop controls only. I did not load a 3D model or measure phone performance. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<h2 id="part-4">When is 3D worth using?</h2>
+<p>CSS can slide a record out of its sleeve in a straight line by moving a layer. Try Three.js if you want a close-up where reflections move across the grooves as the viewing angle changes. The skill allows both approaches and can work within an existing site’s framework. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>I would run three more checks before publishing.</p>
+<ul>
+<li><strong>Check a phone layout.</strong> At a width of 375 pixels, make sure track names fit and all controls work without hovering.</li>
+<li><strong>Use only the keyboard.</strong> Tab to a track link and look for visible focus. If a dialog opens, try closing it with Esc.</li>
+<li><strong>Simulate a failed 3D load.</strong> If the page fetches Three.js remotely, block the request and reload. The album title, tracks and links should remain usable without the animation. Even a single HTML file can require a network connection. <a href="#ref-3" aria-label="Reference 3">[3]</a></li>
+</ul>
+<p>For readers looking up a track, I would show the list right away and leave the sleeve interaction to anyone who wants to explore it. Motion can explain how objects fit together. Readers looking for information should be able to skip it. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p><strong>Assets and licensing.</strong> The project license allows personal sites and paid client work. It prohibits reselling the skill or bundling it into a paid product. The previews in <code>media/</code> fall outside these permissions. Study the movement and use your own images. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<details class="term-bank"><summary>Glossary <span>4 terms</span></summary><dl><dt><span lang="en">Agent Skill</span></dt><dd id="term-skill">Instructions an AI assistant can consult for a specific task.</dd><dt><span lang="en">Signature Move</span></dt><dd id="term-signature">The author’s term for a memorable action that explains what the section is about.</dd><dt><span lang="en">Viewport</span></dt><dd id="term-viewport">The area of a web page currently visible in the browser.</dd><dt><span lang="en">Reduced Motion</span></dt><dd id="term-motion">A system preference that sites can detect with prefers-reduced-motion to adjust animations.</dd></dl></details><h2 id="part-5">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/tree/ff352f733b12d7769806bb68f2d31861d750ace7">Oversight Supply · Immersive Section v1.0.1, README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://supply.madebyoversight.com/sections/portfolio-halation">Oversight Supply · Halation, 3D Portfolio Hero Section</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/skills/immersive-section/SKILL.md#L129-L170">Oversight Supply · SKILL.md, sections 2–3, 6–7 and 10</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion">MDN Web Docs · prefers-reduced-motion</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">MDN Web Docs · Intersection Observer API</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">W3C · WCAG 2.2, Understanding Success Criterion 2.3.3, Animation from Interactions</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/LICENSE">Oversight Supply · Immersive Section License</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-tool-playbook/">A practical guide to Claude Code, from clarifying requirements to reusable skills<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 9 min</span></a><a href="/en/blog/openai-cookbook/">Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 12 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>tsy uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=b7e869fbbdcc"></script><script type="module" src="/en/assets/notes.js?v=b7e869fbbdcc"></script><script type="module" src="/en/assets/seasons.js?v=b7e869fbbdcc"></script></body>
+</html>

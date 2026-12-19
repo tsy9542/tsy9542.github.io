@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫 · tsy</title>
+  <meta name="description" content="Immersive Section 是一份給 AI 的網頁設計指引。先選一個能隨捲動前進、倒退的動作，再決定畫面怎麼構圖、文字在哪裡停留，以及關掉動畫後怎麼閱讀。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/immersive-section-skill/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫 · tsy">
+  <meta property="og:description" content="Immersive Section 是一份給 AI 的網頁設計指引。先選一個能隨捲動前進、倒退的動作，再決定畫面怎麼構圖、文字在哪裡停留，以及關掉動畫後怎麼閱讀。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/immersive-section-skill/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫","description":"Immersive Section 是一份給 AI 的網頁設計指引。先選一個能隨捲動前進、倒退的動作，再決定畫面怎麼構圖、文字在哪裡停留，以及關掉動畫後怎麼閱讀。","datePublished":"2026-12-19","articleSection":"AI 與開發","keywords":["Agent Skills","Claude Code","ChatGPT","Three.js","網頁設計","捲動動畫","無障礙設計"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/immersive-section-skill/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/immersive-section-skill/","@id":"https://tsy9542.github.io/blog/immersive-section-skill/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/DanteboIz420/immersive-section-skill","https://supply.madebyoversight.com/sections/portfolio-halation","https://github.com/DanteboIz420/immersive-section-skill/releases/latest/download/SKILL.md","https://github.com/DanteboIz420/immersive-section-skill/tree/ff352f733b12d7769806bb68f2d31861d750ace7","https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/skills/immersive-section/SKILL.md#L129-L170","https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion","https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API","https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html","https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/LICENSE"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=21cf78f3e7">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=21cf78f3e7">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/assets/contact.js?v=9d429a6b5bf0"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫","item":"https://tsy9542.github.io/blog/immersive-section-skill/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/immersive-section-skill/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/immersive-section-skill/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/immersive-section-skill/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</h1><p>Immersive Section 是一份給 AI 的網頁設計指引。先選一個能隨捲動前進、倒退的動作，再決定畫面怎麼構圖、文字在哪裡停留，以及關掉動畫後怎麼閱讀。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一張圖，怎麼變成可以捲動的網頁？</a><a href="#part-2"><span>02</span>第一次用，直接把這段交給 AI</a><a href="#part-3"><span>03</span>捲到 40%，為什麼畫面停在 50%？</a><a href="#part-4"><span>04</span>什麼時候值得用 3D？</a><a href="#part-5"><span>05</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Agent%20Skills">#Agent Skills</a><a href="/blog/?q=Claude%20Code">#Claude Code</a><a href="/blog/?q=ChatGPT">#ChatGPT</a><a href="/blog/?q=Three.js">#Three.js</a><a href="/blog/?q=%E7%B6%B2%E9%A0%81%E8%A8%AD%E8%A8%88">#網頁設計</a><a href="/blog/?q=%E6%8D%B2%E5%8B%95%E5%8B%95%E7%95%AB">#捲動動畫</a><a href="/blog/?q=%E7%84%A1%E9%9A%9C%E7%A4%99%E8%A8%AD%E8%A8%88">#無障礙設計</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一張圖，怎麼變成可以捲動的網頁？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p><a href="https://github.com/DanteboIz420/immersive-section-skill">Immersive Section</a> 是 Oversight Supply 寫給 Claude、ChatGPT 等 AI 助理的<a href="#term-skill" class="note-term" aria-describedby="term-skill">代理技能</a>。它把設計一段網頁的步驟寫進 <code>SKILL.md</code>，讓 AI 從一張參考圖或幾句描述，找出一個適合用捲動控制的動作，再寫出網頁程式。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>想先看效果，可以打開作者的 <a href="https://supply.madebyoversight.com/sections/portfolio-halation">Halation 展示頁</a>。一條底片穿過畫面，進入放映機後，每格底片就成了可以點開的作品。<strong>同一條底片，前半段帶著視線移動，後半段用來選片。</strong> 這就是作者說的<a href="#term-signature" class="note-term" aria-describedby="term-signature">招牌動作</a>。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> <a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<h2 id="part-2">第一次用，直接把這段交給 AI</h2>
+<p>到專案首頁下載 <a href="https://github.com/DanteboIz420/immersive-section-skill/releases/latest/download/SKILL.md">SKILL.md</a>，先讀過內容，再把檔案和下方提示詞一起傳到支援檔案上傳的對話。有自己的照片可以一起附上。沒有照片也能從文字開始。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>以下用唱片行的新專輯介紹做練習。先做一小段，方便單獨打開來看。</p>
+<figure class="snippet"><figcaption><span>純文字</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>請依照附件 SKILL.md，做一個唱片行的新專輯介紹區塊。</span></span>
+<span class="line"><span>第一眼只看到紙封套，右邊露出一小段黑膠邊緣。</span></span>
+<span class="line"><span>往下捲時，唱片從右側滑出，露出中央的磚紅色圓標。</span></span>
+<span class="line"><span>圓標完全露出後，讓唱片停住，留時間讀曲目。</span></span>
+<span class="line"><span>往回捲，唱片沿原路滑回封套。</span></span>
+<span class="line"><span>手機把曲目排在下方，減少動態效果時直接顯示完整曲目。</span></span>
+<span class="line"><span>請用範例曲名，標明替換位置，交付一個 index.html。</span></span></code></pre></figure><p>打開檔案後，先試著<strong>捲到一半，再往回捲</strong>。如果唱片非得播完整段動畫才肯回頭，第二輪可以這樣改。</p>
+<blockquote>
+<p>保留封套和圓標的配色。請讓唱片露出的比例跟著捲動位置改變，停在哪裡就留在哪裡。往回捲時，曲目不要被唱片蓋住。</p>
+</blockquote>
+<p>這段回饋交代了要保留的設計、出問題的操作，以及改完後應該看見的結果。即使不懂動畫程式，也能逐項檢查。</p>
+<h2 id="part-3">捲到 40%，為什麼畫面停在 50%？</h2>
+<p>我把 <code>SKILL.md</code> 第 6 節的捲動程式放進 Chromium 133 的空白測試頁。區塊從頁首開始，高 2,700 像素，瀏覽器的<a href="#term-viewport" class="note-term" aria-describedby="term-viewport">可視區域</a>高 900 像素。從區塊頂端對齊畫面上緣，到底端對齊畫面下緣，能捲的距離是 1,800 像素。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>往下捲 720 像素，進度就是 720 ÷ 1,800，也就是 40%。我在兩種設定下讀取程式的 <code>progress</code> 值，等畫面穩定後記錄。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>操作</th>
+<th>一般</th>
+<th>減少動態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>捲到 720 像素</td>
+<td>40%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>捲到 900 像素</td>
+<td>50%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>底端對齊</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>回到 720 像素</td>
+<td>40%</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table></div><p>原因藏在 <code>BEATS = 5</code>。範例偵測到使用者偏好<a href="#term-motion" class="note-term" aria-describedby="term-motion">減少動態效果</a>時，會把進度切成 0%、25%、50%、75%、100% 五個停靠點。40% 最接近 50%，所以畫面直接跳到中間。套用到唱片的例子，設計者就得確認讀者在這幾個位置都看得到內容。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>我也把整個區塊捲出畫面，確認兩種模式下的更新迴圈都停了。範例透過 <code>IntersectionObserver</code> 判斷區塊是否還在視野內。這次只測了進度和啟停邏輯，沒有載入 3D 模型，也沒有測量手機效能。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<h2 id="part-4">什麼時候值得用 3D？</h2>
+<p>唱片沿直線滑出封套，用 CSS 控制圖層位置就能做。要讓鏡頭貼近唱片、看見刻紋反射的光隨角度移動，才有理由試試 Three.js。技能檔把兩種做法都列為選項，現有網站則可沿用原本的開發框架。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>上線前，我會再做三個檢查。</p>
+<ul>
+<li><strong>用手機看。</strong> 把畫面縮到 375 像素寬，確認歌名沒有被裁掉，不靠滑鼠移入也能操作。</li>
+<li><strong>只用鍵盤。</strong> 用 Tab 移到曲目連結，確認看得見焦點。若有彈出視窗，再試試 Esc 能不能關閉。</li>
+<li><strong>讓 3D 載入失敗。</strong> 如果網頁從外部下載 Three.js，暫時封鎖該請求再重整。即使動畫消失，專輯名稱、曲目和連結仍應能用。單一 HTML 檔也可能需要網路。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></li>
+</ul>
+<p>如果讀者只想查曲目，我會直接顯示清單，讓想看封套細節的人自行操作。動畫適合解釋物件之間的關係，查資料時則要讓讀者能跳過它。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p><strong>素材與授權。</strong> 依專案授權，可以用它製作個人網站與付費客戶專案。技能本身不得轉售或包進付費產品，<code>media/</code> 裡的展示圖與影片也不在這份授權範圍內。練習時可以參考動作，圖片請換成自己的素材。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>代理技能 <span lang="en">Agent Skill</span></dt><dd id="term-skill">讓 AI 助理在處理特定任務時讀取的一套工作指引。</dd><dt>招牌動作 <span lang="en">Signature Move</span></dt><dd id="term-signature">作者用來指整段網頁中最能讓人記住、也能說明主題的那個動作。</dd><dt>可視區域 <span lang="en">Viewport</span></dt><dd id="term-viewport">瀏覽器目前顯示網頁內容的範圍。</dd><dt>減少動態效果 <span lang="en">Reduced Motion</span></dt><dd id="term-motion">使用者可在系統中表達的偏好，網頁可透過 prefers-reduced-motion 偵測並調整動畫。</dd></dl></details><h2 id="part-5">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/tree/ff352f733b12d7769806bb68f2d31861d750ace7">Oversight Supply · Immersive Section v1.0.1, README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://supply.madebyoversight.com/sections/portfolio-halation">Oversight Supply · Halation, 3D Portfolio Hero Section</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/skills/immersive-section/SKILL.md#L129-L170">Oversight Supply · SKILL.md, sections 2–3, 6–7 and 10</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion">MDN Web Docs · prefers-reduced-motion</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">MDN Web Docs · Intersection Observer API</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">W3C · WCAG 2.2, Understanding Success Criterion 2.3.3, Animation from Interactions</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/DanteboIz420/immersive-section-skill/blob/ff352f733b12d7769806bb68f2d31861d750ace7/LICENSE">Oversight Supply · Immersive Section License</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-tool-playbook/">Claude Code 實戰筆記：先問清楚，再把好用的流程留下來<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span></a><a href="/blog/openai-cookbook/">OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 12 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>tsy 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=21cf78f3e7"></script><script type="module" src="/assets/notes.js?v=21cf78f3e7"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+</html>
