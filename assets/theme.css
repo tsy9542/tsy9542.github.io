@@ -27,13 +27,13 @@ body{background:transparent}::selection{background:var(--blue);color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 .section-tint a:focus-visible,.section-close a:focus-visible{outline-color:var(--ink)}
 /* Data views use the same palette, keeping financial signals distinct. */
-.finance-intro p:last-child,.calendar-heading p,.panel-heading p,.calendar-filters label,.data-status,.source-row,.calendar-scope{color:var(--muted)}
+.finance-intro p:last-child,.finance-actions span,.calendar-heading p,.panel-heading p,.calendar-filters label,.data-status,.source-row,.calendar-scope{color:var(--muted)}
 .market-card,.calendar-grid,.mini-month,.signal-card,.btc-card{background:var(--surface);border-color:var(--line);color:var(--text)}
 .market-card h3,.market-card small,.day-heading,.no-events,.mini-month p,.research-prompts p,.signal-card small,.signal-facts,.btc-card h3,.btc-card p,.btc-card small{color:var(--muted)}
 .positive{color:#8ad5ad}.negative{color:#f49eab}.finance-tabs{border-color:var(--line)}.finance-tabs button{color:var(--muted)}.finance-tabs button[aria-selected=true]{border-color:var(--blue);color:var(--blue)}
 .quiet-button,.icon-button{background:#29292f;border-color:#555965;color:var(--text)}.quiet-button:hover,.icon-button:hover{background:#394451}
 .segmented{background:#303037}.segmented button{color:var(--muted)}.segmented button[aria-pressed=true]{background:var(--blue);color:var(--ink);box-shadow:none}
-.finance-body select,.finance-body input{background-color:#24242a;border-color:#555965;color:var(--text)}
+.finance-body select,.finance-body input,.notes-layout input,.notes-layout textarea{background-color:#24242a;border-color:#555965;color:var(--text)}
 .finance-body select{background-image:linear-gradient(45deg,transparent 50%,#9ac1f0 50%),linear-gradient(135deg,#9ac1f0 50%,transparent 50%)}
 .calendar-filters{border-color:var(--line)}.calendar-day,.calendar-grid.month .calendar-day{border-color:var(--line)}.calendar-day.today{background:#9ac1f012}.outside-month{background:#202024}.day-heading strong{color:var(--blue)}.today .day-heading strong{background:var(--blue);color:var(--ink)}
 .event-button{background:#303641;border-color:#444f60;border-left-color:var(--blue);color:var(--text)}.event-button span{color:#bdcadc}.event-button:hover{background:#3b495c;border-color:var(--blue)}
@@ -41,9 +41,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .event-button.earnings-summary .earnings-heading{color:#d0cbe3}.event-button.earnings-summary strong{color:#f0eef7}.event-button.earnings-summary .earnings-open{color:#c1bad4}.event-count{color:var(--blue)}
 .mini-month:hover{background:#313d4b;border-color:var(--blue)}.mini-grid span.has-events{background:var(--blue);color:var(--ink)}
 .source-row a,.calendar-source-links a,.panel-heading>a,.prompt-icon{color:var(--blue)}
-.coverage-details,.btc-context{background:#2b3441;border-color:#44546a;color:#c5d0df}.coverage-details summary{color:var(--blue)}
+.coverage-details,.reference-cards article,.btc-context{background:#2b3441;border-color:#44546a;color:#c5d0df}.coverage-details summary{color:var(--blue)}
 .signal-card:hover{border-color:var(--blue)}.signal-badge{background:#3a4656;color:#c8dbf1}.signal-badge.high{background:#2d483e;color:#a1debf}.signal-badge.low{background:#4b333d;color:#efb0bc}.signal-summary{color:var(--muted)}.signal-summary strong{color:var(--blue)}.signal-facts{border-color:var(--line)}
-.btc-card strong{color:var(--blue)}.btc-card .unit,.btc-context p{color:#c0ccda}.btc-context a{color:var(--blue)}.secondary{color:var(--muted)}
+.btc-card strong{color:var(--blue)}.btc-card .unit,.btc-context p,.reference-cards p{color:#c0ccda}.btc-context a,.reference-cards a{color:var(--blue)}.notes-layout form label{color:#ced9e7}.secondary,.notes-actions span{color:var(--muted)}
 .empty-state,.loading-state,.error-state{border-color:#69788b;color:#d1dbe8;background:#29292f}.error-state{border-color:#b68b77;background:#382e2d}
 dialog{background:#242429;border-color:#59616d;color:var(--text);box-shadow:0 25px 90px #0008}dialog::backdrop{background:#09090dc9}dialog p{color:#c0c8d4}dialog a{color:var(--blue)}
 .event-values>div,.stock-metrics div{background:#303b4b}.event-values span,.stock-metrics small{color:#c1cfdf}.event-values strong,.stock-metrics strong{color:#e6f0fd}
@@ -68,3 +68,23 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .article-body{max-width:740px;overflow-wrap:anywhere}.article-body h1{font-size:clamp(30px,4vw,44px);line-height:1.38;letter-spacing:-.025em}.article-content{font-size:18px;color:#e0e3e9;line-height:1.95;margin:35px 0}.article-content.large{font-size:22px}.article-content h2{font-size:1.4em;line-height:1.5;scroll-margin-top:36px}.article-content p,.article-content li{color:inherit;font:inherit;margin:1em 0}.article-content code{font-size:.93em;white-space:pre-wrap;overflow-wrap:anywhere}.article-item p,.article-item>span{color:var(--muted);font-size:15px}.article-item h2{line-height:1.55}.article-body .section-kicker{margin-top:42px}.reading-tools{display:flex;gap:12px;margin:20px 0}.toc{display:grid;gap:12px;padding:18px 22px;background:var(--surface);border-left:3px solid var(--blue);color:var(--blue);line-height:1.65}.toc a:hover{text-decoration:underline}#reading{position:fixed;top:0;left:0;height:3px;width:100%;z-index:9;accent-color:var(--blue);border:0}.article-body .project-art{border-radius:12px}.article-body .tags{margin-bottom:30px}.project-card[hidden]{display:none}
 @media(max-width:800px){.header-inner{gap:12px}#search-open span{display:none}#search-open{padding:10px 4px}.site-header nav{gap:14px}.hero{padding-block:50px}.hero-side .hero-orbit{width:min(85%,310px)}.hero-actions{gap:20px}.article-body{padding-top:40px}.hero-side{margin-top:12px}.hero h1{font-size:38px}.site-header nav a{font-size:14px}.hero-lead{font-size:16px}}
 @media(max-width:410px){.site-header nav{gap:9px}.header-inner{gap:8px}.site-header nav a{font-size:13px}.wordmark{font-size:20px}.site-header .shell{width:calc(100% - 24px)}}
+
+/* Yoin uses the entire available leaf, including the portrait layout. */
+.project-art.art-yoin{
+  isolation:isolate;container-type:size;position:relative;width:100%;height:clamp(206px,27vw,310px);
+  color:#274368;background-color:#f1f6ff;
+  background-image:radial-gradient(#c8d7ea 1px,transparent 1px);background-size:16px 16px;
+}
+.project-card .project-art.art-yoin{height:188px}
+.project-art.art-yoin>svg{position:absolute;inset:0;margin:0;width:100%;height:100%;max-width:none;display:block}
+.project-art.art-yoin>span{
+  position:absolute;transform:translate(-50%,-50%);display:block;white-space:nowrap;
+  font-size:clamp(11px,3.6cqw,18px);font-weight:600;line-height:1.35;letter-spacing:.015em;
+  background:#fff;border:1px solid #c8d6eb;padding:clamp(5px,3cqh,13px) 3cqw;
+  border-radius:clamp(7px,2.6cqw,14px);box-shadow:0 2px 5px #2945660a;
+}
+.project-art.art-yoin>span:first-of-type{
+  font-size:clamp(14px,4.65cqw,24px);letter-spacing:.06em;
+  background:#224b94;color:white;border:1px solid white;box-shadow:0 0 0 1px #8aaadd,0 0 0 5px #739bd426;
+}
+html[lang^=en] .project-art.art-yoin>span:not(:first-of-type){font-size:clamp(9px,2.9cqw,16px);padding-inline:2cqw}
