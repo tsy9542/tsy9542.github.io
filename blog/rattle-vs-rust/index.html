@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性 · tsy</title>
+  <meta name="description" content="從陣列越界看 Rattle 如何檢查程式契約，再回到解壓縮原始測試，拆解「快 10 倍」和「快 1.5 倍」各自在量什麼。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/rattle-vs-rust/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性 · tsy">
+  <meta property="og:description" content="從陣列越界看 Rattle 如何檢查程式契約，再回到解壓縮原始測試，拆解「快 10 倍」和「快 1.5 倍」各自在量什麼。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/rattle-vs-rust/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性","description":"從陣列越界看 Rattle 如何檢查程式契約，再回到解壓縮原始測試，拆解「快 10 倍」和「快 1.5 倍」各自在量什麼。","datePublished":"2026-12-19","articleSection":"系統架構","keywords":["Rattle","Rust","Anthropic","形式驗證","編譯器"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/rattle-vs-rust/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/rattle-vs-rust/","@id":"https://tsy9542.github.io/blog/rattle-vs-rust/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/anthropics/rattle","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md","https://cryptobriefing.com/anthropic-rattle-rust-like-language-ai-verification/","https://doc.rust-lang.org/book/ch08-01-vectors.html","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://github.com/verus-lang/verus","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md","https://plv.mpi-sws.org/rustbelt/popl18/","https://xavierleroy.org/publi/compcert-CACM.pdf","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/benchmark/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/plots/decompression.svg","https://github.com/trifectatechfoundation/zlib-rs","https://www.anthropic.com/research/migrating-api-to-rust"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=2f335346a5">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=2f335346a5">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/assets/contact.js?v=9d429a6b5bf0"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性","item":"https://tsy9542.github.io/blog/rattle-vs-rust/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/rattle-vs-rust/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/rattle-vs-rust/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/rattle-vs-rust/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</h1><p>從陣列越界看 Rattle 如何檢查程式契約，再回到解壓縮原始測試，拆解「快 10 倍」和「快 1.5 倍」各自在量什麼。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>一個合法的索引，也能拿錯資料</a><a href="#part-2"><span>02</span>同樣取一筆資料，誰要負責檢查？</a><a href="#part-3"><span>03</span>證明一路到執行檔，還要相信什麼？</a><a href="#part-4"><span>04</span>快 10 倍和快 1.5 倍，差在哪裡？</a><a href="#part-5"><span>05</span>結論｜選工具前，先說清楚想排除哪一種錯誤</a><a href="#part-6"><span>06</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Rattle">#Rattle</a><a href="/blog/?q=Rust">#Rust</a><a href="/blog/?q=Anthropic">#Anthropic</a><a href="/blog/?q=%E5%BD%A2%E5%BC%8F%E9%A9%97%E8%AD%89">#形式驗證</a><a href="/blog/?q=%E7%B7%A8%E8%AD%AF%E5%99%A8">#編譯器</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">一個合法的索引，也能拿錯資料</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>一段程式要傳回清單裡的最後一筆訂單，卻總是拿第一筆。只要清單有資料，兩個位置都合法，程式可以安全執行、順利回傳，結果卻是錯的。</p>
+<p>Rust 的所有權與借用規則能防止許多<a href="#term-memory" class="note-term" aria-describedby="term-memory">記憶體安全</a>問題。若要檢查「回傳的一定是最後一筆」，還需要把這個要求寫成能檢查的規格。Anthropic 推出的 Rattle 是一門語法接近 Rust 的系統程式語言。它採用<a href="#term-dependent" class="note-term" aria-describedby="term-dependent">相依型別</a>，讓開發者可以把資料的值也寫進型別裡，並把規格和證明放進開發流程。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>2026 年 12 月 18 日，Crypto Briefing 報導 Rattle 研究預覽版，焦點是如何驗證 AI 寫的程式。專案首頁註明目前不維護、不接受外部貢獻，且尚未經安全稽核。團隊警告，請勿用它正式部署或驗證不受信任的程式碼。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> <a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<h2 id="part-2">同樣取一筆資料，誰要負責檢查？</h2>
+<p>Rust 的 <code>v[i]</code> 在索引越界時會觸發 <code>panic</code>，用 <code>v.get(i)</code> 則能收到 <code>None</code>，讓呼叫端處理找不到資料的情況。這兩種設計都能避免直接讀取越界位置。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>Rattle 官方用向量的 <code>at</code> 函式示範另一種分工。函式先寫明<a href="#term-contract" class="note-term" aria-describedby="term-contract">程式契約</a>，呼叫端必須證明索引小於長度，函式本身則要證明傳回的正是該位置的元素。這個範例因此可以省下執行時的邊界檢查。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>比較面向</th>
+<th>一般 Rust 開發</th>
+<th>Rattle 研究預覽版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>索引可能無效</td>
+<td>可用 <code>get</code> 把失敗交給呼叫端處理</td>
+<td>官方 <code>at</code> 範例要求先證明索引有效</td>
+</tr>
+<tr>
+<td>使用 <code>unsafe</code></td>
+<td>借用檢查仍在，開發者要維護額外的安全條件</td>
+<td>驗證範圍涵蓋 <code>unsafe</code> 區塊</td>
+</tr>
+<tr>
+<td>要驗證特定行為</td>
+<td>可另用 Verus 等工具為部分 Rust 程式寫規格</td>
+<td>編譯器把契約轉成要證明的命題，部分能自動完成，其餘需補證明</td>
+</tr>
+</tbody>
+</table></div><p>表中比較的是一般工具鏈和指定範例。Rattle 也支援 Rust 方言，在這個模式下索引越界仍會觸發 <code>panic</code>。能讀取 <code>.rs</code> 檔，不代表現有專案會自動得到完整的功能證明。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a> <a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> <a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>回到訂單清單。就算 <code>at</code> 完全符合契約，呼叫端傳入索引 0，照樣會拿到第一筆。要排除這個錯誤，上層函式還得定義空清單怎麼處理、非空時取哪個位置。如果「最後」指的是時間最新，還得確認資料依時間排序。<strong>規格漏掉的需求，證明不會替你補上。</strong></p>
+<h2 id="part-3">證明一路到執行檔，還要相信什麼？</h2>
+<p><a href="#term-verification" class="note-term" aria-describedby="term-verification">形式驗證</a>讓電腦依照明確的規則檢查證明。Rattle 用證明助理 AnTT 表達契約，以 <code>requires</code> 寫出呼叫前要成立的條件，以 <code>ensures</code> 寫出回傳時的保證。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<ol>
+<li><strong>原始碼到中介表示。</strong> 編譯器前端把程式轉成<a href="#term-mir" class="note-term" aria-describedby="term-mir">中介表示</a>（MIR）。目前原始語言還沒有完整的形式語意，仍須相信前端正確翻譯了原意。</li>
+<li><strong>中介表示到執行檔。</strong> 在不含外部程式碼等條件下，後端的證明把 MIR 上的保證延伸到 x86 Linux 執行檔。</li>
+<li><strong>模型到實機。</strong> 證明針對處理器與作業系統的模型。模型與實機是否相符，團隊靠測試檢查。記憶體耗盡、堆疊溢位等資源問題仍可能讓程式中止。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></li>
+</ol>
+<p>這條研究路線有兩個前例。RustBelt 針對 Rust 的一個子集建立機器檢查過的安全證明，研究使用 <code>unsafe</code> 的函式庫要滿足哪些條件。CompCert 研究編譯後的程式如何保留原程式的行為。Rattle 把兩類問題接起來，但團隊也公開列出 AnTT 和 Rattle 尚存的缺口。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a> <a href="#ref-10" aria-label="參考文獻 10">〔10〕</a> <a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<h2 id="part-4">快 10 倍和快 1.5 倍，差在哪裡？</h2>
+<p><strong>10 倍是建置目標。</strong> 團隊希望除錯版建置速度達到 Rust 的 10 倍，修改後增量建置在 100 毫秒內完成。這兩個數字談的是開發者等多久才拿到執行檔。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p><strong>約 1.5 倍是特定解壓縮實作的初步結果。</strong> 看團隊的原始表格，把比較對象固定為 libdeflate，固定使用 <code>rattle-faster</code>、AMD EPYC 9R45 和 zlib 格式。表中數字是兩者的<a href="#term-throughput" class="note-term" aria-describedby="term-throughput">吞吐量</a>比值，超過 1 代表 Rattle 這個版本較快。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>輸入資料</th>
+<th style="text-align:right">已暖機的程序</th>
+<th style="text-align:right">新啟動的程序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42 個保留檔案</td>
+<td style="text-align:right">1.51 倍</td>
+<td style="text-align:right">1.28 倍</td>
+</tr>
+<tr>
+<td>32 KiB 區塊</td>
+<td style="text-align:right">1.42 倍</td>
+<td style="text-align:right">0.76 倍</td>
+</tr>
+<tr>
+<td>4 KiB 區塊</td>
+<td style="text-align:right">1.01 倍</td>
+<td style="text-align:right">0.35 倍</td>
+</tr>
+</tbody>
+</table></div><p>如果服務每次只解開一小段資料，讀第一列很容易做錯決定。團隊指出，有些對照函式庫能重用狀態，Rattle 版本每次呼叫都要重新配置。輸入愈小，這類固定開銷就愈值得單獨量測。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<p><strong>直接和 Rust 實作比呢？</strong> 另看團隊的原始 DEFLATE 格式圖。同一批 42 個檔案、同一款 AMD 處理器、程序已暖機，Rust 函式庫 zlib-rs 為 990 MiB/s，<code>rattle-lean-zip</code> 為 1,014 MiB/s，<code>rattle-faster</code> 為 1,880 MiB/s。光是更換 Rattle 的演算法，差距就大過前兩者的差距。圖表採幾何平均，和上表的格式、比較對象都不同。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a> <a href="#ref-13" aria-label="參考文獻 13">〔13〕</a> <a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
+<p>還有兩項限制。Rattle 範例缺少串流和預設字典功能。團隊雖把那批檔案列為保留集，文件也坦承曾依其中的試跑結果改過輸出緩衝區的配置方式。這些數字適合用來設計下一輪測試，無法單獨判定哪種語言更快。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a> <a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<h2 id="part-5">結論｜選工具前，先說清楚想排除哪一種錯誤</h2>
+<p>Anthropic 自己把 Messages API 從 Python 遷到 Rust 時，拿正式系統的行為比對新版，找出兩邊處理同一個請求時的差異。這種做法能抓出相容性問題。若舊版和新版都拿錯第一筆訂單，兩邊一致也無法揭露錯誤。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<p>對既有 Rust 專案，我會先把最不能出錯的行為寫成明確規格，用測試保留真實案例，再評估能否用 Verus 驗證小範圍的核心邏輯。要研究如何把這些保證延伸到執行檔，Rattle 值得讀。要決定是否重寫線上服務，則得另外衡量相容性、維護能力與<a href="/blog/rust-rewrite/">實際瓶頸</a>。</p>
+<p>查核於 2026 年 12 月 19 日。本文核讀專案版本 <code>3237c149</code>、研究文獻與公開測試資料，未自行編譯或重跑效能測試。</p>
+<details class="term-bank"><summary>名詞解釋 <span>6 則</span></summary><dl><dt>記憶體安全 <span lang="en">Memory safety</span></dt><dd id="term-memory">程式不會非法存取記憶體，例如讀取已釋放的空間。</dd><dt>相依型別 <span lang="en">Dependent type</span></dt><dd id="term-dependent">能依某個值決定的型別，例如讓序列的長度成為型別的一部分。</dd><dt>程式契約 <span lang="en">Program contract</span></dt><dd id="term-contract">約定呼叫端須滿足的條件，以及函式會提供的保證。</dd><dt>形式驗證 <span lang="en">Formal verification</span></dt><dd id="term-verification">用數學模型和可檢查的推理，確認程式是否符合明定的規格。</dd><dt>中介表示 <span lang="en">Intermediate representation</span></dt><dd id="term-mir">編譯器把原始碼轉成方便分析、驗證及產生機器碼的內部格式。</dd><dt>吞吐量 <span lang="en">Throughput</span></dt><dd id="term-throughput">單位時間完成的工作量，這裡指每秒解壓縮輸出的資料量。</dd></dl></details><h2 id="part-6">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle">Anthropic · Rattle, research preview</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md">Anthropic · Rattle language and compiler</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://cryptobriefing.com/anthropic-rattle-rust-like-language-ai-verification/">Crypto Briefing · Anthropic releases Rattle, 2026-12-18</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">The Rust Book · Storing Lists of Values with Vectors</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">The Rust Book · Unsafe Rust</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/verus-lang/verus">Verus · A verifier for a subset of Rust</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md">Anthropic · Rust dialect</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md">Anthropic · Rattle threat model</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://plv.mpi-sws.org/rustbelt/popl18/">Jung et al. · RustBelt, POPL 2018</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://xavierleroy.org/publi/compcert-CACM.pdf">Xavier Leroy · Formal Verification of a Realistic Compiler, CACM 2009</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/benchmark/README.md">Anthropic · Benchmark protocol and results</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md">Anthropic · Verified zlib implementations</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/plots/decompression.svg">Anthropic · Decompression throughput, original figure</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://github.com/trifectatechfoundation/zlib-rs">Trifecta Tech Foundation · zlib-rs</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.anthropic.com/research/migrating-api-to-rust">Anthropic · Migrating our Messages API to Rust</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/rust-rewrite/">什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 21 分鐘</span></a><a href="/blog/system-design-trade-pipeline/">系統架構設計入門：交易資料抓到一半，怎麼接著跑？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>tsy 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從三篇實測看 AI 如何操作你的電腦</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a></div></dialog><script type="module" src="/assets/explore.js?v=2f335346a5"></script><script type="module" src="/assets/notes.js?v=2f335346a5"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+</html>

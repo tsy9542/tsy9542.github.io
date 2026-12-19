@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Anthropic Rattle vs. Rust: From memory safety to program correctness · tsy</title>
+  <meta name="description" content="An out-of-bounds index illustrates how Rattle checks contracts. The original decompression results show what “10×” and “1.5×” actually measure.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/rattle-vs-rust/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Anthropic Rattle vs. Rust: From memory safety to program correctness · tsy">
+  <meta property="og:description" content="An out-of-bounds index illustrates how Rattle checks contracts. The original decompression results show what “10×” and “1.5×” actually measure.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/rattle-vs-rust/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Anthropic Rattle vs. Rust: From memory safety to program correctness","description":"An out-of-bounds index illustrates how Rattle checks contracts. The original decompression results show what “10×” and “1.5×” actually measure.","datePublished":"2026-12-19","articleSection":"Systems","keywords":["Rattle","Rust","Anthropic","Formal verification","Compiler"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/rattle-vs-rust/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/rattle-vs-rust/","@id":"https://tsy9542.github.io/en/blog/rattle-vs-rust/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/anthropics/rattle","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md","https://cryptobriefing.com/anthropic-rattle-rust-like-language-ai-verification/","https://doc.rust-lang.org/book/ch08-01-vectors.html","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://github.com/verus-lang/verus","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md","https://plv.mpi-sws.org/rustbelt/popl18/","https://xavierleroy.org/publi/compcert-CACM.pdf","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/benchmark/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md","https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/plots/decompression.svg","https://github.com/trifectatechfoundation/zlib-rs","https://www.anthropic.com/research/migrating-api-to-rust"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=2f335346a5">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=2f335346a5">
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/en/assets/contact.js?v=580829c2350a"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Anthropic Rattle vs. Rust: From memory safety to program correctness","item":"https://tsy9542.github.io/en/blog/rattle-vs-rust/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/rattle-vs-rust/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/rattle-vs-rust/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/rattle-vs-rust/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a></nav>
+    <h1>Anthropic Rattle vs. Rust: From memory safety to program correctness</h1><p>An out-of-bounds index illustrates how Rattle checks contracts. The original decompression results show what “10×” and “1.5×” actually measure.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/rattle-vs-rust/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>A valid index can still fetch the wrong record</a><a href="#part-2"><span>02</span>Who checks the index?</a><a href="#part-3"><span>03</span>What must you trust when proofs reach the executable?</a><a href="#part-4"><span>04</span>What do 10× and 1.5× measure?</a><a href="#part-5"><span>05</span>Conclusion · Decide which failure you need to rule out</a><a href="#part-6"><span>06</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Rattle">#Rattle</a><a href="/en/blog/?q=Rust">#Rust</a><a href="/en/blog/?q=Anthropic">#Anthropic</a><a href="/en/blog/?q=Formal%20verification">#Formal verification</a><a href="/en/blog/?q=Compiler">#Compiler</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">A valid index can still fetch the wrong record</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>A function should return the last order in a list but always picks the first. In a nonempty list both positions are valid. The function can run safely and return the wrong answer.</p>
+<p>Rust’s ownership and borrowing rules prevent many <a href="#term-memory" class="note-term" aria-describedby="term-memory">memory safety</a> failures. Checking that a function always returns the last order also requires a precise specification. Anthropic’s Rattle is a systems language with Rust-like syntax. Its <a href="#term-dependent" class="note-term" aria-describedby="term-dependent">dependent types</a> can express values in types, and the language integrates specifications and proofs into development. <a href="#ref-1" aria-label="Reference 1">〔1〕</a> <a href="#ref-2" aria-label="Reference 2">〔2〕</a></p>
+<p>On 2026-12-18, Crypto Briefing covered the Rust-like language and how it could verify AI-written programs. The repository says the project is unmaintained, accepts no external contributions and has had no security audit. Its authors warn against deployment or using it to verify untrusted code. <a href="#ref-3" aria-label="Reference 3">〔3〕</a> <a href="#ref-1" aria-label="Reference 1">〔1〕</a></p>
+<h2 id="part-2">Who checks the index?</h2>
+<p>Rust’s <code>v[i]</code> triggers a <code>panic</code> on an out-of-bounds index. With <code>v.get(i)</code>, the caller receives <code>None</code> and can handle the missing value. Both prevent an out-of-bounds read. <a href="#ref-4" aria-label="Reference 4">〔4〕</a></p>
+<p>Rattle’s vector <code>at</code> example divides the work differently. A <a href="#term-contract" class="note-term" aria-describedby="term-contract">program contract</a> requires each caller to prove the index is below the length. The function must prove that it returns the element at that position. The example can therefore omit a runtime bounds check. <a href="#ref-1" aria-label="Reference 1">〔1〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Dimension</th>
+<th>Typical Rust development</th>
+<th>Rattle research preview</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Possibly invalid index</td>
+<td>Use <code>get</code> so the caller can handle failure</td>
+<td>The <code>at</code> example requires proof of a valid index</td>
+</tr>
+<tr>
+<td>Using <code>unsafe</code></td>
+<td>Borrow checks still apply. Developers must uphold additional safety conditions.</td>
+<td>Verification includes <code>unsafe</code> blocks</td>
+</tr>
+<tr>
+<td>Verifying specific behavior</td>
+<td>Tools such as Verus support specifications for a subset of Rust</td>
+<td>The compiler turns contracts into proof obligations. Some are automatic and others need more proof work.</td>
+</tr>
+</tbody>
+</table></div><p>This table compares conventional tooling with specific examples. Rattle also supports a Rust dialect where an invalid index still triggers a <code>panic</code>. Reading a <code>.rs</code> file does not automatically prove that an existing project behaves as intended. <a href="#ref-2" aria-label="Reference 2">〔2〕</a> <a href="#ref-5" aria-label="Reference 5">〔5〕</a> <a href="#ref-6" aria-label="Reference 6">〔6〕</a> <a href="#ref-7" aria-label="Reference 7">〔7〕</a></p>
+<p>Even if <code>at</code> meets its contract, passing index 0 still retrieves the first order. The caller must specify what happens on an empty list and which position to select otherwise. If “last” means most recent, the order of the data matters too. <strong>A proof cannot supply a requirement missing from the specification.</strong></p>
+<h2 id="part-3">What must you trust when proofs reach the executable?</h2>
+<p><a href="#term-verification" class="note-term" aria-describedby="term-verification">Formal verification</a> lets a computer check a proof against explicit rules. Rattle uses the AnTT proof assistant to express contracts. The <code>requires</code> clause states what must hold before the call and <code>ensures</code> describes what holds on return. <a href="#ref-1" aria-label="Reference 1">〔1〕</a></p>
+<ol>
+<li><strong>From source to intermediate form.</strong> The compiler front end translates the program into an <a href="#term-mir" class="note-term" aria-describedby="term-mir">intermediate representation</a> (MIR). The surface language lacks complete formal semantics, so we still trust the front end to translate it correctly.</li>
+<li><strong>From intermediate form to executable.</strong> Under conditions including the absence of foreign code, the back end carries the guarantees established over MIR down to the x86 Linux executable.</li>
+<li><strong>From model to hardware.</strong> Proofs cover models of the processor and operating system. The team tests how well the models match real machines. Resource failures such as running out of memory or overflowing the stack may still abort a program. <a href="#ref-1" aria-label="Reference 1">〔1〕</a> <a href="#ref-8" aria-label="Reference 8">〔8〕</a></li>
+</ol>
+<p>Two research projects put this work in context. RustBelt developed a machine-checked safety proof for a subset of Rust and studied the conditions libraries using <code>unsafe</code> must meet. CompCert examined how compilation preserves program behavior. Rattle connects both questions, while its authors acknowledge remaining gaps in AnTT and Rattle. <a href="#ref-9" aria-label="Reference 9">〔9〕</a> <a href="#ref-10" aria-label="Reference 10">〔10〕</a> <a href="#ref-1" aria-label="Reference 1">〔1〕</a></p>
+<h2 id="part-4">What do 10× and 1.5× measure?</h2>
+<p><strong>10× is a build target.</strong> The team aims for debug builds 10 times as fast as Rust and incremental builds in under 100 milliseconds after an edit. Both refer to the time developers wait for an executable. <a href="#ref-1" aria-label="Reference 1">〔1〕</a></p>
+<p><strong>About 1.5× is a preliminary result for a particular decoder.</strong> The original table compares <code>rattle-faster</code> with libdeflate on an AMD EPYC 9R45 using the zlib format. Each entry is a <a href="#term-throughput" class="note-term" aria-describedby="term-throughput">throughput</a> ratio. A value above 1 favors this Rattle implementation. <a href="#ref-11" aria-label="Reference 11">〔11〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Input</th>
+<th style="text-align:right">Warm process</th>
+<th style="text-align:right">Fresh process</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42 held-out files</td>
+<td style="text-align:right">1.51×</td>
+<td style="text-align:right">1.28×</td>
+</tr>
+<tr>
+<td>32 KiB chunks</td>
+<td style="text-align:right">1.42×</td>
+<td style="text-align:right">0.76×</td>
+</tr>
+<tr>
+<td>4 KiB chunks</td>
+<td style="text-align:right">1.01×</td>
+<td style="text-align:right">0.35×</td>
+</tr>
+</tbody>
+</table></div><p>If a service decodes small chunks, the first row can lead to the wrong decision. The authors note that some competing libraries reuse state while their Rattle code allocates it on each call. With smaller inputs, these fixed costs deserve a separate measurement. <a href="#ref-11" aria-label="Reference 11">〔11〕</a></p>
+<p><strong>How does a Rust implementation compare?</strong> The raw DEFLATE chart covers the same 42 files on the same AMD processor with a warm process. The Rust library zlib-rs reached 990 MiB/s, <code>rattle-lean-zip</code> reached 1,014 MiB/s and <code>rattle-faster</code> reached 1,880 MiB/s. Changing the algorithm within Rattle made a bigger difference than the gap between the first two entries. The chart uses geometric means and differs from the table in both format and comparator. <a href="#ref-12" aria-label="Reference 12">〔12〕</a> <a href="#ref-13" aria-label="Reference 13">〔13〕</a> <a href="#ref-14" aria-label="Reference 14">〔14〕</a></p>
+<p>Two limitations matter. The Rattle example lacks streaming and preset dictionaries. Although the team labels the files as held out, it acknowledges that preliminary timings on them prompted a change to output buffer allocation. The results help design a follow-up test but do not settle which language is faster. <a href="#ref-11" aria-label="Reference 11">〔11〕</a> <a href="#ref-12" aria-label="Reference 12">〔12〕</a></p>
+<h2 id="part-5">Conclusion · Decide which failure you need to rule out</h2>
+<p>When Anthropic moved its Messages API from Python to Rust, it compared the new behavior with production to catch differences on identical requests. That can uncover compatibility problems. If both versions pick the wrong first order, agreement alone will never expose the error. <a href="#ref-15" aria-label="Reference 15">〔15〕</a></p>
+<p>For an existing Rust project, I would specify the behavior that matters most, keep real examples as tests and assess whether Verus can verify a small core. Rattle is worth studying for how proofs can extend to executables. A production rewrite also depends on compatibility, maintenance and <a href="/en/blog/rust-rewrite/">measured bottlenecks</a>.</p>
+<p>Checked on 2026-12-19. I reviewed project revision <code>3237c149</code>, research papers and published benchmarks. I did not build the compiler or rerun the benchmarks.</p>
+<details class="term-bank"><summary>Glossary <span>6 terms</span></summary><dl><dt><span lang="en">Memory safety</span></dt><dd id="term-memory">Preventing illegal memory access, such as reading freed memory.</dd><dt><span lang="en">Dependent type</span></dt><dd id="term-dependent">A type that depends on a value. For example, a sequence can carry its length as part of its type.</dd><dt><span lang="en">Program contract</span></dt><dd id="term-contract">An agreement about the conditions a caller must meet and the guarantees a function provides.</dd><dt><span lang="en">Formal verification</span></dt><dd id="term-verification">Using mathematical models and checkable reasoning to establish whether a program meets a specification.</dd><dt><span lang="en">Intermediate representation</span></dt><dd id="term-mir">A compiler’s internal form for program analysis, verification and machine code generation.</dd><dt><span lang="en">Throughput</span></dt><dd id="term-throughput">Work completed per unit of time, here measured in bytes of decompressed output per second.</dd></dl></details><h2 id="part-6">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle">Anthropic · Rattle, research preview</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md">Anthropic · Rattle language and compiler</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://cryptobriefing.com/anthropic-rattle-rust-like-language-ai-verification/">Crypto Briefing · Anthropic releases Rattle, 2026-12-18</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">The Rust Book · Storing Lists of Values with Vectors</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">The Rust Book · Unsafe Rust</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/verus-lang/verus">Verus · A verifier for a subset of Rust</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md">Anthropic · Rust dialect</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md">Anthropic · Rattle threat model</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://plv.mpi-sws.org/rustbelt/popl18/">Jung et al. · RustBelt, POPL 2018</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://xavierleroy.org/publi/compcert-CACM.pdf">Xavier Leroy · Formal Verification of a Realistic Compiler, CACM 2009</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/benchmark/README.md">Anthropic · Benchmark protocol and results</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md">Anthropic · Verified zlib implementations</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/plots/decompression.svg">Anthropic · Decompression throughput, original figure</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://github.com/trifectatechfoundation/zlib-rs">Trifecta Tech Foundation · zlib-rs</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.anthropic.com/research/migrating-api-to-rust">Anthropic · Migrating our Messages API to Rust</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/rust-rewrite/">When is a Rust rewrite worth it? A Python benchmark and migration plan<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 19 min</span></a><a href="/en/blog/system-design-trade-pipeline/">Designing a trade pipeline that can resume after an interruption<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 11 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>tsy uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? What three reviewers learned about AI desktop control</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a></div></dialog><script type="module" src="/en/assets/explore.js?v=580829c2350a"></script><script type="module" src="/en/assets/notes.js?v=580829c2350a"></script><script type="module" src="/en/assets/seasons.js?v=580829c2350a"></script></body>
+</html>
