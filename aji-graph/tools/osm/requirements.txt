@@ -1,3 +1,0 @@
-osmium==4.4.0
-phonenumberslite==9.0.45
-opening-hours-py==2.1.6

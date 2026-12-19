@@ -1,8 +1,0 @@
-*.sqlite*
-*.db
-*.osm.pbf
-*.part
-__pycache__/
-.venv/
-*.env
-target/
