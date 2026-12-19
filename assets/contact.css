@@ -10,9 +10,14 @@
   font-size:15px;
 }
 .contact-jump:hover {color:white}
+.view-home .section-close {border-bottom:0}
 .site-contact {
-  background:#101d2c;
-  border-top:1px solid #9ac1f02b;
+  /* Continue the last home panel, or let the inner pages' sky show through. */
+  --contact-bg:#101d2c;
+  background:
+    radial-gradient(ellipse 78% 84px at 42% 84px,#92b9ed18,transparent),
+    linear-gradient(var(--paper,transparent),var(--contact-bg) 164px);
+  border-top:0;
   color:#eef5fc;
   scroll-margin-block-start:18px;
 }
@@ -32,7 +37,7 @@
   margin-bottom:9px;
   color:#f2f6fc;
 }
-.contact-text h2 span,.contact-mark span {color:var(--blue)}
+.contact-mark span {color:var(--blue)}
 .contact-intro {font-size:15px;line-height:1.72;color:#c4d3e4;margin-bottom:16px;text-wrap:pretty}
 .contact-actions,.contact-address,.contact-rail {display:flex;align-items:center}
 .contact-actions {flex-wrap:wrap;gap:8px 30px}

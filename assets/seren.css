@@ -121,20 +121,22 @@ html[data-season=moon] .view-home{--accent:#d2ddef;--paper:#151f30;--rule:#39455
 [data-season=moon] .scene-heading span{color:#cedaec}
 [data-season=moon] .season-trigger[aria-expanded=true],[data-season=moon] .season-controls button[aria-pressed=true]{background:#dce6f5;color:#172136}
 [data-season=moon] .motion-options{background:#0c1423}
-[data-season=moon] .site-contact{background-color:#101725}
+[data-season=moon] .site-contact{--contact-bg:#101725}
 @media(forced-colors:active){[data-season=moon] .hero-signature{-webkit-text-fill-color:currentColor}}
 
 /* The same raised four-point mark signs the wordmark and index pages. */
-h1 .heading-star{
+.heading-star,#contact-title::after{
   display:inline-block;width:.35em;height:.42em;margin-inline-start:.12em;
   vertical-align:.44em;clip-path:var(--seren-star);background:var(--blue);
 }
+#contact-title > span[aria-hidden="true"]{display:none}
+#contact-title::after{content:"";width:.45em;height:.54em;margin-inline-start:.2em;vertical-align:.38em}
 html[lang=en] :is(.page-intro,.notebook-head,.finance-intro,.rss-page) h1{
   font-family:var(--serif);font-weight:400;letter-spacing:-.025em;
 }
 html[lang=en] h1 .heading-star{vertical-align:.35em;margin-inline-start:.15em}
 @media(forced-colors:active){
-  h1 .heading-star,.site-header nav a[aria-current]:after{background:CanvasText}
+  .heading-star,#contact-title::after,.site-header nav a[aria-current]:after{background:CanvasText}
 }
 
 /* Let the lake recede into the reading surface, even with motion disabled. */
