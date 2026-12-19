@@ -60,9 +60,7 @@ html[data-season=autumn] .hero-side .orbit-center{background-color:#ffda93}
 .shoji i{position:relative;flex:1;box-sizing:border-box;border:clamp(6px,.8vw,14px) solid #223447;background:linear-gradient(90deg,#223447ad 3px,transparent 3px) center/20% 100%,linear-gradient(#223447ad 3px,transparent 3px) center/100% 12.5%,radial-gradient(ellipse at 100% 46%,#ffefcc,#dfebec 50%,#91aec4 100%);animation:slide 1.08s .25s cubic-bezier(.7,0,.18,1) both}
 .shoji i:after{content:'';position:absolute;top:53%;right:6%;width:10px;height:52px;border-radius:9px;background:#192b40;outline:2px solid #b8a47c}
 .shoji i+i{scale:-1 1;animation-name:slide}
-.shoji span{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#172a40;color:#ffedcc;border:1px solid #dfcc9f;outline:5px solid #172a40;border-radius:50%;display:grid;place-items:center;width:68px;height:68px;font-size:21px;letter-spacing:.08em;animation:seal .3s .19s both}
 @keyframes slide{to{transform:translateX(-102%)}}
-@keyframes seal{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
 @keyframes entry{0%,99%{visibility:visible}100%{visibility:hidden}}
 html{--porcelain:#dae6f4;--planet-ink:#6480a1;--sand:#e1cba1}
 html[data-season=spring]{--porcelain:#ffe1ed;--planet-ink:#ac789c;--sand:#efbbbc}

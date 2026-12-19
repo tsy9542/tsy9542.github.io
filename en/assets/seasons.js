@@ -1,6 +1,6 @@
 // Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
-const scenes = {spring:'Spring · Blossoms',summer:'Summer · Pinwheels',autumn:'Fall · Ginkgo',winter:'Winter · Snow',off:'Off'};
+const scenes = {spring:'Spring · Blossoms',summer:'Summer · Pinwheels',autumn:'Fall · Ginkgo',winter:'Winter · Snow',moon:'Moonlight Silver',off:'Off'};
 let scene=document.documentElement.dataset.season;
 const controls=document.createElement('div');controls.className='season-controls';
 const icons={
@@ -8,13 +8,14 @@ const icons={
  summer:'<path d="M12 12V2L5 5 12 12H2L5 19 12 12V22L19 19 12 12H22L19 5Z"/>',
  autumn:'<path d="M12 17Q7 11 2 10Q3 3 10 3L12 8 14 3Q21 3 22 10Q17 11 12 17L14 22M12 17 7 7M12 17 17 7"/>',
  winter:[0,60,120].map(a=>`<path transform="rotate(${a} 12 12)" d="M12 2V22M9 4L12 7 15 4M9 20L12 17 15 20"/>`).join(''),
+ moon:'<path d="M20.9 14.1A9.1 9.1 0 0 1 9.7 2.9 9.25 9.25 0 1 0 20.9 14.1Z" fill="currentColor" fill-opacity=".18"/><path d="M17 3v5m-2.5-2.5h5"/>',
  off:'<circle cx="12" cy="12" r="9"/><path d="M6 6L18 18"/>'
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">${icons[k]}</svg>`
 controls.innerHTML=`
   <button class="season-trigger" type="button" aria-expanded="false" aria-controls="season-panel"></button>
-  <section class="season-panel" id="season-panel" aria-label="Seasons and motion" hidden>
-    <div class="scene-heading"><strong>Seasons</strong><span id="season-name"></span></div>
+  <section class="season-panel" id="season-panel" aria-label="Scenery and motion" hidden>
+    <div class="scene-heading"><strong>Scenery</strong><span id="season-name"></span></div>
     <div class="season-options" role="group" aria-label="Scene">
       ${Object.entries(scenes).map(([key,label])=>`<button type="button" data-season="${key}" aria-label="${label}" title="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}
     </div>
@@ -31,6 +32,7 @@ const trigger=controls.querySelector('.season-trigger'),panel=controls.querySele
 function closePanel(){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}
 function updateControl(){
   document.documentElement.dataset.season=scene;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',scene==='moon'?'#101725':'#141f2b');
   trigger.innerHTML=icon(scene);
   controls.querySelector('#season-name').textContent=scenes[scene];
   controls.querySelector('#play-status').textContent=motion.reduced
@@ -43,7 +45,7 @@ function updateControl(){
 }
 controls.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
   // Explicitly restarting a hidden scene should visibly bring it back.
-  if(button.dataset.mode==='on' && scene==='off')setScene('winter');
+  if(button.dataset.mode==='on' && scene==='off')setScene('moon');
   motion.select(button.dataset.mode);
 }));
 controls.querySelector('.replay-intro')?.addEventListener('click',()=>{
@@ -90,7 +92,9 @@ if (panorama) {
 const random = Math.random
 const clamp = (min,n,max)=>Math.min(max,Math.max(min,n))
 function populate() {
-  const count=scene==='off'?0:panorama
+  const count=scene==='off'?0:scene==='moon'
+    ? (panorama ? clamp(34,Math.round(width*height/10600),145) : 14)
+    : panorama
     ? scene==='summer' ? clamp(9,Math.round(width*height/55000),38)
                       : clamp(22,Math.round(width*height/16500),124)
     : scene==='summer'?6:2*clamp(3,Math.round(height/120),16)
@@ -104,7 +108,10 @@ function populate() {
       spin:random()>.5?1:-1,size:random()})
   }
   for (const p of nodes){
-    const size=(scene==='winter'?5+p.size*5:scene==='summer'&&panorama?8+p.size*9:14+p.size*12)*scale
+    const size=scene==='moon'
+      ? (p.size>.88 ? 6+(p.size-.88)*44 : 1.1+p.size*1.85)*scale
+      : (scene==='winter'?5+p.size*5:scene==='summer'&&panorama?8+p.size*9:14+p.size*12)*scale
+    p.el.classList.toggle('spark',scene==='moon' && p.size>.88)
     p.el.style.width=size+'px'
     p.el.style.height=size+'px'
   }
@@ -186,6 +193,20 @@ function render(time){
     }
     const shift=play?scroll*p.depth*.1:0
     let x=p.x,y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30
+    if(scene==='moon'){
+      // The stars have fixed positions. Only their light responds to touch,
+      // so pausing motion also leaves a complete, still composition.
+      if(panorama) y=(p.y/(height+60))*(height*.68)-shift*.4
+      const dist=Math.hypot(x-pointer.x,y-pointer.y)
+      const glow=play?Math.max(0,1-dist/120):0
+      const pulse=.5+.5*Math.cos(clock*(.00074+.0007*p.depth)+p.phase)
+      const over=box && x>box.left && x<box.right && y+scrollOffset>box.top && y+scrollOffset<box.bottom
+      const light=(.24+.6*pulse)*(.5+.5*p.depth)+.62*glow
+      p.el.style.opacity=(Math.min(1,light)*(over?.17:panorama?1:.52)).toFixed(2)
+      const zoom=1+glow*.9
+      p.el.style.transform=`translate3d(${x.toFixed(1)}px,${(y+scrollOffset).toFixed(1)}px,0) scale(${zoom.toFixed(2)})`
+      continue
+    }
     if(scene==='summer'&&panorama){
       x+=Math.sin(breeze)*14
       y=height*(.74+.22*p.depth)-scroll+Math.cos(breeze*1.2)*24

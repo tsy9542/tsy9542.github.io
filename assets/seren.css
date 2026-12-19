@@ -1,0 +1,123 @@
+/* Cormorant Garamond, self-hosted Latin display subset and bold wordmark.
+   Keep GenSen Rounded TW for prose and the original type in data views. */
+@font-face{font-family:"Cormorant Garamond";src:url(Cormorant.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(CormorantBrand.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0053,U+0065,U+006E,U+0072,U+002E}
+:root{--serif:"Cormorant Garamond",Georgia,serif}
+.site-header .wordmark,.contact-rail .contact-mark{
+  font:700 34px/1 var(--serif);letter-spacing:-.028em;gap:0;white-space:nowrap;flex:none;
+}
+.site-header .wordmark:before,.contact-rail .contact-mark:before{display:none}
+.wordmark-dot,.contact-mark .wordmark-dot{
+  display:block;width:.32em;height:.38em;margin:-.39em 0 0 .08em;background:var(--blue);
+  clip-path:polygon(50% 0,58% 32%,67% 43%,100% 50%,68% 57%,58% 68%,50% 100%,42% 68%,32% 57%,0 50%,32% 43%,42% 32%);
+}
+.contact-rail .contact-mark{font-size:29px}
+.hero-signature{
+  width:fit-content;position:relative;font:400 clamp(102px,min(10.3vw,17svh),185px)/.96 var(--serif);
+  letter-spacing:-.052em;margin:0 0 .20em -.032em;color:#f3f6ff;
+}
+.hero-signature:after,[data-season=moon] .orbit-center:after{
+  content:"";position:absolute;background:currentColor;
+  clip-path:polygon(50% 0,56% 34%,65% 43%,100% 50%,65% 57%,56% 66%,50% 100%,44% 66%,35% 57%,0 50%,35% 43%,44% 34%);
+}
+.hero-signature:after{height:.235em;width:.18em;right:-.21em;top:.21em;color:var(--accent)}
+.hero-content .eyebrow{margin-bottom:11px}
+html[lang=en] .view-home .hero .hero-content h1.intro-line{
+  font:400 clamp(19px,1.65vw,26px)/1.4 "GenSen Rounded TW",sans-serif;letter-spacing:0;
+  max-width:34ch;margin-bottom:5px;text-wrap:pretty;
+}
+html[lang=en] .view-home .hero-content .hero-lead{font-size:clamp(16px,1.25vw,21px);max-width:39ch}
+html[lang=en] :is(.page-intro,.notebook-head) h1{font-family:var(--serif);font-weight:400;letter-spacing:-.025em}
+/* Six scene controls, with a full tap target on compact screens. */
+.season-controls .season-panel{width:min(328px,calc(100vw - 32px))}
+.season-options button{flex:0 0 44px}
+.season-options button:focus-visible{outline-offset:0}
+.season-options button[data-season=moon] svg{width:25px;height:25px}
+@media(max-width:324px){
+  .season-controls .season-panel{padding-inline:10px;width:calc(100vw - 24px);right:-3px}
+  .season-options{flex-wrap:wrap}
+}
+@media(max-width:800px),(max-width:1024px) and (max-aspect-ratio:4/5){
+  .hero-signature{font-size:clamp(68px,min(21vw,10.7svh),112px);margin-bottom:.17em}
+  .view-home .hero{padding-block:clamp(86px,11.7svh,148px) clamp(118px,16.5svh,250px);gap:clamp(14px,2.1svh,25px)}
+  .hero-content .eyebrow{margin-bottom:7px}
+  .site-header .wordmark{font-size:29px}
+  html[lang=en] .view-home .hero .hero-content h1.intro-line{font-size:clamp(17px,4.8vw,22px)}
+}
+@media(max-width:545px){
+  .site-header .wordmark{font-size:26px}
+  .site-header .shell.header-inner nav a:first-child{display:none}
+}
+@media(max-width:370px){
+  .site-header .wordmark{font-size:23px}
+  .site-header .shell.header-inner nav{gap:7px}
+  .site-header .wordmark-dot{display:none}
+}
+@media(min-width:550px) and (max-height:540px) and (orientation:landscape){
+  .view-home .hero{padding-block:68px 84px}
+  .hero-signature{font-size:clamp(48px,12svh,68px);margin-bottom:.13em}
+  .hero-content .eyebrow{margin-bottom:4px}
+  .hero-content .hero-actions{margin-top:10px}
+  html[lang=en] .view-home .hero .hero-content h1.intro-line{font-size:17px}
+}
+/* Moonlight Silver. The moving layers stay independent of the text and controls. */
+html[data-season=moon]{
+  --ink:#101725;--surface:#1a2436;--line:#38465a;--muted:#bbc7d9;--text:#f0f3fa;--blue:#d5e1f1;
+  --porcelain:#eff4ff;--planet-ink:#8493ad;--sand:#a3b1c9;
+}
+html[data-season=moon] .view-home{--accent:#d2ddef;--paper:#151f30;--rule:#39455a}
+[data-season=moon] .panorama{background:linear-gradient(#080e1d,#172238 54%,#7787a5 84%,#122237)}
+[data-season=moon] .scene-paint{background:#122341}
+[data-season=moon] .scene-paint :is(.sky,.shore){filter:grayscale(.88) contrast(1.08) brightness(1.12);mix-blend-mode:luminosity}
+[data-season=moon] .scenery:before{
+  content:"";position:absolute;inset:0;z-index:2;
+  background:linear-gradient(to bottom,#070b19b8 0%,#0a0e1f8c 43%,#171f3938 64%,#b8c9e016 83%,#0d18284a 100%),
+    linear-gradient(102deg,#0e15291c 23%,transparent 53%,#acbde615 71%,transparent 86%);
+}
+[data-season=moon] .scenery:after{z-index:3;opacity:.7}
+[data-season=moon] .hero-signature{
+  color:#ebf1fc;background:linear-gradient(155deg,#fdfdfc 16%,#c5d1e7 45%,#f8fbff 67%,#a9b9d4);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-season=moon] .hero-actions .button{
+  color:#121c2b;border-color:#dbe6f6;background:linear-gradient(120deg,#f1f4fb,#c6d2e6);
+}
+[data-season=moon] .hero-actions .button:hover{background:#fff}
+[data-season=moon] .hero-orbit{
+  background:radial-gradient(circle at 48% 51%,#dae5ff24 3%,#cddcff0d 32%,transparent 67%);
+}
+[data-season=moon] .hero-orbit .orbit-circle{border-color:#c9d5f047}
+[data-season=moon] .hero-orbit:before{border-color:#d5e2ff32}
+[data-season=moon] .hero-side .orbit-center{
+  opacity:1;background:radial-gradient(circle at 65% 32%,#18263c36 34%,#cad7f114 78%,#d0def229);
+  box-shadow:0 0 56px #bdd3ff22,inset 0 0 0 1px #dfe8ff29;
+}
+[data-season=moon] .orbit-center:before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(30deg,#cfdbf0,#fbfbff 46%,#d2dff5 81%),url(/assets/scenes/paper.webp);
+  background-blend-mode:multiply;
+  -webkit-mask:radial-gradient(circle at 70% 33%,transparent 45%,black 45.7%);
+  mask:radial-gradient(circle at 70% 33%,transparent 45%,black 45.7%);
+}
+[data-season=moon] .orbit-center:after{width:14%;height:19%;top:25%;right:23%;color:#eff4ff}
+[data-season=moon] .orbit-center{filter:drop-shadow(-5px 4px 12px #d5e2fa44)}
+[data-season=moon] .season-field .flake{background:#f8fbff;border-radius:50%;box-shadow:0 0 5px #d4e4ff75}
+[data-season=moon] .season-field .spark{
+  border-radius:0;box-shadow:none;
+  clip-path:polygon(50% 0,56% 34%,65% 44%,100% 50%,65% 56%,56% 66%,50% 100%,44% 66%,35% 56%,0 50%,35% 44%,44% 34%);
+}
+[data-season=moon] .lake-light i{background:#eef5ff;height:1.4px;box-shadow:0 0 7px #d3e1ff}
+[data-season=moon] .lake-light b{border-color:#e9f1ff}
+[data-season=moon] .lake-light:before{
+  content:"";position:absolute;left:-12%;top:0;width:24%;height:100%;
+  background:radial-gradient(ellipse at 50% 12%,#e4edff52,transparent 59%);mix-blend-mode:screen;
+}
+[data-season=moon] .shoji i{border-color:#1c293e;background-color:#b3c0d7;filter:saturate(.35)}
+[data-season=moon] .season-trigger,[data-season=moon] .season-controls .season-panel{
+  color:#e8efff;background:#152033f7;border-color:#a2b3cf73;
+}
+[data-season=moon] .scene-heading span{color:#cedaec}
+[data-season=moon] .season-trigger[aria-expanded=true],[data-season=moon] .season-controls button[aria-pressed=true]{background:#dce6f5;color:#172136}
+[data-season=moon] .motion-options{background:#0c1423}
+[data-season=moon] .site-contact{background-color:#101725}
+@media(forced-colors:active){[data-season=moon] .hero-signature{-webkit-text-fill-color:currentColor}}

@@ -30,7 +30,10 @@ if (panorama) {
   }
   async function syncScene() {
     const season = root.dataset.season
-    const theme = season === 'off' ? 'winter' : season
+    // The silver night shares the lake and mountain silhouette. Its open
+    // shore, sky lighting and starlight are drawn separately in the theme.
+    const openShore = season === 'moon' || season === 'off'
+    const theme = openShore ? 'winter' : season
     const profile = tall.matches ? 'tall' : 'wide'
     const key = season + '-' + profile
     if (requested === key) return
@@ -42,7 +45,7 @@ if (panorama) {
     try {
       const [atlas, edge] = await Promise.all([
         preload(base + profile + '.webp'),
-        season === 'off' ? null : preload(base + 'edge.webp')
+        openShore ? null : preload(base + 'edge.webp')
       ])
       if (id !== generation) return
       const scene = document.createElement('div')
