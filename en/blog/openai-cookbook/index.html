@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="tsy Research Notes">
+  <title>Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score · tsy</title>
+  <meta name="description" content="Find relevant GitHub examples for structured outputs, function calls, batch processing and file search. Two Python snippets count the catalog and check what a search score measures, without an API key.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/openai-cookbook/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score · tsy">
+  <meta property="og:description" content="Find relevant GitHub examples for structured outputs, function calls, batch processing and file search. Two Python snippets count the catalog and check what a search score measures, without an API key.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/openai-cookbook/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score","description":"Find relevant GitHub examples for structured outputs, function calls, batch processing and file search. Two Python snippets count the catalog and check what a search score measures, without an API key.","datePublished":"2026-12-19","articleSection":"AI & dev","keywords":["OpenAI","Cookbook","Python","Jupyter","RAG","AI Agent","Information retrieval","Model evaluation"],"timeRequired":"PT12M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"tsy","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/openai-cookbook/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/openai-cookbook/","@id":"https://tsy9542.github.io/en/blog/openai-cookbook/#article","isPartOf":{"@type":"Blog","name":"tsy Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://developers.openai.com/cookbook","https://raw.githubusercontent.com/openai/openai-cookbook/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml","https://github.com/openai/openai-cookbook/tree/e072c7cf5ba84d0a63ca509ecb797e194715c4e9","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/File_Search_Responses.ipynb","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/CONTRIBUTING.md","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/Structured_Outputs_Intro.ipynb","https://developers.openai.com/api/docs/guides/structured-outputs","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/reasoning_function_calls.ipynb","https://developers.openai.com/api/docs/guides/function-calling","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/batch_processing.ipynb","https://developers.openai.com/api/docs/guides/batch","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/articles/per_run_spending_controller_responses_api.md","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/partners/eval_driven_system_design/receipt_inspection.ipynb","https://developers.openai.com/api/docs/guides/evaluation-best-practices","https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html","https://developers.openai.com/api/docs/guides/tools-file-search","https://doi.org/10.1017/CBO9780511809071","https://aclanthology.org/2024.eacl-demo.16/","https://aclanthology.org/2023.emnlp-main.398/","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/LICENSE","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/.github/scripts/check_notebooks.py"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=c7f1b1d8c9">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=c7f1b1d8c9">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/en/assets/contact.js?v=8cffe5072dbe"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score","item":"https://tsy9542.github.io/en/blog/openai-cookbook/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/openai-cookbook/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/openai-cookbook/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="tsy home">tsy<span class="wordmark-dot">.</span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/openai-cookbook/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a><a class="question-index" href="/en/blog/questions/#ai">More questions →</a></nav>
+    <h1>Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</h1><p>Find relevant GitHub examples for structured outputs, function calls, batch processing and file search. Two Python snippets count the catalog and check what a search score measures, without an API key.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 12 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/openai-cookbook/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What is the OpenAI Cookbook?</a><a href="#part-2"><span>02</span>Finding your way through 329 entries on GitHub</a><a href="#part-3"><span>03</span>Five examples and what to borrow from each</a><a href="#part-4"><span>04</span>What does the file search score of 90.48% measure?</a><a href="#part-5"><span>05</span>Calculate precision and recall with five documents</a><a href="#part-6"><span>06</span>Adapting the workflow to academic papers</a><a href="#part-7"><span>07</span>Conclusion · Start with the acceptance test</a><a href="#part-8"><span>08</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=OpenAI">#OpenAI</a><a href="/en/blog/?q=Cookbook">#Cookbook</a><a href="/en/blog/?q=Python">#Python</a><a href="/en/blog/?q=Jupyter">#Jupyter</a><a href="/en/blog/?q=RAG">#RAG</a><a href="/en/blog/?q=AI%20Agent">#AI Agent</a><a href="/en/blog/?q=Information%20retrieval">#Information retrieval</a><a href="/en/blog/?q=Model%20evaluation">#Model evaluation</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">What is the OpenAI Cookbook?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>The <a href="https://developers.openai.com/cookbook">OpenAI Cookbook</a> is a public collection of examples maintained by OpenAI on GitHub. It shows how to prepare inputs, send requests and check the results for tasks such as extracting fields from a PDF or answering questions with citations. Most examples use Python, often in a <a href="#term-notebook" class="note-term" aria-describedby="term-notebook">Jupyter notebook</a> that presents explanations, code and saved output together. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>I keep three tabs open. The Cookbook website lets me browse by topic. GitHub shows the implementation and the output saved by the author. The developer documentation tells me which parameters the <a href="#term-api" class="note-term" aria-describedby="term-api">application programming interface</a> accepts today. Each tab answers a different question.</p>
+<p>The final code cell in the file search example reports the same figure twice: <strong>90.48%</strong>. Before using it to assess a research assistant, we need to know what the denominator counts. Is it questions, retrieved documents or citations in the answers? <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<h2 id="part-2">Finding your way through 329 entries on GitHub</h2>
+<p>I checked revision <code>e072c7c</code> on 2026-12-19, comparing the site’s <code>registry.yaml</code> with the GitHub file tree. The registry lists <strong>329 distinct paths</strong> comprising 266 notebooks, 58 Markdown files and 5 MDX files. Every path exists in that revision. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>The repository contains 280 notebooks, including 14 outside the registry. Some are archived examples. Browse the registry for published material and search the full repository to trace older implementations.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Goal</th>
+<th>Start here</th>
+<th>What to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find a recipe</td>
+<td><code>registry.yaml</code></td>
+<td>Filter by tag and follow the path to the source file</td>
+</tr>
+<tr>
+<td>Trace the code</td>
+<td><code>examples/</code></td>
+<td>Locate inputs, external calls and calculations</td>
+</tr>
+<tr>
+<td>Understand trade-offs</td>
+<td><code>articles/</code></td>
+<td>Review assumptions, cost boundaries and limitations</td>
+</tr>
+<tr>
+<td>Check authorship and maintenance</td>
+<td><code>authors.yaml</code>、<code>CONTRIBUTING.md</code></td>
+<td>Identify authors, collaborators and the review process for new recipes</td>
+</tr>
+</tbody>
+</table></div><p>Exact tag counts give 99 entries for <code>embeddings</code>, 37 each for <code>agents</code> and <code>evals</code>, and 35 for <code>responses</code>. An entry can carry several tags. Limiting an agent search to those 37 entries misses material listed only under other tags such as <code>agents-sdk</code>. <a href="#ref-3" aria-label="Reference 3">[3]</a> <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p><strong>Recount the catalog locally.</strong> Download just the <a href="https://raw.githubusercontent.com/openai/openai-cookbook/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml">registry for this revision</a>, save it as <code>registry.yaml</code> in an empty directory and open a terminal there. In a Python virtual environment run <code>python -m pip install PyYAML</code>, save the code below as <code>catalog.py</code> and run <code>python catalog.py</code>. It reads the registry without executing any notebooks.</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> collections </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Counter</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> pathlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Path</span></span>
+<span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> yaml</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">rows </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> yaml</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">safe_load</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">Path</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">registry.yaml</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">read_text</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">encoding</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">utf-8</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#A9B1D6">paths </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {</span><span style="color:#7AA2F7">Path</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">row</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">path</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">])</span><span style="color:#BB9AF7"> for</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> rows</span><span style="color:#89DDFF">}</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">rows</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">paths</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">Counter</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">p</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">suffix </span><span style="color:#BB9AF7">for</span><span style="color:#C0CAF5"> p </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> paths</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> tag </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">embeddings</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">agents</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">evals</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">responses</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">tag</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">tag </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> row</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">tags</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> []</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> row </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> rows</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><h2 id="part-3">Five examples and what to borrow from each</h2>
+<h3>1. Turn an article into checkable fields</h3>
+<p>The <a href="#term-structured" class="note-term" aria-describedby="term-structured">structured outputs</a> example uses Pydantic to specify an invention’s year, inventors, summary and key concepts. Look closely at the required integer for the year. What if the article never gives a precise date? <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<p>The notebook uses <code>client.beta.chat.completions.parse</code>. Current documentation also shows <code>client.responses.parse</code>. The parameters and response structures differ, so check both how you supply inputs and how you read results when adapting the code. <a href="#ref-5" aria-label="Reference 5">[5]</a> <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>For academic papers, I would allow a null year and add a field for supporting evidence. Test one paper with an explicit year and another without one. The first needs a verifiable passage and the second should allow an empty value. A valid structure makes the data readable by software. Facts still need checking, and the application must handle refusals and incomplete responses. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<h3>2. Let the model propose a lookup and the application control execution</h3>
+<p>The <a href="#term-function" class="note-term" aria-describedby="term-function">function calling</a> example asks the model to look up a city ID. Open <code>get_city_uuid</code> and you will find that it generates a random value with <code>uuid4()</code>. The author uses a mock tool to demonstrate the workflow. The same city can get a different ID on every run. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>Keep the link between each request and its result. The model proposes a function name and arguments. The application checks permissions, runs the function and uses <code>call_id</code> to send the result back. With a real database, test whether the same city returns a stable record, then handle missing records and timeouts. Set a stopping condition for repeated calls. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<h3>3. How do batch results get back to the right rows?</h3>
+<p>The batch example categorizes movies by synopsis. Each request carries a <code>custom_id</code> so the program can find the original movie when results arrive. Pasting results back in output order can assign a category to the wrong movie even when the row counts match. <a href="#ref-9" aria-label="Reference 9">[9]</a> <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<p>The example embeds a row index in the ID and uses it to look up a position. For research data that may be reordered or filtered, I would use a stable paper ID and save the original mapping. Check for duplicate, missing and failed IDs before joining. Shuffle the output deliberately and verify that each paper still gets its own summary.</p>
+<h3>4. How much can an agent spend?</h3>
+<p>The spending guide checks the budget before the next request. The program reserves enough for the input and maximum permitted output, then reconciles the balance against actual usage. It stops if the remaining funds cannot cover the next call. <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<p>The guide uses hypothetical prices for model usage in synchronous, non-streaming requests. It excludes hosted tools. An agent that searches files needs a separate allowance for tool use and storage to estimate the total cost.</p>
+<h3>5. What does a receipt error cost?</h3>
+<p>In a joint example by OpenAI and Fractional, the system reads receipt fields such as the total and decides whether a human should audit each receipt. The authors assign different costs to unnecessary audits and missed audits. This is a hypothetical teaching example. Its prices do not represent actual operating costs. <a href="#ref-12" aria-label="Reference 12">[12]</a></p>
+<p>In a literature review, a false positive costs reading time. A missed paper could change the conclusion. I would sample excluded papers, record what was missed and trace each decision to the rule that excluded it. That tells me more about what to change than a single overall score. <a href="#ref-13" aria-label="Reference 13">[13]</a></p>
+<h2 id="part-4">What does the file search score of 90.48% measure?</h2>
+<p><a href="#term-rag" class="note-term" aria-describedby="term-rag">Retrieval-augmented generation</a> connects document retrieval to answer generation. The Cookbook’s File Search example loads PDFs from the OpenAI blog into a <a href="#term-store" class="note-term" aria-describedby="term-store">vector store</a>. It generates a question for each PDF and treats that file as the expected source. The model searches the files, and the code checks whether the answer cites the expected filename. <a href="#ref-2" aria-label="Reference 2">[2]</a> <a href="#ref-14" aria-label="Reference 14">[14]</a></p>
+<p>Three details are easy to miss.</p>
+<p><strong>First, the code reads citations in the answer.</strong> In <code>process_query</code>, the author takes the first five citations from the text’s <code>annotations</code>. To obtain the search results themselves, the documentation specifies <code>include=[&quot;file_search_call.results&quot;]</code>. Then look for output items of type <code>file_search_call</code>. The lists can differ because the model may read a document without citing it. <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<p><strong>Second, the source used to write a question may have equally valid alternatives.</strong> One saved question asks about the purpose of the Model Spec. Its expected source is an article on personalized AI. The answer cites an article introducing the Model Spec, repeating its filename five times. The original rule scores a miss. To judge the answer, we still need to read the cited passage. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p><strong>Third, the two scores come from one calculation.</strong> Of 21 questions in the saved run, 19 had the expected filename within the first five citations. Dividing 19 by 21 gives about 90.48%. The notebook calculates <code>recall_at_k</code> and then sets <code>precision_at_k = recall_at_k</code> directly. That describes citation hits on this set of questions. It establishes neither that 90.48% of the top five retrieved files were relevant nor that the answers were accurate. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<h2 id="part-5">Calculate precision and recall with five documents</h2>
+<p>Suppose a human reviewer finds that only A in the entire collection answers a question. Search returns B, A, C, D and E in that order. <a href="#term-precision" class="note-term" aria-describedby="term-precision">Precision</a> asks how many of the five retrieved documents are relevant. <a href="#term-recall" class="note-term" aria-describedby="term-recall">Recall</a> asks how many of all relevant documents were retrieved. <a href="#ref-16" aria-label="Reference 16">[16]</a></p>
+<p><strong>Where to run it</strong> Use a local Python 3 interpreter or a Jupyter cell. This test uses synthetic data written for this article. No network connection or API key is required.</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#A9B1D6">ranked </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">C</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">D</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">E</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#A9B1D6">relevant </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> k </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    hits </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">set</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ranked</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5">k</span><span style="color:#9ABDF5">])</span><span style="color:#BB9AF7"> &#x26;</span><span style="color:#C0CAF5"> relevant</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    precision </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hits </span><span style="color:#89DDFF">/</span><span style="color:#A9B1D6"> k</span></span>
+<span class="line"><span style="color:#A9B1D6">    recall </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hits </span><span style="color:#89DDFF">/</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">relevant</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">k</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">precision</span><span style="color:#BB9AF7">:.0%}</span><span style="color:#9ECE6A">"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">recall</span><span style="color:#BB9AF7">:.0%}</span><span style="color:#9ECE6A">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Top results considered</th>
+<th>Precision</th>
+<th>Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>50%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>20%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div><p>A appears in the second position. Adding three more documents leaves recall unchanged but takes precision from 50% to 20%. A report should say how many items were selected and whether each item was a document, a passage or a citation. This test assumes distinct filenames and a known set of relevant documents. It cannot reconstruct the missing search rankings from the original example.</p>
+<h2 id="part-6">Adapting the workflow to academic papers</h2>
+<p>Suppose you ask which time period a paper used for model estimation and which it used for testing predictions. Retrieving the right PDF is only a start. A model can cite the right paper and still give the training period as the test period.</p>
+<p>Lewis and colleagues explain how retrieval and generation work together. RAGAs evaluates aspects such as the relevance of retrieved context and the faithfulness of an answer. ALCE, introduced by Gao and colleagues, separates correctness from citation quality. Following those distinctions, I would keep three records per question. <a href="#ref-14" aria-label="Reference 14">[14]</a> <a href="#ref-17" aria-label="Reference 17">[17]</a> <a href="#ref-18" aria-label="Reference 18">[18]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>What to check</th>
+<th>What to record</th>
+<th>What to check first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search</td>
+<td>Question, acceptable sources, raw rankings and passages</td>
+<td>Was the methods section split across chunks or left out of the candidates?</td>
+</tr>
+<tr>
+<td>Citation</td>
+<td>Each claim, its supporting passage and page number</td>
+<td>Does the passage specify the test period or just name the dataset?</td>
+</tr>
+<tr>
+<td>Answer</td>
+<td>Verified dates, model answer and handling of insufficient evidence</td>
+<td>Were the periods reversed or missing dates invented?</td>
+</tr>
+</tbody>
+</table></div><p>Build a fixed test set from papers you have read. Allow multiple valid sources and include questions the documents cannot answer. Change one retrieval or prompting choice at a time and record which questions each version gets wrong. Reserve unseen questions for a final check so improvements extend beyond familiar cases. <a href="#ref-13" aria-label="Reference 13">[13]</a></p>
+<h2 id="part-7">Conclusion · Start with the acceptance test</h2>
+<p>On my first pass through a Cookbook notebook, I start with the final cell and trace each score back to the field it measures. Then I change an input to break an assumption. Shuffle a batch, supply an article without a year or let two papers answer the same question. These checks show which parts can be reused and where the application needs its own rules.</p>
+<p>The MIT license requires retaining the relevant notices when reusing the code. Check dependencies and data sources before running a notebook. The repository’s validation script tries to read the notebook file. It cannot verify access to external services or models, or guarantee every cell will run. Before calling an API, check the current documentation, confirm that the data can be uploaded and start with a small sample. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-19" aria-label="Reference 19">[19]</a> <a href="#ref-20" aria-label="Reference 20">[20]</a></p>
+<p>Checked on 2026-12-19. The registry was compared with the file tree and both local Python snippets were run. The 90.48% figure comes from the saved notebook output. No paid API benchmark was rerun.</p>
+<details class="term-bank"><summary>Glossary <span>8 terms</span></summary><dl><dt><span lang="en">Jupyter Notebook</span></dt><dd id="term-notebook">A document, usually saved as .ipynb, containing cells for code, explanations and output.</dd><dt><span lang="en">Application Programming Interface</span></dt><dd id="term-api">An agreement between programs on how to send requests and receive results.</dd><dt><span lang="en">Structured Outputs</span></dt><dd id="term-structured">A way to specify fields and data types for machine-readable model output.</dd><dt><span lang="en">Function Calling</span></dt><dd id="term-function">The model proposes a function and its arguments. The application decides whether to run it.</dd><dt><span lang="en">Retrieval-Augmented Generation</span></dt><dd id="term-rag">A method that retrieves external information and supplies it to a model for answering questions.</dd><dt><span lang="en">Vector Store</span></dt><dd id="term-store">A store of document passages and their vector representations for semantic search.</dd><dt><span lang="en">Precision</span></dt><dd id="term-precision">The proportion of retrieved items that are relevant.</dd><dt><span lang="en">Recall</span></dt><dd id="term-recall">The proportion of all relevant items that have been retrieved.</dd></dl></details><h2 id="part-8">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/tree/e072c7cf5ba84d0a63ca509ecb797e194715c4e9">OpenAI · OpenAI Cookbook, README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/File_Search_Responses.ipynb">OpenAI Cookbook · Using File Search in the Responses API</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml">OpenAI Cookbook · registry.yaml</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/CONTRIBUTING.md">OpenAI Cookbook · Contributing to the Cookbook</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/Structured_Outputs_Intro.ipynb">OpenAI Cookbook · Introduction to Structured Outputs</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/structured-outputs">OpenAI · Structured model outputs</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/reasoning_function_calls.ipynb">OpenAI Cookbook · Managing Function Calls with Reasoning Models</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/function-calling">OpenAI · Function calling</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/batch_processing.ipynb">OpenAI Cookbook · Batch processing with the Batch API</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/batch">OpenAI · Batch API</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/articles/per_run_spending_controller_responses_api.md">OpenAI Cookbook · Build a per-run spending controller with the Responses API</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/partners/eval_driven_system_design/receipt_inspection.ipynb">OpenAI &amp; Fractional · Eval-Driven System Design: From Prototype to Production</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">OpenAI · Evaluation best practices</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS.</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/tools-file-search">OpenAI · File search, including search results</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://doi.org/10.1017/CBO9780511809071">Manning, Raghavan &amp; Schütze (2008). Introduction to Information Retrieval, Chapter 8. Cambridge University Press.</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://aclanthology.org/2024.eacl-demo.16/">Es et al. (2024). RAGAs: Automated Evaluation of Retrieval Augmented Generation. EACL System Demonstrations.</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://aclanthology.org/2023.emnlp-main.398/">Gao et al. (2023). Enabling Large Language Models to Generate Text with Citations. EMNLP.</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/LICENSE">OpenAI Cookbook · MIT License</a></li>
+<li id="ref-20" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/.github/scripts/check_notebooks.py">OpenAI Cookbook · Notebook validation script</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Sources</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-agent-workflows/">AI agent or fixed workflow? A study room example<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a><a href="/en/blog/mcp-server-first-tool/">Your first MCP tool for an AI assistant<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 8 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">Have a website, dashboard or workflow in mind? I’d love to hear about it. <br>I’m also happy to chat about prediction markets and social networks.</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="tsy home">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>tsy uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >AI Interview Coach</a><a href="/en/projects/polymarket/" >Polymarket Observatory</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=8cffe5072dbe"></script><script type="module" src="/en/assets/notes.js?v=8cffe5072dbe"></script><script type="module" src="/en/assets/seasons.js?v=8cffe5072dbe"></script></body>
+</html>

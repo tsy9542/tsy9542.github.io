@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#141f2b;color-scheme:dark}</style>
+  <meta name="theme-color" content="#202024">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="tsy 技術筆記">
+  <title>OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48% · tsy</title>
+  <meta name="description" content="從 GitHub 目錄挑選適合的範例，拆讀結構化輸出、工具呼叫、批次處理與文件搜尋。用兩段不用 API 金鑰的 Python，重算目錄規模，檢查搜尋分數到底衡量了什麼。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/openai-cookbook/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tsy">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48% · tsy">
+  <meta property="og:description" content="從 GitHub 目錄挑選適合的範例，拆讀結構化輸出、工具呼叫、批次處理與文件搜尋。用兩段不用 API 金鑰的 Python，重算目錄規模，檢查搜尋分數到底衡量了什麼。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/openai-cookbook/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%","description":"從 GitHub 目錄挑選適合的範例，拆讀結構化輸出、工具呼叫、批次處理與文件搜尋。用兩段不用 API 金鑰的 Python，重算目錄規模，檢查搜尋分數到底衡量了什麼。","datePublished":"2026-12-19","articleSection":"AI 與開發","keywords":["OpenAI","Cookbook","Python","Jupyter","RAG","AI Agent","資訊檢索","模型評估"],"timeRequired":"PT12M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"tsy","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/openai-cookbook/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/openai-cookbook/","@id":"https://tsy9542.github.io/blog/openai-cookbook/#article","isPartOf":{"@type":"Blog","name":"tsy 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://developers.openai.com/cookbook","https://raw.githubusercontent.com/openai/openai-cookbook/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml","https://github.com/openai/openai-cookbook/tree/e072c7cf5ba84d0a63ca509ecb797e194715c4e9","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/File_Search_Responses.ipynb","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/CONTRIBUTING.md","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/Structured_Outputs_Intro.ipynb","https://developers.openai.com/api/docs/guides/structured-outputs","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/reasoning_function_calls.ipynb","https://developers.openai.com/api/docs/guides/function-calling","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/batch_processing.ipynb","https://developers.openai.com/api/docs/guides/batch","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/articles/per_run_spending_controller_responses_api.md","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/partners/eval_driven_system_design/receipt_inspection.ipynb","https://developers.openai.com/api/docs/guides/evaluation-best-practices","https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html","https://developers.openai.com/api/docs/guides/tools-file-search","https://doi.org/10.1017/CBO9780511809071","https://aclanthology.org/2024.eacl-demo.16/","https://aclanthology.org/2023.emnlp-main.398/","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/LICENSE","https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/.github/scripts/check_notebooks.py"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=3d6bdb4cf36a">
+  <link rel="stylesheet" href="/assets/notes.css?v=c7f1b1d8c9">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=c7f1b1d8c9">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=9d429a6b5bf0">
+  <script type="module" src="/assets/contact.js?v=9d429a6b5bf0"></script>
+  
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<meta name="author" content="tsy">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"tsy","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%","item":"https://tsy9542.github.io/blog/openai-cookbook/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/openai-cookbook/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/openai-cookbook/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'winter'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    gate.innerHTML = '<i></i><i></i><span>tsy</span>'
+    function close(){
+      gate.remove()
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',close)
+      window.removeEventListener('pagehide',close)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const timeout = setTimeout(close,2500)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',close,{passive:true})
+    window.addEventListener('pagehide',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  if (home && !document.wasDiscarded && !location.hash && navigation !== 'back_forward') {
+    if (!document.hidden) play()
+    else document.addEventListener('visibilitychange',play,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="tsy 首頁">tsy<span class="wordmark-dot">.</span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/openai-cookbook/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a><a class="question-index" href="/blog/questions/#ai">同主題問答 →</a></nav>
+    <h1>OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</h1><p>從 GitHub 目錄挑選適合的範例，拆讀結構化輸出、工具呼叫、批次處理與文件搜尋。用兩段不用 API 金鑰的 Python，重算目錄規模，檢查搜尋分數到底衡量了什麼。</p>
+    <div class="note-meta"><a rel="author" href="/#about">tsy</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 12 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>OpenAI Cookbook 是什麼？</a><a href="#part-2"><span>02</span>GitHub 裡的 329 篇內容怎麼找？</a><a href="#part-3"><span>03</span>五份範例，各自值得學哪一段？</a><a href="#part-4"><span>04</span>檔案搜尋範例的 90.48% 衡量了什麼？</a><a href="#part-5"><span>05</span>用五份文件，親手算一次精確率與召回率</a><a href="#part-6"><span>06</span>怎麼改成一套論文閱讀工具？</a><a href="#part-7"><span>07</span>結論｜值得帶走的是範例裡的驗收方法</a><a href="#part-8"><span>08</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=OpenAI">#OpenAI</a><a href="/blog/?q=Cookbook">#Cookbook</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=Jupyter">#Jupyter</a><a href="/blog/?q=RAG">#RAG</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=%E8%B3%87%E8%A8%8A%E6%AA%A2%E7%B4%A2">#資訊檢索</a><a href="/blog/?q=%E6%A8%A1%E5%9E%8B%E8%A9%95%E4%BC%B0">#模型評估</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">OpenAI Cookbook 是什麼？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p><a href="https://developers.openai.com/cookbook">OpenAI Cookbook</a> 是 OpenAI 在 GitHub 維護的公開範例庫。想讓程式讀完一份 PDF、抽出指定欄位，或查過文件再附上出處，可以在這裡找到從準備資料、送出請求到檢查結果的完整例子。多數程式用 Python 撰寫，常見的載體是能把文字、程式和執行結果放在同一頁的 <a href="#term-notebook" class="note-term" aria-describedby="term-notebook">Jupyter 筆記本</a>。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>讀範例時，我會同時開三個分頁。Cookbook 網站適合按主題找做法，GitHub 能查看原始程式與當時留下的輸出，開發文件則用來確認今天的<a href="#term-api" class="note-term" aria-describedby="term-api">應用程式介面</a>接受哪些參數。這三個分頁往往能解答不同的問題。</p>
+<p>以本文要拆讀的檔案搜尋範例來說，最後一個程式格列出兩個一模一樣的分數，都是 <strong>90.48%</strong>。如果打算用它來評估論文搜尋工具，得先弄清楚分母是使用者提出的問題、系統找到的文件，還是回答中的引用。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<h2 id="part-2">GitHub 裡的 329 篇內容怎麼找？</h2>
+<p>我以 2026 年 12 月 19 日查核的版本 <code>e072c7c</code> 為準，把網站目錄 <code>registry.yaml</code> 和 GitHub 的檔案清單逐一比對。目錄有 <strong>329 個不同路徑</strong>，包含 266 份筆記本、58 份 Markdown 文件與 5 份 MDX 文件，全部都能在該版本找到。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>整個儲存庫則有 280 份筆記本，比目錄多 14 份，其中包含封存範例。想知道網站收錄什麼，先看目錄。想追一段舊程式的來歷，再搜尋整個儲存庫。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>想做的事</th>
+<th>從哪裡開始</th>
+<th>值得查看的內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找一個做法</td>
+<td><code>registry.yaml</code></td>
+<td>用標籤篩選，再沿著 path 找到原始檔</td>
+</tr>
+<tr>
+<td>拆解程式</td>
+<td><code>examples/</code></td>
+<td>找出資料從哪裡讀入、哪一格呼叫外部服務、結果怎麼算</td>
+</tr>
+<tr>
+<td>理解設計取捨</td>
+<td><code>articles/</code></td>
+<td>查看設計假設、成本範圍和不適用的情況</td>
+</tr>
+<tr>
+<td>查作者與維護方式</td>
+<td><code>authors.yaml</code>、<code>CONTRIBUTING.md</code></td>
+<td>核對作者、合作團隊與新增範例的審查流程</td>
+</tr>
+</tbody>
+</table></div><p>精確比對標籤時，<code>embeddings</code> 有 99 篇，<code>agents</code> 和 <code>evals</code> 各有 37 篇，<code>responses</code> 有 35 篇。一篇可以同時掛多個標籤。想找代理開發的資料，還要考慮 <code>agents-sdk</code> 等標籤，單看 37 篇會漏掉只標其他類別的內容。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p><strong>在本機重算目錄。</strong> 只要下載這一版的<a href="https://raw.githubusercontent.com/openai/openai-cookbook/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml">目錄檔</a>，以 <code>registry.yaml</code> 存到空白資料夾，在該處開啟終端機。於 Python 虛擬環境執行 <code>python -m pip install PyYAML</code>，再把下列程式存成 <code>catalog.py</code>，執行 <code>python catalog.py</code>。只讀取目錄，不會執行下載的筆記本。</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> collections </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Counter</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> pathlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> Path</span></span>
+<span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> yaml</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">rows </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> yaml</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">safe_load</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">Path</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">registry.yaml</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">read_text</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">encoding</span><span style="color:#89DDFF">=</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">utf-8</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#A9B1D6">paths </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {</span><span style="color:#7AA2F7">Path</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">row</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">path</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">])</span><span style="color:#BB9AF7"> for</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> rows</span><span style="color:#89DDFF">}</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">rows</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">paths</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">Counter</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">p</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">suffix </span><span style="color:#BB9AF7">for</span><span style="color:#C0CAF5"> p </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> paths</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> tag </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">embeddings</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">agents</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">evals</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">responses</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">tag</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">tag </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> row</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">tags</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> []</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> row </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> rows</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><h2 id="part-3">五份範例，各自值得學哪一段？</h2>
+<h3>1. 把文章整理成可檢查的欄位</h3>
+<p><a href="#term-structured" class="note-term" aria-describedby="term-structured">結構化輸出</a>範例用 Pydantic 定義文章摘要，指定發明年份、發明者、摘要與概念清單。其中年份必須填整數。這個小細節很值得停下來看，因為原文未必交代了確切年份。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<p>這份筆記本使用 <code>client.beta.chat.completions.parse</code>，目前官方文件也示範了 <code>client.responses.parse</code>。兩者的參數與回應結構有差異，移植時要一起核對輸入格式和取值方式。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a> <a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>改成整理論文時，我會把年份設為可填空值，另留一欄記錄原文依據。用一篇明列年份、一篇沒有年份的文章驗收。前者要能定位證據，後者要能留空。符合欄位格式只解決程式能否讀取的問題，內容仍要查證，也要處理模型拒答與回應未完成的情況。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<h3>2. 讓模型決定查什麼，程式決定能做什麼</h3>
+<p><a href="#term-function" class="note-term" aria-describedby="term-function">函式呼叫</a>範例請模型查城市識別碼。打開 <code>get_city_uuid</code>，會發現它每次都用 <code>uuid4()</code> 產生隨機值。作者刻意用模擬工具示範整個流程，重跑同一座城市可能得到不同編號。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>值得保留的是請求與結果的對應方式。模型提出函式名稱和參數，應用程式核對允許的操作後執行，透過 <code>call_id</code> 把結果交回模型。換成真實資料庫時，先測同一個城市能否查回固定紀錄，再加上查無資料和超時的處理。多輪呼叫還要設定停止條件。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<h3>3. 一次處理大量資料，怎麼把答案接回原表？</h3>
+<p>批次處理範例依電影簡介做分類，每筆請求都帶有 <code>custom_id</code>。結果回來時，程式先取出編號，再找回對應的電影。若直接把輸出逐列貼回試算表，即使總筆數相同，分類仍可能落在別部電影上。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a> <a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<p>範例把列索引寫進編號，再用位置取回資料。若研究資料會重新排序或刪列，我會改用固定的文獻編號，保留送出時的對照表。讀回後先檢查重複、缺漏和失敗的編號，再合併結果。最簡單的驗收方法是刻意打亂輸出順序，確認合併後每篇論文仍拿到自己的摘要。</p>
+<h3>4. 一個代理能花多少錢？</h3>
+<p>單次任務預算指南把成本控制放在下一次請求送出之前。程式先估算輸入和允許的最大輸出要花多少錢，保留預算，收到回應後再依實際用量結算。若餘額不足，這一輪就停下來。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<p>這篇指南特別交代了邊界。範例使用假設價格，只處理同步、非串流請求的模型用量，沒有納入託管工具費。若代理還會搜尋文件，必須另外計入工具與儲存成本，才能估算整個任務的開銷。</p>
+<h3>5. 辨識錯一張收據，實際影響有多大？</h3>
+<p>OpenAI 與 Fractional 合作的收據範例，先抽取金額等欄位，再判斷是否需要人工稽核。作者把多送一張收據給人檢查，以及漏掉一張本該檢查的收據，換算成不同成本。這是教學用的假設情境，金額不能直接當作企業營運數據。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<p>套用在文獻初篩時，誤收一篇會增加閱讀時間，漏掉一篇關鍵研究則可能改變文獻回顧的結論。因此我會另外抽查被排除的論文，記錄漏掉哪些研究、因為哪個條件被排除。這些紀錄比一個總分更能指出要修改的規則。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<h2 id="part-4">檔案搜尋範例的 90.48% 衡量了什麼？</h2>
+<p><a href="#term-rag" class="note-term" aria-describedby="term-rag">檢索增強生成</a>把查資料和寫答案串在一起。Cookbook 的 File Search 範例先把 OpenAI 部落格的 PDF 放進<a href="#term-store" class="note-term" aria-describedby="term-store">向量儲存區</a>，再為每份 PDF 產生問題，把出題用的檔案當作預期答案來源。接著要求模型查檔案，檢查回應有沒有引用預期的檔名。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> <a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
+<p>這裡有三個容易被忽略的細節。</p>
+<p><strong>第一，程式讀的是答案引用。</strong> 在 <code>process_query</code> 裡，作者擷取回應文字的 <code>annotations</code>，只看前五筆引用。官方文件說明，若要取得搜尋工具回傳的結果，須在請求中指定 <code>include=[&quot;file_search_call.results&quot;]</code>，再從輸出中找出類型為 <code>file_search_call</code> 的項目。兩份清單可以不同。模型可能讀到一份文件，最後沒有引用它。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<p><strong>第二，出題文件未必是唯一合理的來源。</strong> 筆記本保留了一道詢問 Model Spec 用途的題目。預期來源是一篇談個人化 AI 的文章，回答卻引用介紹 Model Spec 的文章，且同一檔名重複出現五次。按原規則判定未命中。要判斷回答有沒有錯，還得讀引用段落，確認它有沒有回答問題。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p><strong>第三，兩個分數來自同一個計算。</strong> 原始輸出顯示共處理 21 題，其中 19 題的前五筆引用出現預期檔名，19 除以 21 約為 90.48%。程式先算出 <code>recall_at_k</code>，接著直接指定 <code>precision_at_k = recall_at_k</code>。這個數字適合描述這批題目的引用命中率，不能由此推論前五份搜尋文件有 90.48% 相關，也不能當成答案正確率。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<h2 id="part-5">用五份文件，親手算一次精確率與召回率</h2>
+<p>假設人工核對後，整個資料庫只有 A 能回答問題。搜尋依序回傳 B、A、C、D、E。這時，<a href="#term-precision" class="note-term" aria-describedby="term-precision">精確率</a>問的是「找到的五份裡，有幾份相關？」<a href="#term-recall" class="note-term" aria-describedby="term-recall">召回率</a>問的是「所有相關文件裡，有幾份被找到了？」<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<p><strong>執行位置</strong>　在本機的 Python 3 互動環境或 Jupyter 程式格中執行。下方是為本文撰寫的測試資料，不需連線或 API 金鑰。</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#A9B1D6">ranked </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">B</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">C</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">D</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">E</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#A9B1D6">relevant </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> k </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    hits </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">set</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ranked</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5">k</span><span style="color:#9ABDF5">])</span><span style="color:#BB9AF7"> &#x26;</span><span style="color:#C0CAF5"> relevant</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    precision </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hits </span><span style="color:#89DDFF">/</span><span style="color:#A9B1D6"> k</span></span>
+<span class="line"><span style="color:#A9B1D6">    recall </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hits </span><span style="color:#89DDFF">/</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">relevant</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">k</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">precision</span><span style="color:#BB9AF7">:.0%}</span><span style="color:#9ECE6A">"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">recall</span><span style="color:#BB9AF7">:.0%}</span><span style="color:#9ECE6A">"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>取前幾份</th>
+<th>精確率</th>
+<th>召回率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>50%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>20%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div><p>第二份已經找到 A，再多給三份文件，召回率維持不變，精確率卻從 50% 降到 20%。這也說明為什麼研究報告需要交代取幾筆，以及每筆代表整份文件、文字片段，還是一次引用。這個小測試假設檔名互異且相關集合已知，無法用它反推原範例缺少的搜尋排名。</p>
+<h2 id="part-6">怎麼改成一套論文閱讀工具？</h2>
+<p>如果研究問題是「這篇論文用哪段資料估計模型，又用哪段資料驗證預測？」，命中正確的 PDF 只是第一步。模型還可能引用正確論文，卻把訓練期間寫成測試期間。</p>
+<p>Lewis 等人的研究說明檢索與生成如何結合。RAGAs 將檢索內容的相關性、答案是否忠於資料等面向拆開評估。Gao 等人提出的 ALCE 也分開衡量答案正確性與引用品質。沿著這些研究的區分，我會替每道問題留下三組紀錄。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> <a href="#ref-17" aria-label="參考文獻 17">〔17〕</a> <a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>要檢查的環節</th>
+<th>留下哪些資料</th>
+<th>失敗時先查什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>搜尋</td>
+<td>問題、可接受的來源、原始排名與段落</td>
+<td>方法段是否被切開，或根本沒進入候選結果</td>
+</tr>
+<tr>
+<td>引用</td>
+<td>每一項主張、對應段落和頁碼</td>
+<td>引用只提到資料集名稱，還是確實列出測試期間</td>
+</tr>
+<tr>
+<td>回答</td>
+<td>人工核對的日期、模型答案、證據不足時的處理</td>
+<td>是否顛倒兩段期間，或自行補上原文沒寫的日期</td>
+</tr>
+</tbody>
+</table></div><p>先用人工讀過的論文建立一份固定測試集，保留多個合理來源，也放入文件沒有答案的問題。調整搜尋或提示詞時，一次只改一項，記下新舊版本各自答錯哪些題目。最後再用未參與調整的問題驗收，避免只把熟悉的題目練得更好。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<h2 id="part-7">結論｜值得帶走的是範例裡的驗收方法</h2>
+<p>第一次使用 Cookbook，我會先找一份最接近手邊任務的筆記本，讀完最後一格，再往前追查分數從哪個欄位算出來。接著刻意換掉一份資料，讓原本的假設失效。把批次結果打亂、放入沒有年份的文章，或讓兩篇論文都能回答同一道題，往往就能看出哪些程式可以沿用、哪些地方需要自己補上判斷。</p>
+<p>範例庫採 MIT 授權，重用程式時應保留授權要求的聲明。執行前也要看相依套件和資料來源。儲存庫的筆記本檢查腳本會嘗試讀取檔案格式，無法替讀者確認外部服務、模型權限及每個程式格仍能執行。若要接上 API，先查看目前的官方文件、確認資料可上傳，再用小樣本試跑。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> <a href="#ref-19" aria-label="參考文獻 19">〔19〕</a> <a href="#ref-20" aria-label="參考文獻 20">〔20〕</a></p>
+<p>查核日期為 2026 年 12 月 19 日。本文實際比對目錄與檔案清單，並執行兩段本機 Python 程式。90.48% 來自原筆記本保存的輸出，本文沒有呼叫付費 API 重跑模型評測。</p>
+<details class="term-bank"><summary>名詞解釋 <span>8 則</span></summary><dl><dt>Jupyter 筆記本 <span lang="en">Jupyter Notebook</span></dt><dd id="term-notebook">把程式、說明和輸出分格保存的文件，常用副檔名為 .ipynb。</dd><dt>應用程式介面 <span lang="en">Application Programming Interface</span></dt><dd id="term-api">軟體之間約定如何送出請求及接收結果的方式。</dd><dt>結構化輸出 <span lang="en">Structured Outputs</span></dt><dd id="term-structured">讓模型按指定的欄位與資料型別回傳內容，方便程式讀取。</dd><dt>函式呼叫 <span lang="en">Function Calling</span></dt><dd id="term-function">模型依工具定義提出函式名稱與參數，由應用程式決定是否執行。</dd><dt>檢索增強生成 <span lang="en">Retrieval-Augmented Generation</span></dt><dd id="term-rag">先從外部資料找出相關內容，再提供給模型作答。</dd><dt>向量儲存區 <span lang="en">Vector Store</span></dt><dd id="term-store">保存文件片段及其向量表示，讓搜尋工具找出語意相關的資料。</dd><dt>精確率 <span lang="en">Precision</span></dt><dd id="term-precision">搜尋回傳的項目中，相關項目所占的比例。</dd><dt>召回率 <span lang="en">Recall</span></dt><dd id="term-recall">全部相關項目中，已被搜尋找出的比例。</dd></dl></details><h2 id="part-8">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/tree/e072c7cf5ba84d0a63ca509ecb797e194715c4e9">OpenAI · OpenAI Cookbook, README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/File_Search_Responses.ipynb">OpenAI Cookbook · Using File Search in the Responses API</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/registry.yaml">OpenAI Cookbook · registry.yaml</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/CONTRIBUTING.md">OpenAI Cookbook · Contributing to the Cookbook</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/Structured_Outputs_Intro.ipynb">OpenAI Cookbook · Introduction to Structured Outputs</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/structured-outputs">OpenAI · Structured model outputs</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/reasoning_function_calls.ipynb">OpenAI Cookbook · Managing Function Calls with Reasoning Models</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/function-calling">OpenAI · Function calling</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/batch_processing.ipynb">OpenAI Cookbook · Batch processing with the Batch API</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/batch">OpenAI · Batch API</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/articles/per_run_spending_controller_responses_api.md">OpenAI Cookbook · Build a per-run spending controller with the Responses API</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/examples/partners/eval_driven_system_design/receipt_inspection.ipynb">OpenAI &amp; Fractional · Eval-Driven System Design: From Prototype to Production</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">OpenAI · Evaluation best practices</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS.</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://developers.openai.com/api/docs/guides/tools-file-search">OpenAI · File search, including search results</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://doi.org/10.1017/CBO9780511809071">Manning, Raghavan &amp; Schütze (2008). Introduction to Information Retrieval, Chapter 8. Cambridge University Press.</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://aclanthology.org/2024.eacl-demo.16/">Es et al. (2024). RAGAs: Automated Evaluation of Retrieval Augmented Generation. EACL System Demonstrations.</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://aclanthology.org/2023.emnlp-main.398/">Gao et al. (2023). Enabling Large Language Models to Generate Text with Citations. EMNLP.</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/LICENSE">OpenAI Cookbook · MIT License</a></li>
+<li id="ref-20" style="scroll-margin-top:7rem"><a href="https://github.com/openai/openai-cookbook/blob/e072c7cf5ba84d0a63ca509ecb797e194715c4e9/.github/scripts/check_notebooks.py">OpenAI Cookbook · Notebook validation script</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-agent-workflows/">AI 代理和固定流程差在哪裡？從替讀書會找教室談起<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a><a href="/blog/mcp-server-first-tool/">MCP 是什麼？讓 AI 助理學會使用一個工具<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">網站開發、資料儀表板與流程自動化，歡迎來信洽談。<br>也很樂意和你聊聊預測市場與社會網絡。</p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=tsy%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=9d429a6b5bf0" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="tsy 首頁">tsy<span>.</span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>tsy 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >AI 面試訓練系統</a><a href="/projects/polymarket/" >Polymarket 研究觀測站</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=c7f1b1d8c9"></script><script type="module" src="/assets/notes.js?v=c7f1b1d8c9"></script><script type="module" src="/assets/seasons.js?v=3d6bdb4cf36a"></script></body>
+</html>
