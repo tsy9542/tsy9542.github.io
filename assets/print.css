@@ -5,7 +5,7 @@
 .site-header{height:78px;background:transparent;border-bottom:1px solid #bed9ff20;z-index:3}
 .view-home .site-header{position:absolute;inset:0 0 auto}
 .wordmark{display:flex;align-items:center;font-size:25px;letter-spacing:.01em;gap:1px}.wordmark:before{content:"";width:30px;height:30px;border-radius:50%;background:url(mark.svg) center/cover;margin-right:9px}
-.site-header nav a,.header-cta,#search-open{font-size:15px;color:#dae5ef;letter-spacing:.065em}.header-cta{border:0;padding:0}.header-inner{gap:32px}.site-header nav a[aria-current]{position:relative;color:#fff}.site-header nav a[aria-current]:after{content:'';position:absolute;bottom:-11px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.site-header nav a,.header-cta,#search-open{font-size:15px;color:#dae5ef;letter-spacing:.065em}.header-cta{border:0;padding:0}.header-inner{gap:32px}.site-header nav a[aria-current]{position:relative;color:#fff}.site-header nav a[aria-current]:after{content:'';position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);width:8px;height:10px;clip-path:var(--seren-star);background:var(--blue)}
 .panorama{position:relative;isolation:isolate;background:linear-gradient(#101c30 4%,#223653 55%,#7b92b4 87%,#233b52);overflow:hidden}
 /* The bitmap atlas holds 90% sky and 35% shoreline. Images scale with CSS. */
 .panorama{isolation:isolate}
@@ -90,7 +90,7 @@ html[data-season=autumn] .view-home{--accent:#f4cd99}
 }
 .view-home .section-kicker::after{
   content:'';order:2;flex:none;width:11px;height:13px;background:currentColor;
-  clip-path:polygon(50% 0,58% 32%,67% 43%,100% 50%,68% 57%,58% 68%,50% 100%,42% 68%,32% 57%,0 50%,32% 43%,42% 32%);
+  clip-path:var(--seren-star);
 }
 .view-home .section h2{color:#f4f6fa;font-size:clamp(27px,2.3vw,35px);letter-spacing:.055em;margin:0}
 .view-home .section-heading{margin-bottom:30px;gap:12px}

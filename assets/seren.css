@@ -2,14 +2,17 @@
    Keep GenSen Rounded TW for prose and the original type in data views. */
 @font-face{font-family:"Cormorant Garamond";src:url(Cormorant.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url(CormorantBrand.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0053,U+0065,U+006E,U+0072,U+002E}
-:root{--serif:"Cormorant Garamond",Georgia,serif}
+:root{
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --seren-star:polygon(50% 0,58% 32%,67% 43%,100% 50%,68% 57%,58% 68%,50% 100%,42% 68%,32% 57%,0 50%,32% 43%,42% 32%);
+}
 .site-header .wordmark,.contact-rail .contact-mark{
   font:700 34px/1 var(--serif);letter-spacing:-.028em;gap:0;white-space:nowrap;flex:none;
 }
 .site-header .wordmark:before,.contact-rail .contact-mark:before{display:none}
 .wordmark-dot,.contact-mark .wordmark-dot{
   display:block;width:.32em;height:.38em;margin:-.39em 0 0 .08em;background:var(--blue);
-  clip-path:polygon(50% 0,58% 32%,67% 43%,100% 50%,68% 57%,58% 68%,50% 100%,42% 68%,32% 57%,0 50%,32% 43%,42% 32%);
+  clip-path:var(--seren-star);
 }
 .contact-rail .contact-mark{font-size:29px}
 .hero-signature{
@@ -27,7 +30,6 @@ html[lang=en] .view-home .hero .hero-content h1.intro-line{
   max-width:34ch;margin-bottom:5px;text-wrap:pretty;
 }
 html[lang=en] .view-home .hero-content .hero-lead{font-size:clamp(16px,1.25vw,21px);max-width:39ch}
-html[lang=en] :is(.page-intro,.notebook-head) h1{font-family:var(--serif);font-weight:400;letter-spacing:-.025em}
 /* Six scene controls, with a full tap target on compact screens. */
 .season-controls .season-panel{width:min(328px,calc(100vw - 32px))}
 .season-options button{flex:0 0 44px}
@@ -121,3 +123,30 @@ html[data-season=moon] .view-home{--accent:#d2ddef;--paper:#151f30;--rule:#39455
 [data-season=moon] .motion-options{background:#0c1423}
 [data-season=moon] .site-contact{background-color:#101725}
 @media(forced-colors:active){[data-season=moon] .hero-signature{-webkit-text-fill-color:currentColor}}
+
+/* The same raised four-point mark signs the wordmark and index pages. */
+h1 .heading-star{
+  display:inline-block;width:.35em;height:.42em;margin-inline-start:.12em;
+  vertical-align:.44em;clip-path:var(--seren-star);background:var(--blue);
+}
+html[lang=en] :is(.page-intro,.notebook-head,.finance-intro,.rss-page) h1{
+  font-family:var(--serif);font-weight:400;letter-spacing:-.025em;
+}
+html[lang=en] h1 .heading-star{vertical-align:.35em;margin-inline-start:.15em}
+@media(forced-colors:active){
+  h1 .heading-star,.site-header nav a[aria-current]:after{background:CanvasText}
+}
+
+/* Let the lake recede into the reading surface, even with motion disabled. */
+.view-home .panorama::after{
+  content:"";position:absolute;z-index:3;pointer-events:none;inset:auto 0 0;height:14%;
+  background:linear-gradient(transparent,var(--paper) 100%);
+  background:linear-gradient(transparent 0%,color-mix(in srgb,var(--paper) 22%,transparent) 36%,
+    color-mix(in srgb,var(--paper) 78%,transparent) 78%,var(--paper) 100%);
+}
+.view-home #about{border-top:0}
+.view-home .section-kicker.has-reflection::after{display:none}
+.profile-reflection{
+  order:2;flex:none;width:11px;height:13px;overflow:visible;pointer-events:none;
+  position:relative;z-index:1;color:var(--accent);
+}
