@@ -68,7 +68,7 @@ export async function loadParts(sets,onProgress){
       onProgress(++completed,jobs.length)
     }
   }
-  await Promise.all([next(),next(),next()])
+  await Promise.all([next(),next(),next(),next()])
   return blocks.flat()
 }
 

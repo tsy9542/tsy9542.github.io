@@ -1,4 +1,4 @@
-import {manifests,loadParts} from './catalog.mjs?v=2'
+import {manifests,loadParts} from './catalog.mjs?v=2.1'
 import {buildLocalities} from './localities.mjs?v=2'
 import {searchKey,decorate,distance,edge,freshness,km,norm,rank,reviews,safeLink,topics} from './engine.mjs?v=2'
 import {localTime,scheduled,weekly} from './hours.mjs'
@@ -70,7 +70,7 @@ function statusLine(p){
   if(stateOf(p.id)==='uncertain')return '營業狀態有待確認，請先查閱店家公告。'
   if(outdated(p))return '節點已超過兩年未更新，營業狀態待查。'
   if(!ready(p))return '資料過期或未經核對，請向店家查證。'
-  if(p.note)return '選店有人工整理的來源，未向現場確認開店。'
+  if(p.note)return '選店附有資料來源，尚未向現場確認是否營業。'
   if(!p.hours)return '有地圖紀錄，缺少可靠的營業時間。'
   return '已排除來源中明確標註停業的紀錄，仍可能搬遷或臨休。'
 }
@@ -80,13 +80,23 @@ function addRows(rows){
     all.push(p)
   }
 }
+let startup,loadingText='正在載入店家目錄…'
+function progress(n,total){
+  loadingText=`正在載入店家目錄　${n} / ${total}`
+  for(const el of document.querySelectorAll('[data-progress]'))el.textContent=loadingText
+}
+async function downloadCatalog(){
+  const catalog=await manifests()
+  progress(0,catalog.reduce((n,m)=>n+m.parts.length,0))
+  return {catalog,rows:await loadParts(catalog,progress)}
+}
 async function loadCatalog(){
   if(!fullCatalog)fullCatalog=(async()=>{
-    const progress=(n,total)=>{
-      if($('#loading'))$('#loading').textContent=`載入公開店家資料　${n} / ${total}`
-    }
-    sets=await manifests()
-    const rows=await loadParts(sets,progress)
+    const batch=await (startup||downloadCatalog())
+    startup=null
+    if(batch.error)throw batch.error
+    const {catalog,rows}=batch
+    sets=catalog
     for(const [cc,name,lat,lon,zone,alias] of sets.flatMap(m=>m.centers)){
       const key=localKey(cc,name+' '+alias)
       areas.push({cc,name,lat,lon,key})
@@ -97,11 +107,13 @@ async function loadCatalog(){
     index=buildLocalities(all)
     complete=true
     $('#loadState').innerHTML=''
+    for(const e of document.querySelectorAll('.home-progress'))e.remove()
     if($('#hits'))updateHits()
     if($('#coverage'))$('#coverage').textContent=coverage()
   })().catch(err=>{
     console.error(err)
-    fullCatalog=null;sets=[]
+    fullCatalog=null;startup=null;sets=[]
+    for(const e of document.querySelectorAll('.home-progress'))e.remove()
     index=buildLocalities(all)
     $('#loadState').innerHTML='完整目錄暫時無法載入，目前只顯示選店。請使用支援解壓縮的新版瀏覽器。 '+btn('retry','重試','','under')
   })
@@ -114,8 +126,11 @@ function loadCities(){
   return cityPromise
 }
 async function init(){
-  ;[countries,land,photos,guide]=await Promise.all(['countries','land','photos','guide'].map(fetchData))
-  const [blocked,review]=await Promise.all(['hold','status'].map(fetchData))
+  // 清單、目錄與首頁同時下載，顯示店家前必須先載入停用資料。
+  startup=downloadCatalog().catch(error=>({error}))
+  let blocked,review
+  ;[countries,land,photos,guide,blocked,review]=await Promise.all(
+    ['countries','land','photos','guide','hold','status'].map(fetchData))
   holds=new Set(blocked);statusDB=review
   guide=guide.filter(p=>!excluded(p.id))
   addRows(guide)
@@ -127,10 +142,12 @@ async function init(){
   // 所有瀏覽者預取相同的 8 張公開縮圖，不按查看店家的行為向主機索取特定照片。
   for(const f of Object.values(photos))if(/^[a-z0-9-]+\.jpg$/.test(f.file)){
     const i=new Image()
+    i.fetchPriority='low'
     i.src='assets/'+f.file
   }
   count()
   window.addEventListener('hashchange',render)
+  document.addEventListener('click',handle)
   render()
   loadCatalog()
 }
@@ -199,6 +216,7 @@ function home(){
       <p>一間愛店，能帶你找到哪些相似的味道？</p>
       <button class="searchbar" data-do="openSearch">${icon('search')}搜尋街道、店名或料理<span>${icon('arrow-right')}</span></button>
       <div class="quick">${btn('zone',icon('map-pin')+' 選縣市與街道','','outline')}${btn('nearby',icon('locate-fixed')+' 找我附近','','outline')}</div>
+      ${!complete&&!index?'<div class="home-progress" role="status" data-progress>'+esc(loadingText)+'</div>':''}
       <div class="popular"><small>試試</small>${['台北','嘉義','東京','福岡'].map(s=>btn('city',s,s)).join('')}</div>
     </div>
     ${atlas()}
@@ -249,7 +267,7 @@ function updateHits(){
   if(!$('#find'))return
   const q=$('#find').value.trim(),key=norm(q),cc=searchCC,mode=searchMode
   const choose=['first','second'].includes(mode)
-  if(!index){$('#hits').innerHTML='<p id="loading">載入地區索引中…</p>';return}
+  if(!index){$('#hits').innerHTML='<p data-progress>'+esc(loadingText)+'</p>';return}
   const ccs=Object.keys(countries).filter(k=>!cc&&localKey(k,'').includes(key)).sort((a,b)=>region(a).localeCompare(region(b),'zh-Hant'))
   const shown=areas.filter(a=>(!cc||cc===a.cc)&&a.key.includes(key)).slice(0,q?5:cc?24:5)
   const more=cc||q?cities.filter(c=>(!cc||c.cc===cc)&&c.key.includes(key)&&!shown.some(z=>z.cc===c.cc&&Math.abs(c.lat-z.lat)<.09&&Math.abs(c.lon-z.lon)<.09)).slice(0,cc?12:4):[]
@@ -671,7 +689,7 @@ function jump(a,b,example=false,continued=false){
     scopeMode=inList?'selection':'any'
     if(inList&&visible.length===1){
       scopeMode=a.street&&index.resolve(districtFrom(a)).length>1?'street':a.district?'district':a.city?'city':'any'
-      
+
       toast('清單只有一家店，已擴大推薦範圍。')
     }
     graphPrefs=defaults()
@@ -696,7 +714,7 @@ async function render(){
   updateNav()
   window.scrollTo(0,0)
   if(page!=='home'){
-    if(!complete)app.innerHTML='<div class="empty" id="loading" role="status">載入店家目錄中…</div>'
+    if(!complete)app.innerHTML='<div class="empty" data-progress role="status">'+esc(loadingText)+'</div>'
     await loadCatalog()
     if(step!==epoch)return
   }
@@ -787,7 +805,6 @@ function handle(e){
     case 'roll':photoStart=(photoStart+4)%Math.max(8,Object.keys(photos).length);featured();break
   }
 }
-document.addEventListener('click',handle)
 document.addEventListener('input',e=>{
   if(!['find','keyword'].includes(e.target.id))return
   clearTimeout(searchTimer)
@@ -808,7 +825,7 @@ document.addEventListener('change',e=>{
   if(id==='graphcc'){graphPrefs.country=value;graph(currentA,currentB)}
 })
 document.addEventListener('keydown',e=>{
-  if(e.isComposing)return
+  if(e.isComposing||!countries)return
   if(e.key==='/'&&!panel.open&&!e.target.closest('input,select,textarea')){e.preventDefault();searchBox()}
   if(e.key==='Enter'&&e.target.id==='find'){
     clearTimeout(searchTimer);updateHits()
