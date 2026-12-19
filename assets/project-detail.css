@@ -14,12 +14,20 @@
 .project-detail .article-content p{margin:0}
 .project-implementation{border-block:1px solid var(--line);padding:26px 0 18px;margin:36px 0 24px}
 .project-implementation .code-label{color:var(--blue);font-size:14px;display:flex;align-items:center;gap:9px}
-.project-implementation h2{margin-top:12px}
-.project-implementation p{line-height:1.9;margin:0 0 8px;font-size:17px;color:var(--muted)}
-.project-implementation a{flex-wrap:wrap;gap:4px 10px;max-width:100%}
+.project-implementation h2{margin:12px 0 22px}
+.implementation-rows{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:18px 28px;align-items:baseline;margin-bottom:8px}
+.implementation-rows h3{margin:0;font-size:15px;line-height:1.6;font-weight:600;color:var(--blue)}
+.implementation-sources{display:grid;justify-items:start;margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.project-implementation p{line-height:1.9;margin:0;overflow-wrap:anywhere;font-size:17px;color:var(--muted)}
+.project-implementation a{flex-wrap:wrap;gap:4px 14px;max-width:100%;min-width:0}
 .project-implementation code{font-size:13px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
 .project-detail a:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
 .project-detail a:not(.launch):hover{text-decoration:underline;text-underline-offset:4px;color:var(--blue)}
+@media(max-width:650px){
+ .implementation-rows{grid-template-columns:minmax(0,1fr);gap:5px}
+ .implementation-rows h3:not(:first-child){margin-top:12px}
+ .implementation-sources{gap:10px;padding-block:16px 4px;grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:540px){
  .project-actions{gap:6px 16px;margin:18px 0 24px}
  .project-actions .launch{padding-inline:12px}
