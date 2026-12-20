@@ -47,3 +47,21 @@
 @media(max-width:380px){.orbit-label{font-size:.875rem;padding:5px 9px}.orbit-navigation .orbit-center{font-size:.875rem;letter-spacing:.2em}}
 @media(hover:none),(pointer:coarse){.orbit-hint-pointer{display:none}.orbit-hint-touch{display:inline}}
 @media(prefers-reduced-motion:reduce),(pointer:coarse){.orbit-planet,.orbit-label{transition:none}}
+
+/* Suppress double-tap zoom while keeping native scrolling and pinch zoom.
+   Also cover nested scrolling areas and dialogs. Component gestures win. */
+:where(html, body, dialog, a, button, summary, label, input, select, textarea,
+       [role="button"], [role="tab"], .outline, .table-scroll, .diagram-scroll,
+       pre, .term-pop, .calendar-grid, .desk-scroll, .lab-scroll) {
+  touch-action: manipulation;
+}
+
+/* Avoid focus zoom on iOS even when compact form styles load later. */
+@media (any-pointer: coarse), (max-width: 767px) {
+  :where(input:not([type="range"], [type="checkbox"], [type="radio"],
+                   [type="button"], [type="submit"], [type="reset"],
+                   [type="color"], [type="file"], [type="hidden"]),
+         select, textarea, [contenteditable="true"]) {
+    font-size: max(16px, 1rem) !important;
+  }
+}
