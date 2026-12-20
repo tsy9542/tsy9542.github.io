@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,nosnippet"><title>Viewport check</title>
 <style>body{margin:6px;font:14px system-ui;color:#eef;background:#191f2b}button,select{padding:6px;margin:3px}iframe{display:block;border:1px solid #444}output{display:block;padding:5px}</style>
-<select id="paths"></select><span id="widths"></span><button id="test">Measure</button><output></output><iframe width="390" height="844" title="Mobile layout" src="/"></iframe>
+<select id="paths"></select><span id="widths"></span><button id="test">Measure</button><output></output><iframe width="390" height="844" title="Mobile layout" src="/?v=55a90006"></iframe>
 <script>
 const box=document.querySelector('iframe'),log=document.querySelector('output'),paths=document.querySelector('select')
 for(const path of ['/','/en/','/projects/','/blog/','/en/blog/','/blog/txo-first-order/','/finance/','/en/finance/','/blog/questions/','/projects/otoha/','/blog/openai-cookbook/','/en/projects/'])paths.add(new Option(path,path))
-paths.onchange=()=>{box.src=paths.value}
+paths.onchange=()=>{box.src=paths.value+'?v=55a90006'}
 function measure(){
 const d=box.contentDocument;if(!d?.body)return
 const w=d.documentElement.clientWidth
