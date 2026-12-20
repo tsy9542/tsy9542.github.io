@@ -257,11 +257,10 @@
 
 /* Keep link text as accessible names and as a fallback without SVG masks. */
 @supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
-  .site-contact .contact-text {position:relative}
   .site-contact .contact-text .contact-actions {
-    display:inline-flex;
-    vertical-align:middle;
-    gap:10px;
+    display:flex;
+    margin-left:-11px;
+    gap:2px;
     justify-content:flex-start;
   }
   .site-contact .contact-text .contact-actions a {
@@ -276,17 +275,19 @@
     letter-spacing:0;
     gap:0;
     color:#d9eaff;
-    background:#9ac1f012;
-    border-radius:50%;
-    box-shadow:inset 0 0 0 1px #bddfff42;
-    transition:color .16s,background-color .16s;
+    background:none;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    transition:color .16s;
   }
-  .site-contact .contact-actions a:is(:hover,:focus-visible) {
-    background:#b6d7fc;
-    color:#101d2c;
+  .site-contact .contact-text .contact-actions a:is(:hover,:focus-visible) {
+    color:#9ac1f0;
+    background:none;
   }
-  .site-contact .contact-actions a:focus-visible,
-  .site-contact .copy-address:focus-visible {outline:2px solid #b6d7fc;outline-offset:3px}
+  .site-contact .contact-actions a:focus-visible {outline:2px solid #b6d7fc;outline-offset:-3px}
   .site-contact .contact-write svg {display:block;width:23px;height:23px}
   .contact-actions a:not(.contact-write) svg {display:none}
   .contact-actions a[href*="linkedin.com"] {
@@ -304,32 +305,8 @@
     mask:var(--brand) center/contain no-repeat;
     forced-color-adjust:none;
   }
-  .site-contact .contact-address {
-    display:inline-flex;
-    vertical-align:middle;
-    position:static;
-    margin:0 0 0 4px;
-  }
-  .site-contact .contact-address a,.site-contact .contact-address .copy-result:not(:empty) {
-    position:absolute;
-    left:0;
-    top:100%;
-    z-index:1;
-    padding:5px 10px;
-    border-radius:6px;
-    background:#203650;
-    color:#e1f0ff;
-    font-size:13px;
-    line-height:1.5;
-  }
-  .site-contact .contact-address a:not(:focus) {clip-path:inset(50%)}
-  .site-contact .contact-actions:has(.contact-write:is(:hover,:focus-visible)) + .contact-address a,
-  .site-contact .contact-address:is(:hover,:focus-within,:has(.copy-result:not(:empty))) a {clip-path:none}
-  .site-contact .contact-address .copy-result:not(:empty) {top:calc(100% + 30px)}
-  .site-contact .contact-main {padding-bottom:34px}
-  .site-contact .contact-main:has(.copy-result:not(:empty)) {padding-bottom:64px}
+  .site-contact .contact-address {display:none}
   @media(max-width:660px) {
-    .site-contact .contact-main,.site-contact .contact-main:has(.copy-result:not(:empty)) {padding-bottom:0}
     .site-contact .contact-view {margin-top:0}
   }
 }
