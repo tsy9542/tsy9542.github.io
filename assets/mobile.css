@@ -109,7 +109,7 @@
   .view-finance .finance-tabs button {
     flex:1 0 auto;min-width:44px;white-space:nowrap;overflow-wrap:normal;
   }
-  html[lang=en] .view-finance .finance-tabs button {font-size:clamp(12px,3.5vw,15px)}
+  html[lang=en] .view-finance .finance-tabs button {font-size:clamp(12px,3.5vw,15px);padding-inline:0}
   .site-header .header-inner .wordmark {min-width:44px}
   .site-header .season-options button:last-child {grid-column:auto}
   .site-header .season-options {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
