@@ -1,3 +1,5 @@
+import {feed} from '/assets/feeds.js'
+import {txo,chainRank} from '/assets/lab.js'
 import {point, validPrice, match, payoff, risk} from './math.js'
 const el=id=>document.getElementById(id)
 const fmt=n=>n==null?'—':n.toLocaleString('zh-TW',{maximumFractionDigits:2})
@@ -128,20 +130,21 @@ function ratios(rows){
   slider.oninput=paint;paint()
   el('download-pcr').onclick=()=>csv('TXO-PCR',[['date','putVolume','callVolume','volumeRatioPct','putOI','callOI','oiRatioPct'],...rows])
 }
-async function chain(){
-  const source=await fetch('/assets/chain.json').then(r=>r.json())
+async function chain(snapshot){
+  const source=snapshot.chain
   const contract=el('expiry'),sort=el('sort'),right=el('right'),search=el('strike')
-  const expiries=['202612F3','202612W4','202612F4','202612W5','202701','202702','202703','202706']
+  const prev=contract.value,expiries=Object.keys(source).sort()
   contract.replaceChildren(...expiries.map(v=>new Option(v,v)))
-  contract.value='202701'
+  contract.value=expiries.includes(prev)?prev:expiries.find(k=>k.length===6)||expiries[0]
   let page=0
   function render(){
     const i=+right.value
     const data=source[contract.value].filter(row=>String(row[0]).includes(search.value.trim())).map(row=>{
       const [bid,ask,last,vol,oi,settle]=row.slice(i,i+6)
-      const spread=bid==null||ask==null||bid+ask<=0?null:200*(ask-bid)/(ask+bid)
+      const spread=!(bid>0&&ask>=bid)?null:200*(ask-bid)/(ask+bid)
       return [row[0],bid,ask,spread,last,settle,vol,oi]
     })
+    chainRank(data,i)
     const key=sort.value
     data.sort((a,b)=>key==='strike'?a[0]-b[0]:key==='spread'?(a[3]??Infinity)-(b[3]??Infinity):key==='oi'?b[7]-a[7]:b[6]-a[6])
     const pages=Math.ceil(data.length/8)
@@ -150,7 +153,7 @@ async function chain(){
     el('page').textContent=(pages?page+1:0)+' / '+pages
     el('back-page').disabled=!page;el('next-page').disabled=page+1>=pages
     el('download-chain').disabled=!pages
-    el('download-chain').onclick=()=>csv('TXO-20261216-'+contract.value,[['date','series','side','strike','bid','ask','spreadPct','last','settlement','volume','oi'],...data.map(row=>['20261216',contract.value,i===1?'C':'P',...row])])
+    el('download-chain').onclick=()=>csv('TXO-'+snapshot.day+'-'+contract.value,[['date','series','side','strike','bid','ask','spreadPct','last','settlement','volume','oi'],...data.map(row=>[snapshot.day,contract.value,i===1?'C':'P',...row])])
   }
   for(const control of [contract,sort,right,search])control.oninput=()=>{page=0;render()}
   el('back-page').onclick=()=>{page--;render()}
@@ -172,10 +175,16 @@ function historyBars(id,rows,labels,series,unit){
 }
 export function mountDesk(){
   practice()
-  chain().catch(()=>{el('chain-info').textContent='無法載入歷史樣本，請至期交所查詢。'})
+  refreshOptions()
+  loadEvidence()
+}
+export function refreshOptions(){
+  feed('options').then(o=>{ratios(o.pcr);txo(o,o.pcr);return chain(o)}).catch(()=>{el('chain-info').textContent='無法載入歷史樣本，請至期交所查詢。'})
+}
+function loadEvidence(){
   fetch('/assets/evidence.json').then(r=>r.json()).then(({pcr,btc,jobs})=>{
-    ratios(pcr)
+
     historyBars('job-bars',jobs,(_,i)=>(i+1)+' 月',r=>r[2]-r[0],'千人')
     historyBars('block-bars',btc,r=>r[0],r=>r[2],'sat')
-  }).catch(()=>{for(const id of ['ratio-data','job-bars','block-bars'])el(id).textContent='歷史樣本載入失敗，請稍後重新整理。'})
+  }).catch(()=>{for(const id of ['job-bars','block-bars'])el(id).textContent='歷史樣本載入失敗，請稍後重新整理。'})
 }

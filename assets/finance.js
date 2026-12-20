@@ -1,5 +1,7 @@
-import {research} from '/assets/research.js?v=dec20'
-import {mountDesk, riskSummary} from './desk.js'
+import * as lab from '/assets/lab.js'
+import {combine} from '/assets/feeds.js'
+import {research} from '/assets/research.js?v=desk1220'
+import {mountDesk, refreshOptions} from './desk.js?v=desk1220'
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = value => { try {const url=new URL(value);return ['https:','http:'].includes(url.protocol)?escape(url.href):'#';}catch{return '#'}};
@@ -136,7 +138,8 @@ function renderCalendar(){
 }
 async function loadCalendarPeriod(){
   const request=++state.request;renderCalendar();
-  const earningsNotice=['JPY','TWD','KRW'].includes(state.region)?`${regionLabel(state.region)}的公司財報尚未串接；目前可查看該國經濟發布時程。`:'';
+  if(state.region==='TWD'){ $('#calendar-status').textContent='TDCC · TWSE'; return }
+  const earningsNotice=['JPY','KRW'].includes(state.region)?`${regionLabel(state.region)}的公司財報尚未串接；目前可查看該國經濟發布時程。`:'';
   if(earningsNotice){$('#calendar-status').textContent=earningsNotice;return;}
   if(state.view==='year'){$('#calendar-status').textContent='年檢視呈現已取得的經濟事件與財報。點選月份可查詢該月財報。';return}
   $('#calendar-status').textContent='正在查詢這段期間的公司財報…';
@@ -163,18 +166,27 @@ $('#calendar-today').addEventListener('click',()=>{state.anchor=dateKey(new Date
 $('#calendar-date').addEventListener('change',event=>{if(event.target.value){state.anchor=event.target.value;loadCalendarPeriod()}});
 for(const name of ['region','kind','zone'])$(`#calendar-${name}`).addEventListener('change',event=>{state[name]=event.target.value;name==='region'?loadCalendarPeriod():renderCalendar()});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{state.view=button.dataset.view;loadCalendarPeriod()}));
-async function loadEconomic(){try{const data=await api('calendar');study.setData(data.events);state.feeds=data.feeds;renderCalendar();$('#calendar-coverage').textContent=data.feeds.map(feed=>`${study.feedName(feed.name)} ${feed.ok||feed.retained?`${feed.from} 至 ${feed.to}${feed.fetchedAt?" · "+formatTime(feed.fetchedAt):""}${feed.retained?'（保留官方快照）':''}${feed.pendingDates?'；'+feed.pendingDates+' 筆日期未定，尚未列入':''}`:'暫時無法更新'}`).join(' · ')+`。取得時間 ${formatTime(data.fetchedAt)}${data.stale?'，目前顯示先前資料':''}。`}catch(error){state.feedError=true;study.setData([]);renderCalendar();$('#calendar-coverage').textContent=error.message}}
+async function loadEconomic(){if(!state.economic.some(e=>e.kind==='call')){study.setData(await combine([]),false);renderCalendar()}try{const data=await api('calendar');state.feedError=false;study.setData(await combine(data.events));state.feeds=data.feeds;renderCalendar();$('#calendar-coverage').textContent=data.feeds.map(feed=>`${study.feedName(feed.name)} ${feed.ok||feed.retained?`${feed.from} 至 ${feed.to}${feed.fetchedAt?" · "+formatTime(feed.fetchedAt):""}${feed.retained?'（保留官方快照）':''}${feed.pendingDates?'；'+feed.pendingDates+' 筆日期未定，尚未列入':''}`:'暫時無法更新'}`).join(' · ')+`。取得時間 ${formatTime(data.fetchedAt)}${data.stale?'，目前顯示先前資料':''}。`}catch(error){state.feedError=true;study.setData(await combine([]));renderCalendar();$('#calendar-coverage').textContent=error.message}}
 async function loadMarkets(){try{const data=await api('markets');study.prices(data)}catch(error){$('#market-strip').innerHTML=`<p class="error-state">${escape(error.message)}</p>`}}
 const signalLabel = item => item.signal==='high'?'252 日新高':item.signal==='low'?'252 日新低':item.price>item.ma20&&item.price>item.ma60?'均線之上':'追蹤中';
-function sparkline(bars){const values=bars.slice(-60).map(b=>b.close),min=Math.min(...values),range=Math.max(...values)-min||1;return `<svg class="mini-chart" viewBox="0 0 280 65" role="img" aria-label="最近 60 個交易日收盤走勢"><polyline fill="none" stroke="#5b95c1" stroke-width="1.8" points="${values.map((n,i)=>`${i/(values.length-1)*280},${60-(n-min)/range*55}`).join(' ')}"/></svg>`}
-function renderSignals(){if(!state.screen)return;const filter=$('#signal-filter').value;let items=state.screen.items.filter(i=>filter==='all'||i.signal===filter||i.market===filter||(filter==='trend'&&i.price>i.ma20&&i.price>i.ma60));$('#signals-summary').innerHTML=`<span><strong>${state.screen.items.length}</strong>檔已更新</span><span><strong>${state.screen.items.filter(i=>i.signal==='high').length}</strong>收盤新高</span><span><strong>${state.screen.items.filter(i=>i.signal==='low').length}</strong>收盤新低</span>`;riskSummary(items);$('#signals-grid').innerHTML=items.length?items.map(item=>`<button class="signal-card" data-stock="${escape(item.symbol)}"><div class="signal-card-header"><div><h3>${escape(item.symbol)}</h3><small>${escape(item.label)}</small></div><span class="signal-badge ${item.signal}">${signalLabel(item)}</span></div><div class="signal-price">${number(item.price)}<span class="${item.change>=0?'positive':'negative'}">${signed(item.change)}</span></div>${sparkline(item.bars)}<div class="signal-facts"><span>${escape(item.date)} · ${escape(item.currency)}</span><span>量比 ${number(item.volumeRatio)}×</span></div></button>`).join(''):'<div class="empty-state">這次更新中沒有符合條件的標的。可切回「全部觀察名單」查看。</div>';$('#signals-grid').querySelectorAll('[data-stock]').forEach(b=>b.addEventListener('click',()=>showStock(state.screen.items.find(i=>i.symbol===b.dataset.stock))))}
-async function loadSignals(){try{const data=await api('screen');state.screen=data;renderSignals();$('#signals-status').textContent=`取得時間 ${formatTime(data.fetchedAt)} · ${data.items.length}/${data.universe.length} 檔 · ${data.stale?'來源更新失敗，顯示先前資料':'個股日期依交易所顯示'}${data.failed.length?' · 未取得 '+data.failed.join('、'):''}`}catch(error){$('#signals-status').textContent=error.message;$('#signals-grid').innerHTML='<p class="error-state">目前無法取得個股日線，請稍後按「更新資料」重試。</p>'}}
-$('#signal-filter').addEventListener('change',renderSignals);
-function showStock(stock){
+let refreshing=false
+async function loadSignals(){
+ if(refreshing)return
+ refreshing=true
+
+ try{
+  await lab.stocks({showStock,openDialog})
+  state.screen=true
+ }catch(e){$('#signals-status').textContent=e.message}
+ finally{refreshing=false}
+}
+function showStock(stock,withNews=true){
   const version=openDialog(`${stock.market} · ${stock.date} 收盤`,`<h2 id="dialog-title">${escape(stock.symbol)} ${escape(stock.label)}</h2><p>${number(stock.price)} ${escape(stock.currency)} · <span class="${stock.change>=0?'positive':'negative'}">${signed(stock.change)}</span> · ${signalLabel(stock)}</p><div class="chart-switch"><button data-range="60" aria-pressed="true">3 個月</button><button data-range="252" aria-pressed="false">1 年</button></div><div class="chart-wrap"><canvas id="stock-chart" aria-label="個股日線與移動平均線" role="img"></canvas><div class="chart-readout" id="chart-readout">移動游標可查看當日日線數值。</div></div><div class="chart-legend"><span>藍色線 · 收盤價</span><span>金色線 · SMA20</span><span>紫色線 · SMA60</span></div><div class="stock-metrics"><div><small>20 日均線</small><strong>${number(stock.ma20)}</strong></div><div><small>60 日均線</small><strong>${number(stock.ma60)}</strong></div><div><small>20 日量比</small><strong>${number(stock.volumeRatio)}×</strong></div></div><p>${stock.signal==='high'?'最新收盤價突破前 252 日收盤高點。可進一步查證營運展望、催化事件與量能是否支持。':stock.signal==='low'?'最新收盤價跌破前 252 日收盤低點。可檢查獲利預期、產業風險與公司公告。':stock.price>stock.ma20&&stock.price>stock.ma60?'價格位於 20 與 60 日均線之上，接著確認基本面與事件能否支持趨勢。':'價格尚未同時站上兩條均線，可配合財報與量能持續觀察。'}</p><div id="stock-fundamentals"><p class="loading-state">讀取財務比率與相關消息…</p></div><p class="secondary">來源 <a href="${safeURL(stock.source)}" target="_blank" rel="noopener noreferrer">Yahoo Finance 日線</a></p>`);
+  lab.decorate(stock)
   let range=60;
   const draw=()=>drawChart(stock,range);
   draw();document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{range=+button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));draw()}));
+  if(!withNews){$('#stock-fundamentals').replaceChildren();return}
   api(`stock?symbol=${encodeURIComponent(stock.symbol)}`).then(data=>{
     if(version!==dialogVersion)return;
     const f=data.financial;
@@ -189,21 +201,29 @@ function drawChart(stock,count){
   const closes=bars.map(b=>b.close),ma=period=>bars.map((_,i)=>{const end=offset+i+1;return end>=period?all.slice(end-period,end).reduce((s,b)=>s+b.close,0)/period:null});
   const lines=[closes,ma(20),ma(60)],values=lines.flat().filter(v=>v!==null),min=Math.min(...values)*.98,max=Math.max(...values)*1.02;
   const left=60,right=15,top=14,bottom=30,x=i=>left+i/(bars.length-1)*(width-left-right),y=v=>top+(max-v)/(max-min||1)*(height-top-bottom);
-  function paint(index=null){context.clearRect(0,0,width,height);context.font='12px "GenSen Rounded TW", sans-serif';context.fillStyle='#7891a7';context.strokeStyle='#e6eef5';context.lineWidth=1;for(let i=0;i<4;i++){const value=min+(max-min)*i/3,yy=y(value);context.beginPath();context.moveTo(left,yy);context.lineTo(width-right,yy);context.stroke();context.fillText(number(value),2,yy+4)}['#397fb7','#c09b57','#9690bb'].forEach((color,line)=>{context.strokeStyle=color;context.lineWidth=line===0?2:1.3;context.beginPath();let started=false;lines[line].forEach((value,i)=>{if(value===null)return;if(!started){context.moveTo(x(i),y(value));started=true}else context.lineTo(x(i),y(value))});context.stroke()});context.fillText(dateKey(new Date(bars[0].time*1000),'UTC').slice(5),left,height-6);context.fillText(dateKey(new Date(bars.at(-1).time*1000),'UTC').slice(5),width-57,height-6);if(index!==null){context.strokeStyle='#93b3cc';context.setLineDash([3,3]);context.beginPath();context.moveTo(x(index),top);context.lineTo(x(index),height-bottom);context.stroke();context.setLineDash([])}}
+  function paint(index=null){context.clearRect(0,0,width,height);context.font='12px "GenSen Rounded TW", sans-serif';context.fillStyle=getComputedStyle(canvas).getPropertyValue('--muted')||'#8da0b7';context.strokeStyle='#879eb345';context.lineWidth=1;for(let i=0;i<4;i++){const value=min+(max-min)*i/3,yy=y(value);context.beginPath();context.moveTo(left,yy);context.lineTo(width-right,yy);context.stroke();context.fillText(number(value),2,yy+4)}['#579ade','#c09b57','#a299ce'].forEach((color,line)=>{context.strokeStyle=color;context.lineWidth=line===0?2:1.3;context.beginPath();let started=false;lines[line].forEach((value,i)=>{if(value===null)return;if(!started){context.moveTo(x(i),y(value));started=true}else context.lineTo(x(i),y(value))});context.stroke()});context.fillText(dateKey(new Date(bars[0].time*1000),'UTC').slice(5),left,height-6);context.fillText(dateKey(new Date(bars.at(-1).time*1000),'UTC').slice(5),width-57,height-6);if(index!==null){context.strokeStyle='#93b3cc';context.setLineDash([3,3]);context.beginPath();context.moveTo(x(index),top);context.lineTo(x(index),height-bottom);context.stroke();context.setLineDash([])}}
   paint();canvas.onpointermove=event=>{const rect=canvas.getBoundingClientRect(),index=Math.max(0,Math.min(bars.length-1,Math.round(((event.clientX-rect.left)-left)/(width-left-right)*(bars.length-1))));paint(index);const b=bars[index];$('#chart-readout').textContent=`${dateKey(new Date(b.time*1000),'UTC')}　開 ${number(b.open)}　高 ${number(b.high)}　低 ${number(b.low)}　收 ${number(b.close)}　量 ${number(b.volume,0)}`};canvas.onpointerleave=()=>paint();
 }
 async function loadBitcoin(){
-  try{const data=await api('bitcoin');const cards=[
-    ['比特幣價格',data.price?.USD,'USD','美元報價，搭配來源時間閱讀。',data.price?.time?new Date(data.price.time*1000).toISOString():null],
-    ['網路算力',data.hashrate?.currentHashrate?data.hashrate.currentHashrate/1e18:null,'EH/s','估算全網計算能力，反映挖礦安全投入。'],
-    ['挖礦難度',data.hashrate?.currentDifficulty?data.hashrate.currentDifficulty/1e12:null,'T','難度會隨區塊產出速度週期調整。'],
-    ['預估下次難度變化',data.difficulty?.difficultyChange,'%','依目前區塊速度推估，隨後續區塊持續變動。'],
-    ['優先交易費率',data.fees?.fastestFee,'sat/vB','費率反映即時區塊空間需求，非交易金額比例。'],
-    ['恐懼與貪婪',data.sentiment?Number(data.sentiment.value):null,'/100','情緒指標作為背景資訊，搭配價格與鏈上數據閱讀。',data.sentiment?new Date(+data.sentiment.timestamp*1000).toISOString():null]
-  ];$('#bitcoin-grid').innerHTML=cards.map(([title,value,unit,description,time])=>`<article class="btc-card"><h3>${title}</h3><strong>${number(value)}</strong><span class="unit">${value===null||value===undefined?'':unit}</span><p>${description}</p>${time?`<small>來源時間 ${formatTime(time)}</small>`:''}</article>`).join('');$('#bitcoin-status').textContent=`取得時間 ${formatTime(data.fetchedAt)} · mempool.space / Alternative.me${data.stale?' · 目前顯示先前資料':''}${data.failed.length?' · 部分來源尚未取得':''}`}catch(error){$('#bitcoin-status').textContent=error.message;$('#bitcoin-grid').innerHTML='<p class="error-state">目前無法讀取比特幣資料，請稍後更新。</p>'}
+ const live=api('bitcoin').catch(()=>({}))
+ if(!$('#btc-path'))await lab.bitcoin({pending:true})
+ const data=await live
+ await lab.bitcoin(data)
 }
+lab.addMacro()
+async function loadMacro(){
+ try{await lab.macro()}catch(error){$('#panel-macro').textContent=error.message}
+}
+lab.refresh(()=>{
+ loadMarkets();loadEconomic();loadCalendarPeriod()
+ if(state.tab==='bitcoin')loadBitcoin()
+ if(state.tab==='signals')loadSignals()
+ else state.screen=false
+ if($('#lab-nav'))loadMacro()
+ refreshOptions()
+})
 const tabButtons=[...document.querySelectorAll('[data-tab]')];
-function selectTab(button){state.tab=button.dataset.tab;const u=new URL(location.href);u.searchParams.set('tab',state.tab);u.hash='';history.replaceState(null,'',u);tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
+function selectTab(button){state.tab=button.dataset.tab;const u=new URL(location.href);u.searchParams.set('tab',state.tab);u.hash='';history.replaceState(null,'',u);tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='macro'&&!$('#lab-nav'))loadMacro();if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
 tabButtons.forEach((button,index)=>{button.addEventListener('click',()=>selectTab(button));button.addEventListener('keydown',event=>{let target=index;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index-1+tabButtons.length)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();selectTab(tabButtons[target]);tabButtons[target].focus()})});
 renderCalendar();loadMarkets();loadEconomic();loadCalendarPeriod();
 

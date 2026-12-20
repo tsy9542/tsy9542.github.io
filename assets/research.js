@@ -22,7 +22,7 @@ const themeNames = [
 ]
 function topic(e) {
   const s = e.title + ' ' + (e.original || '')
-  if (e.kind === 'earnings') return 7
+  if (['earnings','call','report'].includes(e.kind)) return 7
   if (e.meeting || /FOMC|利率|聯準會|monetary|interest rate|Fed Chair/i.test(s)) return 3
   if (/CPI|PPI|物價|通膨|inflation|price index|PCE/i.test(s)) return 1
   if (/就業|勞動|失業|薪資|時薪|job|employment|payroll|wage|labor|earnings|JOLTS/i.test(s)) return 2
@@ -32,6 +32,7 @@ function topic(e) {
   return 8
 }
 const units = {
+  eps:t('每股盈餘','EPS'),diluted:t('稀釋每股盈餘','Diluted EPS'),
   mom: t('季調月增率', 'MoM, adjusted'),
   yoy: t('年增率', 'YoY'),
   usd: t('美元計價年增率', 'YoY in USD'),
@@ -196,6 +197,10 @@ export function research({
     '">↓ CSV</button>'
   filters.id = 'study-filters'
   filters.hidden = true
+  const kinds=$('#calendar-kind')
+  kinds.add(new Option(t('台股法說會','TW conferences'),'call'))
+  kinds.add(new Option(t('台股財報','TW results'),'report'))
+  kinds.options[2].text=t('美股財報','US earnings')
   const zone = $('#calendar-zone')
   zone.add(new Option(t('東京 UTC+9', 'Tokyo UTC+9'), 'Asia/Tokyo'))
   zone.add(new Option(t('首爾 UTC+9', 'Seoul UTC+9'), 'Asia/Seoul'))
@@ -256,13 +261,15 @@ export function research({
     ' ↗</button><button id="industry-case">' +
     t('工業生產為何有兩個前值？', 'Why are there two prior readings?') +
     ' ↗</button>'
-  $('#jobs-case').onclick = () => showEvent(state.economic.find((e) => e.series === 'jobs'))
+  $('#jobs-case').onclick = () => showEvent(state.economic.findLast(e=>e.series==='jobs' && e.actual!=null && e.forecast!=null) || state.economic.findLast(e=>e.series==='jobs'&&e.actual!=null))
   $('#industry-case').onclick = () =>
     showEvent(state.economic.find((e) => e.series === 'tw1110' && e.day === '2026-11-24'))
   const source = $('.coverage-details')
 
   source.querySelector('summary').after($('#calendar-coverage'))
   $('.source-row').remove()
+  source.querySelectorAll('p')[2].textContent=t('美股財報依 Nasdaq 美東日期。台股法說會依集保平台，時間可換算，未定者保留當地日期。台股財報日期僅收錄已查核的公司公告，並非全部申報日期。','US earnings use Nasdaq dates. TW conferences use TDCC and TW results use selected company releases only.')
+  source.querySelectorAll('p')[3].textContent=t('就業與物價採 BLS 當期新聞稿。美日等市場預期取自 Forex Factory 週曆，可能於事後取得，僅供比對。缺值不估算。','US price and labour actuals come from BLS archives. Forex Factory forecasts may have been collected after release. Missing values are not imputed.')
   source.insertAdjacentHTML(
     'beforeend',
     '<p>' +
@@ -334,7 +341,7 @@ export function research({
         'forecast',
         'previous',
         'previous_revised',
-        'unit',
+        'unit','period','forecast_captured',
         'status',
         'source',
         'url',
@@ -355,7 +362,8 @@ export function research({
         e.forecast,
         e.previous,
         e.revised,
-        units[e.unit],
+        units[e.unit],e.period,
+      e.checked,
         status(e),
         e.source,
         e.url,
@@ -411,7 +419,8 @@ export function research({
       saved = state.kind === 'saved'
     $('#calendar-subtitle').textContent = [
       t(n + ' 筆經濟事件', n + ' releases'),
-      t(list.length - n + ' 筆美股財報', list.length - n + ' US earnings'),
+      t(list.filter(e=>e.kind==='earnings').length+' 筆美股財報',list.filter(e=>e.kind==='earnings').length+' US earnings'),
+      t(list.filter(e=>e.kind==='call'||e.kind==='report').length+' 筆台股公告與法說',list.filter(e=>e.kind==='call'||e.kind==='report').length+' TW events'),
       zone.selectedOptions[0].text,
       saved ? t('已關注', 'Saved') : '',
       state.region !== 'all' ? regionLabel(state.region) : '',
@@ -424,9 +433,9 @@ export function research({
       (!ready
         ? t('載入中，先顯示官方快照', 'Loading · official snapshot shown')
         : state.feedError
-          ? t('連線失敗，僅顯示官方快照', 'Offline · official snapshot only')
+          ? t('連線失敗，顯示已保存資料', 'Offline · saved data')
           : failed
-            ? t('未更新', 'Unavailable') +
+            ? t('主來源未更新', 'Primary feed unavailable') +
               ' · ' +
               state.feeds
                 .filter((f) => !f.ok && !f.retained)
@@ -434,7 +443,7 @@ export function research({
                 .join(' / ')
             : t('依來源可用範圍顯示', 'Partial coverage')) +
       '　·　' +
-      t('財報採美東日期', 'Earnings use US Eastern dates')
+      t('美股財報採美東日期', 'US earnings use ET dates')
     if (state.view !== 'week') return
     const grid = $('#calendar-grid')
     grid.className = 'week-list'
@@ -486,11 +495,16 @@ export function research({
         '</span><span>' +
         t('前值', 'Prior') +
         '</span></div>'
-      for (const e of items.filter((e) => e.kind !== 'earnings')) {
+      const calls=items.filter(e=>e.kind==='call')
+      if(calls.length){
+        html+='<button class="release-row earnings-row" data-calls="'+day+'"><span class="when"><b>'+t('台股','TW')+'</b>TDCC</span><span class="release-name"><b>'+t('法人說明會','Investor conferences')+' · '+calls.length+'</b><small>'+calls.slice(0,3).map(e=>h(e.title.split(' · ')[0])).join(' · ')+'</small></span><span class="schedule-source">'+t('查看場次','View all')+'</span><span class="go">›</span></button>'
+      }
+      for (const e of items.filter(e=>!['call','earnings'].includes(e.kind))) {
         const vals = [e.actual, e.forecast, e.previous]
         const meta = [
           themeNames[topic(e)],
-          units[e.unit],
+          units[e.unit],e.period,
+      
           status(e),
           state.saved.has(e.id) ? t('已關注', 'Saved') : '',
         ]
@@ -542,6 +556,10 @@ export function research({
       }
     }
     grid.innerHTML = html
+    for(const b of grid.querySelectorAll('[data-calls]'))b.onclick=()=>{
+     const items=results.filter(e=>e.kind==='call'&&eventDay(e)===b.dataset.calls)
+     openDialog('TDCC', '<h2 id="dialog-title">'+b.dataset.calls+' · '+t('法人說明會','Investor conferences')+'</h2><div class="review-list">'+items.map(e=>'<button data-history="'+h(e.id)+'"><small>'+h(local(e))+'</small><span>'+h(label(e))+'</span><strong>›</strong></button>').join('')+'</div>')
+    }
     grid.querySelectorAll('[data-pick]').forEach(
       (b) =>
         (b.onclick = () => {
@@ -628,7 +646,7 @@ export function research({
       .reverse()
       .slice(0, 4)
     const guide =
-      guides[id] ||
+      (e.kind==='call'?t('對照管理層的出貨與毛利展望，與後續月營收及季報交叉核對。時間以公司最新公告為準。','Check management guidance against subsequent sales and margins. Confirm the schedule with the issuer.'):e.kind==='report'?t('單季每股盈餘與年度累計口徑不同。可前往個股訊號查詢最新累計財報與月營收。','Single-quarter EPS differs from year-to-date EPS. Check the stock screener for cumulative figures.'):null)||guides[id] ||
       {
         1: t(
           '先核對月增率與年增率、季節調整及統計範圍。消費者物價衡量家戶購買價格，生產者物價衡量生產端價格，兩者傳導可能有時間差。',
@@ -649,7 +667,8 @@ export function research({
       }[topic(e)] ||
       context
     const notes = [
-      units[e.unit],
+      units[e.unit],e.period,
+      e.checked?t('預期擷取日 ','Forecast captured ')+e.checked.slice(0,10):'',
       e.series === 'jobs' ? t('K 代表千人', 'K = thousands') : null,
       e.meeting
         ? t('會議所在地日期，未設定發布時刻。', 'Meeting date in local time. No release time assigned.')
@@ -703,7 +722,7 @@ export function research({
       '</h3><p>' +
       h(guide) +
       '</p>' +
-      (e.kind === 'earnings' ? '' : reaction(e)) +
+      (['call','report','earnings'].includes(e.kind) ? '' : reaction(e)) +
       (history.length
         ? '<h3>' +
           t('歷次發布', 'Earlier releases') +
