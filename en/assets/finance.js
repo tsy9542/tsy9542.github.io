@@ -1,3 +1,4 @@
+import {research} from '/assets/research.js?v=dec20'
 import {mountDesk, riskSummary} from './desk.js'
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,7 +21,11 @@ async function api(path){
   if(!response.ok)throw new Error(data.error||'Data unavailable');
   return data;
 }
-const dateKey = (date,zone='Asia/Taipei') => new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+const formatters=new Map()
+function dateKey(date,zone='Asia/Taipei'){
+  if(!formatters.has(zone))formatters.set(zone,new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}))
+  return formatters.get(zone).format(date)
+}
 const dayDate = key => new Date(key+'T12:00:00Z');
 const addDays = (key,count) => {const date=dayDate(key);date.setUTCDate(date.getUTCDate()+count);return date.toISOString().slice(0,10)};
 const state={view:'week',anchor:dateKey(new Date()),zone:'Asia/Taipei',region:'all',kind:'all',economic:[],earnings:new Map(),feeds:[],screen:null,tab:'calendar',request:0,saved:new Set(readLocal('tsy-finance-events',[]))};
@@ -30,12 +35,13 @@ let dialogVersion=0;
 $('#dialog-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
 dialog.addEventListener('close',()=>{dialogVersion++});
-function openDialog(kicker,html){dialogVersion++;$('#dialog-kicker').textContent=kicker;$('#dialog-content').innerHTML=html;if(!dialog.open)dialog.showModal();$('#dialog-close').focus();return dialogVersion}
+function openDialog(kicker,html){dialogVersion++;$('#dialog-kicker').textContent=kicker;$('#dialog-content').innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('#dialog-close').focus();return dialogVersion}
 function download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([text],{type}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function eventDay(event){return event.date?dateKey(new Date(event.date),state.zone):event.day}
 const regionLabel = value => ({USD:'United States',JPY:'Japan',TWD:'Taiwan',KRW:'South Korea','\u7f8e\u80a1':'US market'}[value]||value);
-function eventTime(event){return event.date?new Date(event.date).toLocaleTimeString('en-US',{timeZone:state.zone,hour:'2-digit',minute:'2-digit',hour12:false}):event.kind==='earnings'?'US Eastern date':'Time pending'}
-function filteredEvents(){return [...state.economic,...state.earnings.values()].filter(e=>['USD','JPY','TWD','KRW','\u7f8e\u80a1'].includes(e.region)&&(state.region==='all'||e.region===state.region||(state.region==='USD'&&e.region==='\u7f8e\u80a1'))&&(state.kind==='all'||e.kind===state.kind||(state.kind==='saved'&&state.saved.has(e.id))))}
+function eventTime(event){return event.date?new Date(event.date).toLocaleTimeString('en-US',{timeZone:state.zone,hour:'2-digit',minute:'2-digit',hourCycle:"h23"}):event.kind==='earnings'?'US Eastern date':'Time pending'}
+function filteredEvents(){return [...state.economic,...state.earnings.values()].filter(study.match).filter(e=>['USD','JPY','TWD','KRW','\u7f8e\u80a1'].includes(e.region)&&(state.region==='all'||e.region===state.region||(state.region==='USD'&&e.region==='\u7f8e\u80a1'))&&(state.kind==='all'||e.kind===state.kind||(state.kind==='saved'&&state.saved.has(e.id))))}
+const study=research({state,escape,safeURL,dateKey,dayDate,addDays,calendarRange,renderCalendar,loadCalendarPeriod,eventDay,eventTime,regionLabel,showEvent,showEarningsDay,earningsCompany,openDialog,download});
 const eventMap = () => new Map(filteredEvents().map(e=>[e.id,e]));
 function calendarRange(){
   const date=dayDate(state.anchor),year=date.getUTCFullYear(),month=date.getUTCMonth();
@@ -43,7 +49,7 @@ function calendarRange(){
   if(state.view==='month')return {from:new Date(Date.UTC(year,month,1)).toISOString().slice(0,10),to:new Date(Date.UTC(year,month+1,0)).toISOString().slice(0,10)};
   return {from:state.anchor,to:addDays(state.anchor,6)};
 }
-function eventButton(event){return `<button class="event-button ${event.kind==='earnings'?'earnings':''} ${event.impact==='High'?'high-impact':''}" data-event="${escape(event.id)}"><span>${state.saved.has(event.id)?'Saved · ':''}${escape(regionLabel(event.region))} · ${eventTime(event)}</span><strong>${escape(event.original || event.title)}</strong></button>`}
+function eventButton(event){return `<button class="event-button ${event.kind==='earnings'?'earnings':''} ${event.impact==='High'?'high-impact':''}" data-event="${escape(event.id)}"><span>${state.saved.has(event.id)?'Saved · ':''}${escape(regionLabel(event.region))} · ${eventTime(event)}</span><strong>${escape(study.label(event))}</strong></button>`}
 // Editorial display priority only; this is not a market-cap or investment ranking.
 const familiarCompanies = new Map([
   ['NVDA','NVIDIA'],['GOOGL','Google'],['GOOG','Google'],['AAPL','Apple'],
@@ -99,7 +105,7 @@ function showEarningsDay(day,query=''){
     const query=$('#earnings-search').value.trim().toLocaleLowerCase();
     const matches=items.filter(e=>{const c=earningsCompany(e);return `${c.symbol} ${c.name} ${c.label}`.toLocaleLowerCase().includes(query)});
     $('#earnings-results').textContent=query?`Matches: ${matches.length} / ${items.length} companies`:`Total ${items.length} companies · Popular companies first, others by ticker`;
-    $('#earnings-list').innerHTML=matches.length?matches.map(e=>{const c=earningsCompany(e);return `<button class="earnings-company" data-event="${escape(e.id)}"><span class="earnings-company-title"><strong>${escape(c.label)}</strong><span>${escape(c.symbol)}${state.saved.has(e.id)?' · Saved':''}</span></span>${c.name!==c.label?`<span class="earnings-company-name">${escape(c.name)}</span>`:''}<span class="earnings-company-forecast">Forecast EPS <b>${escape(e.forecast||'N/A')}</b></span></button>`}).join(''):'<p class="empty-state">No matches, try another term. </p>';
+    $('#earnings-list').innerHTML=matches.length?matches.map(e=>{const c=earningsCompany(e);return `<button class="earnings-company" data-event="${escape(e.id)}"><span class="earnings-company-title"><strong>${escape(c.label)}</strong><span>${escape(c.symbol)}${state.saved.has(e.id)?' · Saved':''}</span></span>${c.name!==c.label?`<span class="earnings-company-name">${escape(c.name)}</span>`:''}<span class="earnings-company-forecast">Forecast EPS <b>${escape(e.forecast??'N/A')}</b></span></button>`}).join(''):'<p class="empty-state">No matches, try another term. </p>';
     $('#earnings-list').querySelectorAll('[data-event]').forEach(button=>button.addEventListener('click',()=>{
       const currentQuery=$('#earnings-search').value;
       showEvent(items.find(e=>e.id===button.dataset.event),()=>showEarningsDay(day,currentQuery));
@@ -115,9 +121,10 @@ function renderCalendar(){
   $('#calendar-title').textContent=state.view==='year'?`${year}` : state.view==='month'?`${year} / ${month+1}`:`${from.replaceAll('-',' / ')} — ${to.slice(5).replace('-',' / ')}`;
   $('#calendar-date').value=state.anchor;
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  study.update(events,from,to);
   if(state.view==='year'){
     grid.innerHTML=Array.from({length:12},(_,m)=>{const start=new Date(Date.UTC(year,m,1)),total=new Date(Date.UTC(year,m+1,0)).getUTCDate(),prefix=start.toISOString().slice(0,7);let cells='<span></span>'.repeat((start.getUTCDay()+6)%7);for(let d=1;d<=total;d++){const key=`${prefix}-${String(d).padStart(2,'0')}`;cells+=`<span class="${grouped.has(key)?'has-events':''}">${d}</span>`}const count=events.filter(e=>eventDay(e).startsWith(prefix)).length;return `<button class="mini-month" data-month="${prefix}-01"><h3>${start.toLocaleDateString('en-US',{month:'long',timeZone:'UTC'})}</h3><div class="mini-grid">${cells}</div><p>${count?`${count} events loaded`:'No events available for this month'}</p></button>`}).join('');
-  }else{
+  }else if(state.view==='month'){
     let begin=from,finish=to;
     if(state.view==='month'){begin=addDays(from,-((dayDate(from).getUTCDay()+6)%7));finish=addDays(to,6-((dayDate(to).getUTCDay()+6)%7))}
     const cells=[];for(let key=begin;key<=finish;key=addDays(key,1)){const rows=(grouped.get(key)||[]).sort((a,b)=>(a.date||'').localeCompare(b.date||''));cells.push(dayCell(key,rows,key<from||key>to))}grid.innerHTML=cells.join('');
@@ -126,8 +133,6 @@ function renderCalendar(){
   grid.querySelectorAll('[data-earnings-day]').forEach(button=>button.addEventListener('click',()=>showEarningsDay(button.dataset.earningsDay)));
   grid.querySelectorAll('[data-day]').forEach(button=>button.addEventListener('click',()=>{const items=(grouped.get(button.dataset.day)||[]).filter(e=>e.kind!=='earnings');openDialog('Economic releases',`<h2 id="dialog-title">${button.dataset.day}</h2>${items.map(eventButton).join('')}`);$('#dialog-content').querySelectorAll('[data-event]').forEach(b=>b.addEventListener('click',()=>showEvent(eventMap().get(b.dataset.event))))}));
   grid.querySelectorAll('[data-month]').forEach(button=>button.addEventListener('click',()=>{state.anchor=button.dataset.month;state.view='month';loadCalendarPeriod()}));
-  const count=events.filter(e=>eventDay(e)>=from&&eventDay(e)<=to).length;
-  $('#calendar-subtitle').textContent=`${count} events loaded · ${state.zone==='Asia/Taipei'?'Taipei time':state.zone==='UTC'?'UTC':'US Eastern'} · earnings use US Eastern dates`;
 }
 async function loadCalendarPeriod(){
   const request=++state.request;renderCalendar();
@@ -136,12 +141,12 @@ async function loadCalendarPeriod(){
   if(state.view==='year'){$('#calendar-status').textContent='Year view shows saved data. select a month to load earnings. ';return}
   $('#calendar-status').textContent='Loading earnings for this period…';
   const {from,to}=calendarRange();
-  try{const data=await api(`earnings?from=${from}&to=${to}`);data.events.forEach(e=>state.earnings.set(e.id,e));if(request!==state.request)return;renderCalendar();$('#calendar-status').textContent=data.failed.length?`${data.failed.length} days incomplete, showing available data. `:'Earnings loaded. Orange borders mark high-impact releases. '}catch(error){if(request===state.request)$('#calendar-status').textContent=`Earnings data ${error.message}. saved releases are still available. `}
+  try{const data=await api(`earnings?from=${from}&to=${to}`);if(request!==state.request)return;for(const [key,e] of state.earnings)if(e.day>=from&&e.day<=to&&!data.failed.includes(e.day))state.earnings.delete(key);data.events.forEach(e=>state.earnings.set(e.id,e));renderCalendar();$('#calendar-status').textContent=data.failed.length?`${data.failed.length} days incomplete, showing available data. `:study.earningsStatus}catch(error){if(request===state.request)$('#calendar-status').textContent=`Earnings data ${error.message}. saved releases are still available. `}
 }
 function eventContext(event){const title=event.original||event.title;if(/payroll|Employment Situation|Payrolls/i.test(title))return 'Check job gains, unemployment and wage growth together, including prior revisions. surprises may shift rate expectations, check the price response separately. ';if(/CPI|Consumer Price|Prices/i.test(title))return 'Separate annual and monthly changes, and headline and core figures. check yields and the dollar after release. ';if(/rate|FOMC|monetary/i.test(title))return 'Alongside the rate decision, review the statement, projections and press conference for guidance. ';if(event.kind==='earnings')return 'Compare revenue, EPS, margins and consensus, then check guidance. verify call details with the company. ';return 'Check units, period and prior revisions, then compare forecasts with reactions. '}
 function showEvent(event,returnToList){
   if(!event)return;
-  openDialog(event.kind==='earnings'?'Earnings':'Economic releases',`<h2 id="dialog-title">${escape(event.original || event.title)}</h2><p class="secondary">${escape(event.original||'')}</p><p>${escape(eventDay(event))} · ${escape(eventTime(event))} · ${escape(regionLabel(event.region))}</p><div class="event-values"><div><span>Forecast</span><strong>${escape(event.forecast||'N/A')}</strong></div><div><span>Previous</span><strong>${escape(event.previous||'N/A')}</strong></div><div><span>Actual</span><strong>${escape(event.actual||'N/A')}</strong></div></div><h3>What to watch</h3><p>${eventContext(event)}</p><p class="secondary">${escape(event.note)}</p><p>Source <a href="${safeURL(event.url)}" target="_blank" rel="noopener noreferrer">${escape(event.source)}</a>${event.ir?` · <a href="${safeURL(event.ir)}" target="_blank" rel="noopener noreferrer">Earnings call／Investor relations</a>`:''}</p><div class="event-detail-actions"><button class="quiet-button" id="save-event">${state.saved.has(event.id)?'Unsave':'Save'}</button><button class="quiet-button" id="export-event">Add to calendar</button></div>`);
+  openDialog(event.kind==='earnings'?'Earnings':'Economic releases',`<h2 id="dialog-title">${escape(study.label(event))}</h2>${event.original&&event.original!==study.label(event)?'<p class="secondary">'+escape(event.original)+'</p>':''}${study.detail(event,eventContext(event))}<div class="event-detail-actions"><button class="quiet-button" id="save-event">${state.saved.has(event.id)?'Unsave':'Save'}</button><button class="quiet-button" id="export-event">Add to calendar</button></div>`);
   if(returnToList){const back=document.createElement('button');back.className='quiet-button earnings-back';back.textContent='Back to companies';back.addEventListener('click',returnToList);$('#dialog-content').prepend(back);}
   $('#save-event').addEventListener('click',()=>{state.saved.has(event.id)?state.saved.delete(event.id):state.saved.add(event.id);saveLocal('tsy-finance-events',[...state.saved]);$('#save-event').textContent=state.saved.has(event.id)?'Unsave':'Save';renderCalendar()});
   $('#export-event').addEventListener('click',()=>{
@@ -149,7 +154,7 @@ function showEvent(event,returnToList){
     const stamp=date=>date.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
     const start=event.date?`DTSTART:${stamp(new Date(event.date))}`:`DTSTART;VALUE=DATE:${event.day.replaceAll('-','')}`;
     const end=event.date?`DTEND:${stamp(new Date(Date.parse(event.date)+3600000))}`:`DTEND;VALUE=DATE:${addDays(event.day,1).replaceAll('-','')}`;
-    download('finance-event.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//tsy//Finance calendar//ZH','BEGIN:VEVENT',`UID:${clean(event.id)}@tsy`, `DTSTAMP:${stamp(new Date())}`,start,end,`SUMMARY:${clean(event.title)}`,`DESCRIPTION:${clean(event.note+' '+event.url)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar');
+    download('finance-event.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//tsy//Finance calendar//ZH','BEGIN:VEVENT',`UID:${clean(event.id)}@tsy`, `DTSTAMP:${stamp(new Date())}`,start,end,`SUMMARY:${clean(study.label(event))}`,`DESCRIPTION:${clean((event.note||'')+' '+event.url)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar');
   });
 }
 $('#calendar-prev').addEventListener('click',()=>moveCalendar(-1));$('#calendar-next').addEventListener('click',()=>moveCalendar(1));
@@ -158,8 +163,8 @@ $('#calendar-today').addEventListener('click',()=>{state.anchor=dateKey(new Date
 $('#calendar-date').addEventListener('change',event=>{if(event.target.value){state.anchor=event.target.value;loadCalendarPeriod()}});
 for(const name of ['region','kind','zone'])$(`#calendar-${name}`).addEventListener('change',event=>{state[name]=event.target.value;name==='region'?loadCalendarPeriod():renderCalendar()});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{state.view=button.dataset.view;loadCalendarPeriod()}));
-async function loadEconomic(){try{const data=await api('calendar');state.economic=data.events;state.feeds=data.feeds;renderCalendar();$('#calendar-coverage').textContent=data.feeds.map(feed=>`${feed.name} ${feed.ok||feed.retained?`${feed.from} to ${feed.to}${feed.retained?' (Official snapshot)':''}${feed.pendingDates?'; '+feed.pendingDates+' undated, excluded':''}`:'Update unavailable'}`).join(' · ')+`. Retrieved ${formatTime(data.fetchedAt)}${data.stale?', showing cached data':''}. `}catch(error){$('#calendar-coverage').textContent=error.message}}
-async function loadMarkets(){try{const data=await api('markets');$('#market-strip').innerHTML=data.items.map(m=>`<article class="market-card"><h3>${escape(m.symbol || m.label)}</h3><strong>${number(m.price)}${m.symbol==='^TNX'?'%':''}</strong><span class="${m.change>=0?'positive':'negative'}">${signed(m.change)}</span><small>${escape(m.date)} Close</small></article>`).join('')+(data.stale||data.failed?.length?`<p class="data-status">${data.stale?'showing cached data. ':''}${data.failed?.length?escape(data.failed.join(', '))+' No quotes. ':''}</p>`:'')}catch(error){$('#market-strip').innerHTML=`<p class="error-state">${escape(error.message)}</p>`}}
+async function loadEconomic(){try{const data=await api('calendar');study.setData(data.events);state.feeds=data.feeds;renderCalendar();$('#calendar-coverage').textContent=data.feeds.map(feed=>`${study.feedName(feed.name)} ${feed.ok||feed.retained?`${feed.from} to ${feed.to}${feed.fetchedAt?" · "+formatTime(feed.fetchedAt):""}${feed.retained?' (Official snapshot)':''}${feed.pendingDates?'; '+feed.pendingDates+' undated, excluded':''}`:'Update unavailable'}`).join(' · ')+`. Retrieved ${formatTime(data.fetchedAt)}${data.stale?', showing cached data':''}. `}catch(error){state.feedError=true;study.setData([]);renderCalendar();$('#calendar-coverage').textContent=error.message}}
+async function loadMarkets(){try{const data=await api('markets');study.prices(data)}catch(error){$('#market-strip').innerHTML=`<p class="error-state">${escape(error.message)}</p>`}}
 const signalLabel = item => item.signal==='high'?'252 -day high':item.signal==='low'?'252 -day low':item.price>item.ma20&&item.price>item.ma60?'Above averages':'Watching';
 function sparkline(bars){const values=bars.slice(-60).map(b=>b.close),min=Math.min(...values),range=Math.max(...values)-min||1;return `<svg class="mini-chart" viewBox="0 0 280 65" role="img" aria-label="Last 60 sessions"><polyline fill="none" stroke="#5b95c1" stroke-width="1.8" points="${values.map((n,i)=>`${i/(values.length-1)*280},${60-(n-min)/range*55}`).join(' ')}"/></svg>`}
 function renderSignals(){if(!state.screen)return;const filter=$('#signal-filter').value;let items=state.screen.items.filter(i=>filter==='all'||i.signal===filter||i.market===filter||(filter==='trend'&&i.price>i.ma20&&i.price>i.ma60));$('#signals-summary').innerHTML=`<span><strong>${state.screen.items.length}</strong>updated</span><span><strong>${state.screen.items.filter(i=>i.signal==='high').length}</strong>Closing high</span><span><strong>${state.screen.items.filter(i=>i.signal==='low').length}</strong>Closing low</span>`;riskSummary(items);$('#signals-grid').innerHTML=items.length?items.map(item=>`<button class="signal-card" data-stock="${escape(item.symbol)}"><div class="signal-card-header"><div><h3>${escape(item.symbol)}</h3><small>${escape(item.label)}</small></div><span class="signal-badge ${item.signal}">${signalLabel(item)}</span></div><div class="signal-price">${number(item.price)}<span class="${item.change>=0?'positive':'negative'}">${signed(item.change)}</span></div>${sparkline(item.bars)}<div class="signal-facts"><span>${escape(item.date)} · ${escape(item.currency)}</span><span>Rel. volume ${number(item.volumeRatio)}×</span></div></button>`).join(''):'<div class="empty-state">No symbols matched. try「Watchlist」to see. </div>';$('#signals-grid').querySelectorAll('[data-stock]').forEach(b=>b.addEventListener('click',()=>showStock(state.screen.items.find(i=>i.symbol===b.dataset.stock))))}
