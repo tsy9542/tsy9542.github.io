@@ -1,8 +1,7 @@
-import {healthPanel,connection,refreshHealth} from '/assets/health.js?v=health3'
-import * as lab from '/assets/lab.js?v=health3'
+import * as lab from '/assets/lab.js?v=finance4'
 import {combine} from '/assets/feeds.js'
-import {research} from '/assets/research.js?v=health3'
-import {mountDesk, refreshOptions} from './desk.js?v=health3'
+import {research} from '/assets/research.js?v=finance4'
+import {mountDesk, refreshOptions} from './desk.js?v=finance4'
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = value => { try {const url=new URL(value);return ['https:','http:'].includes(url.protocol)?escape(url.href):'#';}catch{return '#'}};
@@ -19,10 +18,8 @@ async function api(path){
     response=await fetch(base+'/api/finance/'+path,{credentials:'omit'});
     data=await response.json();
   }catch{
-    connection(path,null)
     throw new Error('Unable to load market data, refresh later. ');
   }
-  connection(path,response.ok?data:null)
   if(!response.ok)throw new Error(data.error||'Data unavailable');
   return data;
 }
@@ -214,12 +211,10 @@ async function loadBitcoin(){
  await lab.bitcoin(data)
 }
 lab.addMacro()
-healthPanel()
 async function loadMacro(){
  try{await lab.macro()}catch(error){$('#panel-macro').textContent=error.message}
 }
 lab.refresh(()=>{
- refreshHealth()
  loadMarkets();loadEconomic();loadCalendarPeriod()
  if(state.tab==='bitcoin')loadBitcoin()
  if(state.tab==='signals')loadSignals()

@@ -5,15 +5,7 @@ export function feed(key) {
       if (!r.ok) throw Error('No ' + key)
       return r.json()
     })
-    .then((data) => {
-      if (typeof window !== 'undefined')
-        window.dispatchEvent(new CustomEvent('finance-file', { detail: { key, ok: true } }))
-      return data
-    })
     .catch((e) => {
-      if (typeof window !== 'undefined')
-        window.dispatchEvent(new CustomEvent('finance-file', { detail: { key, ok: false } }))
-
       delete store[key]
       throw e
     }))
