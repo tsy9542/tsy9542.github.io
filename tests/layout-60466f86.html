@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,nosnippet"><title>Viewport check</title>
+<style>body{margin:6px;font:14px system-ui;color:#eef;background:#191f2b}button,select{padding:6px;margin:3px}iframe{display:block;border:1px solid #444}output{display:block;padding:5px}</style>
+<select id="paths"></select><span id="widths"></span><button id="test">Measure</button><output></output><iframe width="390" height="844" title="Mobile layout" src="/"></iframe>
+<script>
+const box=document.querySelector('iframe'),log=document.querySelector('output'),paths=document.querySelector('select')
+for(const path of ['/','/en/','/projects/','/blog/','/en/blog/','/blog/txo-first-order/','/finance/','/en/finance/','/blog/questions/','/projects/otoha/','/blog/openai-cookbook/','/en/projects/'])paths.add(new Option(path,path))
+paths.onchange=()=>{box.src=paths.value}
+function measure(){
+const d=box.contentDocument;if(!d?.body)return
+const w=d.documentElement.clientWidth
+const over=Array.from(d.querySelectorAll('header a,main button,main h1,main h2,main a,main input,main select,footer a,footer button')).filter(n=>{const r=n.getBoundingClientRect();return r.width&&(r.left< -1||r.right>w+1)&&!n.closest('.table-scroll,pre,.lab-scroll,.desk-scroll')})
+const sizes=Array.from(d.querySelectorAll('header a, header button, .project-pager button,.finance-tabs button')).filter(n=>n.offsetWidth&&n.offsetWidth<39).map(n=>n.textContent.trim()+' '+n.offsetWidth)
+log.textContent=paths.value+' '+w+' / document '+d.documentElement.scrollWidth+' / outside '+over.slice(0,4).map(x=>x.textContent.trim().slice(0,20)).join(' · ')+' / small '+sizes.join(',')+' / header '+d.querySelector('.site-header')?.offsetHeight
+}
+for(const w of [320,360,375,390,430,545,660,768,844,1024]){let b=document.createElement('button');b.textContent=w;b.onclick=()=>{box.width=w;box.height=w===844?390:844;setTimeout(measure,400)};document.getElementById('widths').append(b)}
+box.onload=measure;document.querySelector('#test').onclick=measure
+</script></html>

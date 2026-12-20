@@ -30,6 +30,17 @@ controls.innerHTML=`
 document.body.append(controls);
 const trigger=controls.querySelector('.season-trigger'),panel=controls.querySelector('.season-panel');
 function closePanel(){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}
+// Keep the scene picker out of the reading and navigation area on phones.
+const compactHeader = matchMedia('(max-width: 660px)')
+const contactLink = document.querySelector('.header-inner .contact-jump')
+function placePicker(){
+  if (!contactLink) return
+  closePanel()
+  if (compactHeader.matches) contactLink.before(controls)
+  else document.body.append(controls)
+}
+placePicker()
+compactHeader.addEventListener('change',placePicker)
 function updateControl(){
   document.documentElement.dataset.season=scene;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',scene==='moon'?'#101725':'#141f2b');

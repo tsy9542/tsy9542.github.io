@@ -70,7 +70,8 @@ function setupProjectBook(section) {
   const [previous, next] = nav.querySelectorAll('.page-step')
   const status = section.querySelector('.project-status')
   const small = matchMedia('(max-width:740px)')
-  const narrow = matchMedia('(max-width:359px)')
+  const narrow = matchMedia('(max-width:519px)')
+  const tiny = matchMedia('(max-width:359px)')
   const path = spread => spread.querySelector('h3 a').getAttribute('href')
   const title = spread => spread.querySelector('h3').textContent
   const total = spreads.length
@@ -132,7 +133,7 @@ function setupProjectBook(section) {
   nav.hidden = total < 2
 
   function updateNumbers() {
-    const limit = narrow.matches ? 5 : 8
+    const limit = tiny.matches ? 3 : narrow.matches ? 5 : 8
     const first = Math.max(0, Math.min(page - Math.floor(limit / 2), total - limit))
     buttons.forEach((button, i) => {
       button.hidden = i < first || i >= first + limit
@@ -196,7 +197,10 @@ function setupProjectBook(section) {
 
   let start = null
   book.addEventListener('touchstart',e=>{
-    start = e.touches.length === 1 ? e.touches[0] : null
+    const touch = e.touches[0]
+    // Leave screen-edge navigation, links and multi-touch gestures to the browser.
+    start = e.touches.length === 1 && !e.target.closest('a,button,input,select,textarea')
+      && touch.clientX > 24 && touch.clientX < innerWidth - 24 ? touch : null
   },{passive:true})
   book.addEventListener('touchcancel',()=>{start=null},{passive:true})
   book.addEventListener('touchend',e=>{
@@ -210,6 +214,7 @@ function setupProjectBook(section) {
   },{passive:false})
   small.addEventListener('change',()=>{finishTurn();updateNumbers()})
   narrow.addEventListener('change',updateNumbers)
+  tiny.addEventListener('change',updateNumbers)
   window.addEventListener('tsy-motion',()=>finishTurn())
   window.addEventListener('pagehide',()=>finishTurn())
   const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'

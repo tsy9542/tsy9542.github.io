@@ -10,11 +10,36 @@ function filter(){
  }
  finder.querySelector('output').textContent=count?count+' 筆結果':'找不到符合的內容，試試「網絡」或「SQLite」。'
 }
-function openSearch(){finder.showModal();query.select();filter()}
+// Keep the query in sight when the on-screen keyboard reduces the visual viewport.
+function fitFinder(){
+  const view = window.visualViewport
+  if (!finder.open || !view || !matchMedia('(max-width: 900px)').matches || view.scale !== 1) {
+    finder.style.removeProperty('max-height')
+    finder.style.removeProperty('top')
+    return
+  }
+  finder.style.maxHeight = Math.max(96, view.height - 24) + 'px'
+  finder.style.top = view.offsetTop + 'px'
+}
+function openSearch(){
+  finder.showModal()
+  finder.scrollTop=0
+  query.select()
+  filter()
+  fitFinder()
+  window.visualViewport?.addEventListener('resize',fitFinder)
+  window.visualViewport?.addEventListener('scroll',fitFinder)
+}
+finder.addEventListener('close',()=>{
+  window.visualViewport?.removeEventListener('resize',fitFinder)
+  window.visualViewport?.removeEventListener('scroll',fitFinder)
+  fitFinder()
+})
+
 document.querySelector('#search-open').onclick=openSearch
 finder.querySelector('button').onclick=()=>finder.close()
 finder.onclick=e=>{if(e.target===finder||e.target.closest('a'))finder.close()}
-query.oninput=filter
+query.oninput=()=>{filter();finder.scrollTop=0}
 query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)list.find(a=>!a.hidden)?.click()}
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();openSearch()}
