@@ -254,3 +254,82 @@
 @media print {
   .site-contact,.contact-jump {display:none}
 }
+
+/* Keep link text as accessible names and as a fallback without SVG masks. */
+@supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
+  .site-contact .contact-text {position:relative}
+  .site-contact .contact-text .contact-actions {
+    display:inline-flex;
+    vertical-align:middle;
+    gap:10px;
+    justify-content:flex-start;
+  }
+  .site-contact .contact-text .contact-actions a {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:46px;
+    height:46px;
+    padding:0;
+    font-size:0;
+    line-height:0;
+    letter-spacing:0;
+    gap:0;
+    color:#d9eaff;
+    background:#9ac1f012;
+    border-radius:50%;
+    box-shadow:inset 0 0 0 1px #bddfff42;
+    transition:color .16s,background-color .16s;
+  }
+  .site-contact .contact-actions a:is(:hover,:focus-visible) {
+    background:#b6d7fc;
+    color:#101d2c;
+  }
+  .site-contact .contact-actions a:focus-visible,
+  .site-contact .copy-address:focus-visible {outline:2px solid #b6d7fc;outline-offset:3px}
+  .site-contact .contact-write svg {display:block;width:23px;height:23px}
+  .contact-actions a:not(.contact-write) svg {display:none}
+  .contact-actions a[href*="linkedin.com"] {
+    --brand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2ZM4.4 9.4v10.2h3.2V9.4ZM6 4a1.86 1.86 0 1 0 0 3.72A1.86 1.86 0 1 0 6 4Zm4 5.4v10.2h3.2v-5.1c0-1.45.42-2.6 1.95-2.6s1.68 1.23 1.68 2.7v5H20v-5.65c0-2.84-.74-4.81-3.84-4.81-1.5 0-2.57.8-3.04 1.63V9.4Z'/%3E%3C/svg%3E");
+  }
+  .contact-actions a[href*="github.com"] {
+    --brand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.81-.26.81-.57v-2.2c-3.3.71-4-1.4-4-1.4-.54-1.37-1.32-1.74-1.32-1.74-1.07-.73.08-.72.08-.72 1.19.08 1.81 1.22 1.81 1.22 1.06 1.8 2.77 1.28 3.45.98.11-.76.42-1.28.76-1.57-2.63-.3-5.39-1.31-5.39-5.86 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.12-3.14 0 0 1-.32 3.26 1.22a11.5 11.5 0 0 1 5.94 0c2.26-1.54 3.25-1.22 3.25-1.22.65 1.63.24 2.84.12 3.14.76.83 1.22 1.89 1.22 3.19 0 4.56-2.77 5.55-5.4 5.85.43.37.8 1.09.8 2.2v3.24c0 .32.21.68.82.57A11.8 11.8 0 0 0 12 .5Z'/%3E%3C/svg%3E");
+  }
+  .contact-actions a:not(.contact-write)::before {
+    content:"";
+    width:22px;
+    height:22px;
+    background:currentColor;
+    -webkit-mask:var(--brand) center/contain no-repeat;
+    mask:var(--brand) center/contain no-repeat;
+    forced-color-adjust:none;
+  }
+  .site-contact .contact-address {
+    display:inline-flex;
+    vertical-align:middle;
+    position:static;
+    margin:0 0 0 4px;
+  }
+  .site-contact .contact-address a,.site-contact .contact-address .copy-result:not(:empty) {
+    position:absolute;
+    left:0;
+    top:100%;
+    z-index:1;
+    padding:5px 10px;
+    border-radius:6px;
+    background:#203650;
+    color:#e1f0ff;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .site-contact .contact-address a:not(:focus) {clip-path:inset(50%)}
+  .site-contact .contact-actions:has(.contact-write:is(:hover,:focus-visible)) + .contact-address a,
+  .site-contact .contact-address:is(:hover,:focus-within,:has(.copy-result:not(:empty))) a {clip-path:none}
+  .site-contact .contact-address .copy-result:not(:empty) {top:calc(100% + 30px)}
+  .site-contact .contact-main {padding-bottom:34px}
+  .site-contact .contact-main:has(.copy-result:not(:empty)) {padding-bottom:64px}
+  @media(max-width:660px) {
+    .site-contact .contact-main,.site-contact .contact-main:has(.copy-result:not(:empty)) {padding-bottom:0}
+    .site-contact .contact-view {margin-top:0}
+  }
+}
