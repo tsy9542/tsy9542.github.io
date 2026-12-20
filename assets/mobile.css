@@ -8,6 +8,7 @@
   .site-header nav a,.site-header .wordmark,.card-bottom a,.contact-rail a {
     display:inline-flex;align-items:center;
   }
+  .site-header .header-inner nav a {min-width:44px;justify-content:center}
   .site-header nav a[aria-current]::after {bottom:0}
   .site-header .shell.header-inner :is(.contact-jump,.lang-switch,#search-open) {
     min-width:44px;min-height:44px;justify-content:center;
@@ -105,6 +106,19 @@
   .view-finance .lab-tools :is(button,select,input:not([type=range])) {min-height:44px}
   .view-finance .finance-tabs button {padding-inline:0}
   .view-finance .finance-tabs {gap:2px}
+  .view-finance .finance-tabs button {
+    flex:1 0 auto;min-width:44px;white-space:nowrap;overflow-wrap:normal;
+  }
+  html[lang=en] .view-finance .finance-tabs button {font-size:clamp(12px,3.5vw,15px)}
+  .site-header .header-inner .wordmark {min-width:44px}
+  .site-header .season-options button:last-child {grid-column:auto}
+  .site-header .season-options {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+  .site-header .season-controls .season-panel {padding-inline:12px}
+  .site-contact .contact-intro:lang(zh) {letter-spacing:0;text-wrap:pretty}
+  .notebook nav.starts a small {flex-wrap:wrap}
+  .notebook nav.starts a .path-count {letter-spacing:0}
+  .notebook nav.starts a>span::after {white-space:nowrap}
+  .notebook nav.starts a {overflow-wrap:break-word}
   #finder[open] {position:fixed;inset:0 0 auto;margin:12px auto;max-height:calc(100dvh - 24px)}
   #finder .query input {width:0;padding-inline:9px}
   .project-pager:not([hidden]) {gap:4px}
@@ -120,6 +134,11 @@
   .site-contact .contact-rail .visits {grid-area:3/1}
   .site-contact .contact-rail .contact-top {grid-area:3/2}
   .view-finance .calendar-filters {grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width: 359px) {
+  .site-header .season-options {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:4px}
+  .site-contact .contact-intro:lang(zh) {font-size:clamp(13px,4.05vw,14px)}
+  .site-header .header-inner nav a {font-size:13px}
 }
 @media screen and (max-width: 360px) {
   .notebook nav.starts:has(a:nth-child(4)) {grid-template-columns:1fr}
