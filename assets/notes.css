@@ -229,7 +229,6 @@
  .notebook .local-search input{font-size:16px}
  .starts{gap:7px;margin-bottom:17px}
  .starts a{flex-direction:column;text-align:center;justify-content:center;padding:12px 2px;gap:5px;font-size:clamp(12px,3.45vw,15px)}
- .starts small{display:none}
  .latency-demo{padding:1em}
  .self-check summary{gap:6px;padding:.9em}
 }
@@ -281,7 +280,53 @@
 
 .starts:has(a:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:990px){.starts:has(a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.starts:has(a:nth-child(4)) a{flex-direction:row;gap:9px;font-size:14px}}
+/* On phones the subject leads, with the linked starting article below. */
+@media screen and (max-width:660px){
+ .notebook .starts{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+   gap:10px;
+ }
+ .notebook nav.starts a{
+   display:block;
+   padding:13px 12px;
+   text-align:left;
+   color:#c3d1e3;
+   font-size:13px;
+   font-weight:400;
+   line-height:1.5;
+   letter-spacing:normal;
+ }
+ .notebook .starts a>svg,.notebook .starts a>i,.notebook .starts .path-dot{display:none}
+ .notebook .starts a>span{display:block;min-width:0}
+ .notebook .starts small{
+   display:flex;
+   align-items:baseline;
+   justify-content:space-between;
+   flex-wrap:wrap;
+   gap:4px;
+   margin:0 0 6px;
+   color:var(--tint);
+   font-size:clamp(14px,3.85vw,16px);
+   line-height:1.4;
+   letter-spacing:normal;
+   font-weight:700;
+ }
+ .notebook .starts .path-count{
+   color:#b8c9de;
+   font-size:12px;
+   font-weight:400;
+   white-space:nowrap;
+ }
+ .notebook .starts a>span::after{content:"\00a0→";color:var(--tint)}
+ .notebook .starts a:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+}
+@media screen and (max-width:374px){
+ .notebook .starts{gap:7px}
+ .notebook nav.starts a{padding:11px 8px}
+}
+@media screen and (max-width:339px){
+ .notebook .starts:has(a:nth-child(4)),html[lang=en] .notebook .starts{grid-template-columns:1fr}
+}
 
 /* Practical guides and in-context terms. Ordinary links keep a solid line. */
 .reader .article-content .tip-label{display:inline-block;font-size:.8em;line-height:1.6;color:#bddbfd;letter-spacing:.07em;padding:.1em .5em .1em .57em;border-radius:5px;background:#223b56;vertical-align:.08em}
