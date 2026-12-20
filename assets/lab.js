@@ -227,7 +227,7 @@ export async function stocks({ showStock, openDialog }) {
  <details class="coverage-details"><summary>${t('涵蓋範圍、資料日期與計算方式', 'Coverage, dates and methodology')}</summary>
  <p>${t('證交所四位數非零開頭且有收盤價的上市證券，加上美股選樣。歷史日線另取台美股選樣，價格未還原現金股利。不同交易日以個股列示日期為準。僅有台股快照的公司可查看估值與財報。', 'TWSE four-digit non-zero-leading listings with closes, plus selected US stocks. History covers a subset. Excludes cash dividends. Check local trading dates.')}</p>
  <p>${t('多頭排列為收盤價 > 20 日均線 > 60 日均線。量比為當日量除以前 20 日均量。相對大盤為同期間 20 日報酬減去加權指數或 S&P 500 報酬（百分點）。RSI 採 Wilder 14 日平滑法。回撤與年化波動使用 60 個日報酬，波動為樣本標準差乘 √252。', 'Uptrend means close > SMA20 > SMA60. Relative volume uses 20 prior sessions. Relative return subtracts the TAIEX or S&P 500 over the same 20 sessions. Wilder RSI(14). Drawdown uses 61 closes, volatility uses 60 daily returns, sample SD × √252.')}</p>
- <p>TWSE · ${time(tw.twdAt)} · EPS ${time(tw.epsAt)} · ${t('月營收', 'Sales')} ${time(tw.revAt)} · Yahoo Finance · ${time(us.at)}</p><a href="${urlTW}">TWSE OpenAPI ↗</a></details>`
+ <p>TWSE · ${time(tw.twdAt)} · EPS ${time(tw.epsAt)} · ${t('月營收', 'Sales')} ${time(tw.revAt)} · Yahoo Finance / TWSE / Stock Analysis · ${time(us.at)}</p><a href="${urlTW}">TWSE OpenAPI ↗</a></details>`
   controls.forEach((id, i) => {
     if (saved[i]) $(id).value = saved[i]
   })
@@ -575,7 +575,7 @@ export async function macro() {
       key === 'fed'
         ? m.fed
         : m.schedule.filter(([s, v]) => s === key && v.includes('T08:30')).map((x) => date(x[1]))
-    ).filter((d) => year === 'all' || d.startsWith(year))
+    ).filter((d) => d <= new Date().toISOString().slice(0, 10) && (year === 'all' || d.startsWith(year)))
     const out = eventStudy(days, bars[sym], bars[tw ? sym : '^GSPC'], n, key === 'fed' || tw).reverse()
     const ret = out.map((x) => x.raw),
       diff = out.map((x) => x.abnormal),
@@ -671,7 +671,7 @@ export async function bitcoin(data) {
     $('btc-path').innerHTML =
       z.length > 1
         ? chart(z, ' USD') +
-          `<p>${t('完整日線區間報酬', 'Completed daily return')}　${pc((z.at(-1)[1] / z[0][1] - 1) * 100)} · Yahoo Finance</p>`
+          `<p>${t('完整日線區間報酬', 'Completed daily return')}　${pc((z.at(-1)[1] / z[0][1] - 1) * 100)} · ${h(a.fallback?.['BTC-USD'] || 'Yahoo Finance')}</p>`
         : '—'
   }
   for (const n of [7, 30, 90, 365]) $('btc-' + n).onclick = () => draw(n)
