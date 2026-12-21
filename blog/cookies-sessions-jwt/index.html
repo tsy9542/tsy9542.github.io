@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權 · Seren</title>
+  <meta name="description" content="小晴仍能登入，卻已不能修改筆記。用一次權限變更，拆開瀏覽器如何帶回憑證、服務如何認人，以及誰決定當下能做什麼。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/cookies-sessions-jwt/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權 · Seren">
+  <meta property="og:description" content="小晴仍能登入，卻已不能修改筆記。用一次權限變更，拆開瀏覽器如何帶回憑證、服務如何認人，以及誰決定當下能做什麼。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/cookies-sessions-jwt/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權","description":"小晴仍能登入，卻已不能修改筆記。用一次權限變更，拆開瀏覽器如何帶回憑證、服務如何認人，以及誰決定當下能做什麼。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/cookies-sessions-jwt/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/cookies-sessions-jwt/","@id":"https://tsy9542.github.io/blog/cookies-sessions-jwt/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc6265.html","https://www.rfc-editor.org/rfc/rfc7519.html","https://www.rfc-editor.org/rfc/rfc8725.html","https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie","https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html","https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html","https://www.rfc-editor.org/rfc/rfc9068.html","https://developer.mozilla.org/en-US/docs/Glossary/Site","https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/cookies-sessions-jwt/","name":"Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/cookies-sessions-jwt/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/cookies-sessions-jwt/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<link rel="stylesheet" href="/assets/security-series.css?v=3"></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/cookies-sessions-jwt/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+<header class="note-head"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　10</nav>
+<h1>Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</h1><p>小晴仍能登入，卻已不能修改筆記。用一次權限變更，拆開瀏覽器如何帶回憑證、服務如何認人，以及誰決定當下能做什麼。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個登入成功的帳號，為什麼不能儲存？</a><a href="#part-2"><span>02</span>方案一：伺服器保存工作階段</a><a href="#part-3"><span>03</span>方案二：服務驗證 JWT 中的聲明</a><a href="#part-4"><span>04</span>撤權要多久才生效，取決於哪裡保存現況</a><a href="#part-5"><span>05</span>關閉分頁、登出與撤權是三件事</a><a href="#part-6"><span>06</span>把五篇的證據放回同一筆儲存</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/">系列目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">一個登入成功的帳號，為什麼不能儲存？</h2>
+<p>小晴在 09:00 登入共同筆記，取得一份有效至 09:30 的存取權杖（access token）。09:10，研究主持人將她在第 42 號筆記的角色從編輯者改為讀者。09:12，她還能看到自己的姓名，也能開啟筆記，按下儲存卻被拒絕。這個結果符合產品要求嗎？</p>
+<p>先假定產品要求撤權後，下一次寫入就要採用新權限。那麼系統的行為完全合理。帳號還有效、身分可以確認、這一篇文章只剩讀取權，三件事可以同時成立。要理解實作，先分開 Cookie、工作階段（session）與 JSON Web 權杖（JSON Web Token, JWT）各自扮演的角色。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">概念</th><th scope="col">主要解決的問題</th><th scope="col">在筆記服務中的例子</th></tr></thead><tbody>
+<tr><th scope="row">Cookie</th><td>瀏覽器何時保存、帶回某個值？</td><td>對指定主機的請求附上識別碼</td></tr>
+<tr><th scope="row">Session</th><td>數次請求如何延續同一次登入？</td><td>伺服器把識別碼連到使用者與登入紀錄</td></tr>
+<tr><th scope="row">JWT</th><td>如何用標準格式攜帶一組聲明？</td><td>記載簽發者、主體、接收對象與到期時間</td></tr>
+</tbody></table></div>
+<p>這三個概念可以組合。Cookie 的值可以是無法直接讀出業務意義的隨機識別碼，也可以是 JWT。工作階段可以由伺服器集中管理，也可能由不同元件共同維護。只知道「這個網站用 Cookie」，還不足以畫出它的登入架構。</p>
+<h2 id="part-2">方案一：伺服器保存工作階段</h2>
+<p>小晴登入成功後，伺服器建立一筆工作階段紀錄，包含帳號、建立時間、最後活動時間與失效狀態。瀏覽器只取得一個難以預測的識別碼。下一次請求帶回識別碼，伺服器再查找紀錄。以下僅顯示兩個方向的標頭，值以佔位文字代替。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<pre class="sec-wire"><code>Set-Cookie: __Host-session=OPAQUE_ID; Secure; HttpOnly; SameSite=Lax; Path=/</code></pre>
+<pre class="sec-wire"><code>Cookie: __Host-session=OPAQUE_ID</code></pre>
+<p>第一次由伺服器透過 Set-Cookie 指示瀏覽器保存值與適用規則。第二次瀏覽器透過 Cookie 帶回名稱與值。伺服器無法只看第二行就知道瀏覽器手上的期限或旗標，因此必須自行執行工作階段的有效性檢查。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">設定</th><th scope="col">負責的保護</th><th scope="col">仍需注意</th></tr></thead><tbody>
+<tr><th scope="row">Secure</th><td>限制瀏覽器透過安全連線送出</td><td>不控制伺服器端如何保存</td></tr>
+<tr><th scope="row">HttpOnly</th><td>限制網頁腳本直接讀取這個值</td><td>符合條件的請求仍可帶入 Cookie</td></tr>
+<tr><th scope="row">SameSite=Lax</th><td>限制部分跨站情境下的傳送</td><td>部分頂層導覽仍可攜帶</td></tr>
+<tr><th scope="row">__Host- 前綴</th><td>支援的瀏覽器要求 Secure、Path=/ 並禁止 Domain</td><td>只限制 Cookie 的範圍，無法判定編輯權</td></tr>
+</tbody></table></div>
+<p>這裡的「同站」（same-site）也值得和第 4 篇的「同源」（same-origin）對照。https://notes.example.org 和 https://calendar.example.org 通訊協定相同、可註冊網域相同，通常屬於同站，但主機名稱不同，所以跨來源。即使兩者同站，限定在 notes 主機的 Cookie 仍不會因此直接送給 calendar。這幾組限制必須一起判斷。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<h2 id="part-3">方案二：服務驗證 JWT 中的聲明</h2>
+<p>假設登入服務向筆記 API 簽發一份採用 JWT 格式的存取權杖。以下只展示一組假想聲明（claims），省略其他欄位，無法直接當作權杖使用。常見的簽署型 JWT 可保護內容完整性，但單靠簽章不會隱藏內文。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<pre class="sec-wire"><code>{
+  &quot;iss&quot;: &quot;https://login.example.org&quot;,
+  &quot;sub&quot;: &quot;researcher-27&quot;,
+  &quot;aud&quot;: &quot;notes-api&quot;,
+  &quot;exp&quot;: 1797816600
+}</code></pre>
+<p>iss 是簽發者（issuer），sub 是主體（subject），aud 指預期接收端（audience），exp 是到期時間（expiration time），以自 Unix 紀元起算的秒數表示。本例的時間對應臺北時間 2026 年 12 月 21 日 09:30。若同一個平台接收多個簽發者的資料，應將主體放在簽發者的脈絡中理解。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<p>RFC 7519 定義共通格式和已登錄的聲明，各種用途會再訂自己的必要欄位。以 RFC 9068 的 OAuth 2.0 存取權杖規範為例，資源伺服器要依受信任的設定驗證權杖類型、簽發者、接收對象、簽章與有效時間等條件。實作應採用維護中的驗證函式庫，並分開不同用途的驗證規則。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<h2 id="part-4">撤權要多久才生效，取決於哪裡保存現況</h2>
+<p>回到 09:10 的角色變更。假設另一種設計把「可以編輯第 42 號筆記」直接寫進 09:00 簽發的權杖，接收端只採用那份聲明，沒有查詢新權限或撤銷狀態。忽略時鐘誤差、重新簽發和其他失效機制，舊決策就可能持續到 09:30。剩下的 20 分鐘是設計允許的權限落差。</p>
+<p>如果權杖只提供經驗證的身分，筆記服務每次寫入都依最新成員紀錄判斷，小晴在 09:12 就會被拒絕。若服務又將成員資格快取五分鐘，還得問快取從何時起算、撤權時能否主動失效，以及寫入交易採用哪一份狀態。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<p>工作階段也有同樣問題。伺服器若只在登入時複製一次角色，之後永遠讀取那份快照，集中儲存仍可能做出過期決策。設計審查時最好把「身分資料來源」與「權限資料來源」畫成兩欄，分別標上更新時機和最長容許延遲。</p>
+<h2 id="part-5">關閉分頁、登出與撤權是三件事</h2>
+<p>關閉分頁不保證伺服器工作階段結束。登出時，採用伺服器工作階段的服務應使對應紀錄失效，並清除瀏覽器端識別碼。閒置逾時（idle timeout）從最後一次活動起算，絕對逾時（absolute timeout）則限制整段工作階段的最長壽命。兩者都應由伺服器執行。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<div class="sec-box sec-analysis"><strong>小晴拿著最新的第 18 版標籤，也通過登入驗證。可以修改嗎？</strong><p>仍要確認她對這一篇筆記當下的權限。第 8 篇的 If-Match 解決版本衝突。登入驗證確認身分。只有資源授權能回答她現在可不可以修改。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p></div>
+<h2 id="part-6">把五篇的證據放回同一筆儲存</h2>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">要回答的問題</th><th scope="col">最相關的證據</th></tr></thead><tbody>
+<tr><th scope="row">找到哪個服務位址？</th><td>DNS 解析結果和實際連線端點</td></tr>
+<tr><th scope="row">資料是否抵達連線對端？</th><td>傳輸層紀錄與接收狀態</td></tr>
+<tr><th scope="row">連線對端代表哪個網站？</th><td>TLS 憑證路徑、名稱比對和交握結果</td></tr>
+<tr><th scope="row">誰可以修改哪一份內容？</th><td>身分驗證、當下的成員資格與授權決策</td></tr>
+<tr><th scope="row">更新哪一版，結果有沒有提交？</th><td>HTTP 條件、修訂歷程與資料庫提交紀錄</td></tr>
+</tbody></table></div>
+<p>小安遇到逾時、小晴失去編輯權，最後都可能只看到「儲存失敗」。要把錯誤訊息寫得有幫助，就得先分清楚「結果未知」、「版本衝突」和「權限已變更」。三種情況各有適合的下一步，也各自需要不同的證據。</p>
+<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc6265.html">IETF · RFC 6265, HTTP State Management Mechanism, §§ 3–5</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc7519.html">IETF · RFC 7519, JSON Web Token, §§ 3–4</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc8725.html">IETF · RFC 8725, JSON Web Token Best Current Practices, § 3</a></li><li id="ref-4"><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">MDN · Set-Cookie header</a></li><li id="ref-5"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP · Session Management Cheat Sheet</a></li><li id="ref-6"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP · Authorization Cheat Sheet</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc9068.html">IETF · RFC 9068, JWT Profile for OAuth 2.0 Access Tokens, §§ 2, 4</a></li><li id="ref-8"><a href="https://developer.mozilla.org/en-US/docs/Glossary/Site">MDN · Site</a></li><li id="ref-9"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP · Cross-Site Request Forgery Prevention Cheat Sheet</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/tls-https-service-identity/">上一篇 · HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/security-incidents-2026/">延伸閱讀 · 2026 年資安事件</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=20261221cg"></script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
