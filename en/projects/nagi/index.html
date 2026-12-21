@@ -38,6 +38,8 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
+<link rel="stylesheet" href="/assets/nagi/story.css?v=1">
+<script defer src="/assets/nagi/gallery.js?v=1"></script>
 </head>
 <body class="view-projects"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -170,19 +172,78 @@ window.tsyMotion = (() => {
    <p class="article-summary">靜靜地，讓檔案抵達。<br>Move files between two Windows PCs on the same network. If Wi-Fi drops, Nagi checks what made it to disk and resumes from the first gap.</p>
    <div class="project-actions" id="download"><a class="launch" href="https://github.com/tsy9542/nagisend/releases/latest">Download for Windows <span aria-hidden="true">↗</span></a><a href="https://github.com/tsy9542/nagisend">Source on GitHub ↗</a><small>Windows x64 · MIT</small></div>
    <div class="project-art art-nagi" aria-hidden="true" style="background:#c4d4e4;aspect-ratio:560/205;width:100%;height:auto"><svg style="width:100%;height:100%;display:block" viewBox="0 0 560 205" fill="none" aria-hidden="true"><rect width="560" height="440" fill="#c4d4e4"/><g transform="translate(0 0)"><circle cx="361" cy="89" r="60" fill="#f9faf6"/><ellipse cx="361" cy="149" rx="40" ry="5" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="85" ry="10.625" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="138" ry="17.25" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="202" ry="25.25" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="284" ry="35.5" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="390" ry="48.75" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="510" ry="63.75" stroke="#f7fbff" opacity=".85"/><path d="M60 53h51l-10-10m10 27H60l10 10" stroke="#305075" stroke-width="2"/><text x="54" y="129" font-size="48" fill="#243e5b" font-family="Georgia,serif">Nagi</text><path d="M463 36v19m-9-9h18M259 68v12m-6-6h12" stroke="#fff"/></g></svg></div>
-   <div class="article-content">
-   <h2>What happens if the connection drops halfway through 195 GB?</h2><p>I needed to move about 195 GB of research data from a laptop to a desktop over a phone hotspot. I wanted to know how much had arrived overnight and how much I could keep if the connection dropped. That became Nagi.</p>
-   <h2>Pair the two computers</h2><p>Extract the ZIP and open Nagi.exe on both PCs. Choose files or a folder on the sender and click 開始分享. On the other PC, select 接收, choose a destination, check the sender’s IP and enter the pairing code. Preview the list before clicking 接收或續傳.</p>
-   <p>If the hotspot isolates devices, switch to a trusted network that allows direct connections. The app is unsigned. Try a small transfer first and keep the originals.</p></div>
-   <section class="project-implementation" aria-labelledby="implementation-heading">
+   <div class="nagi-story">
+<nav class="nagi-jump" aria-label="On this page"><a href="#screens">Walkthrough</a><a href="#go">Why Go</a><a href="#architecture">Architecture</a><a href="#challenges">Challenges</a><a href="#experiment">Results</a></nav>
+<section class="otoha-design">
+<h2 id="origin">What if the connection drops halfway through 195 GB?</h2>
+<p>I needed to move about 195 GB of research data from a laptop to a desktop. Both could join my phone’s hotspot, but the transfer would take hours. If it stalled overnight, how much of the copy could I still trust?</p>
+<p>The first version knew three research files by name, size and digest. To handle arbitrary folders, I had to generate a manifest for each selection. That same manifest now tells the receiver whether yesterday’s partial copy belongs to today’s transfer.</p>
+</section>
+<section class="otoha-design nagi-gallery" aria-labelledby="screens">
+<h2 id="screens">Walkthrough · An interrupted transfer</h2>
+<p>I interrupted a transfer of three test files and deliberately damaged a saved block. Select a step to see what happened. Open any screenshot at full size for a closer look.</p>
+<div class="nagi-tabs" role="group" aria-label="Transfer steps" hidden><button type="button" aria-controls="frame-share">Share</button><button type="button" aria-controls="frame-preview">Preview</button><button type="button" aria-controls="frame-moving">Transfer</button><button type="button" aria-controls="frame-pause">Pause</button><button type="button" aria-controls="frame-resume">Resume</button><button type="button" aria-controls="frame-done">Done</button><button type="button" aria-controls="frame-offline">Recheck</button></div><figure id="frame-share"><a href="/assets/nagi/share.webp" target="_blank" rel="noopener" aria-label="Open full image · Share"><img src="/assets/nagi/share.webp" width="1350" height="1178" loading="lazy" alt="Sender waiting with three files listed and the pairing code masked."></a><figcaption><strong>01 / 07　Build a reference before sending</strong>Extract and open Nagi.exe on both PCs. Select a folder and start sharing. The sender reads each file to calculate its SHA-256 digest. Three names are visible, but the transfer counter is still at zero.</figcaption></figure>
+<figure id="frame-preview"><a href="/assets/nagi/preview.webp" target="_blank" rel="noopener" aria-label="Open full image · Preview"><img src="/assets/nagi/preview.webp" width="1350" height="1169" loading="lazy" alt="Receiver preview of three files totaling 2.231 GB."></a><figcaption><strong>02 / 07　Review before accepting</strong>Choose the destination, enter the sender’s IP and pairing code, then preview paths and sizes. This run uses loopback (127.0.0.1). On separate PCs, enter the LAN address shown by the sender.</figcaption></figure>
+<figure id="frame-moving"><a href="/assets/nagi/moving.webp" target="_blank" rel="noopener" aria-label="Open full image · Transfer"><img src="/assets/nagi/moving.webp" width="1350" height="1169" loading="lazy" alt="23.31% of bytes received. Two small files have passed verification."></a><figcaption><strong>03 / 07　Two files verified, only 23.31% transferred</strong>The main percentage counts bytes. The verification counter counts files. The two small files total just 80 MiB, while the last file alone occupies 2 GiB.</figcaption></figure>
+<figure id="frame-pause"><a href="/assets/nagi/pause.webp" target="_blank" rel="noopener" aria-label="Open full image · Pause"><img src="/assets/nagi/pause.webp" width="1350" height="1169" loading="lazy" alt="Paused at 27.07%, with two finished files and one partial file."></a><figcaption><strong>04 / 07　What survives a pause?</strong>I paused with 496 MiB of the third file on disk. Then I changed one byte in block 17 of that partial file and appended an incomplete entry to its journal. The two completed files were left untouched.</figcaption></figure>
+<figure id="frame-resume"><a href="/assets/nagi/resume.webp" target="_blank" rel="noopener" aria-label="Open full image · Resume"><img src="/assets/nagi/resume.webp" width="1350" height="1169" loading="lazy" alt="The resumed transfer shows 20.30% while receiving the large file again."></a><figcaption><strong>05 / 07　Why progress fell to 20.30%</strong>Nagi kept the first 16 verified blocks and requested block 17 again. By the time this frame was captured, more bytes had arrived. The percentage is a live reading, not the exact restart offset.</figcaption></figure>
+<figure id="frame-done"><a href="/assets/nagi/done.webp" target="_blank" rel="noopener" aria-label="Open full image · Done"><img src="/assets/nagi/done.webp" width="1350" height="1169" loading="lazy" alt="The receiver reports that all three SHA-256 checks passed."></a><figcaption><strong>06 / 07　Check both the status and the count</strong>At 100%, the receiver may still be reading files back from disk. Wait for 驗證完成 and 3 / 3 before stopping the share.</figcaption></figure>
+<figure id="frame-offline"><a href="/assets/nagi/offline.webp" target="_blank" rel="noopener" aria-label="Open full image · Recheck"><img src="/assets/nagi/offline.webp" width="1350" height="1135" loading="lazy" alt="Offline verification at 9.21%, with two files already checked."></a><figcaption><strong>07 / 07　Check again with the sender offline</strong>Select 只驗證 and the received folder containing .nagisend.json. The 9.21% measures local reads. No bytes were downloaded during this check, which also passed for all three files.</figcaption></figure>
+<p class="nagi-note">Captured from two Linux instances of Nagi v1.1.0, with loopback enabled and block requests logged for the test. Pairing codes are masked. The displayed speed does not measure hotspot performance.</p></section>
+<section class="otoha-design">
+<h2 id="go">Why Go?</h2>
+<p>I wanted someone to unzip the app on two PCs and double-click it. Go ships with HTTP, TLS, SHA-256 and file I/O. With <code>go:embed</code>, the interface travels inside the executable. The browser renders the controls while Go reads the original path directly, avoiding a browser-side copy of a large file.</p>
+<p>A channel distributes file jobs to at most three goroutines. Each worker handles one file at a time. At full concurrency, the three receive buffers alone occupy 48 MiB. Verification, networking and the runtime require additional memory.</p>
+<p>The trade-off is a browser-based panel. The Windows file picker also calls PowerShell and Windows Forms. On a restricted machine, users can paste paths instead. Network conditions, disk I/O and verification still determine throughput.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L282-L318">Worker pool ↗</a></section>
+<section class="otoha-design" aria-labelledby="architecture">
+<h2 id="architecture">Architecture · Where do the bytes go?</h2>
+<p>Each PC runs its own copy of Nagi. The browser talks only to the Go process on that PC. When the receiver accepts, its Go process requests the bytes directly from the sender. Neither this website nor GitHub relays them.</p>
+<figure class="otoha-flow" aria-labelledby="pipeline-note"><div class="flow-client"><strong>Local browser panel on each PC</strong><span>127.0.0.1 · HTTP /api</span></div><div class="flow-branches">
+<div><strong>Selection</strong><span>Local paths and relative names</span></div>
+<div><strong>Controls</strong><span>Preview, start and pause</span></div>
+<div><strong>Status</strong><span>Progress and verification</span></div>
+</div><div class="flow-jobs">
+<div><strong>Sender · Go</strong><span>Read the requested block</span></div>
+<div><strong>LAN</strong><span>TLS 1.3 · TCP 49276</span></div>
+<div><strong>Receiver · Go</strong><span>Verify and save the block</span></div>
+</div><figcaption id="pipeline-note">The top shows local controls. Below, file contents move from sender to receiver. A separate UDP broadcast on port 49277 advertises availability without filenames or pairing codes.</figcaption></figure>
+<p>The preview lists relative paths, sizes and SHA-256 digests. On acceptance, the receiver fetches the manifest again and checks its digest against the preview. A mismatch requires a fresh preview.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/ui.go#L107-L157">Local panel ↗</a>　<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/catalog.go#L204-L240">Manifest check ↗</a></section>
+<section class="otoha-cases" aria-labelledby="challenges">
+<h2 id="challenges">Three engineering challenges</h2>
+<section class="otoha-case"><h3 data-index="01">Can a discovered IP be trusted?</h3><p>Several computers can share a hotspot. A discovery signal tells me someone is sharing, but it cannot identify my laptop. I separated discovery from authentication.</p>
+<p>Each share generates an ephemeral certificate. The first half of the pairing code contains a shortened certificate fingerprint. The second half is an access secret, sent only after the fingerprint matches. Anyone with the complete pairing details can read the share while it is active. Stop sharing explicitly. Closing the tab leaves the process running.</p>
+<p>If broadcasts are blocked, try entering the IP manually. If the hotspot isolates clients, switch to a trusted network that permits direct connections.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/main.go#L280-L305">Certificate checks ↗</a></section>
+<section class="otoha-case"><h3 data-index="02">Can the progress bar tell us where to resume?</h3><p>The panel counts incoming bytes. When the screen updates, the latest block may still be in memory. Restarting from that percentage could skip data that never reached disk.</p>
+<p>The receiver requests up to 16 MiB at a time, checks length and digest, then writes the bytes to <code>.nagisend.part</code>. Only after <code>Sync()</code> succeeds does it append the 32-byte digest to the <code>.sha256</code> journal and sync that file too. A transient transfer failure triggers a retry after five seconds.</p>
+<p>On restart, Nagi reads blocks in order and drops the partial file’s suffix at the first mismatch. Some valid later bytes may be sent again. The benefit is a simple rule. Only a continuous verified prefix survives.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L171-L235">Write and resume logic ↗</a></section>
+<section class="otoha-case"><h3 data-index="03">Why read the file again at 100%?</h3><p>Block checks catch transmission errors early. To check the complete result, the receiver reads the assembled file from disk and compares its SHA-256 digest with the original manifest. Only a match publishes the final filename.</p>
+<p>This costs an extra full read and explains why verification can continue with no network traffic. If a final file already exists, Nagi checks it. A mismatch stops the job and preserves that file so the user can choose another destination.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L15-L49">Read-back verification ↗</a></section>
+</section>
+<section class="otoha-stats" aria-labelledby="experiment">
+<h2 id="experiment">Test · One damaged block</h2>
+<dl><div><dt>Saved in large file</dt><dd>496 MiB</dd></div><div><dt>Verified prefix</dt><dd>256 MiB</dd></div><div><dt>Files matched</dt><dd>3 / 3</dd></div></dl>
+<p>The paused screenshot shows the entire batch. Two smaller files totaling 80 MiB plus 496 MiB of the large file make 576 MiB. Dividing by the 2,128 MiB total gives 27.07%.</p>
+<div class="otoha-observation"><strong>What did the first resumed request prove?</strong>
+<p>Block 17 starts after 16 × 16 MiB. The first request for the large file after resuming logged <code>offset=268435456</code>, exactly 256 MiB. Nagi discarded a 240 MiB suffix and kept the first 16 blocks.</p>
+</div>
+<p>After stopping the share, I ran offline verification and independently hashed both copies of every file with Python’s hashlib. All three pairs matched. This test checks recovery and correctness. It does not estimate the time to move 195 GB over a phone hotspot.</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/main_test.go#L82-L117">Related automated corruption test ↗</a>
+</section>
+<section class="project-implementation" aria-labelledby="implementation-heading">
    <div class="code-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></svg>Implementation note</div>
    
-   <h2 id="implementation-heading">Why wait after the progress bar reaches 100%?</h2><div class="implementation-rows">
-   <h3>Pairing</h3><p>Local broadcasts help the receiver find the sender. A pairing code verifies the certificate. Nagi transfers up to three files at a time over TLS 1.3.</p>
-   <h3>Resuming a transfer</h3><p>The receiver verifies each 16 MiB block and saves it to disk before recording progress. Select the same destination to resume. Nagi reads back saved blocks and restarts at the first missing or mismatched block.</p>
-   <h3>Verifying the result</h3><p>At 100%, all bytes have arrived. Nagi reads the file from disk once more and compares its SHA-256 digest with the sender’s manifest. Only a match gives the temporary file its final name.</p>
-   </div><div class="implementation-sources"><a href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go"><span>Resume and verify <span aria-hidden="true">↗</span></span><code>receive.go</code></a><a href="https://github.com/tsy9542/nagisend/actions"><span>Test runs <span aria-hidden="true">↗</span></span><code>actions</code></a></div></section>
-   <div class="tags"><span class="tag">Go</span><span class="tag">TLS 1.3</span><span class="tag">SHA-256</span></div></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+   
+<h2 id="implementation-heading">Three things to check before a transfer</h2>
+<div class="implementation-rows">
+<h3>Scope</h3><p>Folders include hidden files. Remove keys and private settings before sharing. A batch supports up to 10,000 files, each at most 500 GiB. Empty directories, permissions and timestamps are not preserved.</p>
+<h3>Resuming</h3><p>Choose the same sources and destination parent. Keep the partial file and journal. Pair again after restarting the sender. Changed source content creates a new batch.</p>
+<h3>Limits</h3><p>Offline checks rely on a manifest in the received folder. If both it and the file change together, it cannot establish provenance. A matching digest also says nothing about malware.</p>
+</div><div class="implementation-sources"><a href="https://github.com/tsy9542/nagisend/tree/v1.1.0"><span>Tagged source ↗</span><code>v1.1.0</code></a><a href="https://github.com/tsy9542/nagisend/actions"><span>Test runs ↗</span><code>GitHub Actions</code></a></div></section></div><div class="tags"><span class="tag">Go</span><span class="tag">TLS 1.3</span><span class="tag">SHA-256</span></div></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

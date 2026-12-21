@@ -38,6 +38,8 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
+<link rel="stylesheet" href="/assets/nagi/story.css?v=1">
+<script defer src="/assets/nagi/gallery.js?v=1"></script>
 </head>
 <body class="view-projects"><script>
 // Set the theme before the first frame. Storage is optional, so
@@ -170,19 +172,78 @@ window.tsyMotion = (() => {
    <p class="article-summary">靜靜地，讓檔案抵達。<br>從筆電傳到桌機，Wi-Fi 斷了也能接著傳。Nagi 會核對已經寫入的資料，讓兩台電腦在同一個區域網路裡直接傳送檔案。</p>
    <div class="project-actions" id="download"><a class="launch" href="https://github.com/tsy9542/nagisend/releases/latest">下載 Windows 版 <span aria-hidden="true">↗</span></a><a href="https://github.com/tsy9542/nagisend">GitHub 原始碼 ↗</a><small>Windows x64 · MIT</small></div>
    <div class="project-art art-nagi" aria-hidden="true" style="background:#c4d4e4;aspect-ratio:560/205;width:100%;height:auto"><svg style="width:100%;height:100%;display:block" viewBox="0 0 560 205" fill="none" aria-hidden="true"><rect width="560" height="440" fill="#c4d4e4"/><g transform="translate(0 0)"><circle cx="361" cy="89" r="60" fill="#f9faf6"/><ellipse cx="361" cy="149" rx="40" ry="5" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="85" ry="10.625" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="138" ry="17.25" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="202" ry="25.25" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="284" ry="35.5" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="390" ry="48.75" stroke="#f7fbff" opacity=".85"/><ellipse cx="361" cy="149" rx="510" ry="63.75" stroke="#f7fbff" opacity=".85"/><path d="M60 53h51l-10-10m10 27H60l10 10" stroke="#305075" stroke-width="2"/><text x="54" y="129" font-size="48" fill="#243e5b" font-family="Georgia,serif">Nagi</text><path d="M463 36v19m-9-9h18M259 68v12m-6-6h12" stroke="#fff"/></g></svg></div>
-   <div class="article-content">
-   <h2>195 GB 的資料，傳到一半斷線怎麼辦？</h2><p>我想把約 195 GB 的研究資料從筆電搬到桌機，兩台電腦共用手機熱點。最怕傳了一整晚，隔天才發現連線早就斷了。於是我做了 Nagi，讓我能看到傳輸進度，也知道重新連線後，哪些資料可以保留。</p>
-   <h2>兩台電腦，如何開始？</h2><p>兩台電腦都解壓縮下載的 ZIP，開啟 Nagi.exe。在傳送端選取檔案或資料夾，按「開始分享」。另一台切到「接收」，選擇儲存位置、核對傳送端的 IP 並輸入配對碼。預覽清單後，再按「接收或續傳」。</p>
-   <p>如果熱點禁止裝置互連，請改用允許互連的可信任網路。程式尚未簽章，建議先用小檔案試傳，確認驗證通過後再搬移重要資料。</p></div>
-   <section class="project-implementation" aria-labelledby="implementation-heading">
+   <div class="nagi-story">
+<nav class="nagi-jump" aria-label="本頁章節"><a href="#screens">操作實錄</a><a href="#go">為何用 Go</a><a href="#architecture">系統架構</a><a href="#challenges">開發難題</a><a href="#experiment">驗證結果</a></nav>
+<section class="otoha-design">
+<h2 id="origin">195 GB 的資料，傳到一半斷線怎麼辦？</h2>
+<p>我想把約 195 GB 的研究資料從筆電搬到桌機。兩台電腦能連上同一支手機的熱點，但傳輸得花上好幾個小時。如果隔天醒來，進度停在一半，我怎麼知道已經傳過去的部分還能不能用？</p>
+<p>最早的版本只認得三個固定的研究檔案，檔名、大小和雜湊值都預先寫好。把它改成任何人都能用的工具時，第一件事就是讓傳送端為每次選取的檔案建立清單。這份清單也讓接收端知道，昨天留下的暫存檔能不能接著用。</p>
+</section>
+<section class="otoha-design nagi-gallery" aria-labelledby="screens">
+<h2 id="screens">操作實錄｜一次故意中斷的傳輸</h2>
+<p>這次我用三個測試檔重現一次中斷，還刻意弄壞已經寫入的資料。選擇下方步驟切換畫面，點圖片可放大。</p>
+<div class="nagi-tabs" role="group" aria-label="傳輸步驟" hidden><button type="button" aria-controls="frame-share">分享</button><button type="button" aria-controls="frame-preview">預覽</button><button type="button" aria-controls="frame-moving">傳輸</button><button type="button" aria-controls="frame-pause">暫停</button><button type="button" aria-controls="frame-resume">續傳</button><button type="button" aria-controls="frame-done">完成</button><button type="button" aria-controls="frame-offline">重驗</button></div><figure id="frame-share"><a href="/assets/nagi/share.webp" target="_blank" rel="noopener" aria-label="放大檢視分享"><img src="/assets/nagi/share.webp" width="1350" height="1178" loading="lazy" alt="傳送端等待連線，三個檔案已列出，配對碼已遮蔽。"></a><figcaption><strong>01 / 07　先建立一份可以比對的清單</strong>在兩台電腦解壓縮並開啟 Nagi.exe。傳送端選「資料夾」並開始分享。Nagi 先讀取每個檔案，計算 SHA-256 雜湊值。這時三個檔名已經出現，送出的位元組仍是零。</figcaption></figure>
+<figure id="frame-preview"><a href="/assets/nagi/preview.webp" target="_blank" rel="noopener" aria-label="放大檢視預覽"><img src="/assets/nagi/preview.webp" width="1350" height="1169" loading="lazy" alt="接收端預覽 3 個檔案，共 2.231 GB。"></a><figcaption><strong>02 / 07　核對清單，再決定接收</strong>接收端先選儲存位置，再輸入傳送端的 IP 和配對碼。「預覽清單」列出相對路徑與容量。這次使用本機回送位址 127.0.0.1，兩台實體電腦請改用傳送端顯示的區域網路位址。</figcaption></figure>
+<figure id="frame-moving"><a href="/assets/nagi/moving.webp" target="_blank" rel="noopener" aria-label="放大檢視傳輸"><img src="/assets/nagi/moving.webp" width="1350" height="1169" loading="lazy" alt="整批進度 23.31%，兩個小檔案已通過驗證。"></a><figcaption><strong>03 / 07　為什麼完成兩個檔案，進度只有 23.31%？</strong>右上方按位元組計算進度，「已通過驗證」按檔案數計算。兩個小檔案加起來只有 80 MiB，剩下的一個大檔就占了 2 GiB。</figcaption></figure>
+<figure id="frame-pause"><a href="/assets/nagi/pause.webp" target="_blank" rel="noopener" aria-label="放大檢視暫停"><img src="/assets/nagi/pause.webp" width="1350" height="1169" loading="lazy" alt="在 27.07% 暫停，已有兩個完成檔及一個暫存檔。"></a><figcaption><strong>04 / 07　暫停時，磁碟上留下了什麼？</strong>按下「暫停」後，前兩個檔案已完成。第三個檔案留下 496 MiB 的暫存資料和一份區塊紀錄。接著我刻意改動大檔第 17 個區塊的一個位元組，並在紀錄尾端加上不完整的資料。</figcaption></figure>
+<figure id="frame-resume"><a href="/assets/nagi/resume.webp" target="_blank" rel="noopener" aria-label="放大檢視續傳"><img src="/assets/nagi/resume.webp" width="1350" height="1169" loading="lazy" alt="續傳畫面顯示 20.30%，正在重新接收大檔。"></a><figcaption><strong>05 / 07　從 27.07% 回到 20.30%</strong>重新按「接收或續傳」後，Nagi 保留通過檢查的前 16 個區塊，從第 17 個開始重傳。這張圖擷取時，已經又收到一部分資料，所以畫面上的進度高於剛重啟時的續傳點。</figcaption></figure>
+<figure id="frame-done"><a href="/assets/nagi/done.webp" target="_blank" rel="noopener" aria-label="放大檢視完成"><img src="/assets/nagi/done.webp" width="1350" height="1169" loading="lazy" alt="接收端顯示驗證完成，三個檔案的 SHA-256 均通過。"></a><figcaption><strong>06 / 07　確認「驗證完成」和 3 / 3</strong>進度到 100% 後，接收端還需要從磁碟讀回檔案。看到「驗證完成」與 3 / 3，才代表三個檔案都和來源清單相符。此時可以停止分享。</figcaption></figure>
+<figure id="frame-offline"><a href="/assets/nagi/offline.webp" target="_blank" rel="noopener" aria-label="放大檢視重驗"><img src="/assets/nagi/offline.webp" width="1350" height="1135" loading="lazy" alt="停止分享後，離線重驗進度 9.21%，已完成兩個檔案。"></a><figcaption><strong>07 / 07　關閉分享後也能重驗</strong>切到「只驗證」，選取含 .nagisend.json 的收件目錄。畫面的 9.21% 是本次讀回進度。這一輪不會重新下載，最後三個檔案也都通過。</figcaption></figure>
+<p class="nagi-note">實際操作截圖來自 Nagi v1.1.0 的 Linux 測試版。兩個程式實例透過本機回送介面（loopback）連線，測試版開放回送位址並記錄區塊請求。配對碼已遮蔽。畫面速度不代表手機熱點的傳輸效能。</p></section>
+<section class="otoha-design">
+<h2 id="go">為什麼選 Go？</h2>
+<p>我希望拿到工具的人，能在兩台電腦上各解壓縮一次，雙擊就開始用。Go 的標準函式庫已經有 HTTP、TLS、SHA-256 與檔案讀寫功能。我用 <code>go:embed</code> 把操作介面包進執行檔，讓瀏覽器負責顯示，Go 直接從原始路徑讀取資料。傳大檔時，瀏覽器不必先存一份副本。</p>
+<p>另一個考量是同時傳多個檔案。接收端用最多三個 Go 協程（goroutines）從通道（channel）取出工作，各自負責一個檔案。三個檔案同時傳輸時，光是接收區塊的緩衝區就占 3 × 16 MiB，也就是 48 MiB。這個數字不含驗證、網路連線和程式本身的記憶體。</p>
+<p>這個選擇也有代價。操作面板需要瀏覽器，Windows 的選檔視窗會呼叫 PowerShell 和 Windows Forms。遇到受限制的電腦，仍可以直接貼上檔案路徑。傳輸速度則取決於網路、磁碟和驗證成本。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L282-L318">查看工作分配 ↗</a></section>
+<section class="otoha-design" aria-labelledby="architecture">
+<h2 id="architecture">系統架構｜瀏覽器按下按鈕後，檔案走哪裡？</h2>
+<p>兩台電腦各自執行一份 Nagi。每台電腦的瀏覽器都只和自己的 Go 程式對話。按下「接收或續傳」後，由接收端的 Go 程式向傳送端請求資料，檔案不經過個人網站或 GitHub。</p>
+<figure class="otoha-flow" aria-labelledby="pipeline-note"><div class="flow-client"><strong>每台電腦的本機面板</strong><span>127.0.0.1 · HTTP /api</span></div><div class="flow-branches">
+<div><strong>選取來源</strong><span>檔案路徑與相對檔名</span></div>
+<div><strong>控制任務</strong><span>預覽、開始與暫停</span></div>
+<div><strong>更新畫面</strong><span>讀取進度與驗證結果</span></div>
+</div><div class="flow-jobs">
+<div><strong>傳送端 Go</strong><span>讀取指定檔案區塊</span></div>
+<div><strong>區域網路</strong><span>TLS 1.3 · TCP 49276</span></div>
+<div><strong>接收端 Go</strong><span>核對區塊後寫入暫存檔</span></div>
+</div><figcaption id="pipeline-note">上方是本機操作，下方是檔案內容的傳送方向。尋找裝置另用 UDP 49277 廣播，只提示附近有傳送端，訊息裡沒有檔名或配對碼。</figcaption></figure>
+<p>預覽時，接收端會取得一份包含相對路徑、檔案大小和 SHA-256 的清單。按下接收時再取一次，比對兩份清單的摘要。如果內容改變，程式要求重新預覽，避免接收到與剛才確認的清單不同的檔案。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/ui.go#L107-L157">本機面板 ↗</a>　<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/catalog.go#L204-L240">清單核對 ↗</a></section>
+<section class="otoha-cases" aria-labelledby="challenges">
+<h2 id="challenges">開發過程中遇到的三個難題</h2>
+<section class="otoha-case"><h3 data-index="01">看到裝置名稱或 IP，就能放心傳嗎？</h3><p>同一個熱點可能連著好幾台電腦。自動搜尋能找到有人在分享，卻無法證明對方就是我的筆電。我把「尋找裝置」和「核對身分」拆成兩步。</p>
+<p>每次分享都產生臨時憑證。配對碼前半段是截短的憑證指紋（certificate fingerprint），後半段是存取碼。接收端先比對憑證指紋，通過後才送出存取碼。分享期間，知道完整配對資訊的人也能讀取檔案，所以傳完要按「停止分享」，只關分頁仍會繼續執行。</p>
+<p>若熱點只擋廣播，手動輸入 IP 仍有機會連線。若熱點直接隔離裝置，就需要換到允許互連的可信任網路。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/main.go#L280-L305">憑證與配對 ↗</a></section>
+<section class="otoha-case"><h3 data-index="02">斷線前的進度，能直接拿來續傳嗎？</h3><p>瀏覽器顯示的是目前收到多少資料。當畫面已更新，最後一個區塊可能還在記憶體裡。如果直接從畫面上的百分比接著寫，就可能跳過尚未保存的資料。</p>
+<p>接收端每次最多取 16 MiB，核對長度與區塊摘要後寫入 <code>.nagisend.part</code>。等 <code>Sync()</code> 成功，再把 32 位元組的摘要寫進 <code>.sha256</code> 紀錄檔，並再次同步。若傳輸途中連線暫時失敗，程式會等待 5 秒再試。</p>
+<p>重啟時逐塊讀回，遇到第一個不符的區塊，就捨棄它和後面的暫存內容。這會重傳一部分可能完好的資料，換來更簡單的續傳邏輯。程式只保留從開頭連續驗證成功的部分。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L171-L235">寫入順序與續傳 ↗</a></section>
+<section class="otoha-case"><h3 data-index="03">進度已是 100%，為什麼還要再讀一次？</h3><p>區塊驗證能及早發現傳輸中的錯誤。所有區塊到齊後，我還想確認磁碟上拼起來的整份檔案和傳送前一樣。接收端會從頭讀回暫存檔，與來源清單裡的 SHA-256 比對，通過才改成正式檔名。</p>
+<p>這讓大檔多了一次完整讀取，也解釋了為什麼網路速度降到零，驗證仍在跑。若收件目錄已有同名正式檔，程式會先檢查它。內容不符時保留原檔並停止，讓使用者另選位置。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go#L15-L49">讀回驗證 ↗</a></section>
+</section>
+<section class="otoha-stats" aria-labelledby="experiment">
+<h2 id="experiment">實測｜刻意破壞一個區塊</h2>
+<dl><div><dt>大檔已保存</dt><dd>496 MiB</dd></div><div><dt>保留的連續資料</dt><dd>256 MiB</dd></div><div><dt>最終檔案相符</dt><dd>3 / 3</dd></div></dl>
+<p>截圖中的 27.07% 是整批資料的進度。兩個小檔共 80 MiB，加上大檔已保存的 496 MiB，等於 576 MiB。整批共 2,128 MiB，576 ÷ 2,128 約為 27.07%。</p>
+<div class="otoha-observation"><strong>第一個續傳請求能驗證什麼？</strong>
+<p>第 17 個區塊從 16 × 16 MiB 開始。續傳時，我記錄到的第一個大檔請求是 <code>offset=268435456</code>，剛好是 256 MiB。程式捨棄了後段 240 MiB 的暫存資料，保住前面 16 個完整區塊。</p>
+</div>
+<p>完成後，我停止分享並執行離線重驗，再用 Python 的 hashlib 分別計算原檔與收件檔的 SHA-256。三組結果一致。這次測試驗證了續傳位置和檔案內容，尚未量測兩台實體電腦透過手機熱點搬移 195 GB 的時間。</p>
+<a class="nagi-src" href="https://github.com/tsy9542/nagisend/blob/v1.1.0/main_test.go#L82-L117">查看自動化測試中的損壞模擬 ↗</a>
+</section>
+<section class="project-implementation" aria-labelledby="implementation-heading">
    <div class="code-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></svg>實作筆記</div>
    
-   <h2 id="implementation-heading">進度到了 100%，為什麼還要等？</h2><div class="implementation-rows">
-   <h3>連線與配對</h3><p>接收端透過區域網路廣播找到傳送端，再用配對碼核對憑證。檔案透過 TLS 1.3 傳送，最多同時處理三個檔案。</p>
-   <h3>斷點續傳</h3><p>每個檔案分成 16 MiB 的區塊。接收端先驗證區塊，寫入磁碟後才記錄進度。重連時選擇原來的儲存位置，Nagi 會逐塊核對，從第一個缺漏或不一致的區塊繼續。</p>
-   <h3>完整性驗證</h3><p>100% 代表資料已收齊。Nagi 會從磁碟重新讀取整個檔案，計算 SHA-256 雜湊值，與來源清單比對。這一步多花一次讀檔的時間，通過後才將暫存檔改成正式檔名。</p>
-   </div><div class="implementation-sources"><a href="https://github.com/tsy9542/nagisend/blob/v1.1.0/receive.go"><span>續傳與驗證 <span aria-hidden="true">↗</span></span><code>receive.go</code></a><a href="https://github.com/tsy9542/nagisend/actions"><span>測試紀錄 <span aria-hidden="true">↗</span></span><code>actions</code></a></div></section>
-   <div class="tags"><span class="tag">Go</span><span class="tag">TLS 1.3</span><span class="tag">SHA-256</span></div></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+   
+<h2 id="implementation-heading">實際使用前，我會先確認這三件事</h2>
+<div class="implementation-rows">
+<h3>來源範圍</h3><p>資料夾會包含隱藏檔。分享前先移走私密設定與金鑰。單批最多 10,000 個檔案，單檔上限 500 GiB，不保留空目錄、權限與時間戳記。</p>
+<h3>如何接續</h3><p>重新選取相同來源與原本的儲存位置，保留暫存檔及紀錄。若傳送端已重新啟動，就要改用新配對碼。來源內容改變會產生新的批次。</p>
+<h3>驗證界線</h3><p>離線重驗比對收件目錄內的清單。若清單和檔案同時被更動，就無法單靠這份清單證明來源。驗證通過也不代表檔案沒有惡意內容。</p>
+</div><div class="implementation-sources"><a href="https://github.com/tsy9542/nagisend/tree/v1.1.0"><span>版本原始碼 ↗</span><code>v1.1.0</code></a><a href="https://github.com/tsy9542/nagisend/actions"><span>測試紀錄 ↗</span><code>GitHub Actions</code></a></div></section></div><div class="tags"><span class="tag">Go</span><span class="tag">TLS 1.3</span><span class="tag">SHA-256</span></div></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">
