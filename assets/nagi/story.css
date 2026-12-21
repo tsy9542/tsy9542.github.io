@@ -26,3 +26,9 @@
 .project-detail .term-bank{font-size:16px;line-height:1.75;color:var(--muted)}
 .project-detail .term-bank a{color:var(--blue)}
 .nagi-story #go~p strong{color:var(--text,#eaf2fd)}
+
+.nagi-gallery figcaption a.note-term,.project-detail .note-term{display:inline;cursor:help;font:inherit;line-height:inherit;min-height:0;overflow-wrap:anywhere}
+.project-detail a.note-term{display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.project-detail .term-bank dt{margin-top:14px}
+.project-detail .term-bank dd a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.project-detail .term-bank dd:target{color:#f3fbff;background:#2e4a6d}
