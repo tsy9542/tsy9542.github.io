@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -188,7 +188,10 @@ window.tsyMotion = (() => {
 <p>2012 年 3 月 4 日，GitHub 發現一名使用者把自己的公開金鑰（public key）加進 Rails 組織，隨後向專案推送了一個新檔案。GitHub 移除未經授權的金鑰，當天發布修正，並開始全面審查程式碼。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>這則公告裡，最值得圈起來的兩個詞是「自己的」和「組織」。我可以證明自己持有某把金鑰，卻不一定能決定哪個組織該信任它。當系統接受這項變更，後續一連串動作都可能依照錯誤的信任關係正常運作。</p>
 <p>這就是身分驗證（authentication）和授權（authorization）的差別。前者確認「你是誰」，後者需要完整的句子，像是「這個帳號現在可以替這個組織新增金鑰」。少了「這個組織」，規則就無法表達使用者在不同團隊擁有不同權限。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-2" data-section="02">表單裡，哪些事該由伺服器決定？</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 事件紀錄</span><span>GitHub</span></div>
+ <strong id="field-title" class="field-title">修正已上線，還有哪些狀態要回頭查？</strong><div class="field-flow"><div class="field-node"><span>資料庫</span><b>現存綁定</b></div><div class="field-node"><span>事件日誌</span><b>新增時間與帳號</b></div><div class="field-node"><span>操作紀錄</span><b>後續變更範圍</b></div></div>
+ <figcaption>GitHub 的事件公告把調查方法寫得很具體。團隊交叉檢查資料庫與日誌，確認有三個帳號受影響。修正表單參數檢查只會改變之後的請求。要驗收既有資料，還得把金鑰綁定紀錄對回新增事件與後續操作，圈出需要撤回的變更。 <a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></figcaption></figure><h2 id="part-2" data-section="02">表單裡，哪些事該由伺服器決定？</h2>
 <p>GitHub 將根因歸為<a class="note-term" href="#def-2" aria-describedby="def-2">大量指派</a>（mass assignment）。開發框架可以把表單欄位一次寫入資料物件，省去逐欄處理的工作。如果輸入可以決定的欄位，超過產品允許使用者修改的範圍，這份便利就有安全代價。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>假設正在設計一個共用研究筆記本。資料庫的一列同時存放標題、內文、擁有者和發布狀態。「這些欄位屬於同一列」只描述儲存方式。編輯文章、轉移所有權、公開草稿是三個決策，各有自己的授權規則。以下用這個假想產品說明，並非 GitHub 當年的實作。</p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">動作</th><th scope="col">誰能決定</th><th scope="col">應維持的規則</th></tr></thead><tbody>
@@ -198,7 +201,7 @@ window.tsyMotion = (() => {
 </tbody></table></div>
 <p>允許清單（allowlist）能限定「編輯內文」可以接收的欄位，伺服器仍需檢查編輯者與這篇文章的關係。即使只能改標題，改到別人的私人文章也會造成損害。這兩道檢查各自回答不同的問題。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <h2 id="concept-1" data-section="03">先定義損害，再判斷證據</h2>
-<p>資安裡有三個常用的保護目標，合稱 CIA 三要素（CIA triad）。把一份尚未發表的研究報告交給三位同學共同編輯，下面三個事故都值得處理，但要保留的證據各不相同。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<p>資安裡有三個常用的保護目標，合稱 CIA 三要素（CIA triad）。把一份尚未發表的研究報告交給三位共同作者共同編輯，下面三個事故都值得處理，但要保留的證據各不相同。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="3"><table><thead><tr><th scope="col">保護目標</th><th scope="col">具體損害</th><th scope="col">可供判讀的紀錄</th></tr></thead><tbody>
 <tr><th scope="row">機密性（Confidentiality）</th><td>未獲授權的人讀到受訪者姓名</td><td>當時的授權名單、讀取與匯出紀錄</td></tr>
 <tr><th scope="row">完整性（Integrity）</th><td>分析結果被未獲授權的人改寫</td><td>版本差異、核准紀錄與變更者身分</td></tr>
@@ -207,7 +210,7 @@ window.tsyMotion = (() => {
 <p>再看 GitHub 的案例。未經授權的金鑰綁定，改變了組織的授權資料。新檔案被推送，證明變更專案內容的權限已經產生實際效果。兩項事實都能支持完整性受到破壞。至於有人讀過哪些私人檔案，仍須另外舉證。這樣分類能讓報告清楚交代已確認的損害和可能的後果。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <h2 id="concept-2" data-section="04">權限為什麼會過期？</h2>
 <p>Saltzer 與 Schroeder 在 1975 年提出的完整仲介原則（complete mediation），要求每次存取受保護資源時都確認授權。這裡有個容易被忽略的細節。昨天正確的判斷，今天可能已經失效。論文特別討論了暫存授權結果的風險。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<p>假設小安在 09:00 開啟草稿，09:10 被移出研究團隊，09:12 才按下儲存。舊分頁仍有文章內容，這無法證明撤權失敗。若規格要求撤權立即生效，09:12 的寫入就必須依新的成員資格決定。已交付的副本能否收回，則是另一個需要事先說明的限制。</p>
+<p>假設編輯帳號在 09:00 開啟草稿，09:10 被移出研究團隊，09:12 才按下儲存。舊分頁仍有文章內容，這無法證明撤權失敗。若規格要求撤權立即生效，09:12 的寫入就必須依新的成員資格決定。已交付的副本能否收回，則是另一個需要事先說明的限制。</p>
 <p>因此，一條完整規格可以寫成「伺服器只允許目前仍有編輯權的人修改指定筆記的文字。無法確認資格時拒絕寫入，原版本保持不變」。這句話同時寫出誰、何時、對什麼做什麼，也交代權限服務暫時失效時的行為。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <h2 id="study-1" data-section="05">先畫出誰在信任誰</h2>
 <p>研究筆記本裡有三個角色。瀏覽器把編輯者的意思傳給應用程式，應用程式決定能不能寫，資料庫保存結果。每次資料從一個控制範圍進入另一個範圍，就要問接收者可以相信哪些事。這條分界稱為<a class="note-term" href="#def-1" aria-describedby="def-1">信任邊界</a>（trust boundary）。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>

@@ -202,3 +202,35 @@
     addEventListener('hashchange',show)
   }
 })()
+
+// Normal links still open the full screenshot without JavaScript.
+;(() => {
+  if (!window.HTMLDialogElement || !document.querySelector('.lab-open')) return;
+  const en = document.documentElement.lang.startsWith('en');
+  const viewer = document.createElement('dialog');
+  viewer.className = 'lab-view';
+  viewer.setAttribute('aria-label', en ? 'Lab screenshot' : '實驗截圖');
+  viewer.innerHTML = '<header><button type="button"></button><button type="button"></button></header><div tabindex="0"><img alt=""></div>';
+  const [zoom,close] = viewer.querySelectorAll('button');
+  const frame = viewer.querySelector('div'), image = viewer.querySelector('img');
+  function resize(full) {
+    frame.classList.toggle('full', full);
+    zoom.textContent = full ? (en ? 'Fit to window' : '符合視窗') : (en ? 'Actual size' : '原始尺寸');
+    frame.scrollTo(0,0);
+  }
+  image.onclick = zoom.onclick = () => resize(!frame.classList.contains('full'));
+  close.textContent = en ? 'Close ×' : '關閉 ×';
+  close.onclick = () => viewer.close();
+  viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+  document.body.append(viewer);
+  document.querySelectorAll('.lab-open').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      image.src = link.href;
+      image.alt = link.querySelector('img').alt;
+      resize(false);
+      viewer.showModal();
+    });
+  });
+})();

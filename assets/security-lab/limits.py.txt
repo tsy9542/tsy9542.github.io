@@ -1,0 +1,11 @@
+from decode4 import decode
+
+body = b'{"first":1,"last":1}'
+for size in (1023, 1024, 1025):
+    # Pad the entire document to exactly size bytes.
+    raw = body.ljust(size, b" ")
+    try:
+        result = list(decode(raw, 120).indices())
+    except ValueError as exc:
+        result = str(exc)
+    print(len(raw), result)

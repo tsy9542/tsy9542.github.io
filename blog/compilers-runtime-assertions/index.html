@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -193,7 +193,10 @@ window.tsyMotion = (() => {
 <tr><th scope="row">這一筆由誰處理？</th><td>工作編號、工作者啟動版本、頁數</td><td>哪一段邏輯決定接受</td></tr>
 </tbody></table></div>
 <p>這是本章的教學案例。下文會固定規則，要求每次匯出一到一百頁，首尾頁都算。這樣才能在編譯、資料轉換與測試幾個不同層次比較同一個承諾。</p>
-<h2 id="part-2" data-section="02">從文字到機器指令的四個階段</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>CPython · Python 3.12</span></div>
+ <strong id="field-title" class="field-title">同一行檢查，能否在發行組態中消失？</strong><div class="field-pair"><div class="field-node"><span>必要動作</span><b>移出斷言</b></div><div class="field-node"><span>輸入驗證</span><b>明確回傳錯誤</b></div><div class="field-node"><span>內部假設</span><b>可用斷言輔助</b></div></div>
+ <figcaption>Python 語言參考手冊指出，啟用最佳化選項 -O 時，編譯器不為 assert 產生程式碼。若檢查本身會改變狀態，例如從佇列移除一項，最佳化後連這個動作也會消失。下方用 C 的 NDEBUG 做對照，分開記錄呼叫次數與正常輸入、超界輸入的結果。 <a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></figcaption></figure><h2 id="part-2" data-section="02">從文字到機器指令的四個階段</h2>
 <p>以下以 GCC 在 Linux 建置單一 C 檔為例。平常一行 gcc 就能完成建置。要求工具在不同階段停下來，能分辨問題出在條件編譯、語言規則、機器指令還是外部符號的連結。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">階段</th><th scope="col">主要工作</th><th scope="col">可觀察的產物</th></tr></thead><tbody>
 <tr><th scope="row">前置處理（preprocessing）</th><td>展開標頭檔與<a class="note-term" href="#def-2" aria-describedby="def-2">巨集</a>，依條件保留文字</td><td>pages.i</td></tr>
@@ -238,7 +241,21 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
 <span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#E0AF68"> -DNDEBUG</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
 <span class="line"><span style="color:#BB9AF7">done</span></span></code></pre></figure>
-<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="4"><table><thead><tr><th scope="col">GCC 14.2.0 實測</th><th scope="col">probes</th><th scope="col">valid（18 頁）</th><th scope="col">over（101 頁）</th></tr></thead><tbody>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>GCC 14.2 · pages.c</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-16.png" aria-label="放大 本機操作截圖 · GCC 14.2 · pages.c"><img loading="lazy" decoding="async" width="1005" height="600" src="/assets/security-lab/run-16.png" alt="本機操作截圖 · GCC 14.2 · pages.c"></a>
+ <figcaption>依序比對五次編譯的 probes。單改 -O0 與 -O2 都會執行一次。加入 -DNDEBUG 後歸零，定義為 0 也一樣。五次的 valid 和 over 都相同，表示必要檢查在這兩個測例中都仍然生效。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ gcc --version | head -1
+gcc (Debian 14.2.0-19) 14.2.0
+$ for opt in -O0 -O2; do
+&gt;   gcc "$opt" pages.c -o pages &amp;&amp; ./pages
+&gt;   gcc "$opt" -DNDEBUG pages.c -o pages &amp;&amp; ./pages
+&gt; done
+probes=1 valid=1 over=0
+probes=0 valid=1 over=0
+probes=1 valid=1 over=0
+probes=0 valid=1 over=0
+$ gcc -DNDEBUG=0 pages.c -o pages &amp;&amp; ./pages
+probes=0 valid=1 over=0</div></details></figcaption></figure><div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="4"><table><thead><tr><th scope="col">GCC 14.2.0 實測</th><th scope="col">probes</th><th scope="col">valid（18 頁）</th><th scope="col">over（101 頁）</th></tr></thead><tbody>
 <tr><th scope="row">-O0</th><td>1</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O0 -DNDEBUG</th><td>0</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O2</th><td>1</td><td>1</td><td>0</td></tr>

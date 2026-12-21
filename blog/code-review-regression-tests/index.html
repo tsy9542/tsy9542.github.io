@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -188,7 +188,10 @@ window.tsyMotion = (() => {
 <p>假設團隊要合併「允許匯出指定頁碼」這項變更。審查說明只寫了「支援部分匯出，測試都通過」。光看這兩句，審查者無法判斷第 100 頁是否應包含在結果中，也不知道使用者送出請求後失去權限怎麼辦。</p>
 <p>先寫一句驗收條件。對一份固定版本的文件，獲授權的讀者選擇第 a 到第 b 頁時，輸出只包含這些頁面，依原順序各出現一次，總數從 1 到 100。服務交付時仍須確認資格。同一次提交重試時，只建立一份工作。</p>
 <p>美國國家標準暨技術研究院（NIST）的安全軟體開發框架（Secure Software Development Framework, SSDF）將原始碼審查與分析列在 PW.7，執行程式的測試列在 PW.8。前者能追問某個條件為什麼存在，後者能觀察選定版本在具體輸入下做了什麼。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2" data-section="02">沿著資料流讀一次變更</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>Google Research</span></div>
+ <strong id="field-title" class="field-title">如何把變異測試放進程式碼審查？</strong><div class="field-flow"><div class="field-node"><span>變更範圍</span><b>挑選有涵蓋的行</b></div><div class="field-node"><span>假設改動</span><b>排除剛好 100 頁</b></div><div class="field-node"><span>預期反應</span><b>邊界測試應失敗</b></div></div>
+ <figcaption>Google 的變異測試（mutation testing）研究把候選範圍縮到程式變更，再略過沒有測試涵蓋及預期回饋價值低的行。這樣能把有限的審查時間留給值得判斷的差異。若把頁數上限由「小於等於」改為「小於」，哪一筆既有測試應該立刻失敗？ <a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></figcaption></figure><h2 id="part-2" data-section="02">沿著資料流讀一次變更</h2>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">審查位置</th><th scope="col">要追問的內容</th><th scope="col">值得保留的驗收證據</th></tr></thead><tbody>
 <tr><th scope="row">建置入口</th><td>正式設定是否省略必要動作？</td><td>第 16 篇的兩因素建置紀錄</td></tr>
 <tr><th scope="row">資料物件</th><td>誰統一決定是否包含尾頁？</td><td>單頁和配額邊界測試</td></tr>
@@ -245,7 +248,18 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#51597D;font-style:italic">        # True 等於 1，契約仍要求拒絕布林型別。</span></span>
 <span class="line"><span style="color:#BB9AF7">        with</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">assertRaises</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">TypeError</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#7AA2F7">            PageSpan</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">True</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 120</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<p>原版通過這一項測試，放寬型別的副本則因沒有拋出 TypeError 而失敗。四個特選變更現在都有對應測試能區分。這個數字只描述四個教學變更，無法拿來估計真實錯誤的偵測率。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>Python · unittest</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-20.png" aria-label="放大 本機操作截圖 · Python · unittest"><img loading="lazy" decoding="async" width="1551" height="474" src="/assets/security-lab/run-20.png" alt="本機操作截圖 · Python · unittest"></a>
+ <figcaption>13 × 13 × 11 組小範圍輸入，加 3 組上限測例，合計 1,862 組，差異為 0。下半部另外測試布林值，避免參考函式與實作同時把 True 當成 1。這次只執行比對與回歸測試。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ python spec4.py
+1862 0 []
+$ python -m unittest -v test_span4
+test_boolean_is_not_a_page (test_span4.SpanTests.test_boolean_is_not_a_page) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</div></details></figcaption></figure><p>原版通過這一項測試，放寬型別的副本則因沒有拋出 TypeError 而失敗。四個特選變更現在都有對應測試能區分。這個數字只描述四個教學變更，無法拿來估計真實錯誤的偵測率。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">能把 True 直接加入原本的列舉嗎？</h3><p>先看預期結果函式。Python 的 True 和 1 比較相等，因此 True 也會通過頁碼清單的成員檢查。把 (True, 5, 120) 直接丟給原來的 expected，它會選出索引 0 到 4，反而把正確拒絕的實作判成有錯。這就是測試判準（test oracle）也需要適用範圍的原因。布林案例獨立驗證例外種類，保留原列舉只處理整數。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p></aside><h2 id="part-6" data-section="06">什麼證據才足以支持發布？</h2>
 <p>程式碼涵蓋率（code coverage）可以指出哪些路徑從未執行，無法單靠百分比判斷預期結果是否正確。前面的 1,862 也只是案例數。更實用的審查紀錄會列出每項要求、對應測試、實際結果和剩餘限制。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-6" data-columns="2"><table><thead><tr><th scope="col">本章已驗證</th><th scope="col">正式服務還需要的證據</th></tr></thead><tbody>

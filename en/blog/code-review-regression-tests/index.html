@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -188,7 +188,10 @@ window.tsyMotion = (() => {
 <p>A proposed change says “Partial export supported, tests pass.” A reviewer cannot tell whether page 100 belongs in the result or what happens if permission changes after submission.</p>
 <p>Write an acceptance rule. For a fixed revision, an authorized reader selecting pages a through b receives only those pages, once each, in order, with a count from one through 100. Recheck access at delivery. Retries of the same submission register one job.</p>
 <p>The NIST Secure Software Development Framework (SSDF) discusses source review and analysis in PW.7 and executable testing in PW.8. Review can ask why a condition exists. Execution shows what a particular build does on chosen inputs. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
-<h2 id="part-2" data-section="02">Read the change along the data flow</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ ENGINEERING</span><span>Google Research</span></div>
+ <strong id="field-title" class="field-title">Which changes deserve a mutation test?</strong><div class="field-flow"><div class="field-node"><span>Review diff</span><b>Choose covered lines</b></div><div class="field-node"><span>Proposed change</span><b>Exclude exactly 100</b></div><div class="field-node"><span>Expected signal</span><b>Boundary test fails</b></div></div>
+ <figcaption>Google’s mutation testing work narrows candidates to the review diff, skipping uncovered lines and lines unlikely to yield useful feedback. That leaves human review time for meaningful differences. If a page limit changes from inclusive to exclusive, which existing test should fail immediately? <a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a></figcaption></figure><h2 id="part-2" data-section="02">Read the change along the data flow</h2>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">Review point</th><th scope="col">Question</th><th scope="col">Evidence to retain</th></tr></thead><tbody>
 <tr><th scope="row">Build</th><td>Do release settings omit required work?</td><td>Note 16 build matrix</td></tr>
 <tr><th scope="row">Domain object</th><td>Who owns the inclusive endpoint rule?</td><td>Single-page and quota cases</td></tr>
@@ -245,7 +248,18 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#51597D;font-style:italic">        # True equals 1 but the contract excludes booleans.</span></span>
 <span class="line"><span style="color:#BB9AF7">        with</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">assertRaises</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">TypeError</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#7AA2F7">            PageSpan</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">True</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 120</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<p>The original passes. The relaxed copy fails because no TypeError is raised. Each of the four selected changes can now be distinguished by a test. This result describes four teaching examples and cannot estimate the detection rate for real defects. <a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>LOCAL RUN</span><span>Python · unittest</span><small class="lab-zoom">Enlarge ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-20.png" aria-label="Enlarge Local capture · Python · unittest"><img loading="lazy" decoding="async" width="1551" height="474" src="/assets/security-lab/run-20.png" alt="Local capture · Python · unittest"></a>
+ <figcaption>13 × 13 × 11 small inputs plus three boundary cases give 1,862 comparisons and zero differences. A separate regression test covers booleans so the reference and implementation cannot both treat True as 1 unnoticed. This run performs comparison and regression tests only.<details><summary>Show terminal transcript</summary><div class="lab-lines" dir="ltr">$ python spec4.py
+1862 0 []
+$ python -m unittest -v test_span4
+test_boolean_is_not_a_page (test_span4.SpanTests.test_boolean_is_not_a_page) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</div></details></figcaption></figure><p>The original passes. The relaxed copy fails because no TypeError is raised. Each of the four selected changes can now be distinguished by a test. This result describes four teaching examples and cannot estimate the detection rate for real defects. <a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a></p>
 <aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">Can we add True directly to the enumeration?</h3><p>Inspect the expected-result function first. Python compares True equal to 1, so it passes membership in the page list. Given (True, 5, 120), expected returns indexes 0 through 4. It would flag a correct rejection as an implementation failure. The test oracle has its own input domain. Keep the enumeration integer-only and check the exception type separately for booleans.<a class="sec-ref" href="#ref-5" aria-label="Reference 5">[5]</a><a class="sec-ref" href="#ref-8" aria-label="Reference 8">[8]</a><a class="sec-ref" href="#ref-10" aria-label="Reference 10">[10]</a></p></aside><h2 id="part-6" data-section="06">What evidence would justify release?</h2>
 <p>Code coverage can identify unexecuted code. Its percentage cannot establish the correctness of expectations. The 1,862 figure is a case count. A useful review record pairs requirements with tests, observed results and residual limits. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a><a class="sec-ref" href="#ref-9" aria-label="Reference 9">[9]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-6" data-columns="2"><table><thead><tr><th scope="col">Verified here</th><th scope="col">Evidence still needed for a deployed service</th></tr></thead><tbody>

@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -185,17 +185,20 @@ window.tsyMotion = (() => {
    </header>
 <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>兩份還原報告，為什麼一份成功、一份失敗？</a><a href="#part-2"><span>02</span>信封加密如何分開資料與金鑰？</a><a href="#part-3"><span>03</span>輪替、重新封裝與重新加密有什麼差別？</a><a href="#part-4"><span>04</span>實驗：同一份密文，四種解封組合</a><a href="#part-5"><span>05</span>如何讓輪替作業中斷後仍能繼續？</a><a href="#part-6"><span>06</span>刪除金鑰前，先回答兩個方向相反的問題</a><a href="#part-7"><span>07</span>回到第 42 號筆記，什麼時候能交給讀者？</a><a href="#part-8"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
 <div class="article-content"><h2 id="part-1" data-section="01">兩份還原報告，為什麼一份成功、一份失敗？</h2>
-<p>週一，老師匯出第 42 號筆記第 18 版的第 3 至 5 頁，備份系統在午夜拍下快照。週二，維運人員替線上物件換了保護金鑰，測試下載成功。週三演練還原週一的快照，卻發現復原服務已無權使用週一的金鑰。三天之間，PDF 的內容完全沒變。</p>
+<p>還原演練從週一開始。服務匯出第 42 號筆記第 18 版的第 3 至 5 頁，備份系統在午夜拍下快照。週二，維運人員替線上物件換了保護金鑰，測試下載成功。週三演練還原週一的快照，卻發現復原服務已無權使用週一的金鑰。三天之間，PDF 的內容完全沒變。</p>
 <p>要解釋這兩份報告，可以先畫出「讀取這一份副本，需要哪些東西」。線上檔案和快照各自保留了當時的金鑰版本資訊。資料保存期限是一項業務承諾，能否在期限內取回正確版本的金鑰，決定了這項承諾能否兌現。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<h2 id="part-2" data-section="02">信封加密如何分開資料與金鑰？</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>Azure Key Vault</span></div>
+ <strong id="field-title" class="field-title">為什麼新寫入與舊備份需要不同的金鑰網址？</strong><div class="field-fork"><div class="field-node"><span>金鑰保存庫</span><b>保留各版本與權限</b></div><div class="field-node"><span>新寫入</span><b>查最新版，記下 v2</b></div><div class="field-node"><span>舊快照</span><b>依紀錄指定 v1</b></div></div>
+ <figcaption>Azure Key Vault 建議用不含版本的金鑰 URI 尋找最新版本，同時把實際使用的版本化 URI 隨資料保存。輪替時，新寫入會逐步使用新版本，還原舊封裝卻仍需要原版本。下架舊金鑰前，從保留期最長的快照抽樣還原，確認復原身分也具備解封權限。 <a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></figcaption></figure><h2 id="part-2" data-section="02">信封加密如何分開資料與金鑰？</h2>
 <p><a class="note-term" href="#def-1" aria-describedby="def-1">信封加密</a>（envelope encryption）把工作分成兩層。匯出服務為每份新物件產生隨機的資料加密金鑰（data encryption key, DEK），用它做第 22 篇的驗證式加密。另一把金鑰加密金鑰（key encryption key, KEK）專門保護 DEK。這層保護稱為金鑰封裝（key wrapping）。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">保存位置</th><th scope="col">範例內容</th><th scope="col">還原時的用途</th></tr></thead><tbody>
 <tr><th scope="row">物件儲存區</th><td>密文、驗證標記、單次值</td><td>用 DEK 驗證內容後才交給讀者</td></tr>
 <tr><th scope="row">封裝紀錄</th><td>封裝後的 DEK、KEK 版本、格式版本</td><td>找到正確的解封方法及金鑰</td></tr>
-<tr><th scope="row">受信任的目錄</th><td>課程、筆記、版次、頁碼與存取規則</td><td>核對權限，重建預期的附加資料</td></tr>
+<tr><th scope="row">受信任的目錄</th><td>專案、筆記、版次、頁碼與存取規則</td><td>核對權限，重建預期的附加資料</td></tr>
 <tr><th scope="row">金鑰管理服務</th><td>受控的 KEK 與使用權限</td><td>核准解封操作，留下稽核紀錄</td></tr>
 </tbody></table></div>
-<p>應用程式先從已授權的課程決定可用的金鑰集合，再從集合中選取指定版本。檔案內的版本欄位只是查找線索。AES 金鑰封裝（AES Key Wrap, AES-KW）會檢查被封裝的金鑰材料，沒有替旁邊的課程欄位簽章。若要綁定課程，須將可信目錄中的課程識別碼納入內容驗證，或使用具相同綁定效果的既有格式。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<p>應用程式先從已授權的專案決定可用的金鑰集合，再從集合中選取指定版本。檔案內的版本欄位只是查找線索。AES 金鑰封裝（AES Key Wrap, AES-KW）會檢查被封裝的金鑰材料，沒有替旁邊的專案欄位簽章。若要綁定專案，須將可信目錄中的專案識別碼納入內容驗證，或使用具相同綁定效果的既有格式。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <h2 id="part-3" data-section="03">輪替、重新封裝與重新加密有什麼差別？</h2>
 <p>金鑰使用期間（cryptoperiod）要考慮用途、保護的資料量、暴露後果與復原需求。實務上可以先停止用舊版保護新資料，暫時保留經授權的歷史解封能力。Azure Key Vault 文件用兩種識別碼說明這個差異。新作業可以透過不含版本的識別碼取得目前版本，已完成的作業則應保存實際使用的版本，以便日後解封。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">動作</th><th scope="col">改變什麼</th><th scope="col">驗收依據</th></tr></thead><tbody>
@@ -237,7 +240,14 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">new</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped2</span><span style="color:#9ABDF5">))</span></span>
 <span class="line"><span style="color:#51597D;font-style:italic"># 重試舊版組合，模擬仍可使用的舊備份。</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
-<p>第一行印出 40 40。依 RFC 3394，這裡的 32 位元組輸入有四個 64 位元區塊，封裝後多一個 64 位元區塊，所以兩份各為 5 × 8 = 40 位元組。這是封裝後的金鑰長度，沒有計入檔案、版本欄位或單次值。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>Python · rotate5.py</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-25.png" aria-label="放大 本機操作截圖 · Python · rotate5.py"><img loading="lazy" decoding="async" width="1005" height="306" src="/assets/security-lab/run-25.png" alt="本機操作截圖 · Python · rotate5.py"></a>
+ <figcaption>兩份封裝都是 40 位元組。新舊金鑰各配對自己的封裝都能還原，交叉配對都遭拒絕。最後回到原金鑰才讀回舊快照。實驗使用記憶體內的臨時金鑰，正式還原仍需測試權限與備份保留政策。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ python rotate5.py
+40 40
+True True
+unwrap rejected unwrap rejected
+True</div></details></figcaption></figure><p>第一行印出 40 40。依 RFC 3394，這裡的 32 位元組輸入有四個 64 位元區塊，封裝後多一個 64 位元區塊，所以兩份各為 5 × 8 = 40 位元組。這是封裝後的金鑰長度，沒有計入檔案、版本欄位或單次值。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>第二行 True True 表示兩組配對都能取回相同內容。第三行兩次 unwrap rejected 表示兩組交叉配對都在解封階段被拒絕，還沒讀取內層明文。最後一行再次印出 True，模擬週一快照和舊版金鑰仍然同時存在。新封裝成功，舊路徑也仍然有效。</p>
 <h2 id="part-5" data-section="05">如何讓輪替作業中斷後仍能繼續？</h2>
 <p>沿用第四章的交易設計。工作程式讀取物件編號、版次和目前封裝版本，在旁邊建立候選封裝。驗證候選結果後，只有當資料庫中的版次與舊封裝版本仍等於讀取值，才在同一筆交易中更新封裝和版本。若更新筆數為零，就重讀紀錄，避免把別人剛寫好的新版覆蓋掉。</p>
@@ -247,8 +257,8 @@ window.tsyMotion = (() => {
 <p>仍要保留的資料能否復原？逐一確認保存義務、快照到期日、備援區域與復原測試。稽核紀錄可保存操作身分、物件代號、金鑰版本、結果與時間，避免寫入明文、未封裝金鑰或認證資訊。停用通常還能撤回，銷毀則需要獨立的核准與查驗。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
 <p>應清除的資料是否仍有復原途徑？<a class="note-term" href="#def-3" aria-describedby="def-3">密碼式清除</a>（cryptographic erase, CE）有適用條件。要確認敏感資料從寫入起就受到合適的加密保護，並清查可能解密的金鑰副本、其他封裝、託管與備份。明文暫存檔和已下載的 PDF 要另外處理。只刪除資料庫裡一列金鑰編號，無法支持「資料已清除」的結論。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <h2 id="part-7" data-section="07">回到第 42 號筆記，什麼時候能交給讀者？</h2>
-<p>下載服務先核對讀者權限與指定版次。連線端驗證服務身分，儲存端根據封裝版本取回 DEK，使用預期的筆記、版次與頁碼驗證內容。若這是老師正式發布的教材，讀者還要驗證簽章清單、比對檔案摘要，並確認清單上的版本符合課程公告。</p>
-<p>假如公告已更新到第 19 版，第 18 版的憑證驗證、解密、驗章與摘要比對仍然可能全部成功。歷史查閱可以接受第 18 版，標示「最新版」的下載入口則應重新取得第 19 版。決定結果的最後一項證據，是課程目前授權發布的版本。</p>
+<p>下載服務先核對讀者權限與指定版次。連線端驗證服務身分，儲存端根據封裝版本取回 DEK，使用預期的筆記、版次與頁碼驗證內容。若這是專案正式發布的文件，讀者還要驗證簽章清單、比對檔案摘要，並確認清單上的版本符合專案公告。</p>
+<p>假如公告已更新到第 19 版，第 18 版的憑證驗證、解密、驗章與摘要比對仍然可能全部成功。歷史查閱可以接受第 18 版，標示「最新版」的下載入口則應重新取得第 19 版。決定結果的最後一項證據，是專案目前授權發布的版本。</p>
 <details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>信封加密<span lang="en">Envelope encryption</span></dt><dd id="def-1">內容由資料金鑰加密，另一把金鑰負責保護資料金鑰，兩層可分開管理。</dd><dt>重新封裝<span lang="en">Rewrap</span></dt><dd id="def-2">用新的保護金鑰包住原來的資料金鑰。舊快照仍可能保有舊封裝。</dd><dt>密碼式清除<span lang="en">Cryptographic erase</span></dt><dd id="def-3">在符合前提的情況下，清除必要的金鑰材料以使受保護資料無法復原。明文副本須另行處理。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/aead-encrypted-exports/#part-3">22 · 從可信紀錄取得附加資料 ↗</a></p>
 <h2 id="part-8" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST · SP 800-57 Part 1 Rev. 5, Recommendation for Key Management, §§5, 7–9</a></li><li id="ref-2"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP · Cryptographic Storage Cheat Sheet, Key Management and Key Storage</a></li><li id="ref-3"><a href="https://csrc.nist.gov/pubs/sp/800/38/f/final">NIST · SP 800-38F, Methods for Key Wrapping</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc3394.html">IETF · RFC 3394, Advanced Encryption Standard (AES) Key Wrap Algorithm, §§2, 4</a></li><li id="ref-5"><a href="https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation">Microsoft Learn · Configure cryptographic key auto-rotation in Azure Key Vault</a></li><li id="ref-6"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/keywrap/">Python cryptography 50.0.0 · Key wrapping, AES Key Wrap and InvalidUnwrap</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/aead/">Python cryptography 50.0.0 · Authenticated encryption, AESGCM</a></li><li id="ref-8"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html">OWASP · Key Management Cheat Sheet, Key Lifecycle Management</a></li><li id="ref-9"><a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST · SP 800-88 Rev. 2, Guidelines for Media Sanitization</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/certificates-trust-paths/">上一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">

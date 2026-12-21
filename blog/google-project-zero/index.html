@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -211,7 +211,10 @@ window.tsyMotion = (() => {
 <div class="sec-box" hidden><label for="sec-gap">第 20 天發布更新。調整部署天數，觀察從通報到安裝的總時間（0 至 80 天的部署落差）</label><input id="sec-gap" type="range" min="0" max="80" value="12"><div class="sec-axis" aria-hidden="true"><i id="sec-install"></i><b></b></div><output for="sec-gap" id="sec-result"></output></div>
 <h2 id="concept-1" data-section="06">把 29.9 天拆開，時間花在哪裡？</h2>
 <p>Project Zero 在同一篇研究中，把 75 件瀏覽器相關問題的處理時間分成兩段。第一段是從通報到修正程式碼公開，第二段是從程式碼公開到含有修正的版本發布。這裡只看 2019 至 2021 年通報的歷史樣本，不能用來替今天的瀏覽器排名。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="4"><table><thead><tr><th scope="col">樣本（件數）</th><th scope="col">通報至公開修正</th><th scope="col">公開修正至發布</th><th scope="col">全程平均</th></tr></thead><tbody>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 研究數據</span><span>Project Zero</span></div>
+ <strong id="field-title" class="field-title">把發布等待時間單獨畫出來</strong><div class="field-bars"><div class="field-key"><i></i>通報至公開修正<i></i>公開修正至發布</div><div class="bar-line"><div><span>Chrome · n = 40</span><b>5.3 + 24.6 ≈ 29.9 天</b></div><div class="field-track" aria-hidden="true"><i style="width:6.625%"></i><i style="width:30.75%"></i></div></div><div class="bar-line"><div><span>WebKit · n = 27</span><b>11.6 + 61.1 ≈ 72.7 天</b></div><div class="field-track" aria-hidden="true"><i style="width:14.5%"></i><i style="width:76.375%"></i></div></div><div class="bar-line"><div><span>Firefox · n = 8</span><b>16.6 + 21.1 ≈ 37.8 天</b></div><div class="field-track" aria-hidden="true"><i style="width:20.75%"></i><i style="width:26.375%"></i></div></div></div>
+ <figcaption>Project Zero 的樣本中，三組瀏覽器從公開修正到發布的平均等待都比前段長。比較時要看到樣本大小，Firefox 只有 8 件。長條依兩段平均天數繪製，總數採原表獨立四捨五入的值。這份歷史樣本沒有量到使用者實際安裝的時間。 <a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></figcaption></figure><div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="4"><table><thead><tr><th scope="col">樣本（件數）</th><th scope="col">通報至公開修正</th><th scope="col">公開修正至發布</th><th scope="col">全程平均</th></tr></thead><tbody>
 <tr><th scope="row">Chrome（40）</th><td>5.3 天</td><td>24.6 天</td><td>29.9 天</td></tr>
 <tr><th scope="row">WebKit（27）</th><td>11.6 天</td><td>61.1 天</td><td>72.7 天</td></tr>
 <tr><th scope="row">Firefox（8）</th><td>16.6 天</td><td>21.1 天</td><td>37.8 天</td></tr>

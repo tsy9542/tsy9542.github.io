@@ -16,7 +16,7 @@
   <meta property="og:title" content="憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證 · Seren">
   <meta property="og:description" content="同一張伺服器憑證，在四個條件下有三次被拒絕。用離線 OpenSSL 實驗，分辨信任路徑、名稱、時間和私鑰持有證明。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/certificates-trust-paths/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證","description":"同一張伺服器憑證，在四個條件下有三次被拒絕。用離線 OpenSSL 實驗，分辨信任路徑、名稱、時間和私鑰持有證明。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/certificates-trust-paths/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/certificates-trust-paths/","@id":"https://tsy9542.github.io/blog/certificates-trust-paths/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc5280.html","https://www.rfc-editor.org/rfc/rfc9525.html","https://www.rfc-editor.org/rfc/rfc8446.html","https://docs.python.org/3.12/library/ssl.html","https://docs.openssl.org/3.5/man1/openssl-verify/","https://docs.openssl.org/3.5/man1/openssl-verification-options/","https://docs.openssl.org/3.5/man1/openssl-req/","https://docs.openssl.org/3.5/man1/openssl-x509/","https://docs.openssl.org/3.5/man5/x509v3_config/","https://www.rfc-editor.org/rfc/rfc6960.html","https://www.rfc-editor.org/rfc/rfc9162.html"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證","description":"同一張伺服器憑證，在四個條件下有三次被拒絕。用離線 OpenSSL 實驗，分辨信任路徑、名稱、時間和私鑰持有證明。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/certificates-trust-paths/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/certificates-trust-paths/","@id":"https://tsy9542.github.io/blog/certificates-trust-paths/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc5280.html","https://www.rfc-editor.org/rfc/rfc9525.html","https://www.rfc-editor.org/rfc/rfc8446.html","https://docs.python.org/3.12/library/ssl.html","https://docs.openssl.org/3.5/man1/openssl-verify/","https://docs.openssl.org/3.5/man1/openssl-verification-options/","https://docs.openssl.org/3.5/man1/openssl-req/","https://docs.openssl.org/3.5/man1/openssl-x509/","https://docs.openssl.org/3.5/man5/x509v3_config/","https://www.rfc-editor.org/rfc/rfc6960.html","https://www.rfc-editor.org/rfc/rfc9162.html","https://letsencrypt.org/docs/dst-root-ca-x3-expiration-september-2021/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -187,8 +187,11 @@ window.tsyMotion = (() => {
 <div class="article-content"><h2 id="part-1" data-section="01">誰把服務名稱和公鑰連在一起？</h2>
 <p>第 23 篇用了一把事先信任的公鑰。若要下載清單的程式每天第一次連到匯出站，總不能等網站自己說「這就是我的公鑰」就採用。第 9 篇已介紹 HTTPS 交握，這次將其中的憑證判斷拆成可以分開驗證的條件。</p>
 <p>公開金鑰基礎建設（public key infrastructure, PKI）透過憑證、簽發程序、信任設定和狀態資訊管理身分與金鑰的關係。X.509 憑證以結構化欄位描述主體、公鑰、簽發者、有效期間及延伸用途，由簽發者以數位簽章保護這些資訊。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<p>一張用於 export.example 的網站憑證，可以支持對這個服務名稱的判斷。若課程還要求每份公告都經過授課老師核可，網站憑證無法單獨提供核可紀錄。把傳輸服務和文件簽發者分開，才能決定該驗證哪一把公鑰。</p>
-<h2 id="part-2" data-section="02">逐欄讀懂一張憑證</h2>
+<p>一張用於 export.example 的網站憑證，可以支持對這個服務名稱的判斷。若專案還要求每份公告都經過發布主管核可，網站憑證無法單獨提供核可紀錄。把傳輸服務和文件簽發者分開，才能決定該驗證哪一把公鑰。</p>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 事件紀錄</span><span>Let’s Encrypt</span></div>
+ <strong id="field-title" class="field-title">同一個網站，兩個用戶端為何判定不同？</strong><div class="field-pair"><div class="field-node"><span>伺服器</span><b>送出的憑證鏈</b></div><div class="field-node"><span>用戶端</span><b>信任根與版本</b></div><div class="field-node"><span>驗證當下</span><b>名稱、用途與時間</b></div></div>
+ <figcaption>2021 年 9 月 30 日，DST Root CA X3 到期。Let’s Encrypt 記錄了一個相容性例外，部分使用 OpenSSL 1.0.x 的用戶端即使信任 ISRG Root X1，仍可能因當時提供的相容鏈驗證失敗。因此故障報告要同時保留伺服器送出的鏈、用戶端信任庫、驗證器版本與驗證時間。 <a class="sec-ref" href="#ref-12" aria-label="參考文獻 12">[12]</a></figcaption></figure><h2 id="part-2" data-section="02">逐欄讀懂一張憑證</h2>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">欄位</th><th scope="col">要問的問題</th><th scope="col">常見誤讀</th></tr></thead><tbody>
 <tr><th scope="row">簽發者與序號（issuer, serial number）</th><td>是哪個簽發者核發的哪一張？</td><td>把序號當成全球唯一的使用者編號</td></tr>
 <tr><th scope="row">有效期間（notBefore, notAfter）</th><td>指定驗證時間是否在期間內？</td><td>把尚未到期解讀成未被<a class="note-term" href="#def-3" aria-describedby="def-3">撤銷</a></td></tr>
@@ -238,7 +241,30 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">verify</span><span style="color:#E0AF68"> -no-CAfile</span><span style="color:#E0AF68"> -verify_hostname</span><span style="color:#9ECE6A"> export.example</span></span>
 <span class="line"><span style="color:#C0CAF5">verify</span><span style="color:#E0AF68"> -CAfile</span><span style="color:#9ECE6A"> root.pem</span><span style="color:#E0AF68"> -verify_hostname</span><span style="color:#9ECE6A"> export.example</span><span style="color:#89DDFF"> \</span></span>
 <span class="line"><span style="color:#E0AF68">  -attime</span><span style="color:#89DDFF"> "$(</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5"> $(date</span><span style="color:#9ECE6A"> +%s</span><span style="color:#9ABDF5">)</span><span style="color:#9ECE6A"> + 172800 </span><span style="color:#89DDFF">)</span><span style="color:#9ECE6A">)</span><span style="color:#89DDFF">"</span></span></code></pre></figure>
-<p>測試私鑰只用於本次離線實驗。腳本使用 -noenc，私鑰檔案沒有密碼保護。不要把這些暫存檔當成服務金鑰。-attime 僅指定該次驗證使用的時間，不調整作業系統時鐘。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>OpenSSL · trust5.sh</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-24.png" aria-label="放大 本機操作截圖 · OpenSSL · trust5.sh"><img loading="lazy" decoding="async" width="1245" height="978" src="/assets/security-lab/run-24.png" alt="本機操作截圖 · OpenSSL · trust5.sh"></a>
+ <figcaption>在離線環境建立臨時測試根與終端憑證。第一組通過，接著依次只改名稱、信任來源與查核時間。這次的錯誤 62、20、10 分別指向名稱不符、找不到簽發者與憑證過期。這項測試沒有建立真正的 TLS 連線。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ openssl version
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+$ sh trust5.sh
+-----
+-----
+Certificate request self-signature ok
+subject=CN=StudyLeaf
+leaf.pem: OK
+ACCEPT
+CN=StudyLeaf
+error 62 at 0 depth lookup: hostname mismatch
+error leaf.pem: verification failed
+REJECT
+CN=StudyLeaf
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error leaf.pem: verification failed
+REJECT
+CN=StudyLeaf
+error 10 at 0 depth lookup: certificate has expired
+error leaf.pem: verification failed
+REJECT</div></details></figcaption></figure><p>測試私鑰只用於本次離線實驗。腳本使用 -noenc，私鑰檔案沒有密碼保護。不要把這些暫存檔當成服務金鑰。-attime 僅指定該次驗證使用的時間，不調整作業系統時鐘。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="3"><table><thead><tr><th scope="col">條件</th><th scope="col">實測結果</th><th scope="col">最先觀察到的判斷</th></tr></thead><tbody>
 <tr><th scope="row">指定測試根、正確名稱、目前時間</th><td>ACCEPT</td><td>鏈與本次指定條件通過</td></tr>
 <tr><th scope="row">只改為 other.example</th><td>REJECT，錯誤 62</td><td>服務名稱不相符</td></tr>
@@ -251,9 +277,9 @@ window.tsyMotion = (() => {
 <p>應用程式應使用受維護的 TLS 客戶端與正確的參考名稱。以 Python 為例，ssl.create_default_context() 提供一般伺服器驗證的起點。若服務使用私人簽發機構，依部署範圍明確提供信任來源，保留憑證與名稱檢查。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <h2 id="part-6" data-section="06">到期、撤銷與透明度各記錄什麼？</h2>
 <p>到期依憑證上的時間判斷。撤銷（revocation）則涉及簽發者在有效期間內更新憑證狀態。憑證撤銷清單（CRL）與線上憑證狀態協定（OCSP）是兩種取得狀態資訊的方式，實際是否查詢、資料能有多舊、服務不可用時怎麼處理，取決於驗證端政策。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p>
-<p>憑證透明度（Certificate Transparency, CT）讓簽發紀錄能被外部監看與稽核。看到一張憑證出現在日誌中，可以進一步追查簽發事件。它無法單獨證明目前連線持有私鑰或某位老師同意發布。上面的離線實驗沒有執行撤銷或 CT 政策檢查。<a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></p>
+<p>憑證透明度（Certificate Transparency, CT）讓簽發紀錄能被外部監看與稽核。看到一張憑證出現在日誌中，可以進一步追查簽發事件。它無法單獨證明目前連線持有私鑰或主管核准發布。上面的離線實驗沒有執行撤銷或 CT 政策檢查。<a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></p>
 <details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>信任錨點<span lang="en">Trust anchor</span></dt><dd id="def-1">由本機政策事先接受的驗證起點。連線對方不能自行指定本機信任誰。</dd><dt>主體別名<span lang="en">Subject Alternative Name</span></dt><dd id="def-2">憑證中記載服務身分的延伸欄位，例如 DNS 名稱或 IP 位址。</dd><dt>撤銷<span lang="en">Revocation</span></dt><dd id="def-3">憑證到期之前，由簽發體系宣告其效力終止。驗證端取得狀態的時間取決於政策。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/tls-https-service-identity/#part-4">09 · TLS 1.3 交握 ↗</a></p>
-<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc5280.html">IETF · RFC 5280, Internet X.509 Public Key Infrastructure Certificate and CRL Profile, §§4, 6</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9525.html">IETF · RFC 9525, Service Identity in TLS, §§4–6</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, TLS 1.3, §§4.4.2–4.4.4</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/ssl.html">Python 3.12 · ssl, Security considerations, create_default_context and check_hostname</a></li><li id="ref-5"><a href="https://docs.openssl.org/3.5/man1/openssl-verify/">OpenSSL 3.5 · openssl-verify</a></li><li id="ref-6"><a href="https://docs.openssl.org/3.5/man1/openssl-verification-options/">OpenSSL 3.5 · Verification options, chain building, trust and verification parameters</a></li><li id="ref-7"><a href="https://docs.openssl.org/3.5/man1/openssl-req/">OpenSSL 3.5 · openssl-req</a></li><li id="ref-8"><a href="https://docs.openssl.org/3.5/man1/openssl-x509/">OpenSSL 3.5 · openssl-x509</a></li><li id="ref-9"><a href="https://docs.openssl.org/3.5/man5/x509v3_config/">OpenSSL 3.5 · X.509 V3 configuration, certificate extensions</a></li><li id="ref-10"><a href="https://www.rfc-editor.org/rfc/rfc6960.html">IETF · RFC 6960, Online Certificate Status Protocol (OCSP)</a></li><li id="ref-11"><a href="https://www.rfc-editor.org/rfc/rfc9162.html">IETF · RFC 9162, Certificate Transparency Version 2.0</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/public-keys-digital-signatures/">上一篇 · 要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/key-management-rotation/">下一篇 · 換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc5280.html">IETF · RFC 5280, Internet X.509 Public Key Infrastructure Certificate and CRL Profile, §§4, 6</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9525.html">IETF · RFC 9525, Service Identity in TLS, §§4–6</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, TLS 1.3, §§4.4.2–4.4.4</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/ssl.html">Python 3.12 · ssl, Security considerations, create_default_context and check_hostname</a></li><li id="ref-5"><a href="https://docs.openssl.org/3.5/man1/openssl-verify/">OpenSSL 3.5 · openssl-verify</a></li><li id="ref-6"><a href="https://docs.openssl.org/3.5/man1/openssl-verification-options/">OpenSSL 3.5 · Verification options, chain building, trust and verification parameters</a></li><li id="ref-7"><a href="https://docs.openssl.org/3.5/man1/openssl-req/">OpenSSL 3.5 · openssl-req</a></li><li id="ref-8"><a href="https://docs.openssl.org/3.5/man1/openssl-x509/">OpenSSL 3.5 · openssl-x509</a></li><li id="ref-9"><a href="https://docs.openssl.org/3.5/man5/x509v3_config/">OpenSSL 3.5 · X.509 V3 configuration, certificate extensions</a></li><li id="ref-10"><a href="https://www.rfc-editor.org/rfc/rfc6960.html">IETF · RFC 6960, Online Certificate Status Protocol (OCSP)</a></li><li id="ref-11"><a href="https://www.rfc-editor.org/rfc/rfc9162.html">IETF · RFC 9162, Certificate Transparency Version 2.0</a></li><li id="ref-12"><a href="https://letsencrypt.org/docs/dst-root-ca-x3-expiration-september-2021/">Let’s Encrypt · DST Root CA X3 Expiration (September 2021)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/public-keys-digital-signatures/">上一篇 · 要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/key-management-rotation/">下一篇 · 換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -185,15 +185,18 @@ window.tsyMotion = (() => {
    <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/processes-system-calls/">Read in Chinese</a></p></header>
 <aside class="outline"><details class="contents" open><summary>Contents</summary><nav><a href="#part-1"><span>01</span>One note, two authorization decisions</a><a href="#part-2"><span>02</span>What state travels with a process?</a><a href="#part-3"><span>03</span>Entering the kernel</a><a href="#part-4"><span>04</span>What does fork copy and execve retain?</a><a href="#part-5"><span>05</span>Why spend memory on browser isolation?</a><a href="#part-6"><span>06</span>Designing a least-privilege exporter</a><a href="#part-7"><span>07</span>Sources and references</a></nav><div class="note-keywords"><a href="#terms">Glossary ↓</a><a href="/en/blog/security/#chapter-3">Chapter 3 ↗</a></div></details></aside>
 <div class="article-content"><h2 id="part-1" data-section="01">One note, two authorization decisions</h2>
-<p>In note 10, An could edit a shared notebook. She now requests a PDF. The site authorizes revision 18 and queues the job. Seconds later the worker reports that it could not open the source. We will follow this hypothetical export through note 15.</p>
-<p>The website recognizes An’s account. When a path is opened, Linux considers process credentials, file permissions and other access policies. A service account handling exports for the entire class does not tell the kernel who still belongs to the notebook. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>Two export records seem to contradict each other. The site authorizes a PDF of revision 18, but the worker gets permission denied opening the source file. Through note 15 we will follow this export model across identities, execution state and resources visible to the operating system.</p>
+<p>The website recognizes the signed-in account. When a path is opened, Linux considers process credentials, file permissions and other access policies. A service account handling exports for all project members does not tell the kernel who still belongs to the notebook. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">Decision</th><th scope="col">Basis</th><th scope="col">Evidence to keep</th></tr></thead><tbody>
 <tr><th scope="row">Website</th><td>User’s relationship to the note</td><td>Decision time, action and revision</td></tr>
 <tr><th scope="row">Queue</th><td>Input bound to the job</td><td>Job ID and an unambiguous source ID</td></tr>
 <tr><th scope="row">Operating system</th><td>Service identity and open mode</td><td>Operation, result and error code</td></tr>
 </tbody></table></div>
 <p>If policy requires permission at delivery, approval at submission covers only the first step. Producing a file and authorizing a download are separate decisions. Broadening the worker’s file access would expose more data to a misrouted job.</p>
-<h2 id="part-2" data-section="02">What state travels with a process?</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ ENGINEERING</span><span>Chrome · USENIX Security 2019</span></div>
+ <strong id="field-title" class="field-title">A tab can span multiple processes</strong><div class="field-fork"><div class="field-node"><span>Browser process</span><b>Navigation and policy</b></div><div class="field-node"><span>Renderer A</span><b>Top document · Site A</b></div><div class="field-node"><span>Renderer B</span><b>Embedded frame · Site B</b></div></div>
+ <figcaption>Chrome’s Site Isolation can place a cross-site frame in a different renderer process. The browser process coordinates navigation and resource access while the OS separates address spaces. This diagram shows one tab with a cross-site frame. Counting tabs would miss an interprocess boundary. <a class="sec-ref" href="#ref-10" aria-label="Reference 10">[10]</a></figcaption></figure><h2 id="part-2" data-section="02">What state travels with a process?</h2>
 <p>A program on disk holds instructions and data. A process is a running instance with a virtual address space, references to open resources and an identity. A thread follows the instruction stream. Start with a process containing just one thread. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
 <p>Two exporters can run the same program on different notes. To resume one later, the CPU and kernel must preserve its program counter, stack pointer and other necessary registers. The scheduler decides who runs next. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">State</th><th scope="col">Export activity</th><th scope="col">Would more CPU cores help?</th></tr></thead><tbody>

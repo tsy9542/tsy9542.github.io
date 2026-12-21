@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -193,7 +193,10 @@ window.tsyMotion = (() => {
 <tr><th scope="row">Who served this job?</th><td>Job ID, worker build and page count</td><td>Which branch accepted it</td></tr>
 </tbody></table></div>
 <p>Our teaching policy permits one through 100 pages per export, including both endpoints. Keeping the rule fixed lets us compare it across compilation, input conversion and tests.</p>
-<h2 id="part-2" data-section="02">Four stages from text to machine code</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ ENGINEERING</span><span>CPython · Python 3.12</span></div>
+ <strong id="field-title" class="field-title">Could a check vanish in a release build?</strong><div class="field-pair"><div class="field-node"><span>Required action</span><b>Outside assertion</b></div><div class="field-node"><span>Input validation</span><b>Return an error</b></div><div class="field-node"><span>Internal assumption</span><b>Optional assertion</b></div></div>
+ <figcaption>Python’s language reference specifies that optimized compilation with -O emits no code for assert. A side effect such as removing a queue item would vanish with the check. In the C comparison below, measure the call count separately from the decisions on valid and out-of-range input. <a class="sec-ref" href="#ref-9" aria-label="Reference 9">[9]</a></figcaption></figure><h2 id="part-2" data-section="02">Four stages from text to machine code</h2>
 <p>Consider GCC building one C file on Linux. A single command can drive the build. Stopping at intermediate stages separates conditional compilation, language rules, machine instructions and external symbol resolution. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">Stage</th><th scope="col">Responsibility</th><th scope="col">Observable output</th></tr></thead><tbody>
 <tr><th scope="row">Preprocessing</th><td>Include headers, expand <a class="note-term" href="#def-2" aria-describedby="def-2">macros</a> and select conditional text</td><td>pages.i</td></tr>
@@ -238,7 +241,21 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
 <span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#E0AF68"> -DNDEBUG</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
 <span class="line"><span style="color:#BB9AF7">done</span></span></code></pre></figure>
-<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="4"><table><thead><tr><th scope="col">GCC 14.2.0 run</th><th scope="col">probes</th><th scope="col">valid (18 pages)</th><th scope="col">over (101 pages)</th></tr></thead><tbody>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>LOCAL RUN</span><span>GCC 14.2 · pages.c</span><small class="lab-zoom">Enlarge ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-16.png" aria-label="Enlarge Local capture · GCC 14.2 · pages.c"><img loading="lazy" decoding="async" width="1005" height="600" src="/assets/security-lab/run-16.png" alt="Local capture · GCC 14.2 · pages.c"></a>
+ <figcaption>Read probes across five builds. Both -O0 and -O2 alone execute the probe once. Defining NDEBUG, even as 0, removes it. The stable valid and over columns show the required check still works on both tested inputs.<details><summary>Show terminal transcript</summary><div class="lab-lines" dir="ltr">$ gcc --version | head -1
+gcc (Debian 14.2.0-19) 14.2.0
+$ for opt in -O0 -O2; do
+&gt;   gcc "$opt" pages.c -o pages &amp;&amp; ./pages
+&gt;   gcc "$opt" -DNDEBUG pages.c -o pages &amp;&amp; ./pages
+&gt; done
+probes=1 valid=1 over=0
+probes=0 valid=1 over=0
+probes=1 valid=1 over=0
+probes=0 valid=1 over=0
+$ gcc -DNDEBUG=0 pages.c -o pages &amp;&amp; ./pages
+probes=0 valid=1 over=0</div></details></figcaption></figure><div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="4"><table><thead><tr><th scope="col">GCC 14.2.0 run</th><th scope="col">probes</th><th scope="col">valid (18 pages)</th><th scope="col">over (101 pages)</th></tr></thead><tbody>
 <tr><th scope="row">-O0</th><td>1</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O0 -DNDEBUG</th><td>0</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O2</th><td>1</td><td>1</td><td>0</td></tr>

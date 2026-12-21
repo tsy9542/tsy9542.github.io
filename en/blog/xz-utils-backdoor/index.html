@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -188,7 +188,10 @@ window.tsyMotion = (() => {
 <p>On March 29, 2024, PostgreSQL developer Andres Freund posted an investigation to oss-security. Over several weeks he had noticed unusual CPU use during SSH login and errors from the memory analysis tool Valgrind on Debian sid. He also recorded a slowdown in a test that required no remote connection. One slow case on his older machine took about half a second. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a> <a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a></p>
 <p>That timing describes a specific test. It gives neither a fixed penalty per login nor a detection threshold. Congestion can slow a login too. Waiting for packets and consuming CPU time tell different stories. Distinguishing elapsed time from processor time helps explain why a separate diagnostic error deserved attention.</p>
 <p>Freund initially suspected a Debian package compromise. His report then moved the source upstream. That revision changed the scope of the investigation. Every distribution consuming the release archive needed to examine its own build and distribution history. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a></p>
-<h2 id="part-2" data-section="02">Why was a compression library involved?</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ INCIDENT</span><span>Debian</span></div>
+ <strong id="field-title" class="field-title">Read past the version prefix</strong><div class="field-flow"><div class="field-node"><span>Suite</span><b>unstable</b></div><div class="field-node"><span>Package version</span><b>5.6.1+really5.4.5-1</b></div><div class="field-node"><span>Upstream code</span><b>5.4.5</b></div></div>
+ <figcaption>Debian lists bookworm as unaffected by CVE-2024-3094. The unstable fix is 5.6.1+really5.4.5-1. Its package version sorts as an upgrade while the upstream code returns to 5.4.5. A report that keeps only the 5.6.1 prefix misses the rollback. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a></figcaption></figure><h2 id="part-2" data-section="02">Why was a compression library involved?</h2>
 <p>XZ Utils includes liblzma, a compression library other programs can share. In some distributions at the time, service notification support linked the OpenSSH server, sshd, to libsystemd. That library in turn depended on liblzma. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a></p>
 <blockquote class="sec-quote">A dependency path in some distributions at the time was sshd → libsystemd → liblzma. Each arrow means “depends on.” It says nothing about the direction of network traffic.</blockquote>
 <p>This is a <a class="note-term" href="#def-1" aria-describedby="def-1">transitive dependency</a>. An inventory limited to use of the xz command misses a shared library from the same project. Conversely, finding this dependency path alone says nothing about whether anyone gained access to a particular server.</p>

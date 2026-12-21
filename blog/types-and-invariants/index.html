@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -193,7 +193,10 @@ window.tsyMotion = (() => {
 <tr><th scope="row">經驗證的資料物件</th><td>把多個欄位的關係集中在建立流程</td><td>資料來源是否可信、執行時是否仍獲授權</td></tr>
 </tbody></table></div>
 <p>靜態型別檢查（static type checking）可以在程式執行前指出部分誤用。Python 的型別提示則需搭配檢查工具。呼叫函式時，直譯器不會只因註記寫了 int 就替你拒絕字串。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2" data-section="02">把「匯出第幾頁」改寫成契約</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>Rust · The Rust Programming Language</span></div>
+ <strong id="field-title" class="field-title">一個型別可以替呼叫端省下多少檢查？</strong><div class="field-flow"><div class="field-node"><span>外部輸入</span><b>起頁、終頁</b></div><div class="field-node"><span>建構時</span><b>核對文件長度</b></div><div class="field-node"><span>建構後</span><b>交付有效區間</b></div></div>
+ <figcaption>Rust 官方教材把 1 到 100 的整數包進 Guess，私有欄位把範圍檢查集中到建構時。教材用 panic 示範違反契約的後果。面對可預期的輸入錯誤，介面可以回傳 Result，留給呼叫端修正。頁碼還多了一個相依條件，終頁不能超過這份文件的總頁數。 <a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></figcaption></figure><h2 id="part-2" data-section="02">把「匯出第幾頁」改寫成契約</h2>
 <p>本例限定文件有 1 到 10,000 頁，每次最多匯出 100 頁。這兩個數字是教學用的產品決策。程式契約（contract）將呼叫前提、成功結果及必須維持的規則分開。</p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">契約</th><th scope="col">本例的規則</th><th scope="col">由誰負責</th></tr></thead><tbody>
 <tr><th scope="row"><a class="note-term" href="#def-1" aria-describedby="def-1">前置條件</a>（precondition）</th><td>總頁數對應這次指定的文件版本</td><td>載入文件的服務</td></tr>
@@ -236,7 +239,13 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#7AA2F7"> indices</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
 <span class="line"><span style="color:#51597D;font-style:italic">        # 索引從零開始，range 不含停止位置。</span></span>
 <span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">first </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">last</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<p>刻意使用 type(x) is int。Python 的 bool 是 int 的子類別，所以 isinstance(True, int) 會成立。此處協定只接受內建整數，連其他整數子類別也拒絕。若設計通用數值函式庫，這項取捨可能太嚴格。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>Python · span4.py</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-17.png" aria-label="放大 本機操作截圖 · Python · span4.py"><img loading="lazy" decoding="async" width="1587" height="264" src="/assets/security-lab/run-17.png" alt="本機操作截圖 · Python · span4.py"></a>
+ <figcaption>第一個呼叫把第 3 至 5 頁轉成從零開始的索引 2、3、4。第二個呼叫以第 2 頁為起點、第 101 頁為終點，恰好得到 100 頁。這一組能區分「限制頁數」與「限制終頁號」。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ python -c "from span4 import PageSpan; print(list(PageSpan(3, 5, 120).indices()))"
+[2, 3, 4]
+$ python -c "from span4 import PageSpan; print(len(PageSpan(2, 101, 101).indices()))"
+100</div></details></figcaption></figure><p>刻意使用 type(x) is int。Python 的 bool 是 int 的子類別，所以 isinstance(True, int) 會成立。此處協定只接受內建整數，連其他整數子類別也拒絕。若設計通用數值函式庫，這項取捨可能太嚴格。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>frozen=True 會限制一般欄位重新指定。這裡三個欄位都是不可變的整數，足以避免日常程式不小心改動端點。若欄位改放清單，凍結外層資料類別仍無法阻止清單內容改變。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <h2 id="part-5" data-section="05">型別也能防止工作狀態互相矛盾</h2>
 <p>假設資料庫有兩個布林欄位 done 和 failed。兩者都為真該顯示哪個訊息？兩者都為假又要怎麼區分等待與處理中？Rust 的列舉型別（enum）允許每個變體帶自己的資料。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>

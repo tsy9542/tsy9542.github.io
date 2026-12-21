@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -193,7 +193,10 @@ window.tsyMotion = (() => {
 <tr><th scope="row">Validated object</th><td>Construction enforces relationships across fields</td><td>Trusted provenance and current authorization</td></tr>
 </tbody></table></div>
 <p>Static type checking can identify some misuses before execution. Python annotations require a checker to provide that feedback. A function accepting an annotated int does not automatically reject a string at runtime. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
-<h2 id="part-2" data-section="02">Writing a contract for page selection</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ ENGINEERING</span><span>Rust · The Rust Programming Language</span></div>
+ <strong id="field-title" class="field-title">What does the type guarantee to its caller?</strong><div class="field-flow"><div class="field-node"><span>Input</span><b>First and last</b></div><div class="field-node"><span>Construction</span><b>Check document length</b></div><div class="field-node"><span>Result</span><b>Validated span</b></div></div>
+ <figcaption>The Rust Book wraps an integer from 1 to 100 in Guess. A private field concentrates the check at construction. The example panics on a broken contract. For expected input errors a constructor can return Result so the caller can recover. A page interval adds a dependency on the length of its document. <a class="sec-ref" href="#ref-8" aria-label="Reference 8">[8]</a></figcaption></figure><h2 id="part-2" data-section="02">Writing a contract for page selection</h2>
 <p>The example policy supports documents of 1 to 10,000 pages with a 100-page export cap. These are teaching choices. A contract distinguishes assumptions, successful results and conditions that must remain true.</p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">Contract</th><th scope="col">Rule</th><th scope="col">Responsible component</th></tr></thead><tbody>
 <tr><th scope="row"><a class="note-term" href="#def-1" aria-describedby="def-1">Precondition</a></th><td>Total belongs to the requested document revision</td><td>Document service</td></tr>
@@ -236,7 +239,13 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#7AA2F7"> indices</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
 <span class="line"><span style="color:#51597D;font-style:italic">        # Indexes start at zero and range excludes its stop.</span></span>
 <span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">first </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">last</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<p>The exact type check is deliberate. Python bool is an int subclass, so isinstance(True, int) succeeds. This contract permits only built-in integers, excluding other integer subclasses too. A general numeric library might choose differently. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>LOCAL RUN</span><span>Python · span4.py</span><small class="lab-zoom">Enlarge ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-17.png" aria-label="Enlarge Local capture · Python · span4.py"><img loading="lazy" decoding="async" width="1587" height="264" src="/assets/security-lab/run-17.png" alt="Local capture · Python · span4.py"></a>
+ <figcaption>The first call maps pages 3–5 to zero-based indices 2, 3, 4. The second starts at 2 and ends at 101, yielding exactly 100 pages. This separates a limit on count from a cap on the last page number.<details><summary>Show terminal transcript</summary><div class="lab-lines" dir="ltr">$ python -c "from span4 import PageSpan; print(list(PageSpan(3, 5, 120).indices()))"
+[2, 3, 4]
+$ python -c "from span4 import PageSpan; print(len(PageSpan(2, 101, 101).indices()))"
+100</div></details></figcaption></figure><p>The exact type check is deliberate. Python bool is an int subclass, so isinstance(True, int) succeeds. This contract permits only built-in integers, excluding other integer subclasses too. A general numeric library might choose differently. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
 <p>The frozen option restricts normal field reassignment. With three immutable integers it guards against accidental endpoint edits. A list stored in a frozen class could still have its contents changed. <a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a></p>
 <h2 id="part-5" data-section="05">Using types to exclude contradictory job states</h2>
 <p>Two flags, done and failed, leave an ambiguous case when both are true. When both are false, queued and running are indistinguishable. Rust enums allow each alternative to carry its own data. <a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="Reference 8">[8]</a></p>

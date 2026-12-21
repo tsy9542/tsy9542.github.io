@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -185,14 +185,17 @@ window.tsyMotion = (() => {
    </header>
 <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一次逾時，三種可能的世界</a><a href="#part-2"><span>02</span>先定義什麼叫同一次操作</a><a href="#part-3"><span>03</span>用一個 SQLite 交易重現回應遺失</a><a href="#part-4"><span>04</span>兩條連線同時查無資料會怎樣？</a><a href="#part-5"><span>05</span>資料庫已提交，信件卻沒寄出</a><a href="#part-6"><span>06</span>什麼時候應該停止重試？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
 <div class="article-content"><h2 id="part-1" data-section="01">一次逾時，三種可能的世界</h2>
-<p>小安匯出第 18 版筆記的第 3 到第 5 頁。畫面轉了十秒，只顯示「未收到回應」。她最想知道的是再按一次會不會多出一份。先把「使用者按了一次」、「服務收了一個請求」、「資料庫多了一筆工作」當成三個分開計數的事件。</p>
+<p>第 18 版的第 3 至 5 頁送出匯出請求。十秒後畫面仍未收到回應，重試會多建立一份工作嗎？先分開計算按鈕點擊次數、服務收到的請求數，以及資料庫實際提交的工作數。</p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">中斷位置</th><th scope="col">資料庫可能留下什麼</th><th scope="col">下一次需要辨認的事</th></tr></thead><tbody>
 <tr><th scope="row">請求尚未抵達</th><td>沒有工作</td><td>是否應建立新工作</td></tr>
 <tr><th scope="row">寫入後、提交前發生例外並<a class="note-term" href="#def-2" aria-describedby="def-2">回滾</a></th><td>沒有已提交的工作</td><td>是否已回復到可重試狀態</td></tr>
 <tr><th scope="row"><a class="note-term" href="#def-3" aria-describedby="def-3">交易</a>已提交，回應未送達</th><td>已有一筆工作</td><td>能否取回原本那一筆</td></tr>
 </tbody></table></div>
 <p>逾時表示呼叫端在期限內沒有取得可用結果。它沒有告訴我們交易是否提交。若介面直接寫「建立失敗」，使用者往往會重新建立一次。更精確的訊息是「尚未確認結果，正在查詢原工作」。</p>
-<h2 id="part-2" data-section="02">先定義什麼叫同一次操作</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>Stripe · API</span></div>
+ <strong id="field-title" class="field-title">為什麼用同一把鍵重試，仍然拿到 500？</strong><div class="field-flow"><div class="field-node"><span>執行前</span><b>驗證失敗可修正</b></div><div class="field-node"><span>執行後</span><b>記錄首次結果</b></div><div class="field-node"><span>同鍵同參數</span><b>保留期間重播</b></div></div>
+ <figcaption>Stripe 在端點開始執行後，會保存同一冪等鍵（idempotency key）的第一份結果，連 HTTP 500 也可能重播。參數驗證失敗、尚未開始執行則不同。鍵存放至少 24 小時後可能被清除，跨日對帳還需要業務識別碼。下文的 SQLite 範例只保證工作唯一性，沒有快取整份回應。 <a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></figcaption></figure><h2 id="part-2" data-section="02">先定義什麼叫同一次操作</h2>
 <p><a class="note-term" href="#def-1" aria-describedby="def-1">冪等性</a>（idempotency）關注多次相同請求的預期效果是否等同一次。HTTP 對 PUT 等方法規定了這項語意。建立工作的 POST 需要應用層另外約定重試方式。第一次得到 created，第二次得到 existing，只要承諾的效果始終是一份工作，兩個回應可以不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>本例把操作分成兩部分。查詢鍵由服務認定的使用者身分與本次操作識別碼（idempotency key）組成。工作內容則包含文件、不可變版本、正規化後的頁碼與格式。識別碼由第一次送出前產生，直到結果確認前都沿用。使用者日後刻意再匯出一次，應取得新識別碼。</p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">識別碼與身分</th><th scope="col">內容</th><th scope="col">產品行為</th></tr></thead><tbody>
@@ -231,7 +234,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> RuntimeError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">before commit</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">created</span><span style="color:#89DDFF">"</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#A9B1D6">args </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">an</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v18:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#A9B1D6">args </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">acct-27</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v18:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)</span></span>
 <span class="line"><span style="color:#BB9AF7">try</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#7AA2F7">    submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> fail</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#BB9AF7">except</span><span style="color:#0DB9D7"> RuntimeError</span><span style="color:#89DDFF">:</span></span>
@@ -240,11 +243,20 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#7AA2F7">submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#9ABDF5">))</span></span>
 <span class="line"><span style="color:#BB9AF7">try</span><span style="color:#89DDFF">:</span></span>
-<span class="line"><span style="color:#7AA2F7">    submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">an</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v19:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#7AA2F7">    submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">acct-27</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v19:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#BB9AF7">except</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#89DDFF">:</span></span>
 <span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">conflict</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
 <span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">SELECT count(*) FROM jobs</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
-<p>with db 區塊正常離開時提交，若有未處理的例外離開區塊則回滾。在函式內看到 return 時，還要先執行上下文管理器的離開流程。若提交失敗，呼叫端不能據此收到一個成功的 created。這個管理器也不會自動關閉連線。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<figure class="lab-capture" id="lab">
+ <div class="field-meta"><span>實測紀錄</span><span>SQLite · jobs4.py</span><small class="lab-zoom">放大 ↗</small></div>
+ <a class="lab-open" href="/assets/security-lab/run-19.png" aria-label="放大 本機操作截圖 · SQLite · jobs4.py"><img loading="lazy" decoding="async" width="1119" height="390" src="/assets/security-lab/run-19.png" alt="本機操作截圖 · SQLite · jobs4.py"></a>
+ <figcaption>依序看四行。提交前中斷後留下 0 筆，成功提交但遺失回應後重試得到 existing，同一把鍵改了版次得到 conflict，最後只剩 1 筆。這是單一連線的交易測試，沒有模擬多個工作者同時領件。<details><summary>展開純文字紀錄</summary><div class="lab-lines" dir="ltr">$ python -c "import sqlite3; print(sqlite3.sqlite_version)"
+3.55.0
+$ python jobs4.py
+0
+existing
+conflict
+1</div></details></figcaption></figure><p>with db 區塊正常離開時提交，若有未處理的例外離開區塊則回滾。在函式內看到 return 時，還要先執行上下文管理器的離開流程。若提交失敗，呼叫端不能據此收到一個成功的 created。這個管理器也不會自動關閉連線。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">實測輸出</th><th scope="col">發生了什麼</th><th scope="col">能確認的事</th></tr></thead><tbody>
 <tr><th scope="row">0</th><td>新增後主動拋出例外</td><td>回滾後查無工作</td></tr>
 <tr><th scope="row">existing</th><td>忽略第一次成功回傳，再用同鍵重送</td><td>先前的工作可被辨認</td></tr>

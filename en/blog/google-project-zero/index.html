@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -211,7 +211,10 @@ window.tsyMotion = (() => {
 <div class="sec-box" hidden><label for="sec-gap">Patch released on day 20. Adjust deployment delay from 0 to 80 days.</label><input id="sec-gap" type="range" min="0" max="80" value="12"><div class="sec-axis" aria-hidden="true"><i id="sec-install"></i><b></b></div><output for="sec-gap" id="sec-result"></output></div>
 <h2 id="concept-1" data-section="06">Where did 29.9 days go?</h2>
 <p>In the same study, Project Zero split the timeline of 75 browser issues into two intervals. The first ran from the report to a public code fix. The second ran from the public fix to a release containing it. These historical reports from 2019–2021 cannot rank browsers today. <a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
-<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="4"><table><thead><tr><th scope="col">Sample (n)</th><th scope="col">Report to public fix</th><th scope="col">Fix to release</th><th scope="col">Total mean</th></tr></thead><tbody>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ RESEARCH</span><span>Project Zero</span></div>
+ <strong id="field-title" class="field-title">Where did the waiting occur?</strong><div class="field-bars"><div class="field-key"><i></i>Report to public fix<i></i>Public fix to release</div><div class="bar-line"><div><span>Chrome · n = 40</span><b>5.3 + 24.6 ≈ 29.9 days</b></div><div class="field-track" aria-hidden="true"><i style="width:6.625%"></i><i style="width:30.75%"></i></div></div><div class="bar-line"><div><span>WebKit · n = 27</span><b>11.6 + 61.1 ≈ 72.7 days</b></div><div class="field-track" aria-hidden="true"><i style="width:14.5%"></i><i style="width:76.375%"></i></div></div><div class="bar-line"><div><span>Firefox · n = 8</span><b>16.6 + 21.1 ≈ 37.8 days</b></div><div class="field-track" aria-hidden="true"><i style="width:20.75%"></i><i style="width:26.375%"></i></div></div></div>
+ <figcaption>In this Project Zero sample, the average interval after a public fix exceeds the first interval in each group. Firefox has just eight observations. Bar segments use the published stage means, while totals are independently rounded. The study stops at release and does not measure installation. <a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></figcaption></figure><div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="4"><table><thead><tr><th scope="col">Sample (n)</th><th scope="col">Report to public fix</th><th scope="col">Fix to release</th><th scope="col">Total mean</th></tr></thead><tbody>
 <tr><th scope="row">Chrome (40)</th><td>5.3 d</td><td>24.6 d</td><td>29.9 d</td></tr>
 <tr><th scope="row">WebKit (27)</th><td>11.6 d</td><td>61.1 d</td><td>72.7 d</td></tr>
 <tr><th scope="row">Firefox (8)</th><td>16.6 d</td><td>21.1 d</td><td>37.8 d</td></tr>

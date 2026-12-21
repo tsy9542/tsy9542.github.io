@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e"><script defer src="/assets/security-layout.js?v=403d049452"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -185,15 +185,18 @@ window.tsyMotion = (() => {
    </header>
 <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>同一份筆記，兩次不同的授權</a><a href="#part-2"><span>02</span>行程帶著哪些狀態？</a><a href="#part-3"><span>03</span>從使用者模式進入核心</a><a href="#part-4"><span>04</span>fork 複製了什麼？execve 又保留什麼？</a><a href="#part-5"><span>05</span>瀏覽器為什麼願意付出額外記憶體？</a><a href="#part-6"><span>06</span>替匯出服務畫出最小權限範圍</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
 <div class="article-content"><h2 id="part-1" data-section="01">同一份筆記，兩次不同的授權</h2>
-<p>第 10 篇裡，小安能編輯共同筆記。現在她按下「匯出 PDF」。網站確認她可以匯出第 18 版，排入工作，幾秒後卻收到背景程式回報「無法開啟來源檔」。這個教學案例會一路延伸到第 15 篇。</p>
-<p>網站辨認的是小安的帳號。Linux 核心（kernel）在開啟路徑時，看到的是執行該工作的行程憑證、檔案系統權限及其他存取政策。即使同一個服務帳號替全班匯出，核心也不會從一個檔名得知誰仍是筆記成員。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<p>匯出測試留下兩筆看似矛盾的紀錄。網站授權匯出第 18 版 PDF，背景工作卻在開啟來源檔時收到「權限不足」。從這裡到第 15 篇，沿著同一條匯出流程，逐層確認作業系統看得見的身分、狀態與資源。</p>
+<p>網站辨認的是使用者的帳號。Linux 核心（kernel）在開啟路徑時，看到的是執行該工作的行程憑證、檔案系統權限及其他存取政策。即使同一個服務帳號替所有成員匯出，核心也不會從一個檔名得知誰仍是筆記成員。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">決策位置</th><th scope="col">判斷依據</th><th scope="col">需要保留的證據</th></tr></thead><tbody>
 <tr><th scope="row">網站</th><td>使用者與筆記的關係</td><td>授權時間、動作、版本</td></tr>
 <tr><th scope="row">工作佇列</th><td>這份工作綁定哪份資料</td><td>工作編號、不可混用的來源識別碼</td></tr>
 <tr><th scope="row">作業系統</th><td>服務身分與開啟方式</td><td>操作、結果、錯誤代碼</td></tr>
 </tbody></table></div>
 <p>假設產品規定交付時仍須有權限，工作開始時的同意只能涵蓋第一步。產出檔案與允許下載是兩個決策。把背景服務改成可以讀取所有檔案，反而會擴大一筆錯誤工作能接觸的資料範圍。</p>
-<h2 id="part-2" data-section="02">行程帶著哪些狀態？</h2>
+<figure id="field" class="evidence" aria-labelledby="field-title">
+ <div class="field-meta"><span>✦ 工程實務</span><span>Chrome · USENIX Security 2019</span></div>
+ <strong id="field-title" class="field-title">一個分頁可以跨越多個行程</strong><div class="field-fork"><div class="field-node"><span>瀏覽器行程</span><b>協調導覽與政策</b></div><div class="field-node"><span>渲染行程 A</span><b>頂層文件 · 網站 A</b></div><div class="field-node"><span>渲染行程 B</span><b>跨站頁框 · 網站 B</b></div></div>
+ <figcaption>Chrome 的網站隔離（Site Isolation）可讓跨網站的嵌入頁框在另一個渲染行程（renderer process）中執行。瀏覽器行程協調導覽與資源存取，作業系統則隔開行程的位址空間。下圖只畫一個含跨站頁框的分頁。從畫面數量推估權限邊界，會少算一次跨行程溝通。 <a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></figcaption></figure><h2 id="part-2" data-section="02">行程帶著哪些狀態？</h2>
 <p>磁碟上的程式（program）是一份指令與資料。行程（process）是執行中的實例，包含虛擬位址空間、開啟資源的參照與身分。執行緒（thread）才是沿著指令往下走的執行單位。先考慮只有一條執行緒的行程。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>兩個匯出行程可以執行同一份程式，卻各自處理不同筆記。CPU 暫停其中一個時，必須保存程式計數器（program counter）、堆疊指標（stack pointer）及必要暫存器，才能從正確的位置繼續。排程器（scheduler）決定下一個由誰使用 CPU。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">狀態</th><th scope="col">匯出工作正在做什麼</th><th scope="col">增加 CPU 核心有幫助嗎？</th></tr></thead><tbody>
