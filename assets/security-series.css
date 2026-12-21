@@ -2,19 +2,14 @@
 .sec-index header{padding-bottom:1.8rem;border-bottom:1px solid var(--rule)}
 .sec-index h1{font-size:clamp(1.95rem,5vw,3rem);letter-spacing:.04em;line-height:1.4;margin:.7rem 0}
 .sec-index header p{max-width:43em;color:#bed0e5;margin:.75rem 0}
-.sec-index nav,.sec-index .sec-link,.sec-label,.sec-meter,.sec-read,.sec-index strong{color:var(--note)}
+.sec-index nav,.sec-index .sec-link,.sec-label,.sec-index strong{color:var(--note)}
 .sec-label{letter-spacing:.18em;font-size:.8rem}
-.sec-meter{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.95rem}
-.sec-meter progress{width:min(38vw,220px);height:8px;accent-color:#9ac1f0}
-.sec-meter small{color:#b6c6dc;font-size:.84rem}
-.sec-item{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--rule);gap:16px;padding:1.5rem 0}
+.sec-item{display:grid;grid-template-columns:1fr;align-items:center;border-bottom:1px solid var(--rule);gap:16px;padding:1.5rem 0}
 .sec-item a{display:grid;grid-template-columns:auto 1fr;gap:1.35rem;align-items:baseline}
 .sec-item h2{line-height:1.6;font-size:clamp(1.1rem,2.7vw,1.36rem);margin:0;color:#edf5ff}
 .sec-item p{margin:.35rem 0;color:#b7cbe2;font-size:.97rem}
 .sec-item small{color:#a4ccea;letter-spacing:.06em}
 .sec-item a:hover h2,.sec-index nav a:hover,.sec-link:hover{color:#add6ff;text-decoration:underline;text-underline-offset:.28em}
-.sec-read{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer;font-size:.94rem}
-.sec-read input{width:19px;height:19px;margin:0;accent-color:#9ac1f0}
 .sec-index .sec-link{display:block;padding:16px 0;min-height:44px}
 .sec-index .sec-more{margin-top:2.5rem;font-size:1.25rem}
 .sec-list{display:grid;grid-template-columns:1fr 1fr;gap:0 1.6rem}
@@ -22,7 +17,6 @@
 .sec-box,.reader .sec-quote{background:#182839;border:1px solid #3d5773;border-radius:12px;margin:1.5em 0;padding:1rem 1.2rem;color:#d9eaff}
 .reader .sec-quote{border-left:3px solid var(--note)}
 .reader .sec-box p{margin:.6em 0 0}
-.sec-box summary{cursor:pointer;color:#b8dbff;line-height:1.7}
 .sec-box dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:.55em 1em;line-height:1.65;font-size:.91em}
 .sec-box dd{font-variant-numeric:tabular-nums;color:#b4dcff;text-align:right;margin:0}
 .sec-box input[type=range]{display:block;width:100%;min-height:44px;accent-color:#a6d4ff}
@@ -39,9 +33,11 @@
  .sec-item,.sec-list{grid-template-columns:1fr;gap:0}
  .sec-item{padding:1.25rem 0 .9rem}
  .sec-item a{gap:.8rem;grid-template-columns:1.45rem minmax(0,1fr)}
- .sec-item .sec-read{margin-left:2.25rem;justify-self:start}
- .sec-meter{gap:6px 15px}
  .sec-box{padding:.9rem}
  .reader .sec-table table :is(td,th){padding:.66em .5em;font-size:.91em}
 }
-@media print{.sec-read,.sec-meter,.sec-box input{display:none}}
+@media print{.sec-box input{display:none}}
+.sec-item h2{margin-top:.28em}
+.sec-analysis strong{color:var(--note);font-size:1em;line-height:1.75}
+.sec-item a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.reader .article-content .sec-table table:has(th:nth-child(4)){min-width:430px}}
