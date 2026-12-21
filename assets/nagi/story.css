@@ -32,3 +32,17 @@
 .project-detail .term-bank dt{margin-top:14px}
 .project-detail .term-bank dd a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 .project-detail .term-bank dd:target{color:#f3fbff;background:#2e4a6d}
+
+.nagi-story .nagi-pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nagi-story .nagi-pair-grid a{min-width:0;text-align:center;font-size:15px;letter-spacing:.04em}
+.nagi-pair-grid span{display:block;margin-bottom:8px}
+.nagi-story .nagi-pair-grid img,.nagi-story .nagi-wait img{aspect-ratio:1.2;width:100%;height:auto;object-fit:cover}
+.nagi-story .nagi-focus{overflow:hidden;display:block;aspect-ratio:1.2;border-radius:14px;margin:0}
+.nagi-story .nagi-focus img{height:100%;transform:scale(2.06);border-radius:0}
+.nagi-story .nagi-wait{max-width:480px;margin:auto}
+.nagi-story .nagi-archive{margin:18px 0 28px}
+.nagi-archive summary{color:var(--blue);cursor:pointer;min-height:44px;line-height:1.6;padding-block:9px}
+.nagi-story .nagi-sec{scroll-margin-top:110px}
+.nagi-story .nagi-sec h3{line-height:1.55}
+.nagi-story .nagi-sec p strong{color:var(--text,#edf5ff)}
+@media(max-width:650px){.nagi-story .nagi-pair-grid{grid-template-columns:1fr;gap:8px}.nagi-tabs button{overflow-wrap:anywhere}}

@@ -1,6 +1,5 @@
 // Without JavaScript the article shows every screenshot in order.
-const gallery = document.querySelector('.nagi-gallery')
-if (gallery) {
+for (const gallery of document.querySelectorAll('.nagi-gallery')) {
   const controls = gallery.querySelector('.nagi-tabs')
   const buttons = Array.from(controls.querySelectorAll('button'))
   const panels = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')))
