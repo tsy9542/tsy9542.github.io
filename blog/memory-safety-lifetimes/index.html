@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>一段資料何時可以讀？從堆疊與堆積理解記憶體安全 · Seren</title>
+  <meta name="description" content="用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="一段資料何時可以讀？從堆疊與堆積理解記憶體安全 · Seren">
+  <meta property="og:description" content="用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全","description":"用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","一段資料何時可以讀？從堆疊與堆積理解記憶體安全"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/memory-safety-lifetimes/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/memory-safety-lifetimes/","@id":"https://tsy9542.github.io/blog/memory-safety-lifetimes/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf","https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf","https://man7.org/linux/man-pages/man3/malloc.3.html","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf","https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://doc.rust-lang.org/std/vec/struct.Vec.html","https://doc.rust-lang.org/std/primitive.slice.html","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://doc.rust-lang.org/book/ch15-06-reference-cycles.html","https://clang.llvm.org/docs/AddressSanitizer.html","https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html","https://docs.kernel.org/admin-guide/sysctl/kernel.html","https://man7.org/linux/man-pages/man2/mprotect.2.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/memory-safety-lifetimes/","name":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/memory-safety-lifetimes/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/memory-safety-lifetimes/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+<header class="note-head"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-3">資訊安全系列</a>　/　14</nav>
+<h1>一段資料何時可以讀？從堆疊與堆積理解記憶體安全</h1><p>用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>同一頁裡的兩個物件</a><a href="#part-2"><span>02</span>堆疊與堆積分別由誰管理？</a><a href="#part-3"><span>03</span>三種容易混在一起的錯誤</a><a href="#part-4"><span>04</span>把範圍條件寫成五個可執行的測試</a><a href="#part-5"><span>05</span>Rust 把哪些責任交給型別系統？</a><a href="#part-6"><span>06</span>防護機制各自擋在哪裡？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">同一頁裡的兩個物件</h2>
+<p>假設排版器取得一段容量為 64 位元組的緩衝區（buffer），第一次讀取只放進 16 位元組有效影像資料。要從偏移 12 取出 8 位元組，最後會讀到偏移 19。這段範圍完全落在容量內，卻有 4 個位元組不屬於這次讀取的結果。</p>
+<p>若緩衝區曾放過上一份筆記，那四個位置可能仍有舊內容。即使先清零，匯出檔依然多出不應存在的資料。有效長度決定可交付的內容，容量只決定這塊儲存區有多大。這種邏輯錯誤甚至可能通過一般的記憶體邊界檢查。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></p>
+<p>再想像兩個不同物件落在同一張可讀頁面。頁表只看得見頁面允許的操作。語言與程式還要處理物件邊界、型別、初始化和生命週期（lifetime）。程式沒有收到記憶體保護訊號，證據只到硬體這一層。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-14" aria-label="參考文獻 14">[14]</a></p>
+<h2 id="part-2">堆疊與堆積分別由誰管理？</h2>
+<p>典型函式呼叫會用堆疊框架（stack frame）保存部分區域狀態與返回資訊。動態配置的空間通常來自堆積（heap），由配置器（allocator）切分與回收。C 語言規定物件的儲存期（storage duration），實際擺在暫存器、堆疊或被最佳化移除，取決於實作。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">案例</th><th scope="col">何時失效</th><th scope="col">最容易混淆的地方</th></tr></thead><tbody>
+<tr><th scope="row">一般區塊內的自動物件</th><td>離開該區塊時</td><td>保留位址不會延長物件壽命</td></tr>
+<tr><th scope="row">malloc 取得的區域</th><td>釋放或成功重新配置時</td><td>存放指標的變數與所指區域有不同壽命</td></tr>
+<tr><th scope="row">靜態儲存期物件</th><td>程式執行結束時</td><td>存活時間長仍需要同步與清理政策</td></tr>
+</tbody></table></div>
+<p>假設排版函式把緩衝區交給背景執行緒後立即返回。若資料屬於這次呼叫的自動物件，等工作者使用時可能早已失效。改成動態配置後仍須決定誰釋放、取消工作時誰收尾、最後一位讀者何時離開。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-3">三種容易混在一起的錯誤</h2>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">性質</th><th scope="col">例子</th><th scope="col">需要建立的保證</th></tr></thead><tbody>
+<tr><th scope="row">空間安全（spatial safety）</th><td>範圍越過物件末端</td><td>每次存取都在物件範圍內</td></tr>
+<tr><th scope="row">時間安全（temporal safety）</th><td>釋放後使用或重複釋放</td><td>最後一次使用早於釋放，釋放責任唯一</td></tr>
+<tr><th scope="row">資源回收</th><td>取消後失去最後一個可用指標</td><td>所有完成與失敗路徑皆能交還資源</td></tr>
+</tbody></table></div>
+<p>在 C 中，free 不會替所有別名（alias）更新狀態。即使稍後的新物件碰巧使用相同數值的位址，原物件的生命週期也已結束。未定義行為（undefined behavior）代表語言標準不保證結果，不能以某次測試恰好成功來證明正確。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-4">把範圍條件寫成五個可執行的測試</h2>
+<p>以半開區間表示，起點算在內，終點不算。先確認起點沒有超出有效長度，再問剩下的長度是否足夠。C 的 size_t 是無號整數，直接相加可能繞回小值。下方的邏輯 AND 從左往右短路求值，只有第一項通過才會做減法。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;assert.h&gt;
+
+bool fits(size_t total, size_t start, size_t count) {
+    return start &lt;= total &amp;&amp; count &lt;= total - start;
+}
+
+int main(void) {
+    assert(fits(16, 12, 4));
+    assert(!fits(16, 12, 5));
+    assert(fits(16, 16, 0));
+    assert(!fits(16, 17, 0));
+    assert(!fits(16, 1, (size_t)-1));
+}</code></pre>
+<p>前兩項只差一個位元組。第三項允許在末端表示空區間，沒有任何位元組可讀。第四項拒絕超過尾端的起點。最後把 −1 轉成 size_t 得到該型別最大值，確認判斷不依賴可能繞回的加法。以上用 GCC 的 C17 模式並啟用斷言執行，五項均通過。</p>
+<p>這個函式只處理整數區間。呼叫者仍須給出可信的有效長度，並保證資料在使用期間保持存活。若另一條執行緒能在判斷後更換緩衝區，就要回到第 12 篇的同步規則。</p>
+<h2 id="part-5">Rust 把哪些責任交給型別系統？</h2>
+<p>所有權（ownership）決定一般資源由誰管理。把 Vec 移交工作者後，原持有者不能繼續使用已移走的值。借用（borrowing）則允許暫時使用資料，在一般安全參照的規則下，同一範圍可同時有多個共享借用，或一個獨占的可變借用。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<p>Vec 的長度表示已初始化的元素數，容量表示重新配置前可容納的元素數。把有效資料切成切片（slice）交給讀者，再用 get 查詢範圍，超出切片就得到 None。若程式早已將全部 64 格初始化，仍要依本次實際讀取量縮小切片，型別系統無法推知哪一筆屬於哪位使用者。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
+<p>不安全程式碼（unsafe Rust）中額外的安全前提需要人工維護。即使完全使用安全 Rust，強參照循環仍然可能讓資源無法回收。把這兩件事分開，才能合理解讀語言提供的保證。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p>
+<h2 id="part-6">防護機制各自擋在哪裡？</h2>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">機制</th><th scope="col">能做什麼</th><th scope="col">仍須處理什麼</th></tr></thead><tbody>
+<tr><th scope="row">不可執行頁面（NX）</th><td>限制特定頁面執行指令</td><td>合法資料頁中的錯誤讀寫 <a class="sec-ref" href="#ref-14" aria-label="參考文獻 14">[14]</a></td></tr>
+<tr><th scope="row">位址空間配置隨機化（ASLR）</th><td>讓部分映射位置隨機變動</td><td>物件邊界與生命週期 <a class="sec-ref" href="#ref-13" aria-label="參考文獻 13">[13]</a></td></tr>
+<tr><th scope="row">堆疊保護值（stack canary）</th><td>受保護函式離開時檢查保護值</td><td>未改到保護值的錯誤 <a class="sec-ref" href="#ref-12" aria-label="參考文獻 12">[12]</a></td></tr>
+<tr><th scope="row">AddressSanitizer（ASan）</th><td>在執行測試時偵測多種越界與釋放後使用</td><td>未走到的路徑與有效長度的語意 <a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></td></tr>
+</tbody></table></div>
+<div class="sec-box sec-analysis"><strong>回到最初的 64 位元組</strong><p>一個值得留下的回歸測試是先放入可辨識的測試資料，再用短一點的內容重用同一緩衝區。驗證輸出長度和內容完全等於第二次輸入。僅驗證程式沒有當機，會漏掉跨工作殘留的資料。</p></div>
+<p class="sec-connect">接續閱讀　<a href="/blog/virtual-memory-page-faults/#part-3">13 · 頁面權限與缺頁 ↗</a></p>
+<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 14, Interlude: Memory API</a></li><li id="ref-2"><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">ISO/IEC JTC1/SC22/WG14 · C11 Committee Draft N1570, §§6.2.4, 6.2.5, 6.5.13, 7.22.3</a></li><li id="ref-3"><a href="https://man7.org/linux/man-pages/man3/malloc.3.html">Linux man-pages · malloc(3), free(3), calloc(3), realloc(3)</a></li><li id="ref-4"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 17, Free-Space Management</a></li><li id="ref-5"><a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">The Rust Programming Language · §4.1, What Is Ownership?</a></li><li id="ref-6"><a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">The Rust Programming Language · §4.2, References and Borrowing</a></li><li id="ref-7"><a href="https://doc.rust-lang.org/std/vec/struct.Vec.html">Rust standard library · Vec, Capacity and reallocation, Guarantees</a></li><li id="ref-8"><a href="https://doc.rust-lang.org/std/primitive.slice.html">Rust standard library · slice, get</a></li><li id="ref-9"><a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">The Rust Programming Language · §20.1, Unsafe Rust</a></li><li id="ref-10"><a href="https://doc.rust-lang.org/book/ch15-06-reference-cycles.html">The Rust Programming Language · §15.6, Reference Cycles Can Leak Memory</a></li><li id="ref-11"><a href="https://clang.llvm.org/docs/AddressSanitizer.html">LLVM Clang documentation · AddressSanitizer</a></li><li id="ref-12"><a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html">GCC documentation · Instrumentation Options, -fstack-protector</a></li><li id="ref-13"><a href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">Linux kernel documentation · randomize_va_space</a></li><li id="ref-14"><a href="https://man7.org/linux/man-pages/man2/mprotect.2.html">Linux man-pages · mprotect(2)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/virtual-memory-page-faults/">上一篇 · 虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/linux-memory-pressure/">下一篇 · 記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=20261221cg"></script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>

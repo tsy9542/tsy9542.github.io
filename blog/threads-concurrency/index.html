@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>兩條執行緒為什麼都領到同一份工作？從競爭條件到死結 · Seren</title>
+  <meta name="description" content="每次讀寫都上鎖，仍可能匯出兩份 PDF。逐步重建執行順序，練習設計臨界區、等待條件與失敗後的處理規則。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/threads-concurrency/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="兩條執行緒為什麼都領到同一份工作？從競爭條件到死結 · Seren">
+  <meta property="og:description" content="每次讀寫都上鎖，仍可能匯出兩份 PDF。逐步重建執行順序，練習設計臨界區、等待條件與失敗後的處理規則。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/threads-concurrency/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"兩條執行緒為什麼都領到同一份工作？從競爭條件到死結","description":"每次讀寫都上鎖，仍可能匯出兩份 PDF。逐步重建執行順序，練習設計臨界區、等待條件與失敗後的處理規則。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","兩條執行緒為什麼都領到同一份工作？從競爭條件到死結"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/threads-concurrency/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/threads-concurrency/","@id":"https://tsy9542.github.io/blog/threads-concurrency/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://man7.org/linux/man-pages/man7/pthreads.7.html","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf","https://doc.rust-lang.org/nomicon/races.html","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf","https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf","https://pages.cs.wisc.edu/~shanlu/paper/asplos122-lu.pdf","https://doc.rust-lang.org/std/sync/struct.Condvar.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/threads-concurrency/","name":"兩條執行緒為什麼都領到同一份工作？從競爭條件到死結"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/threads-concurrency/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/threads-concurrency/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/threads-concurrency/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+<header class="note-head"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-3">資訊安全系列</a>　/　12</nav>
+<h1>兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</h1><p>每次讀寫都上鎖，仍可能匯出兩份 PDF。逐步重建執行順序，練習設計臨界區、等待條件與失敗後的處理規則。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個核心也會出現競爭嗎？</a><a href="#part-2"><span>02</span>四個步驟重建一次重複領件</a><a href="#part-3"><span>03</span>把不變條件寫成可以驗證的操作</a><a href="#part-4"><span>04</span>工作佇列空了，應該等待什麼？</a><a href="#part-5"><span>05</span>能保證正確，也能保證完成嗎？</a><a href="#part-6"><span>06</span>從真實研究設計回歸測試</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">一個核心也會出現競爭嗎？</h2>
+<p>匯出服務把收件、排版和寫檔分給不同執行緒。並行（concurrency）表示多項工作在一段時間內交錯推進。平行（parallelism）則表示它們在同一時刻一起執行。單一核心輪流處理工作，就足以讓兩次判斷讀到同一份舊狀態。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<p>在同一個 POSIX 行程中，執行緒通常共用程式碼、全域資料、動態配置的記憶體與開啟的檔案描述元。每條執行緒有自己的暫存器狀態與堆疊（stack）。堆疊分開方便各自呼叫函式，其他執行緒若持有指向其中物件的有效參照，仍可能接觸它。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<h2 id="part-2">四個步驟重建一次重複領件</h2>
+<p>設工作 J 的狀態為待處理。每次讀取或寫回都會取得同一把互斥鎖（mutex），操作完成就放開。下表故意將「可以領取嗎」與「登記領取人」分成兩個操作。</p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">時序</th><th scope="col">執行緒 A</th><th scope="col">執行緒 B</th><th scope="col">共用紀錄</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>讀到待處理，放鎖</td><td>等待</td><td>待處理</td></tr>
+<tr><th scope="row">2</th><td>暫停</td><td>讀到待處理，放鎖</td><td>待處理</td></tr>
+<tr><th scope="row">3</th><td>登記 A，開始排版</td><td>暫停</td><td>處理中，A</td></tr>
+<tr><th scope="row">4</th><td>繼續排版</td><td>依先前判斷登記 B</td><td>處理中，B</td></tr>
+</tbody></table></div>
+<p>最後只看紀錄，似乎只有 B 在做。要查出重複領件，需要把兩次「領件成功」依工作編號與嘗試編號串起來。狀態快照會遺失已被覆寫的決策。</p>
+<p>資料競爭（data race）涉及缺乏適當同步的衝突記憶體存取，至少一方寫入，且至少一方使用非原子操作。競爭條件（race condition）涵蓋更廣，結果取決於事件順序。表中所有共用存取都有鎖，程式仍違反一份工作只能有一位領取人的規則。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<h2 id="part-3">把不變條件寫成可以驗證的操作</h2>
+<p>不變條件（invariant）是「同一輪工作至多有一位有效領取人」。臨界區（critical section）要涵蓋判斷和狀態轉換。以下虛擬碼假定所有讀寫者遵守同一把鎖，離開區塊時自動釋放。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>claim(job, worker):
+    with job.lock:
+        if job.state != PENDING:
+            return NO_JOB
+        job.owner = worker
+        job.state = RUNNING
+        return job.revision</code></pre>
+<p>先取得鎖的人完成轉換，另一人進入時必須重新讀取狀態。互斥限制誰能進入，同一把鎖的釋放與後續取得也建立記憶體操作的先後關係。耗時的排版移到鎖外，前提是取得的版本已固定，其他人無法在背後改寫來源。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<p>一旦改成多台主機，各自的行程內鎖就管不到對方。此時可以沿用第 8 篇的條件更新。由共用資料庫驗證狀態仍為待處理，更新唯一那筆工作，確認交易提交後才開始。即使如此，若檔案已交付、完成紀錄卻尚未寫入就當機，重試仍可能重複交付。</p>
+<h2 id="part-4">工作佇列空了，應該等待什麼？</h2>
+<p>條件變數（condition variable）讓工作者在條件尚未成立時睡眠。等待操作會以不可分割的方式釋放互斥鎖並進入等待，返回前重新取得鎖。真正要檢查的是「有工作可拿，或服務準備結束」。通知本身不保存一份工作。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>with queue.lock:
+    while queue.empty() and not closing:
+        ready.wait(queue.lock)
+    if queue.empty():
+        return STOP
+    job = queue.pop()
+render(job)</code></pre>
+<p>生產者在同一把鎖下加入工作並通知等待者。關閉服務時設定 closing 並喚醒所有等待者。這段設計選擇先清空佇列。若兩位工作者同時醒來，第一位拿走唯一的工作，第二位必須在迴圈裡再檢查一次。即使沒有其他人取走工作，也可能發生虛假喚醒（spurious wakeup）。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<h2 id="part-5">能保證正確，也能保證完成嗎？</h2>
+<p>安全性（safety）關心不該發生的事，例如重複領件。活性（liveness）關心該完成的事是否能繼續。若 A 持有佇列鎖等檔案鎖，B 持有檔案鎖等佇列鎖，兩人都不會釋放自己的鎖，形成死結（deadlock）。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<p>互斥、持有並等待、無法強制取回資源、循環等待是典型死結的四個必要條件。規定所有路徑都先取得佇列鎖再取得檔案鎖，可打破這兩把鎖的循環等待。若有人一直排不到鎖，但其他工作持續完成，則要另查飢餓（starvation）與公平性。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<h2 id="part-6">從真實研究設計回歸測試</h2>
+<p>Lu 等人從 MySQL、Apache、Mozilla 和 OpenOffice 研究 105 個並行錯誤。在排除死結的子樣本中，約三分之一涉及預期順序遭破壞，約 34% 涉及多個變數。這兩種分類可以重疊，分母也不能直接換成全部 105 件。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">受控測試</th><th scope="col">應觀察的結果</th></tr></thead><tbody>
+<tr><th scope="row">同一輪工作同時有兩人申請</th><td>恰一人成功，另一人重新判斷後退出</td></tr>
+<tr><th scope="row">空佇列收到通知</th><td>沒有工作被取出，也不會提早關閉</td></tr>
+<tr><th scope="row">工作交付後、確認前中斷</th><td>同一交付識別碼的重試只產生一筆可見成果</td></tr>
+</tbody></table></div>
+<p>最後一列需要交付端提供去重機制。只證明領件成功一次，無法證明外部副作用也恰好一次。</p>
+<p class="sec-connect">接續閱讀　<a href="/blog/http-etag-conditional-requests/#study-1">08 · 條件更新的前提 ↗</a></p>
+<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">Linux man-pages · pthreads(7)</a></li><li id="ref-2"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 26, Concurrency: An Introduction</a></li><li id="ref-3"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 28, Locks</a></li><li id="ref-4"><a href="https://doc.rust-lang.org/nomicon/races.html">The Rustonomicon · Data Races and Race Conditions</a></li><li id="ref-5"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 30, Condition Variables</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX Programmer’s Manual · pthread_cond_wait(3p)</a></li><li id="ref-7"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 32, Common Concurrency Problems</a></li><li id="ref-8"><a href="https://pages.cs.wisc.edu/~shanlu/paper/asplos122-lu.pdf">S. Lu, S. Park, E. Seo &amp; Y. Zhou (2008) · Learning from Mistakes — A Comprehensive Study on Real World Concurrency Bug Characteristics, ASPLOS XIII</a></li><li id="ref-9"><a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html">Rust standard library · std::sync::Condvar, wait_while</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/processes-system-calls/">上一篇 · 程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/virtual-memory-page-faults/">下一篇 · 虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=20261221cg"></script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
