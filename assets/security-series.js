@@ -12,8 +12,8 @@
         nav.nextHopProtocol || t('未提供','Unavailable'),
         ms(nav.domainLookupEnd-nav.domainLookupStart),
         ms(nav.connectEnd-nav.connectStart),
-        ms(nav.responseStart-nav.startTime),
-        ms(nav.responseEnd-nav.startTime),
+        nav.responseStart > 0 ? ms(nav.responseStart-nav.startTime) : t("未提供","Unavailable"),
+        nav.responseEnd > 0 ? ms(nav.responseEnd-nav.startTime) : t("未提供","Unavailable"),
         fcp ? ms(fcp.startTime) : t('未提供','Unavailable')
       ]
       timer.querySelectorAll('dd').forEach((dd,i) => {dd.textContent = vals[i]})
