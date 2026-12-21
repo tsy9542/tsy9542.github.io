@@ -102,7 +102,7 @@
   .sx-figure{margin:1rem 0;position:relative}
   .sx-figure svg{display:block;width:100%;max-width:305px;margin:auto}
   .sx-emblem{display:none}
-  [data-chapter="1"] .e1,[data-chapter="2"] .e2,[data-chapter="3"] .e3{display:block}
+  [data-chapter="1"] .e1,[data-chapter="2"] .e2,[data-chapter="3"] .e3,[data-chapter="4"] .e4{display:block}
   .sx-companion .study-path h3{color:#dfecfb;letter-spacing:.025em;font-size:1.03rem;line-height:1.7}
   .sx-companion .study-path ol{display:block;list-style:none;padding:0;margin:14px 0 18px}
   .sx-companion .study-path li{position:relative;padding:0 0 0 21px}
@@ -116,7 +116,7 @@
   .sx-companion .study-path a span{color:#92b6df;font-size:13px}
   .sx-companion .study-path p{font-size:13.5px;line-height:1.85;color:#9fb5d0;border-top:1px solid var(--sx-line);padding-top:16px}
 }
-@media screen and (min-width:980px) and (max-height:930px){
+@media screen and (min-width:980px) and (max-height:1150px){
   .sx-index .sx-group{margin-top:8px}
   .sx-index .sx-group li a{min-height:30px;padding-block:4px}
   .sx-index .sx-section a{padding-block:7px}

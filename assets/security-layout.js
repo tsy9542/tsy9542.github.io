@@ -8,14 +8,32 @@
   const companion = grid.querySelector('.sx-companion')
   const desktop = matchMedia(companion ? '(min-width: 980px)' : '(min-width: 1180px)')
 
+  // Keep all chapter headings reachable on shorter displays.
+  const compact = matchMedia('(max-height: 940px)')
+  function adjustIndex() {
+    for (const group of groups) {
+      const list = group.querySelector('ol')
+      const small = groups.length >= 4 && compact.matches && desktop.matches
+      const collapsed = group.dataset.manual === 'closed' ||
+        (small && !group.dataset.manual && !group.classList.contains('is-here'))
+      if (collapsed && list.contains(document.activeElement)) continue
+      list.hidden = collapsed
+      group.querySelector('button').setAttribute('aria-expanded', String(!collapsed))
+    }
+  }
+  compact.addEventListener('change', adjustIndex)
+  desktop.addEventListener('change', adjustIndex)
   for (const group of groups) {
     const button = group.querySelector('button')
     const list = group.querySelector('ol')
     button.addEventListener('click', () => {
+      group.dataset.manual = list.hidden ? 'open' : 'closed'
       list.hidden = !list.hidden
       button.setAttribute('aria-expanded', String(!list.hidden))
     })
   }
+  index.addEventListener('focusout', () => requestAnimationFrame(adjustIndex))
+  adjustIndex()
   index.classList.add('is-ready')
   function reveal(container, link) {
     if (!link || !container.clientHeight || container.contains(document.activeElement)) return
@@ -66,6 +84,7 @@
     const number = String(i + 1).padStart(2, '0')
     badge.textContent = en ? 'Chapter ' + number : '第 ' + number + ' 章'
     companion.dataset.chapter = String(i + 1)
+    adjustIndex()
     companion.scrollTop = 0
     if (desktop.matches) reveal(index, groups[i].querySelector('.sx-section'))
   }

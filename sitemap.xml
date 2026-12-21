@@ -155,4 +155,14 @@
   <url><loc>https://tsy9542.github.io/en/blog/virtual-memory-page-faults/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/en/blog/memory-safety-lifetimes/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/en/blog/linux-memory-pressure/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/compilers-runtime-assertions/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/types-and-invariants/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/input-validation-json/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/transactions-idempotency/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/blog/code-review-regression-tests/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/blog/compilers-runtime-assertions/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/blog/types-and-invariants/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/blog/input-validation-json/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/blog/transactions-idempotency/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/blog/code-review-regression-tests/</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
