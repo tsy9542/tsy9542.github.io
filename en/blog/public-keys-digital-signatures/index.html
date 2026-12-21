@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Who can read it, and who published it? Public-key encryption and digital signatures · Seren</title>
+  <meta name="description" content="An instructor sends private data to An and publishes a verifiable announcement. Two independent key pairs demonstrate key transport and signed file manifests.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/public-keys-digital-signatures/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Who can read it, and who published it? Public-key encryption and digital signatures · Seren">
+  <meta property="og:description" content="An instructor sends private data to An and publishes a verifiable announcement. Two independent key pairs demonstrate key transport and signed file manifests.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/public-keys-digital-signatures/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Who can read it, and who published it? Public-key encryption and digital signatures","description":"An instructor sends private data to An and publishes a verifiable announcement. Two independent key pairs demonstrate key transport and signed file manifests.","datePublished":"2026-12-21","articleSection":"Security","keywords":["Security","Who can read it, and who published it? Public-key encryption and digital signatures"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/public-keys-digital-signatures/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/public-keys-digital-signatures/","@id":"https://tsy9542.github.io/en/blog/public-keys-digital-signatures/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/en/blog/security/#series","url":"https://tsy9542.github.io/en/blog/security/","name":"Security research series"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc8017.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/","https://www.rfc-editor.org/rfc/rfc9180.html","https://www.rfc-editor.org/rfc/rfc7516.html","https://csrc.nist.gov/pubs/fips/186-5/final","https://www.rfc-editor.org/rfc/rfc8032.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/","https://www.rfc-editor.org/rfc/rfc8785.html","https://www.rfc-editor.org/rfc/rfc7515.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/en/blog/security/","name":"Security research series"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/en/blog/public-keys-digital-signatures/","name":"Who can read it, and who published it? Public-key encryption and digital signatures"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/public-keys-digital-signatures/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<body class="view-blog security-view"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#sx-main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/public-keys-digital-signatures/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="Security series index"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/en/blog/security/">Series index</a><span>25 notes</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/en/blog/security/#chapter-1"><span>01</span>Security research</a><button type="button" aria-label="Toggle Foundations of security research" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/en/blog/security-research-mindset/" title="How do security researchers recognize a vulnerability?"><span>01</span>Research and ethics</a></li><li><a href="/en/blog/xz-utils-backdoor/" title="The XZ Utils backdoor, from a half-second delay to a release archive"><span>02</span>XZ Utils backdoor</a></li><li><a href="/en/blog/zero-day-cve-cwe-cvss/" title="What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell"><span>03</span>CVE, CWE and CVSS</a></li><li><a href="/en/blog/browser-navigation-timing/" title="What happens between entering a URL and seeing a page?"><span>04</span>Browser navigation</a></li><li><a href="/en/blog/google-project-zero/" title="What does Google Project Zero do? Lessons from 18 zero-days"><span>05</span>Project Zero</a></li></ol></div><div class="sx-group" data-target="chapter-2"><div class="sx-section"><a href="/en/blog/security/#chapter-2"><span>02</span>Web and networks</a><button type="button" aria-label="Toggle Network and web security" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/en/blog/tcp-ip-delivery/" title="What TCP/IP delivers when a save times out"><span>06</span>TCP/IP and packets</a></li><li><a href="/en/blog/dns-resolution-trust/" title="How DNS finds a website, from delegation and caching to DNSSEC"><span>07</span>DNS resolution</a></li><li><a href="/en/blog/http-etag-conditional-requests/" title="How HTTP requests and ETags protect concurrent edits"><span>08</span>HTTP and ETags</a></li><li><a href="/en/blog/tls-https-service-identity/" title="How HTTPS verifies a site through TLS 1.3 and certificate chains"><span>09</span>TLS and HTTPS</a></li><li><a href="/en/blog/cookies-sessions-jwt/" title="Cookies, sessions and JWTs from sign-in to permission revocation"><span>10</span>Sessions and JWTs</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/en/blog/security/#chapter-3"><span>03</span>OS and memory</a><button type="button" aria-label="Toggle Operating systems and memory management" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/en/blog/processes-system-calls/" title="How programs become processes and what a file read can reveal"><span>11</span>Processes and syscalls</a></li><li><a href="/en/blog/threads-concurrency/" title="How two threads claim one job, from races to deadlocks"><span>12</span>Threads and locks</a></li><li><a href="/en/blog/virtual-memory-page-faults/" title="How virtual memory works, with a 16 MiB paging experiment"><span>13</span>Paging and memory</a></li><li><a href="/en/blog/memory-safety-lifetimes/" title="When is a buffer valid? Stack, heap and memory safety"><span>14</span>Memory safety</a></li><li><a href="/en/blog/linux-memory-pressure/" title="Is rising memory a leak? Reading RSS, PSS and Linux OOM events"><span>15</span>Memory pressure</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/en/blog/security/#chapter-4"><span>04</span>Software security</a><button type="button" aria-label="Toggle Programming and software security" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/en/blog/compilers-runtime-assertions/" title="Why did a check disappear? From source code to a running program"><span>16</span>Builds and assertions</a></li><li><a href="/en/blog/types-and-invariants/" title="Can a well-typed page range still be wrong?"><span>17</span>Types and contracts</a></li><li><a href="/en/blog/input-validation-json/" title="When can an export service accept JSON? Parsing, validation and output encoding"><span>18</span>JSON validation</a></li><li><a href="/en/blog/transactions-idempotency/" title="Two clicks, one export job. Transactions, retries and idempotency"><span>19</span>Retries and transactions</a></li><li><a href="/en/blog/code-review-regression-tests/" title="What 1,862 passing tests missed. Code review and regression testing"><span>20</span>Review and testing</a></li></ol></div><div class="sx-group is-here" data-target="chapter-5"><div class="sx-section"><a href="/en/blog/security/#chapter-5"><span>05</span>Cryptography</a><button type="button" aria-label="Toggle Cryptography and data protection" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/en/blog/hashes-hmac-integrity/" title="What does a matching SHA-256 digest prove? From hashes to HMAC"><span>21</span>Hashes and HMAC</a></li><li><a href="/en/blog/aead-encrypted-exports/" title="Can you trust an encrypted file? Confidentiality and integrity with AES-GCM"><span>22</span>AES-GCM encryption</a></li><li><a href="/en/blog/public-keys-digital-signatures/" aria-current="page" title="Who can read it, and who published it? Public-key encryption and digital signatures"><span>23</span>Keys and signatures</a></li><li><a href="/en/blog/certificates-trust-paths/" title="Which certificate should a client trust? X.509 paths and TLS identity"><span>24</span>Service identity</a></li><li><a href="/en/blog/key-management-rotation/" title="Can we still read yesterday’s backup? From envelope encryption to erasure"><span>25</span>Key lifecycle</a></li></ol></div><a class="sx-extra" href="/en/blog/security/#more-security">More security notes<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+<header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/security/#chapter-5">Security research series</a>　/　23</nav>
+<h1>Who can read it, and who published it? Public-key encryption and digital signatures</h1><p>An instructor sends private data to An and publishes a verifiable announcement. Two independent key pairs demonstrate key transport and signed file manifests.</p><div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">Read in Chinese</a></p></header>
+<aside class="outline"><details class="contents" open><summary>Contents</summary><nav><a href="#part-1"><span>01</span>Start with two public keys and two jobs</a><a href="#part-2"><span>02</span>How to deliver a large file</a><a href="#part-3"><span>03</span>Experiment 1. Delivering a 32-byte data key</a><a href="#part-4"><span>04</span>Exactly which bytes are signed?</a><a href="#part-5"><span>05</span>Experiment 2. A valid manifest with the wrong attachment</a><a href="#part-6"><span>06</span>From verified signature to accepted release</a><a href="#part-7"><span>07</span>Sources and references</a></nav><div class="note-keywords"><a href="/en/blog/security/#chapter-5">Chapter 5 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">Start with two public keys and two jobs</h2>
+<p>An instructor has private research data for An and a public announcement for the class. A requirement to “use a public key” still leaves the developer unsure whose key to load.</p>
+<p>Asymmetric cryptography assigns different roles to public and private keys. State the goal, owner and acceptance test before selecting an algorithm. This article uses separate key pairs for receipt and signing. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">Goal</th><th scope="col">Key to use</th><th scope="col">Acceptance criterion</th></tr></thead><tbody>
+<tr><th scope="row">Private delivery to An</th><td>Sender uses An’s encryption public key</td><td>An recovers the data key with her private key</td></tr>
+<tr><th scope="row">Public verification</th><td>Publisher uses the instructor’s signing private key</td><td>Students verify with the trusted instructor key</td></tr>
+<tr><th scope="row">Only this term’s instructor can publish</th><td>Course service checks authority</td><td>The key and role are applicable at the relevant time</td></tr>
+</tbody></table></div>
+<p>A public key may be widely distributed, but its binding to the intended person matters. Restrict private-key operations too. Permission to invoke a signing service can be enough to issue a signature even when the key cannot be exported.</p>
+<h2 id="part-2">How to deliver a large file</h2>
+<p>Hybrid encryption handles the file with symmetric encryption and uses public-key mechanisms to make a secret available to an intended recipient. A large file can have one content ciphertext and separate key material for recipients. Recipient lists, key IDs and file size may remain visible. <a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>In key transport, the sender may generate a data key and encrypt it for a recipient. Hybrid Public Key Encryption (HPKE) in RFC 9180 composes a key encapsulation mechanism (KEM), key derivation function (KDF) and AEAD to establish an encryption context. The RSA-OAEP example below illustrates key transport only. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<h2 id="part-3">Experiment 1. Delivering a 32-byte data key</h2>
+<p>Save recipient5.py and run with Python 3.12 and cryptography 50.0.0. One process plays both parties for convenience. A real sender needs only an authenticated recipient public key. Both parties must agree on the OAEP digest, mask generation function and label. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from secrets import token_bytes
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+
+recipient = rsa.generate_private_key(public_exponent=65537,
+                                     key_size=3072)
+public = recipient.public_key()
+scheme = padding.OAEP(
+    mgf=padding.MGF1(hashes.SHA256()),
+    algorithm=hashes.SHA256(),
+    label=None,
+)
+data_key = token_bytes(32)
+wrapped = public.encrypt(data_key, scheme)
+restored = recipient.decrypt(wrapped, scheme)
+print(len(data_key), len(wrapped), restored == data_key)</code></pre>
+<p>The output was 32, 384 and True. The data key contains 32 bytes. For this RSA key, 3,072 bits correspond to a 384-byte ciphertext. The recipient recovered the same key. This operation does not establish sender identity or define a file format or recipient directory. Use a maintained implementation of a suitable format such as JWE in an application. <a class="sec-ref" href="#ref-1" aria-label="Reference 1">[1]</a><a class="sec-ref" href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<h2 id="part-4">Exactly which bytes are signed?</h2>
+<p>A digital signature has dedicated signing and verification operations. The recipient supplies a public key, message and signature. The Ed25519 interface used here requires the message at verification time. The content can remain public. <a class="sec-ref" href="#ref-5" aria-label="Reference 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="Reference 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>A signature on a bare digest says little about the revision or page range. A signed manifest can include purpose, format version, document ID, revision, pages and digest. Recipients can compare those claims against the requested job. Only included claims are covered.</p>
+<p>The example fixes an ASCII prefix and LF endings. With JSON, whitespace, member order or numeric representation can change serialized bytes. Preserve the signed bytes or agree on a canonicalization scheme such as RFC 8785. When using JWS, follow its definition of the signing input. <a class="sec-ref" href="#ref-8" aria-label="Reference 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="Reference 9">[9]</a></p>
+<h2 id="part-5">Experiment 2. A valid manifest with the wrong attachment</h2>
+<p>Save the following as sign5.py. The verifier knows the expected document and pages for this job and can reconstruct the record. First verify the signature, then recompute the digest of the received file. Record the decisions separately. <a class="sec-ref" href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from hashlib import sha256
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+signer = Ed25519PrivateKey.generate()
+trusted = signer.public_key()
+unrelated = Ed25519PrivateKey.generate().public_key()
+file_data = b&quot;synthetic page data&quot;
+def record_for(content):
+    prefix = b&quot;export/v1\nnote=42\nrevision=18\npages=3-5\nsha256=&quot;
+    return prefix + sha256(content).hexdigest().encode(&quot;ascii&quot;) + b&quot;\n&quot;
+
+manifest = record_for(file_data)
+signature = signer.sign(manifest)
+
+def check(key, record, content):
+    try:
+        key.verify(signature, record)
+    except InvalidSignature:
+        return &quot;signature rejected&quot;
+    return &quot;match&quot; if record_for(content) == record else &quot;file mismatch&quot;
+
+print(check(trusted, manifest, file_data))
+print(check(trusted, manifest.replace(b&quot;3-5&quot;, b&quot;3-6&quot;), file_data))
+print(check(unrelated, manifest, file_data))
+print(check(trusted, manifest, file_data + b&quot;\n&quot;))</code></pre>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">Condition</th><th scope="col">Output</th><th scope="col">What it establishes</th></tr></thead><tbody>
+<tr><th scope="row">Original manifest and file</th><td>match</td><td>Both checks passed</td></tr>
+<tr><th scope="row">Pages changed to 3–6</th><td>signature rejected</td><td>The supplied record does not verify</td></tr>
+<tr><th scope="row">Unrelated public key</th><td>signature rejected</td><td>This key does not verify the signature</td></tr>
+<tr><th scope="row">Original manifest, extra newline in file</th><td>file mismatch</td><td>Valid signed record, mismatched file</td></tr>
+</tbody></table></div>
+<p>Rows two and three have the same visible failure. Their causes are known here because the experiment isolates the changes. Row four deserves a regression test. Even a verified manifest requires checking the particular attachment about to be delivered.</p>
+<h2 id="part-6">From verified signature to accepted release</h2>
+<p>The experiment obtains the public key directly from the signer, assuming prior trust. A real recipient must independently establish which key represents the publisher and which revision is expected. Historical attribution can also require trusted timing, custody records and authorization evidence.</p>
+<div class="sec-box sec-analysis"><strong>Can a shared signing service identify which instructor clicked Publish?</strong><p>The signature identifies the service key. Attributing a particular action requires evidence about operator authentication, permissions and issuance records. The next note connects service identities to public keys.</p></div>
+<p class="sec-connect">Related section　<a href="/en/blog/certificates-trust-paths/#part-3">24 · Validate a certificate path ↗</a></p>
+<h2 id="part-7">Sources and references</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8017.html">IETF · RFC 8017, PKCS #1 v2.2, §§6–7, RSAES-OAEP</a></li><li id="ref-2"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/">Python cryptography 50.0.0 · RSA, Generation and Encryption</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9180.html">IETF · RFC 9180, Hybrid Public Key Encryption, §§1, 4–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc7516.html">IETF · RFC 7516, JSON Web Encryption (JWE), §§3, 5</a></li><li id="ref-5"><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · FIPS 186-5, Digital Signature Standard (DSS)</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8032.html">IETF · RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA), §5.1</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/">Python cryptography 50.0.0 · Ed25519 signing</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc8785.html">IETF · RFC 8785, JSON Canonicalization Scheme (JCS)</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc7515.html">IETF · RFC 7515, JSON Web Signature (JWS), §§2–5</a></li></ol></div><footer class="more-notes"><div><h2>In this series</h2><a href="/en/blog/security/">Security research series →</a></div><a href="/en/blog/aead-encrypted-exports/">Previous · Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/certificates-trust-paths/">Next · Which certificate should a client trust? X.509 paths and TLS identity</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" >Where does Polymarket’s 62% come from?</a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=20261221cg"></script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>

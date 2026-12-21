@@ -102,7 +102,7 @@
   .sx-figure{margin:1rem 0;position:relative}
   .sx-figure svg{display:block;width:100%;max-width:305px;margin:auto}
   .sx-emblem{display:none}
-  [data-chapter="1"] .e1,[data-chapter="2"] .e2,[data-chapter="3"] .e3,[data-chapter="4"] .e4{display:block}
+  [data-chapter="1"] .e1,[data-chapter="2"] .e2,[data-chapter="3"] .e3,[data-chapter="4"] .e4,[data-chapter="5"] .e5{display:block}
   .sx-companion .study-path h3{color:#dfecfb;letter-spacing:.025em;font-size:1.03rem;line-height:1.7}
   .sx-companion .study-path ol{display:block;list-style:none;padding:0;margin:14px 0 18px}
   .sx-companion .study-path li{position:relative;padding:0 0 0 21px}

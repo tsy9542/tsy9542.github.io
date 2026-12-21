@@ -9,7 +9,7 @@
   const desktop = matchMedia(companion ? '(min-width: 980px)' : '(min-width: 1180px)')
 
   // Keep all chapter headings reachable on shorter displays.
-  const compact = matchMedia('(max-height: 940px)')
+  const compact = matchMedia('(max-height: 1110px)')
   function adjustIndex() {
     for (const group of groups) {
       const list = group.querySelector('ol')

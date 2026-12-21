@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>要保密給誰，又要證明誰發布？公鑰加密與數位簽章 · Seren</title>
+  <meta name="description" content="老師要把一份研究資料交給小安，同時讓全班驗證公告。用兩組獨立金鑰，分別實作資料金鑰傳送與檔案清單簽章。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="要保密給誰，又要證明誰發布？公鑰加密與數位簽章 · Seren">
+  <meta property="og:description" content="老師要把一份研究資料交給小安，同時讓全班驗證公告。用兩組獨立金鑰，分別實作資料金鑰傳送與檔案清單簽章。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章","description":"老師要把一份研究資料交給小安，同時讓全班驗證公告。用兩組獨立金鑰，分別實作資料金鑰傳送與檔案清單簽章。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","要保密給誰，又要證明誰發布？公鑰加密與數位簽章"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/public-keys-digital-signatures/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/public-keys-digital-signatures/","@id":"https://tsy9542.github.io/blog/public-keys-digital-signatures/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc8017.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/","https://www.rfc-editor.org/rfc/rfc9180.html","https://www.rfc-editor.org/rfc/rfc7516.html","https://csrc.nist.gov/pubs/fips/186-5/final","https://www.rfc-editor.org/rfc/rfc8032.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/","https://www.rfc-editor.org/rfc/rfc8785.html","https://www.rfc-editor.org/rfc/rfc7515.html"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/public-keys-digital-signatures/","name":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/public-keys-digital-signatures/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<body class="view-blog security-view"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#sx-main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/public-keys-digital-signatures/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="資訊安全系列索引"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/blog/security/">系列目錄</a><span>25 篇</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/blog/security/#chapter-1"><span>01</span>資安研究入門</a><button type="button" aria-label="展開或收合 資安研究入門" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/blog/security-research-mindset/" title="資安研究員究竟是怎麼發現漏洞的？"><span>01</span>研究思維與授權</a></li><li><a href="/blog/xz-utils-backdoor/" title="XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？"><span>02</span>XZ Utils 後門事件</a></li><li><a href="/blog/zero-day-cve-cwe-cvss/" title="什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS"><span>03</span>CVE、CWE 與 CVSS</a></li><li><a href="/blog/browser-navigation-timing/" title="從輸入網址到網頁出現，瀏覽器經歷了什麼？"><span>04</span>瀏覽器載入流程</a></li><li><a href="/blog/google-project-zero/" title="Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質"><span>05</span>Project Zero 與修補</a></li></ol></div><div class="sx-group" data-target="chapter-2"><div class="sx-section"><a href="/blog/security/#chapter-2"><span>02</span>網路與網站安全</a><button type="button" aria-label="展開或收合 網路與網站安全" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/blog/tcp-ip-delivery/" title="TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線"><span>06</span>TCP/IP 與封包</a></li><li><a href="/blog/dns-resolution-trust/" title="DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"><span>07</span>DNS 名稱解析</a></li><li><a href="/blog/http-etag-conditional-requests/" title="HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記"><span>08</span>HTTP 與 ETag</a></li><li><a href="/blog/tls-https-service-identity/" title="HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈"><span>09</span>TLS 與 HTTPS</a></li><li><a href="/blog/cookies-sessions-jwt/" title="Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權"><span>10</span>登入與權限管理</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/blog/security/#chapter-3"><span>03</span>作業系統與記憶體管理</a><button type="button" aria-label="展開或收合 作業系統與記憶體管理" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/blog/processes-system-calls/" title="程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"><span>11</span>行程與系統呼叫</a></li><li><a href="/blog/threads-concurrency/" title="兩條執行緒為什麼都領到同一份工作？從競爭條件到死結"><span>12</span>執行緒與同步</a></li><li><a href="/blog/virtual-memory-page-faults/" title="虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"><span>13</span>虛擬記憶體與缺頁</a></li><li><a href="/blog/memory-safety-lifetimes/" title="一段資料何時可以讀？從堆疊與堆積理解記憶體安全"><span>14</span>記憶體安全</a></li><li><a href="/blog/linux-memory-pressure/" title="記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM"><span>15</span>Linux 記憶體壓力</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/blog/security/#chapter-4"><span>04</span>程式設計與軟體安全</a><button type="button" aria-label="展開或收合 程式設計與軟體安全" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/blog/compilers-runtime-assertions/" title="同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"><span>16</span>編譯與斷言</a></li><li><a href="/blog/types-and-invariants/" title="型別正確就代表資料有效嗎？用頁碼設計程式契約"><span>17</span>型別與程式契約</a></li><li><a href="/blog/input-validation-json/" title="一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼"><span>18</span>JSON 輸入驗證</a></li><li><a href="/blog/transactions-idempotency/" title="按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"><span>19</span>交易、重試與冪等性</a></li><li><a href="/blog/code-review-regression-tests/" title="1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試"><span>20</span>程式碼審查與測試</a></li></ol></div><div class="sx-group is-here" data-target="chapter-5"><div class="sx-section"><a href="/blog/security/#chapter-5"><span>05</span>密碼學與資料保護基礎</a><button type="button" aria-label="展開或收合 密碼學與資料保護基礎" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/blog/hashes-hmac-integrity/" title="檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC"><span>21</span>雜湊與 HMAC</a></li><li><a href="/blog/aead-encrypted-exports/" title="加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性"><span>22</span>AES-GCM 加密</a></li><li><a href="/blog/public-keys-digital-signatures/" aria-current="page" title="要保密給誰，又要證明誰發布？公鑰加密與數位簽章"><span>23</span>公鑰與數位簽章</a></li><li><a href="/blog/certificates-trust-paths/" title="憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證"><span>24</span>憑證與服務身分</a></li><li><a href="/blog/key-management-rotation/" title="換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"><span>25</span>金鑰生命週期</a></li></ol></div><a class="sx-extra" href="/blog/security/#more-security">延伸閱讀<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+<header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-5">資訊安全系列</a>　/　23</nav>
+<h1>要保密給誰，又要證明誰發布？公鑰加密與數位簽章</h1><p>老師要把一份研究資料交給小安，同時讓全班驗證公告。用兩組獨立金鑰，分別實作資料金鑰傳送與檔案清單簽章。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>先替兩把公鑰各寫一張用途說明</a><a href="#part-2"><span>02</span>大檔案怎麼交付？先把金鑰與內容分開</a><a href="#part-3"><span>03</span>實驗一：交付 32 位元組的資料金鑰</a><a href="#part-4"><span>04</span>簽章究竟涵蓋哪些位元組？</a><a href="#part-5"><span>05</span>實驗二：清單正確，附件仍然可能不符</a><a href="#part-6"><span>06</span>從驗章成功到接受發布，還差幾步？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">先替兩把公鑰各寫一張用途說明</h2>
+<p>老師手上有一份只交給小安的研究資料，還有一份讓全班核對的發布公告。如果兩件事都只寫成「使用公鑰處理」，程式設計者下一步還無從決定該載入誰的金鑰。</p>
+<p>非對稱式密碼學（asymmetric cryptography）把公鑰和私鑰的操作角色分開。先寫出保護目標、金鑰擁有者與驗收條件，再選用支援相應操作的演算法。本文刻意讓接收和簽發使用不同金鑰對。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">需求</th><th scope="col">使用哪把金鑰</th><th scope="col">如何驗收</th></tr></thead><tbody>
+<tr><th scope="row">只交給小安</th><td>寄件端使用小安的加密公鑰</td><td>小安能用對應私鑰取回資料金鑰</td></tr>
+<tr><th scope="row">讓全班驗證公告</th><td>發布端使用老師的簽章私鑰</td><td>全班用已信任的老師公鑰驗章</td></tr>
+<tr><th scope="row">只允許本學期授課者發布</th><td>課程服務查核簽發權限</td><td>金鑰與授課角色在指定時間均適用</td></tr>
+</tbody></table></div>
+<p>公鑰可以公開，但取得的那一份必須確實屬於預期的對象。私鑰需要控制誰能使用，即使它不能被匯出，持有呼叫簽章服務的權限也可能足以完成簽發。</p>
+<h2 id="part-2">大檔案怎麼交付？先把金鑰與內容分開</h2>
+<p>混合式加密（hybrid encryption）讓對稱式加密處理檔案，另用公鑰機制讓指定接收端取得所需的祕密。這樣一份大型檔案可以只產生一份內容密文，另為不同收件人保留各自的金鑰資料。收件名單、金鑰識別碼和檔案大小仍可能被看見。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<p>有兩種常見的設計語彙。金鑰傳送（key transport）可以先產生資料金鑰，再加密交給接收者。RFC 9180 的混合式公鑰加密（HPKE）則把金鑰封裝機制（KEM）、金鑰衍生函數（KDF）和鑑別加密（AEAD）組合起來，依規格建立加密脈絡。下面的 RSA-OAEP 範例只示範前一種做法。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-3">實驗一：交付 32 位元組的資料金鑰</h2>
+<p>將程式存成 recipient5.py，使用 Python 3.12 和 cryptography 50.0.0。為了能在一台電腦執行，程式同時扮演寄件端和收件端。真正部署時，寄件端只需要可信的收件公鑰。OAEP 的雜湊、遮罩產生函數與標籤設定需要兩端一致。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from secrets import token_bytes
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+
+recipient = rsa.generate_private_key(public_exponent=65537,
+                                     key_size=3072)
+public = recipient.public_key()
+scheme = padding.OAEP(
+    mgf=padding.MGF1(hashes.SHA256()),
+    algorithm=hashes.SHA256(),
+    label=None,
+)
+data_key = token_bytes(32)
+wrapped = public.encrypt(data_key, scheme)
+restored = recipient.decrypt(wrapped, scheme)
+print(len(data_key), len(wrapped), restored == data_key)</code></pre>
+<p>執行結果是 32、384、True。第一個值是原始資料金鑰長度。第二個值是這組 RSA 參數下的密文長度，3,072 位元對應 384 位元組。最後一項確認收件端取回同一把資料金鑰。它沒有檢查寄件人，也沒有處理檔案格式或收件者目錄。正式系統應採用已定義格式與驗證流程的工具，例如符合應用需求的 JWE 實作。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<h2 id="part-4">簽章究竟涵蓋哪些位元組？</h2>
+<p>數位簽章（digital signature）有獨立的簽發與驗證操作。接收端輸入公鑰、訊息和簽章，得到驗證判斷。在本例使用的 Ed25519 介面裡，驗章前就要持有訊息。整個流程不需要把內容藏起來。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<p>假設只簽檔案摘要，接收者就很難從那份簽章判斷這是第幾版、匯出哪幾頁。改簽一份清單（manifest），列入用途、格式版本、文件編號、文件版本、頁碼和檔案摘要，接收端便能將這些宣告與實際工作比對。簽章只能保護列入範圍的內容。</p>
+<p>清單在這裡使用固定的 ASCII 標頭與 LF 換行。如果採用 JSON，空白、鍵順序和數字表示可能讓重新序列化的位元組不同。可以保留原始簽發位元組，或事先約定 RFC 8785 的正規化方式。若選擇 JWS，則遵循它對簽章輸入的定義。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<h2 id="part-5">實驗二：清單正確，附件仍然可能不符</h2>
+<p>將以下程式存為 sign5.py。驗證端在本次工作已知文件與頁碼，便能依相同格式重建預期紀錄。先驗證簽章，再拿實際收到的檔案重算摘要。這兩個結果要分開記錄。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from hashlib import sha256
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+signer = Ed25519PrivateKey.generate()
+trusted = signer.public_key()
+unrelated = Ed25519PrivateKey.generate().public_key()
+file_data = b&quot;synthetic page data&quot;
+def record_for(content):
+    prefix = b&quot;export/v1\nnote=42\nrevision=18\npages=3-5\nsha256=&quot;
+    return prefix + sha256(content).hexdigest().encode(&quot;ascii&quot;) + b&quot;\n&quot;
+
+manifest = record_for(file_data)
+signature = signer.sign(manifest)
+
+def check(key, record, content):
+    try:
+        key.verify(signature, record)
+    except InvalidSignature:
+        return &quot;signature rejected&quot;
+    return &quot;match&quot; if record_for(content) == record else &quot;file mismatch&quot;
+
+print(check(trusted, manifest, file_data))
+print(check(trusted, manifest.replace(b&quot;3-5&quot;, b&quot;3-6&quot;), file_data))
+print(check(unrelated, manifest, file_data))
+print(check(trusted, manifest, file_data + b&quot;\n&quot;))</code></pre>
+<div class="table-scroll sec-table"><table><thead><tr><th scope="col">測試條件</th><th scope="col">輸出</th><th scope="col">可以確認的事</th></tr></thead><tbody>
+<tr><th scope="row">原清單與原檔案</th><td>match</td><td>兩層檢查都通過</td></tr>
+<tr><th scope="row">清單頁碼改成 3 到 6</th><td>signature rejected</td><td>提供的清單與簽章不相符</td></tr>
+<tr><th scope="row">換成無關的公鑰</th><td>signature rejected</td><td>這把公鑰無法驗證此筆簽章</td></tr>
+<tr><th scope="row">原始清單，附件多一個換行</th><td>file mismatch</td><td>清單驗章成功，附件摘要不符</td></tr>
+</tbody></table></div>
+<p>第二、三列有相同的外部結果。只有在實驗控制了變因時，才知道哪一項不同。第四列更值得留在回歸測試裡。即使清單有效，應用程式仍須確實核對使用者將下載的那一份附件。</p>
+<h2 id="part-6">從驗章成功到接受發布，還差幾步？</h2>
+<p>實驗直接從簽發者取得公鑰，相當於預先完成了信任設定。真實情境下，接收者需要獨立確認哪一把公鑰代表發布角色，並檢查清單版本是否符合期待。若要事後證明某一時點的簽發情況，還要考慮可信時間、金鑰保管紀錄與當時的授權資料。</p>
+<div class="sec-box sec-analysis"><strong>若全班共用一個簽章服務，驗章能指認是哪位老師按下發布嗎？</strong><p>只能先確認簽章對應該服務的金鑰。若要歸屬到個人，還要核對服務如何驗證操作者、授予權限與記錄每次簽發。下一篇會處理服務身分與公鑰的連結。</p></div>
+<p class="sec-connect">接續閱讀　<a href="/blog/certificates-trust-paths/#part-3">24 · 如何驗證憑證路徑 ↗</a></p>
+<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8017.html">IETF · RFC 8017, PKCS #1 v2.2, §§6–7, RSAES-OAEP</a></li><li id="ref-2"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/">Python cryptography 50.0.0 · RSA, Generation and Encryption</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9180.html">IETF · RFC 9180, Hybrid Public Key Encryption, §§1, 4–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc7516.html">IETF · RFC 7516, JSON Web Encryption (JWE), §§3, 5</a></li><li id="ref-5"><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · FIPS 186-5, Digital Signature Standard (DSS)</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8032.html">IETF · RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA), §5.1</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/">Python cryptography 50.0.0 · Ed25519 signing</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc8785.html">IETF · RFC 8785, JSON Canonicalization Scheme (JCS)</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc7515.html">IETF · RFC 7515, JSON Web Signature (JWS), §§2–5</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/aead-encrypted-exports/">上一篇 · 加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/certificates-trust-paths/">下一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=20261221cg"></script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
