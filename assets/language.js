@@ -1,4 +1,4 @@
-// The target is a real page even without JS. Keep the current filter, finance tab and fragment.
+// The target is a real page even without JS. Keep the current filter, finance tab and content anchors.
 (() => {
   const en = document.documentElement.lang === 'en'
   const here = new URL(location.href)
@@ -17,7 +17,9 @@
     const dest = new URL(link.href)
     function sync() {
       dest.search = location.search
-      dest.hash = location.hash
+      // A footer jump can remain in the URL long after scrolling back up.
+      const hash = location.hash
+      dest.hash = hash === '#contact' || hash === '#traffic-settings' ? '' : hash
       link.href = dest.href
     }
     sync()
