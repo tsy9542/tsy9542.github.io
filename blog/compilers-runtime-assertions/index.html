@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,68 +183,73 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-4">資訊安全系列</a>　/　16</nav>
 <h1>同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</h1><p>追蹤匯出程式從 C 原始碼變成 Linux 行程的過程，再用四組 GCC 建置拆開最佳化與斷言的影響。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個匯出按鈕，背後有幾份程式？</a><a href="#part-2"><span>02</span>從文字到機器指令的四個階段</a><a href="#part-3"><span>03</span>可執行檔如何進入第三章的位址空間？</a><a href="#part-4"><span>04</span>用四組建置分辨兩個可能原因</a><a href="#part-5"><span>05</span>哪些檢查必須留在正常流程？</a><a href="#part-6"><span>06</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">一個匯出按鈕，背後有幾份程式？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個匯出按鈕，背後有幾份程式？</a><a href="#part-2"><span>02</span>從文字到機器指令的四個階段</a><a href="#part-3"><span>03</span>可執行檔如何進入第三章的位址空間？</a><a href="#part-4"><span>04</span>用四組建置分辨兩個可能原因</a><a href="#part-5"><span>05</span>哪些檢查必須留在正常流程？</a><a href="#part-6"><span>06</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">一個匯出按鈕，背後有幾份程式？</h2>
 <p>第三章討論匯出 PDF 時，假設背景行程已經在執行。現在往前追一步。假設維護者說「昨天已經把匯出上限改成 100 頁」，使用者今天卻仍收到 101 頁的檔案。看到原始碼裡有那行判斷，還缺哪些證據？</p>
 <p>先把兩條時間線分開。建置（build）把特定版本的程式與相依項目轉成可部署的產物（artifact）。執行（execution）則由作業系統載入某個產物，交給它輸入，再由程式決定怎麼處理。執行中的舊工作者與新啟動的工作者，可能在同一時間處理不同批次。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">想確認的事</th><th scope="col">有用的紀錄</th><th scope="col">還不能推論什麼</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">想確認的事</th><th scope="col">有用的紀錄</th><th scope="col">還不能推論什麼</th></tr></thead><tbody>
 <tr><th scope="row">改了哪一條規則？</th><td>程式版本與審查差異</td><td>使用者遇到哪一版</td></tr>
 <tr><th scope="row">實際建出了什麼？</th><td>建置編號、工具版本、旗標</td><td>工作者是否載入新版</td></tr>
 <tr><th scope="row">這一筆由誰處理？</th><td>工作編號、工作者啟動版本、頁數</td><td>哪一段邏輯決定接受</td></tr>
 </tbody></table></div>
 <p>這是本章的教學案例。下文會固定規則，要求每次匯出一到一百頁，首尾頁都算。這樣才能在編譯、資料轉換與測試幾個不同層次比較同一個承諾。</p>
-<h2 id="part-2">從文字到機器指令的四個階段</h2>
+<h2 id="part-2" data-section="02">從文字到機器指令的四個階段</h2>
 <p>以下以 GCC 在 Linux 建置單一 C 檔為例。平常一行 gcc 就能完成建置。要求工具在不同階段停下來，能分辨問題出在條件編譯、語言規則、機器指令還是外部符號的連結。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">階段</th><th scope="col">主要工作</th><th scope="col">可觀察的產物</th></tr></thead><tbody>
-<tr><th scope="row">前置處理（preprocessing）</th><td>展開標頭檔與巨集，依條件保留文字</td><td>pages.i</td></tr>
-<tr><th scope="row">編譯（compilation）</th><td>分析語法與型別，轉換、最佳化並產生組合語言</td><td>pages.s</td></tr>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">階段</th><th scope="col">主要工作</th><th scope="col">可觀察的產物</th></tr></thead><tbody>
+<tr><th scope="row">前置處理（preprocessing）</th><td>展開標頭檔與<a class="note-term" href="#def-2" aria-describedby="def-2">巨集</a>，依條件保留文字</td><td>pages.i</td></tr>
+<tr><th scope="row">編譯（compilation）</th><td>分析語法與型別，轉換、<a class="note-term" href="#def-3" aria-describedby="def-3">最佳化</a>並產生組合語言</td><td>pages.s</td></tr>
 <tr><th scope="row">組譯（assembly）</th><td>編碼機器指令，留下待連結的資訊</td><td>pages.o</td></tr>
 <tr><th scope="row">連結（linking）</th><td>整合目的檔與函式庫，處理符號參照</td><td>可執行檔 pages</td></tr>
 </tbody></table></div>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>gcc -std=c17 -E pages.c -o pages.i
-gcc -S pages.i -o pages.s
-gcc -c pages.s -o pages.o
-gcc pages.o -o pages
-./pages</code></pre>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">GCC</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Shell · GCC"><code><span class="line"><span style="color:#51597D;font-style:italic"># 依序留下前處理結果、組合語言與目的檔。</span></span>
+<span class="line"><span style="color:#C0CAF5">gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#E0AF68"> -E</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages.i</span></span>
+<span class="line"><span style="color:#C0CAF5">gcc</span><span style="color:#E0AF68"> -S</span><span style="color:#9ECE6A"> pages.i</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages.s</span></span>
+<span class="line"><span style="color:#C0CAF5">gcc</span><span style="color:#E0AF68"> -c</span><span style="color:#9ECE6A"> pages.s</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages.o</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 連結為可執行檔，再執行。</span></span>
+<span class="line"><span style="color:#C0CAF5">gcc</span><span style="color:#9ECE6A"> pages.o</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span></span>
+<span class="line"><span style="color:#C0CAF5">./pages</span></span></code></pre><div class="sx-caption">先把下一段存成 pages.c，再依序執行。每一步的輸出都是下一步的輸入。</div></figure>
 <p>目的檔（object file）可能已經包含 CPU 能執行的指令，卻仍需知道外部函式在哪裡。更改旗標也有時機。當前置處理已經把某段文字移除，最後才在連結命令加上另一個巨集設定，無法替既有的目的檔找回那段邏輯。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-3">可執行檔如何進入第三章的位址空間？</h2>
+<h2 id="part-3" data-section="03">可執行檔如何進入第三章的位址空間？</h2>
 <p>Linux 常用的可執行與可連結格式（Executable and Linkable Format, ELF）提供兩種觀點。連結工具關心區節（section），例如程式碼與符號表。載入端則依程式標頭（program header）描述的區段（segment）建立映射。一個可載入區段可以涵蓋多個區節。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>成功呼叫 execve 之後，原行程改用新程式映像。對一般動態連結的 ELF，核心依 PT_INTERP 指定的直譯器啟動動態載入器，由它準備所需的共享函式庫。接下來還有啟動程式碼，才會進入 C 的 main。這解釋了為什麼相同執行檔在兩個環境裡，可能只有其中一個能啟動。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <p>把這件事接回第 13 篇。載入器建立的映射提供位址與權限，實際頁面可在存取時才駐留。執行檔大小、虛擬映射大小、目前常駐用量，三者回答不同的問題。</p>
-<h2 id="part-4">用四組建置分辨兩個可能原因</h2>
-<p>斷言（assertion）用來檢查開發者預期必須成立的條件。下面刻意在斷言裡放一個計數器，讓我們能看見運算式是否真的執行。逗號運算子先遞增 probes，再將右側判斷的結果交給 assert。真正的頁數判斷也另在一般程式流程執行，作為對照。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-
-static unsigned probes;
-
-static int page_count_ok(unsigned n) {
-    return n &gt;= 1 &amp;&amp; n &lt;= 100;
-}
-
-int main(void) {
-    unsigned n = 18;
-    assert((++probes, page_count_ok(n)));
-    printf(&quot;probes=%u valid=%d over=%d\n&quot;,
-           probes, page_count_ok(n), page_count_ok(101));
-}</code></pre>
+<h2 id="part-4" data-section="04">用四組建置分辨兩個可能原因</h2>
+<p><a class="note-term" href="#def-1" aria-describedby="def-1">斷言</a>（assertion）用來檢查開發者預期必須成立的條件。下面刻意在斷言裡放一個計數器，讓我們能看見運算式是否真的執行。逗號運算子先遞增 probes，再將右側判斷的結果交給 assert。真正的頁數判斷也另在一般程式流程執行，作為對照。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
+<figure class="snippet"><figcaption><span>C</span><span class="filename">pages.c</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="C · pages.c"><code><span class="line"><span style="color:#89DDFF">#</span><span style="color:#BB9AF7">include</span><span style="color:#89DDFF"> &lt;</span><span style="color:#9ECE6A">assert.h</span><span style="color:#89DDFF">&gt;</span></span>
+<span class="line"><span style="color:#89DDFF">#</span><span style="color:#BB9AF7">include</span><span style="color:#89DDFF"> &lt;</span><span style="color:#9ECE6A">stdio.h</span><span style="color:#89DDFF">&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9D7CD8;font-style:italic">static</span><span style="color:#BB9AF7"> unsigned</span><span style="color:#A9B1D6"> probes</span><span style="color:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9D7CD8;font-style:italic">static</span><span style="color:#BB9AF7"> int</span><span style="color:#7AA2F7"> page_count_ok</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">unsigned</span><span style="color:#E0AF68"> n</span><span style="color:#9ABDF5">)</span><span style="color:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#9ABDF5"> n </span><span style="color:#BB9AF7">&gt;=</span><span style="color:#FF9E64"> 1</span><span style="color:#BB9AF7"> &amp;&amp;</span><span style="color:#9ABDF5"> n </span><span style="color:#BB9AF7">&lt;=</span><span style="color:#FF9E64"> 100</span><span style="color:#89DDFF">;</span></span>
+<span class="line"><span style="color:#9ABDF5">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">int</span><span style="color:#7AA2F7"> main</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">void</span><span style="color:#9ABDF5">)</span><span style="color:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#BB9AF7">    unsigned</span><span style="color:#9ABDF5"> n </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 18</span><span style="color:#89DDFF">;</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    // 故意把計數放進斷言，以觀察 NDEBUG 的效果。</span></span>
+<span class="line"><span style="color:#7AA2F7">    assert</span><span style="color:#9ABDF5">((</span><span style="color:#89DDFF">++</span><span style="color:#7AA2F7">probes</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> page_count_ok</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">n</span><span style="color:#9ABDF5">)))</span><span style="color:#89DDFF">;</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    // 直接呼叫兩次，確認判斷函式仍可獨立運作。</span></span>
+<span class="line"><span style="color:#7AA2F7">    printf</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">probes=</span><span style="color:#C0CAF5">%u</span><span style="color:#9ECE6A"> valid=</span><span style="color:#C0CAF5">%d</span><span style="color:#9ECE6A"> over=</span><span style="color:#C0CAF5">%d</span><span style="color:#89DDFF">\n"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#7AA2F7">           probes</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> page_count_ok</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">n</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> page_count_ok</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">101</span><span style="color:#9ABDF5">))</span><span style="color:#89DDFF">;</span></span>
+<span class="line"><span style="color:#9ABDF5">}</span></span></code></pre></figure>
 <p>將上面的內容存為 pages.c。每次都從同一份原始碼重新建置。最佳化層級控制編譯器允許採取的轉換，-D 則定義前置處理巨集。兩個因素各有兩種狀態，所以總共四組。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>for opt in -O0 -O2; do
-  gcc -std=c17 &quot;$opt&quot; pages.c -o pages &amp;&amp; ./pages
-  gcc -std=c17 &quot;$opt&quot; -DNDEBUG pages.c -o pages &amp;&amp; ./pages
-done</code></pre>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">GCC 14.2.0 實測</th><th scope="col">probes</th><th scope="col">valid（18 頁）</th><th scope="col">over（101 頁）</th></tr></thead><tbody>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">GCC</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Shell · GCC"><code><span class="line"><span style="color:#51597D;font-style:italic"># 每個最佳化等級都做兩次建置，只有第二次定義 NDEBUG。</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#C0CAF5"> opt</span><span style="color:#BB9AF7"> in</span><span style="color:#9ECE6A"> -O0</span><span style="color:#9ECE6A"> -O2</span><span style="color:#89DDFF">;</span><span style="color:#BB9AF7"> do</span></span>
+<span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
+<span class="line"><span style="color:#C0CAF5">  gcc</span><span style="color:#E0AF68"> -std=c17</span><span style="color:#89DDFF"> "</span><span style="color:#C0CAF5">$opt</span><span style="color:#89DDFF">"</span><span style="color:#E0AF68"> -DNDEBUG</span><span style="color:#9ECE6A"> pages.c</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> pages</span><span style="color:#89DDFF"> &amp;&amp;</span><span style="color:#C0CAF5"> ./pages</span></span>
+<span class="line"><span style="color:#BB9AF7">done</span></span></code></pre></figure>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="4"><table><thead><tr><th scope="col">GCC 14.2.0 實測</th><th scope="col">probes</th><th scope="col">valid（18 頁）</th><th scope="col">over（101 頁）</th></tr></thead><tbody>
 <tr><th scope="row">-O0</th><td>1</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O0 -DNDEBUG</th><td>0</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O2</th><td>1</td><td>1</td><td>0</td></tr>
 <tr><th scope="row">-O2 -DNDEBUG</th><td>0</td><td>1</td><td>0</td></tr>
 </tbody></table></div>
 <p>固定最佳化層級比較，定義 NDEBUG 讓計數器從 1 變 0。固定巨集設定比較，切換最佳化層級沒有改變這三個輸出。一般判斷在四組都拒絕 101。這裡觀察的是可見結果，編譯器仍可能事先算出常數，省略實際函式呼叫。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<h2 id="part-5">哪些檢查必須留在正常流程？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">若把 NDEBUG 定義成 0，斷言會恢復嗎？</h3><p>把建置命令中的 -DNDEBUG 換成 -DNDEBUG=0，重新編譯同一份 pages.c。在引入 assert.h 時，巨集仍已定義，預期 probes 仍為 0。對照組要完全移除這項定義，才能恢復斷言。這也說明檢查建置紀錄時，僅搜尋數值 1 會遺漏一部分停用斷言的建置。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p></aside><h2 id="part-5" data-section="05">哪些檢查必須留在正常流程？</h2>
 <p>若輸入可能不符合規格，程式要能選擇拒絕、回傳明確原因並停止排入工作。若條件描述的是「剛通過驗證的頁數應與切片長度相同」，可以額外用斷言檢查內部一致性。不要把扣除額度、取得鎖或更新資料的責任放進斷言。Python 在最佳化模式下也可能省略 assert。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <div class="sec-box sec-analysis"><strong>看到正式版匯出 101 頁，現在可以認定是 NDEBUG 嗎？</strong><p>還不能。實驗只證明斷言內的動作可能消失。這四組的一般判斷都正確。接著應確認實際工作者版本，再檢查上游交給它的頁數是否少算了尾頁。</p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/processes-system-calls/#part-4">11 · 程式映像替換後保留的資源 ↗</a></p>
-<h2 id="part-6">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html">GNU Compiler Collection · Overall Options, -E / -S / -c</a></li><li id="ref-2"><a href="https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html">GNU Compiler Collection · Options Controlling the Preprocessor, -D</a></li><li id="ref-3"><a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">GNU Compiler Collection · Options That Control Optimization, -O0 / -O2</a></li><li id="ref-4"><a href="https://man7.org/linux/man-pages/man5/elf.5.html">Linux man-pages · elf(5), ELF header, program headers and sections</a></li><li id="ref-5"><a href="https://man7.org/linux/man-pages/man2/execve.2.html">Linux man-pages · execve(2), Interpreter scripts and dynamic executables</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">Linux man-pages · ld.so(8), dynamic linker and loader</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man3/assert.3.html">Linux man-pages · assert(3), DESCRIPTION and BUGS</a></li><li id="ref-8"><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">ISO/IEC JTC 1/SC 22/WG 14 · C11 Committee Draft N1570, §§5.1.1.2, 6.5.17, 7.2</a></li><li id="ref-9"><a href="https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement">Python 3.12 Language Reference · §7.3 The assert statement</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/linux-memory-pressure/">上一篇 · 記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/types-and-invariants/">下一篇 · 型別正確就代表資料有效嗎？用頁碼設計程式契約</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>斷言<span lang="en">Assertion</span></dt><dd id="def-1">執行時檢查開發者預期成立的條件。某些建置會移除整個檢查運算式。</dd><dt>巨集<span lang="en">Macro</span></dt><dd id="def-2">由前置處理器依規則展開的名稱。是否定義可以改變最後交給編譯器的內容。</dd><dt>最佳化<span lang="en">Optimization</span></dt><dd id="def-3">在語言規則下改寫執行方式，以改善速度或大小。相同輸出未必對應相同指令。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/processes-system-calls/#part-4">11 · 程式映像替換後保留的資源 ↗</a></p>
+<h2 id="part-6" data-section="06">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html">GNU Compiler Collection · Overall Options, -E / -S / -c</a></li><li id="ref-2"><a href="https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html">GNU Compiler Collection · Options Controlling the Preprocessor, -D</a></li><li id="ref-3"><a href="https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html">GNU Compiler Collection · Options That Control Optimization, -O0 / -O2</a></li><li id="ref-4"><a href="https://man7.org/linux/man-pages/man5/elf.5.html">Linux man-pages · elf(5), ELF header, program headers and sections</a></li><li id="ref-5"><a href="https://man7.org/linux/man-pages/man2/execve.2.html">Linux man-pages · execve(2), Interpreter scripts and dynamic executables</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">Linux man-pages · ld.so(8), dynamic linker and loader</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man3/assert.3.html">Linux man-pages · assert(3), DESCRIPTION and BUGS</a></li><li id="ref-8"><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">ISO/IEC JTC 1/SC 22/WG 14 · C11 Committee Draft N1570, §§5.1.1.2, 6.5.17, 7.2</a></li><li id="ref-9"><a href="https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement">Python 3.12 Language Reference · §7.3 The assert statement</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/linux-memory-pressure/">上一篇 · 記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/types-and-invariants/">下一篇 · 型別正確就代表資料有效嗎？用頁碼設計程式契約</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

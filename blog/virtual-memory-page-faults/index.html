@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,13 +183,13 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-3">資訊安全系列</a>　/　13</nav>
 <h1>虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</h1><p>從一個十六進位位址算出實體位置，再用五次 Linux 實驗觀察建立映射、第一次寫入、再次覆寫和解除映射的差異。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>程式看到的位址屬於誰？</a><a href="#part-2"><span>02</span>手算一次位址轉譯</a><a href="#part-3"><span>03</span>轉譯快取沒命中，接著會怎樣？</a><a href="#part-4"><span>04</span>為什麼有些唯讀頁面可以在寫入後繼續？</a><a href="#part-5"><span>05</span>實測 16 MiB，先預測再量測</a><a href="#part-6"><span>06</span>重現實驗與解讀限制</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">程式看到的位址屬於誰？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>程式看到的位址屬於誰？</a><a href="#part-2"><span>02</span>手算一次位址轉譯</a><a href="#part-3"><span>03</span>轉譯快取沒命中，接著會怎樣？</a><a href="#part-4"><span>04</span>為什麼有些唯讀頁面可以在寫入後繼續？</a><a href="#part-5"><span>05</span>實測 16 MiB，先預測再量測</a><a href="#part-6"><span>06</span>重現實驗與解讀限制</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">程式看到的位址屬於誰？</h2>
 <p>匯出程式要放置一張 2,048 × 2,048 像素、每像素 4 位元組的未壓縮影像。先忽略額外中繼資料與列間填補，乘起來是 16,777,216 位元組，也就是 16 MiB。程式希望連續走訪這些位元組，作業系統卻未必有一整塊連續的空閒實體記憶體。</p>
-<p>虛擬位址（virtual address）在特定的位址空間內解讀。分頁（paging）把這個空間切成固定大小的頁面（page），實體記憶體也有對應大小的頁框（page frame）。頁表（page table）記錄映射與存取條件。連續的頁面能指向分散的頁框，不同的行程也能刻意共用同一頁框。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2">手算一次位址轉譯</h2>
+<p>虛擬位址（virtual address）在特定的位址空間內解讀。分頁（paging）把這個空間切成固定大小的頁面（page），實體記憶體也有對應大小的<a class="note-term" href="#def-1" aria-describedby="def-1">頁框</a>（page frame）。頁表（page table）記錄映射與存取條件。連續的頁面能指向分散的頁框，不同的行程也能刻意共用同一頁框。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<h2 id="part-2" data-section="02">手算一次位址轉譯</h2>
 <p>以下採用假想映射，每頁 4 KiB，等於 2 的 12 次方位元組。最低 12 個位元保留頁內偏移量（offset），剛好對應三位十六進位數字。記憶體管理單元（memory management unit, MMU）需要轉換的是剩下的虛擬頁號。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">步驟</th><th scope="col">假想數值</th><th scope="col">讀法</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">步驟</th><th scope="col">假想數值</th><th scope="col">讀法</th></tr></thead><tbody>
 <tr><th scope="row">虛擬位址</th><td>0x12345ABC</td><td>最後三位 ABC 是頁內偏移</td></tr>
 <tr><th scope="row">查詢頁表</th><td>0x12345 對應 0x7F2</td><td>取得實體頁框號，假設允許讀取</td></tr>
 <tr><th scope="row">頁框起點</th><td>0x7F2 × 0x1000</td><td>每一頁有 4,096 位元組</td></tr>
@@ -197,20 +197,20 @@ window.tsyMotion = (() => {
 </tbody></table></div>
 <p>從 0x12345FFE 讀取 4 個位元組就跨頁了。前兩個偏移量是 FFE、FFF，後兩個落在下一頁的 000、001。即使第一頁允許讀取，第二頁的映射與權限仍須另外成立。</p>
 <p>假設位址寬 32 位元，每個頁表項目占 4 位元組，單層完整頁表就要 2²⁰ × 4 ＝ 4 MiB。多層頁表（multi-level page table）讓大片未使用區域省去下層表格，代價是查詢可能多經過幾層。這是模型計算，實際層數和項目大小依架構而異。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-3">轉譯快取沒命中，接著會怎樣？</h2>
-<p>轉譯後備緩衝區（translation lookaside buffer, TLB）快取近期的轉譯結果與權限。以硬體走訪頁表的處理器為例，TLB 未命中時仍可能從頁表找到有效映射。缺頁例外（page fault）才需要核心判斷如何處理。它也可能源自保護條件，不能一律解讀成記憶體不夠。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">觸發情境</th><th scope="col">核心可能採取的動作</th><th scope="col">程式的結果</th></tr></thead><tbody>
+<h2 id="part-3" data-section="03">轉譯快取沒命中，接著會怎樣？</h2>
+<p>轉譯後備緩衝區（translation lookaside buffer, TLB）快取近期的轉譯結果與權限。以硬體走訪頁表的處理器為例，TLB 未命中時仍可能從頁表找到有效映射。<a class="note-term" href="#def-2" aria-describedby="def-2">缺頁</a>例外（page fault）才需要核心判斷如何處理。它也可能源自保護條件，不能一律解讀成記憶體不夠。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">觸發情境</th><th scope="col">核心可能採取的動作</th><th scope="col">程式的結果</th></tr></thead><tbody>
 <tr><th scope="row">合法匿名區域首次寫入</th><td>配置清零頁框並建立映射</td><td>重新執行指令</td></tr>
 <tr><th scope="row">需要的檔案內容尚未駐留</th><td>讀取所需資料後完成映射</td><td>等候後繼續</td></tr>
 <tr><th scope="row">寫入無權修改的唯讀區域</th><td>找不到允許此寫入的政策</td><td>在 Linux 可能收到 SIGSEGV</td></tr>
 </tbody></table></div>
-<h2 id="part-4">為什麼有些唯讀頁面可以在寫入後繼續？</h2>
-<p>第 11 篇的 fork 可以透過寫入時複製（copy-on-write, COW）延後複製成本。假設父子行程原有三頁可寫的私有資料，最初共用三個頁框。核心暫時限制寫入，讓第一次修改交回核心處理。若子行程只改第二頁，且原頁仍被父行程使用，模型中只需多一個頁框，總數從三個變四個。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<h2 id="part-4" data-section="04">為什麼有些唯讀頁面可以在寫入後繼續？</h2>
+<p>第 11 篇的 fork 可以透過<a class="note-term" href="#def-3" aria-describedby="def-3">寫入時複製</a>（copy-on-write, COW）延後複製成本。假設父子行程原有三頁可寫的私有資料，最初共用三個頁框。核心暫時限制寫入，讓第一次修改交回核心處理。若子行程只改第二頁，且原頁仍被父行程使用，模型中只需多一個頁框，總數從三個變四個。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>差異在於虛擬區域的政策是否允許私有寫入。COW 的暫時限制可以解除。對真正沒有寫入權的區域，核心不能憑空授予權限。共用映射（MAP_SHARED）又是另一份契約，修改可以對映射同一區域的其他行程可見。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">實測 16 MiB，先預測再量測</h2>
+<h2 id="part-5" data-section="05">實測 16 MiB，先預測再量測</h2>
 <p>若基礎頁面為 4 KiB，16 MiB 共涵蓋 4,096 頁。在每一頁的第一個位置寫入一個位元組，總共只寫 4,096 個位元組，卻讓每一頁都被碰到。預測第一次寫入的常駐集大小（resident set size, RSS）會明顯上升，第二次在頁面仍駐留時變化很小。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <p>下面是 Linux x86-64、Python 3.12.16 的一次完整紀錄。五次各自啟動新行程。每次取目前行程的 smaps_rollup 和累計缺頁數，沒有用歷史峰值 ru_maxrss 代替當下用量。兩組讀值先後取得，並非同一瞬間的原子快照。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a><a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">階段</th><th scope="col">RSS（KiB）</th><th scope="col">次要缺頁累計</th><th scope="col">重大缺頁累計</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-5" data-columns="4"><table><thead><tr><th scope="col">階段</th><th scope="col">RSS（KiB）</th><th scope="col">次要缺頁累計</th><th scope="col">重大缺頁累計</th></tr></thead><tbody>
 <tr><th scope="row">基線</th><td>6,172</td><td>1,859</td><td>0</td></tr>
 <tr><th scope="row">建立映射</th><td>6,172</td><td>1,859</td><td>0</td></tr>
 <tr><th scope="row">首次逐頁寫入</th><td>22,560</td><td>5,956</td><td>0</td></tr>
@@ -220,39 +220,44 @@ window.tsyMotion = (() => {
 <p>五次的首次寫入增量相同。RSS 增加 16,388 KiB，次要缺頁（minor fault）增加 4,097 次，重大缺頁（major fault）增量為零。Linux 以是否需要 I/O 區分這兩類缺頁。第二次覆寫兩種缺頁增量都是零。解除映射後 RSS 下降了 16,384 KiB，累計事件則保留。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
 <div class="sec-box sec-analysis"><strong>多出的一次能歸給哪一行？</strong><p>目前只能說整個行程比簡化模型多一次次要缺頁。直譯器和讀取計數器的動作也在量測範圍內。</p></div>
 <p>再做五次對照，只把下方的 buf[i] = value 改成 pass。對照組從基線到建立映射就多了 1 次次要缺頁，兩輪空迴圈皆為 0 次。以「基線到第一輪結束」比較，兩組分別增加 4,097 和 1 次，相差 4,096 次。選擇相同的起點很關鍵。若從建立映射後才計算，對照組那一次就被排除在外。這支持逐頁寫入的解釋，仍無法定位額外事件的確切來源。</p>
-<h2 id="part-6">重現實驗與解讀限制</h2>
+<p>加上本篇註解後，我用 Linux x86-64、Python 3.12.16 與 4 KiB 頁面，將中英文範例各重跑一次。兩次從建立映射到首次寫入結束，RSS 都增加 16,384 KiB，次要缺頁都增加 4,096 次。與原先五次相比，各少了 4 KiB 和一次事件。這兩組紀錄無法指認差異來自註解或其他單一因素，卻能檢查逐頁寫入造成的主要增量。</p><h2 id="part-6" data-section="06">重現實驗與解讀限制</h2>
 <p>在可讀取自身 /proc/self/smaps_rollup 的 Linux 環境，以 Python 3.12 執行。第一個數字是頁面大小，之後每組依序為 RSS、次要缺頁與重大缺頁。這段程式只操作自己建立的匿名映射。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a><a class="sec-ref" href="#ref-11" aria-label="參考文獻 11">[11]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>import mmap
-from resource import getrusage, RUSAGE_SELF
-
-page = mmap.PAGESIZE
-size = 16 * 1024 * 1024
-
-def snapshot():
-    with open(&quot;/proc/self/smaps_rollup&quot;) as f:
-        rss = next(int(x.split()[1]) for x in f
-                   if x.startswith(&quot;Rss:&quot;))
-    r = getrusage(RUSAGE_SELF)
-    return rss, r.ru_minflt, r.ru_majflt
-
-def sweep(buf, value):
-    for i in range(0, size, page):
-        buf[i] = value
-
-snapshot()
-base = snapshot()
-with mmap.mmap(-1, size, flags=mmap.MAP_PRIVATE |
-               mmap.MAP_ANONYMOUS) as buf:
-    mapped = snapshot()
-    sweep(buf, 1)
-    first = snapshot()
-    sweep(buf, 2)
-    second = snapshot()
-closed = snapshot()
-print(page, base, mapped, first, second, closed)</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">memory.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · memory.py"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> mmap</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> resource </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> getrusage</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> RUSAGE_SELF</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">page </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> mmap</span><span style="color:#89DDFF">.</span><span style="color:#FF9E64">PAGESIZE</span></span>
+<span class="line"><span style="color:#A9B1D6">size </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 16</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 1024</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 1024</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">():</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # RSS 是當下用量，兩種缺頁次數則是累計值。</span></span>
+<span class="line"><span style="color:#BB9AF7">    with</span><span style="color:#0DB9D7"> open</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">/proc/self/smaps_rollup</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> f</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        rss </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> next</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">int</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">split</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> x </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> f</span></span>
+<span class="line"><span style="color:#BB9AF7">                   if</span><span style="color:#C0CAF5"> x</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">startswith</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Rss:</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#A9B1D6">    r </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> getrusage</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">RUSAGE_SELF</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> rss</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> r</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">ru_minflt</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> r</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">ru_majflt</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> sweep</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">buf</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> value</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 每頁只寫第一個位元組，固定步長為系統頁面大小。</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> i </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> size</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> page</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        buf</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">i</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF"> =</span><span style="color:#A9B1D6"> value</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 預先跑過量測流程，減少首次讀取的額外影響。</span></span>
+<span class="line"><span style="color:#7AA2F7">snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">base </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">with</span><span style="color:#A9B1D6"> mmap</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">mmap</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">-</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> size</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> flags</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">mmap</span><span style="color:#89DDFF">.</span><span style="color:#FF9E64">MAP_PRIVATE</span><span style="color:#BB9AF7"> |</span></span>
+<span class="line"><span style="color:#C0CAF5">               mmap</span><span style="color:#89DDFF">.</span><span style="color:#FF9E64">MAP_ANONYMOUS</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> buf</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">    mapped </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 比較首次寫入與覆寫，兩輪使用同一份映射。</span></span>
+<span class="line"><span style="color:#7AA2F7">    sweep</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">buf</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    first </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#7AA2F7">    sweep</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">buf</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    second </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 此處映射已關閉，觀察 RSS 是否回落。</span></span>
+<span class="line"><span style="color:#A9B1D6">closed </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> snapshot</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">page</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> base</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> mapped</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> first</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> second</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> closed</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>如果改用大頁面、不同頁面大小或在記憶體壓力下重跑，觀察到的計數可能不同。重現的重點是比較同一行程各階段的差值。能預測何時增加、何時回落，才知道這些欄位各自在量什麼。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<p class="sec-connect">接續閱讀　<a href="/blog/linux-memory-pressure/#part-2">15 · 共用頁面如何計帳 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 18, Paging: Introduction</a></li><li id="ref-2"><a href="https://docs.kernel.org/mm/page_tables.html">Linux kernel documentation · Page Tables</a></li><li id="ref-3"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 19, Paging: Faster Translations (TLBs)</a></li><li id="ref-4"><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel documentation · Memory Management Concepts</a></li><li id="ref-5"><a href="https://man7.org/linux/man-pages/man2/mmap.2.html">Linux man-pages · mmap(2), munmap(2)</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man2/mprotect.2.html">Linux man-pages · mprotect(2)</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man2/fork.2.html">Linux man-pages · fork(2), Linux notes</a></li><li id="ref-8"><a href="https://man7.org/linux/man-pages/man2/getrusage.2.html">Linux man-pages · getrusage(2)</a></li><li id="ref-9"><a href="https://docs.kernel.org/filesystems/proc.html">Linux kernel documentation · The /proc Filesystem, smaps and smaps_rollup</a></li><li id="ref-10"><a href="https://docs.python.org/3.12/library/mmap.html">Python 3.12 documentation · mmap</a></li><li id="ref-11"><a href="https://docs.python.org/3.12/library/resource.html">Python 3.12 documentation · resource.getrusage</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/threads-concurrency/">上一篇 · 兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/memory-safety-lifetimes/">下一篇 · 一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">如何判讀另一臺機器的結果？</h3><p>若系統頁面是 16 KiB，步長就變成 16,384 位元組。16 MiB ÷ 16 KiB ＝ 1,024，程式只執行 1,024 次逐頁寫入。比較實驗時先重算這個理論次數，再比較前後的 RSS 與缺頁增量。寫入次數由迴圈決定，缺頁次數還受原有映射、頁面配置和量測開銷影響。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p></aside><details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>頁框<span lang="en">Page frame</span></dt><dd id="def-1">實體記憶體中能容納一個對應大小頁面的區塊。不同虛擬頁面可能共用它。</dd><dt>缺頁<span lang="en">Page fault</span></dt><dd id="def-2">當下映射或權限無法直接完成存取，處理器交由核心判斷如何處理。</dd><dt>寫入時複製<span lang="en">Copy-on-write</span></dt><dd id="def-3">起初共用同一份資料，等其中一方要修改時才視需要建立私人副本。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/linux-memory-pressure/#part-2">15 · 共用頁面如何計帳 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 18, Paging: Introduction</a></li><li id="ref-2"><a href="https://docs.kernel.org/mm/page_tables.html">Linux kernel documentation · Page Tables</a></li><li id="ref-3"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 19, Paging: Faster Translations (TLBs)</a></li><li id="ref-4"><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel documentation · Memory Management Concepts</a></li><li id="ref-5"><a href="https://man7.org/linux/man-pages/man2/mmap.2.html">Linux man-pages · mmap(2), munmap(2)</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man2/mprotect.2.html">Linux man-pages · mprotect(2)</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man2/fork.2.html">Linux man-pages · fork(2), Linux notes</a></li><li id="ref-8"><a href="https://man7.org/linux/man-pages/man2/getrusage.2.html">Linux man-pages · getrusage(2)</a></li><li id="ref-9"><a href="https://docs.kernel.org/filesystems/proc.html">Linux kernel documentation · The /proc Filesystem, smaps and smaps_rollup</a></li><li id="ref-10"><a href="https://docs.python.org/3.12/library/mmap.html">Python 3.12 documentation · mmap</a></li><li id="ref-11"><a href="https://docs.python.org/3.12/library/resource.html">Python 3.12 documentation · resource.getrusage</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/threads-concurrency/">上一篇 · 兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/memory-safety-lifetimes/">下一篇 · 一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

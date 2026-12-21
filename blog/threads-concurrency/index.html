@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,13 +183,13 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-3">資訊安全系列</a>　/　12</nav>
 <h1>兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</h1><p>每次讀寫都上鎖，仍可能匯出兩份 PDF。逐步重建執行順序，練習設計臨界區、等待條件與失敗後的處理規則。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個核心也會出現競爭嗎？</a><a href="#part-2"><span>02</span>四個步驟重建一次重複領件</a><a href="#part-3"><span>03</span>把不變條件寫成可以驗證的操作</a><a href="#part-4"><span>04</span>工作佇列空了，應該等待什麼？</a><a href="#part-5"><span>05</span>能保證正確，也能保證完成嗎？</a><a href="#part-6"><span>06</span>從真實研究設計回歸測試</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">一個核心也會出現競爭嗎？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個核心也會出現競爭嗎？</a><a href="#part-2"><span>02</span>四個步驟重建一次重複領件</a><a href="#part-3"><span>03</span>把不變條件寫成可以驗證的操作</a><a href="#part-4"><span>04</span>工作佇列空了，應該等待什麼？</a><a href="#part-5"><span>05</span>能保證正確，也能保證完成嗎？</a><a href="#part-6"><span>06</span>從真實研究設計回歸測試</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">一個核心也會出現競爭嗎？</h2>
 <p>匯出服務把收件、排版和寫檔分給不同執行緒。並行（concurrency）表示多項工作在一段時間內交錯推進。平行（parallelism）則表示它們在同一時刻一起執行。單一核心輪流處理工作，就足以讓兩次判斷讀到同一份舊狀態。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>在同一個 POSIX 行程中，執行緒通常共用程式碼、全域資料、動態配置的記憶體與開啟的檔案描述元。每條執行緒有自己的暫存器狀態與堆疊（stack）。堆疊分開方便各自呼叫函式，其他執行緒若持有指向其中物件的有效參照，仍可能接觸它。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2">四個步驟重建一次重複領件</h2>
+<h2 id="part-2" data-section="02">四個步驟重建一次重複領件</h2>
 <p>設工作 J 的狀態為待處理。每次讀取或寫回都會取得同一把互斥鎖（mutex），操作完成就放開。下表故意將「可以領取嗎」與「登記領取人」分成兩個操作。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">時序</th><th scope="col">執行緒 A</th><th scope="col">執行緒 B</th><th scope="col">共用紀錄</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="4"><table><thead><tr><th scope="col">時序</th><th scope="col">執行緒 A</th><th scope="col">執行緒 B</th><th scope="col">共用紀錄</th></tr></thead><tbody>
 <tr><th scope="row">1</th><td>讀到待處理，放鎖</td><td>等待</td><td>待處理</td></tr>
 <tr><th scope="row">2</th><td>暫停</td><td>讀到待處理，放鎖</td><td>待處理</td></tr>
 <tr><th scope="row">3</th><td>登記 A，開始排版</td><td>暫停</td><td>處理中，A</td></tr>
@@ -197,40 +197,44 @@ window.tsyMotion = (() => {
 </tbody></table></div>
 <p>最後只看紀錄，似乎只有 B 在做。要查出重複領件，需要把兩次「領件成功」依工作編號與嘗試編號串起來。狀態快照會遺失已被覆寫的決策。</p>
 <p>資料競爭（data race）涉及缺乏適當同步的衝突記憶體存取，至少一方寫入，且至少一方使用非原子操作。競爭條件（race condition）涵蓋更廣，結果取決於事件順序。表中所有共用存取都有鎖，程式仍違反一份工作只能有一位領取人的規則。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-3">把不變條件寫成可以驗證的操作</h2>
-<p>不變條件（invariant）是「同一輪工作至多有一位有效領取人」。臨界區（critical section）要涵蓋判斷和狀態轉換。以下虛擬碼假定所有讀寫者遵守同一把鎖，離開區塊時自動釋放。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>claim(job, worker):
-    with job.lock:
-        if job.state != PENDING:
-            return NO_JOB
-        job.owner = worker
-        job.state = RUNNING
-        return job.revision</code></pre>
+<h2 id="part-3" data-section="03">把不變條件寫成可以驗證的操作</h2>
+<p>不變條件（invariant）是「同一輪工作至多有一位有效領取人」。<a class="note-term" href="#def-1" aria-describedby="def-1">臨界區</a>（critical section）要涵蓋判斷和狀態轉換。以下虛擬碼假定所有讀寫者遵守同一把鎖，離開區塊時自動釋放。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<figure class="snippet"><figcaption><span>虛擬碼</span><span class="filename">claim</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="虛擬碼 · claim"><code><span class="line"><span style="color:#7AA2F7">claim</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">job</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> worker</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 共用同一把鎖，讓檢查和狀態改變無法被其他領件者插入。</span></span>
+<span class="line"><span style="color:#BB9AF7">    with</span><span style="color:#A9B1D6"> job</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">lock</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#A9B1D6"> job</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">state </span><span style="color:#BB9AF7">!=</span><span style="color:#FF9E64"> PENDING</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            return</span><span style="color:#FF9E64"> NO_JOB</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 只有從待處理狀態進來的工作才會走到這裡。</span></span>
+<span class="line"><span style="color:#A9B1D6">        job</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">owner </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> worker</span></span>
+<span class="line"><span style="color:#A9B1D6">        job</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">state </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> RUNNING</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> job</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">revision</span></span></code></pre></figure>
 <p>先取得鎖的人完成轉換，另一人進入時必須重新讀取狀態。互斥限制誰能進入，同一把鎖的釋放與後續取得也建立記憶體操作的先後關係。耗時的排版移到鎖外，前提是取得的版本已固定，其他人無法在背後改寫來源。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>一旦改成多台主機，各自的行程內鎖就管不到對方。此時可以沿用第 8 篇的條件更新。由共用資料庫驗證狀態仍為待處理，更新唯一那筆工作，確認交易提交後才開始。即使如此，若檔案已交付、完成紀錄卻尚未寫入就當機，重試仍可能重複交付。</p>
-<h2 id="part-4">工作佇列空了，應該等待什麼？</h2>
-<p>條件變數（condition variable）讓工作者在條件尚未成立時睡眠。等待操作會以不可分割的方式釋放互斥鎖並進入等待，返回前重新取得鎖。真正要檢查的是「有工作可拿，或服務準備結束」。通知本身不保存一份工作。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>with queue.lock:
-    while queue.empty() and not closing:
-        ready.wait(queue.lock)
-    if queue.empty():
-        return STOP
-    job = queue.pop()
-render(job)</code></pre>
+<h2 id="part-4" data-section="04">工作佇列空了，應該等待什麼？</h2>
+<p><a class="note-term" href="#def-2" aria-describedby="def-2">條件變數</a>（condition variable）讓工作者在條件尚未成立時睡眠。等待操作會以不可分割的方式釋放互斥鎖並進入等待，返回前重新取得鎖。真正要檢查的是「有工作可拿，或服務準備結束」。通知本身不保存一份工作。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<figure class="snippet"><figcaption><span>虛擬碼</span><span class="filename">wait</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="虛擬碼 · wait"><code><span class="line"><span style="color:#BB9AF7">with</span><span style="color:#A9B1D6"> queue</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">lock</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 喚醒時可能已有別人取走工作，必須重查條件。</span></span>
+<span class="line"><span style="color:#BB9AF7">    while</span><span style="color:#A9B1D6"> queue</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">empty</span><span style="color:#9ABDF5">()</span><span style="color:#BB9AF7"> and</span><span style="color:#BB9AF7"> not</span><span style="color:#A9B1D6"> closing</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        ready</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">wait</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">queue</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">lock</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#A9B1D6"> queue</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">empty</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#FF9E64"> STOP</span></span>
+<span class="line"><span style="color:#A9B1D6">    job </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> queue</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">pop</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 離開鎖的範圍才做耗時的排版。</span></span>
+<span class="line"><span style="color:#7AA2F7">render</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">job</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>生產者在同一把鎖下加入工作並通知等待者。關閉服務時設定 closing 並喚醒所有等待者。這段設計選擇先清空佇列。若兩位工作者同時醒來，第一位拿走唯一的工作，第二位必須在迴圈裡再檢查一次。即使沒有其他人取走工作，也可能發生虛假喚醒（spurious wakeup）。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">能保證正確，也能保證完成嗎？</h2>
-<p>安全性（safety）關心不該發生的事，例如重複領件。活性（liveness）關心該完成的事是否能繼續。若 A 持有佇列鎖等檔案鎖，B 持有檔案鎖等佇列鎖，兩人都不會釋放自己的鎖，形成死結（deadlock）。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">如果服務關閉時還剩兩件工作呢？</h3><p>沿著第二段虛擬碼讀一次。closing 已成立時，工作者不再等待。只要佇列還有工作，就會取出一件。若外層持續呼叫這段流程，兩件都取完才會回傳 STOP。這是「排空再停」的政策。關閉端還要在同一把鎖下改變狀態，通知所有等待者，並阻止新工作入列。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p></aside><h2 id="part-5" data-section="05">能保證正確，也能保證完成嗎？</h2>
+<p>安全性（safety）關心不該發生的事，例如重複領件。活性（liveness）關心該完成的事是否能繼續。若 A 持有佇列鎖等檔案鎖，B 持有檔案鎖等佇列鎖，兩人都不會釋放自己的鎖，形成<a class="note-term" href="#def-3" aria-describedby="def-3">死結</a>（deadlock）。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>互斥、持有並等待、無法強制取回資源、循環等待是典型死結的四個必要條件。規定所有路徑都先取得佇列鎖再取得檔案鎖，可打破這兩把鎖的循環等待。若有人一直排不到鎖，但其他工作持續完成，則要另查飢餓（starvation）與公平性。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<h2 id="part-6">從真實研究設計回歸測試</h2>
+<h2 id="part-6" data-section="06">從真實研究設計回歸測試</h2>
 <p>Lu 等人從 MySQL、Apache、Mozilla 和 OpenOffice 研究 105 個並行錯誤。在排除死結的子樣本中，約三分之一涉及預期順序遭破壞，約 34% 涉及多個變數。這兩種分類可以重疊，分母也不能直接換成全部 105 件。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">受控測試</th><th scope="col">應觀察的結果</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-6" data-columns="2"><table><thead><tr><th scope="col">受控測試</th><th scope="col">應觀察的結果</th></tr></thead><tbody>
 <tr><th scope="row">同一輪工作同時有兩人申請</th><td>恰一人成功，另一人重新判斷後退出</td></tr>
 <tr><th scope="row">空佇列收到通知</th><td>沒有工作被取出，也不會提早關閉</td></tr>
 <tr><th scope="row">工作交付後、確認前中斷</th><td>同一交付識別碼的重試只產生一筆可見成果</td></tr>
 </tbody></table></div>
 <p>最後一列需要交付端提供去重機制。只證明領件成功一次，無法證明外部副作用也恰好一次。</p>
-<p class="sec-connect">接續閱讀　<a href="/blog/http-etag-conditional-requests/#study-1">08 · 條件更新的前提 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">Linux man-pages · pthreads(7)</a></li><li id="ref-2"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 26, Concurrency: An Introduction</a></li><li id="ref-3"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 28, Locks</a></li><li id="ref-4"><a href="https://doc.rust-lang.org/nomicon/races.html">The Rustonomicon · Data Races and Race Conditions</a></li><li id="ref-5"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 30, Condition Variables</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX Programmer’s Manual · pthread_cond_wait(3p)</a></li><li id="ref-7"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 32, Common Concurrency Problems</a></li><li id="ref-8"><a href="https://pages.cs.wisc.edu/~shanlu/paper/asplos122-lu.pdf">S. Lu, S. Park, E. Seo &amp; Y. Zhou (2008) · Learning from Mistakes — A Comprehensive Study on Real World Concurrency Bug Characteristics, ASPLOS XIII</a></li><li id="ref-9"><a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html">Rust standard library · std::sync::Condvar, wait_while</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/processes-system-calls/">上一篇 · 程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/virtual-memory-page-faults/">下一篇 · 虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>臨界區<span lang="en">Critical section</span></dt><dd id="def-1">操作共用狀態時需要互斥執行的程式區段，例如判斷工作可領並登記領取者。</dd><dt>條件變數<span lang="en">Condition variable</span></dt><dd id="def-2">讓執行緒等待共用條件改變的同步工具。收到通知後仍需重新檢查條件。</dd><dt>死結<span lang="en">Deadlock</span></dt><dd id="def-3">各參與者都在等待其他人持有的資源，循環中的工作無法繼續。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/http-etag-conditional-requests/#study-1">08 · 條件更新的前提 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://man7.org/linux/man-pages/man7/pthreads.7.html">Linux man-pages · pthreads(7)</a></li><li id="ref-2"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 26, Concurrency: An Introduction</a></li><li id="ref-3"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 28, Locks</a></li><li id="ref-4"><a href="https://doc.rust-lang.org/nomicon/races.html">The Rustonomicon · Data Races and Race Conditions</a></li><li id="ref-5"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 30, Condition Variables</a></li><li id="ref-6"><a href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">POSIX Programmer’s Manual · pthread_cond_wait(3p)</a></li><li id="ref-7"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 32, Common Concurrency Problems</a></li><li id="ref-8"><a href="https://pages.cs.wisc.edu/~shanlu/paper/asplos122-lu.pdf">S. Lu, S. Park, E. Seo &amp; Y. Zhou (2008) · Learning from Mistakes — A Comprehensive Study on Real World Concurrency Bug Characteristics, ASPLOS XIII</a></li><li id="ref-9"><a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html">Rust standard library · std::sync::Condvar, wait_while</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/processes-system-calls/">上一篇 · 程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/virtual-memory-page-faults/">下一篇 · 虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

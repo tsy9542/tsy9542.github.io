@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,26 +183,26 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　09</nav>
 <h1>HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</h1><p>同一個網站換了 IP，憑證仍然有效。另一個網站有合法憑證，卻可能是你認錯的網域。從瀏覽器如何判斷對方身分，理解加密連線的保護範圍。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>網站換了位址，憑證為什麼還能用？</a><a href="#part-2"><span>02</span>一張憑證究竟記載什麼？</a><a href="#part-3"><span>03</span>信任鏈和名稱比對缺一不可</a><a href="#part-4"><span>04</span>TLS 1.3 交握期間，雙方各自確認什麼？</a><a href="#study-1"><span>05</span>第二次開啟網頁，為什麼看不到完整交握？</a><a href="#part-5"><span>06</span>加密從哪裡開始，到哪裡結束？</a><a href="#part-6"><span>07</span>HSTS 補上哪個缺口？</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/">系列目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">網站換了位址，憑證為什麼還能用？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>網站換了位址，憑證為什麼還能用？</a><a href="#part-2"><span>02</span>一張憑證究竟記載什麼？</a><a href="#part-3"><span>03</span>信任鏈和名稱比對缺一不可</a><a href="#part-4"><span>04</span>TLS 1.3 交握期間，雙方各自確認什麼？</a><a href="#study-1"><span>05</span>第二次開啟網頁，為什麼看不到完整交握？</a><a href="#part-5"><span>06</span>加密從哪裡開始，到哪裡結束？</a><a href="#part-6"><span>07</span>HSTS 補上哪個缺口？</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-2">第二章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">網站換了位址，憑證為什麼還能用？</h2>
 <p>延續第 7 篇的網站搬遷。小安輸入 https://notes.example.org/notes/42，DNS 回傳新位址，瀏覽器開始建立連線。它要驗證的名稱仍然是 notes.example.org。對這個以網域名稱存取的服務而言，換 IP 並不會自動改變預期的網站身分。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>這裡有兩個容易混在一起的問題。「應該把封包送到哪裡」由名稱解析與網路路由處理。「連線對端能否證明自己代表這個名稱」則要看傳輸層安全性協定（Transport Layer Security, TLS）的驗證結果。即使兩個服務共用一個 IP，瀏覽器仍須依本次網址判斷名稱。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2">一張憑證究竟記載什麼？</h2>
+<h2 id="part-2" data-section="02">一張憑證究竟記載什麼？</h2>
 <p>把網站的終端實體憑證（end-entity certificate）想成一筆由簽發者簽署的公開紀錄。它把公開金鑰與憑證中的身分資訊連在一起，另有有效期間、用途與簽發者等欄位。憑證可以提供給所有訪客，服務端要妥善保管的是配對的私密金鑰。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>以網域驗證型憑證（Domain Validation, DV）為例，憑證機構（Certificate Authority, CA）會要求申請者證明對名稱的控制能力。這項程序可以支持核發決策。至於服務是否妥善保存研究資料，或網站營運者是否可靠，都超出這項驗證的範圍。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-3">信任鏈和名稱比對缺一不可</h2>
-<p>假設伺服器送出網站憑證和一張中繼憑證（intermediate certificate）。瀏覽器或作業系統已透過自己的信任政策取得信任錨點（trust anchor）。驗證端嘗試建立一條能通往該錨點的憑證路徑，再檢查簽章、有效期間、憑證機構資格與適用限制。伺服器附上一張自稱可信的根憑證，本身無法替瀏覽器決定信任政策。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-3" data-section="03">信任鏈和名稱比對缺一不可</h2>
+<p>假設伺服器送出網站憑證和一張中繼憑證（intermediate certificate）。瀏覽器或作業系統已透過自己的信任政策取得信任錨點（trust anchor）。驗證端嘗試建立一條能通往該錨點的<a class="note-term" href="#def-1" aria-describedby="def-1">憑證路徑</a>，再檢查簽章、有效期間、憑證機構資格與適用限制。伺服器附上一張自稱可信的根憑證，本身無法替瀏覽器決定信任政策。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>接著看名稱。依 RFC 9525，這裡應將預期的 DNS 名稱和主體別名（Subject Alternative Name, SAN）中的 dNSName 比對。舊文章常提到的通用名稱（Common Name, CN）已不適合用來判定服務身分。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">憑證中的 DNS 名稱</th><th scope="col">連到 notes.example.org 的名稱比對</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="2"><table><thead><tr><th scope="col">憑證中的 DNS 名稱</th><th scope="col">連到 notes.example.org 的名稱比對</th></tr></thead><tbody>
 <tr><th scope="row">notes.example.org</th><td>相符</td></tr>
 <tr><th scope="row">*.example.org</th><td>相符，萬用字元只涵蓋最左邊一層</td></tr>
 <tr><th scope="row">example.org</th><td>不相符，未包含 notes 這一層</td></tr>
 <tr><th scope="row">*.notes.example.org</th><td>不相符，要求 notes 左側還有一層</td></tr>
 </tbody></table></div>
 <p>表中假設每張憑證只列出該列的名稱，且用戶端支援此處的萬用字元規則。若一開始輸入的是 IP 位址，適用的則是 IP 身分比對規則，不能自行拿反向查詢得到的名稱代替。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-4">TLS 1.3 交握期間，雙方各自確認什麼？</h2>
-<p>以下以第一次連線、使用伺服器憑證驗證、沒有要求用戶端憑證的完整交握為例。實務上若恢復先前的連線狀態，訊息組合會不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">階段</th><th scope="col">訊息的工作</th></tr></thead><tbody>
+<h2 id="part-4" data-section="04">TLS 1.3 交握期間，雙方各自確認什麼？</h2>
+<p>以下以第一次連線、使用伺服器憑證驗證、沒有要求用戶端憑證的完整<a class="note-term" href="#def-2" aria-describedby="def-2">交握</a>為例。實務上若恢復先前的連線狀態，訊息組合會不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="2"><table><thead><tr><th scope="col">階段</th><th scope="col">訊息的工作</th></tr></thead><tbody>
 <tr><th scope="row">ClientHello</th><td>瀏覽器提出支援的版本、演算法選項和金鑰交換資料</td></tr>
 <tr><th scope="row">ServerHello</th><td>伺服器選擇參數並回應金鑰交換資料，雙方據以建立交握保護</td></tr>
 <tr><th scope="row">EncryptedExtensions、Certificate</th><td>伺服器送出其他協商結果與憑證資料</td></tr>
@@ -210,23 +210,23 @@ window.tsyMotion = (() => {
 <tr><th scope="row">Finished</th><td>雙方各自確認交握紀錄與金鑰一致，完成相應的驗證步驟</td></tr>
 </tbody></table></div>
 <p>憑證是公開資料，任何人都可能持有副本。CertificateVerify 的用意就在於讓對端證明自己能使用相應的私鑰，並將證明綁定這一次交握。Finished 則讓雙方確認對協商內容有一致的認知。在本文的 HTTPS over TCP 範例中，後續的文章內容由 TLS 紀錄層（record layer）使用協商建立的流量金鑰保護。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<h2 id="study-1">第二次開啟網頁，為什麼看不到完整交握？</h2>
-<p>前一節描述第一次建立連線的情況。第二次開啟同一篇筆記，瀏覽器可能直接重用既有連線，也可能建立新連線並恢復先前的 TLS 工作階段（session resumption）。兩者都可以省下部分等待時間，但省掉的工作不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">情況</th><th scope="col">連線與驗證</th></tr></thead><tbody>
+<h2 id="study-1" data-section="05">第二次開啟網頁，為什麼看不到完整交握？</h2>
+<p>前一節描述第一次建立連線的情況。第二次開啟同一篇筆記，瀏覽器可能直接重用既有連線，也可能建立新連線並恢復先前的 TLS <a class="note-term" href="#def-3" aria-describedby="def-3">工作階段</a>（session resumption）。兩者都可以省下部分等待時間，但省掉的工作不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="study-1" data-columns="2"><table><thead><tr><th scope="col">情況</th><th scope="col">連線與驗證</th></tr></thead><tbody>
 <tr><th scope="row">連線重用</th><td>沿用已建立的安全連線，這筆請求不需另做交握</td></tr>
 <tr><th scope="row">恢復先前的 TLS 工作階段</th><td>建立新連線並利用先前建立的信任資料，可能省去重新傳送憑證</td></tr>
 <tr><th scope="row">完整交握</th><td>重新協商並按本例執行憑證驗證</td></tr>
 </tbody></table></div>
 <p>三種情況下，網站都得獨立判斷使用者的登入與資源權限。TLS 工作階段和網站登入工作階段同樣稱為 session，但一個維護通道狀態，一個維護使用者狀態。小晴登出後，瀏覽器仍可能保留和網站的連線，下一個請求卻應被視為未登入。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>還要留意 HTTP 版本。前文所說的 TLS 紀錄層適用於一般 HTTPS over TCP。HTTP/3 採用 QUIC，利用 TLS 1.3 建立安全參數，資料的封包保護則交給 QUIC。把 TCP、TLS 紀錄層和 QUIC 全部畫成同一條必經路徑，會誤解兩種傳輸方式。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<h2 id="part-5">加密從哪裡開始，到哪裡結束？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">恢復連線後，哪些操作應該等交握完成？</h3><p>TLS 1.3 的零往返時間資料（0-RTT early data）允許部分恢復連線在交握完成前傳送應用資料。這種資料可能被重複接收。若匯出會扣一次額度，保守的服務政策可以要求等交握完成再送，並保留第 19 篇的操作識別碼處理一般重試。恢復工作階段本身不代表已啟用早期資料。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p></aside><h2 id="part-5" data-section="06">加密從哪裡開始，到哪裡結束？</h2>
 <p>假設筆記網站前方有一臺反向代理伺服器（reverse proxy），由它接收瀏覽器的 HTTPS 連線、解讀請求，再轉交後端。此時瀏覽器驗證的是代表該網域提供服務的入口。入口與後端之間使用什麼保護，需要另一份架構或連線紀錄才能回答。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>例如小安把未公開的研究標題放在網址查詢參數。HTTPS 可以保護該段連線中的 HTTP 路徑與查詢內容，但瀏覽器歷程、終止 TLS 的入口和應用程式日誌仍可能留下標題。若要求研究標題不得出現在日誌，就得另外設計紀錄和遮蔽策略。</p>
-<h2 id="part-6">HSTS 補上哪個缺口？</h2>
+<h2 id="part-6" data-section="07">HSTS 補上哪個缺口？</h2>
 <p>HTTP 嚴格傳輸安全性（HTTP Strict Transport Security, HSTS）讓網站透過安全連線告知瀏覽器，在指定期間以 HTTPS 存取。瀏覽器對已知的 HSTS 主機會依規則升級 HTTP 網址，並在憑證驗證出錯時終止連線。若是首次接觸、尚無既有政策或預載設定，就不能假定瀏覽器已經知道這項要求。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <div class="sec-box sec-analysis"><strong>網站憑證有效，小安也完成了 TLS 交握。伺服器知道她是第 42 號筆記的編輯者了嗎？</strong><p>這個交握只驗證了伺服器身分。小安和小晴都能各自建立有效的連線。要區分兩人的登入狀態與權限，需要下一篇的工作階段與授權機制。</p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/cookies-sessions-jwt/#part-2">10 · 從加密連線到登入狀態 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3, §§ 2, 4, 5</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9525.html">IETF · RFC 9525, Service Identity in TLS, §§ 4–6</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc5280.html">IETF · RFC 5280, Internet X.509 Public Key Infrastructure Certificate and CRL Profile, §§ 4, 6</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc6797.html">IETF · RFC 6797, HTTP Strict Transport Security, § 8</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc9325.html">IETF · RFC 9325, Recommendations for Secure Use of TLS and DTLS</a></li><li id="ref-6"><a href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt · Challenge Types</a></li><li id="ref-7"><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security">MDN · Transport Layer Security (TLS)</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc9001.html">IETF · RFC 9001, Using TLS to Secure QUIC, §§ 3–4</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/http-etag-conditional-requests/">上一篇 · HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/cookies-sessions-jwt/">下一篇 · Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>憑證路徑<span lang="en">Path</span></dt><dd id="def-1">經過簽發關係連到本機已信任的起點。服務名稱與用途仍要個別檢查。</dd><dt>交握<span lang="en">Handshake</span></dt><dd id="def-2">通訊雙方協商參數、建立連線保護並依選定方式驗證身分的過程。</dd><dt>工作階段<span lang="en">Session</span></dt><dd id="def-3">為了延續一段互動而保存的狀態。TLS 連線狀態和網站登入狀態分別管理。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/cookies-sessions-jwt/#part-2">10 · 從加密連線到登入狀態 ↗</a></p>
+<h2 id="part-7" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3, §§ 2, 4, 5</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9525.html">IETF · RFC 9525, Service Identity in TLS, §§ 4–6</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc5280.html">IETF · RFC 5280, Internet X.509 Public Key Infrastructure Certificate and CRL Profile, §§ 4, 6</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc6797.html">IETF · RFC 6797, HTTP Strict Transport Security, § 8</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc9325.html">IETF · RFC 9325, Recommendations for Secure Use of TLS and DTLS</a></li><li id="ref-6"><a href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt · Challenge Types</a></li><li id="ref-7"><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security">MDN · Transport Layer Security (TLS)</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc9001.html">IETF · RFC 9001, Using TLS to Secure QUIC, §§ 3–4</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/http-etag-conditional-requests/">上一篇 · HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/cookies-sessions-jwt/">下一篇 · Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

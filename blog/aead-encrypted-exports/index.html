@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,64 +183,68 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-5">資訊安全系列</a>　/　22</nav>
 <h1>加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</h1><p>用一份 19 位元組的合成資料，觀察密文、驗證標記與附加資料的關係，再比較版本不符、檔案截短和重複交付三種情況。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>網站用了 HTTPS，為什麼還要保護匯出檔？</a><a href="#part-2"><span>02</span>從區塊密碼到有驗證能力的加密</a><a href="#part-3"><span>03</span>附加資料應該從哪裡取得？</a><a href="#part-4"><span>04</span>一次加密，四次接收</a><a href="#part-5"><span>05</span>為什麼 19 位元組最後變成 47？</a><a href="#part-6"><span>06</span>單次值和防止重複交付，各由誰負責？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">網站用了 HTTPS，為什麼還要保護匯出檔？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>網站用了 HTTPS，為什麼還要保護匯出檔？</a><a href="#part-2"><span>02</span>從區塊密碼到有驗證能力的加密</a><a href="#part-3"><span>03</span>附加資料應該從哪裡取得？</a><a href="#part-4"><span>04</span>一次加密，四次接收</a><a href="#part-5"><span>05</span>為什麼 19 位元組最後變成 47？</a><a href="#part-6"><span>06</span>單次值和防止重複交付，各由誰負責？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">網站用了 HTTPS，為什麼還要保護匯出檔？</h2>
 <p>上一章的排版器已經產生 PDF，服務先將檔案存進物件儲存空間，等小安過幾小時再下載。HTTPS 保護傳送中的連線。排版服務完成上傳後，連線會結束，物件與備份卻可能留存好幾個月。這段期間要由誰控制檔案的可讀性？<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>先定義保護範圍。本例假設儲存層可以讀取物件，解密權限留在獨立的交付服務。若兩邊的管理者都能任意取得金鑰，分層就失去原來的意義。交付服務取得明文後，仍需核對使用者資格和處理暫存檔。</p>
-<h2 id="part-2">從區塊密碼到有驗證能力的加密</h2>
+<h2 id="part-2" data-section="02">從區塊密碼到有驗證能力的加密</h2>
 <p>進階加密標準（Advanced Encryption Standard, AES）是一種對稱式區塊密碼（symmetric block cipher）。AES 每次處理 128 位元的區塊，金鑰可為 128、192 或 256 位元。AES-256 中的 256 指金鑰長度。應用程式要處理不定長度的檔案，還需要定義如何組織多個區塊及驗證結果。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<p>GCM（Galois/Counter Mode）是一種運作模式。使用具有附加資料的鑑別加密（authenticated encryption with associated data, AEAD）介面時，呼叫端同時指定要保密的內容，以及可以公開、但必須與內容一起驗證的資訊。接收端得到可使用的明文，或驗證失敗。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">資料</th><th scope="col">是否保密</th><th scope="col">在本例中的角色</th></tr></thead><tbody>
+<p>GCM（Galois/Counter Mode）是一種運作模式。使用具有<a class="note-term" href="#def-2" aria-describedby="def-2">附加資料</a>的鑑別加密（authenticated encryption with associated data, AEAD）介面時，呼叫端同時指定要保密的內容，以及可以公開、但必須與內容一起驗證的資訊。接收端得到可使用的明文，或驗證失敗。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">資料</th><th scope="col">是否保密</th><th scope="col">在本例中的角色</th></tr></thead><tbody>
 <tr><th scope="row">金鑰（key）</th><td>是</td><td>由授權的加密與解密元件持有</td></tr>
-<tr><th scope="row">單次值（nonce）</th><td>通常可公開</td><td>同一金鑰下每次加密使用不同值</td></tr>
+<tr><th scope="row"><a class="note-term" href="#def-1" aria-describedby="def-1">單次值</a>（nonce）</th><td>通常可公開</td><td>同一金鑰下每次加密使用不同值</td></tr>
 <tr><th scope="row">明文（plaintext）</th><td>是</td><td>實際要保護的檔案內容</td></tr>
 <tr><th scope="row">附加鑑別資料（AAD）</th><td>此介面不加密</td><td>文件、版本、頁碼及格式約定</td></tr>
-<tr><th scope="row">密文與驗證標記（tag）</th><td>可與單次值一起保存</td><td>送交接收端驗證並解密</td></tr>
+<tr><th scope="row">密文與<a class="note-term" href="#def-3" aria-describedby="def-3">驗證標記</a>（tag）</th><td>可與單次值一起保存</td><td>送交接收端驗證並解密</td></tr>
 </tbody></table></div>
-<h2 id="part-3">附加資料應該從哪裡取得？</h2>
+<h2 id="part-3" data-section="03">附加資料應該從哪裡取得？</h2>
 <p>假設小安請求第 18 版，儲存系統交回一份合法的第 17 版密文，並附上第 17 版的標籤。如果交付服務照抄物件內的版本作為 AAD，這份舊資料完全有可能通過驗證。它只能說明第 17 版和它自己的資料相符。</p>
 <p>交付服務應先從經授權的工作紀錄取得預期文件與版本，再組成 AAD。這次用第 18 版的條件驗證第 17 版的物件，結果就會不同。若條件本身包含姓名或私人標題，還要考慮它可能以明文暴露。實務上可以改用用途明確、不直接揭露個資的識別碼。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-4">一次加密，四次接收</h2>
+<h2 id="part-4" data-section="04">一次加密，四次接收</h2>
 <p>以下以 Python 3.12.16 和 cryptography 50.0.0 執行。可在獨立虛擬環境安裝該套件，將程式存為 seal5.py。每次執行都產生新金鑰並且只做一次加密。所有內容都是示範資料，不會讀取本機文件。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>python -m pip install cryptography==50.0.0</code></pre>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from secrets import token_bytes
-from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
-key = AESGCM.generate_key(bit_length=256)
-box = AESGCM(key)
-nonce = token_bytes(12)
-context = b&quot;export/v1:note42:rev18:pages3-5&quot;
-plain = b&quot;synthetic page data&quot;
-sealed = box.encrypt(nonce, plain, context)
-print(len(plain), len(sealed), len(nonce) + len(sealed))
-
-def receive(blob, expected):
-    try:
-        data = box.decrypt(nonce, blob, expected)
-    except InvalidTag:
-        return &quot;reject&quot;
-    return &quot;accept&quot; if data == plain else &quot;unexpected&quot;
-
-print(receive(sealed, context))
-print(receive(sealed, context.replace(b&quot;18&quot;, b&quot;19&quot;)))
-print(receive(sealed[:-1], context))
-print(receive(sealed, context))</code></pre>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">接收條件</th><th scope="col">實測結果</th><th scope="col">判讀</th></tr></thead><tbody>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">pip</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Shell · pip"><code><span class="line"><span style="color:#C0CAF5">python</span><span style="color:#E0AF68"> -m</span><span style="color:#9ECE6A"> pip</span><span style="color:#9ECE6A"> install</span><span style="color:#9ECE6A"> cryptography==</span><span style="color:#FF9E64">50.0.0</span></span></code></pre><div class="sx-caption">在實驗用的 Python 虛擬環境內執行，固定本章使用的套件版本。</div></figure>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">seal5.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · seal5.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> secrets </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> token_bytes</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">exceptions </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> InvalidTag</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">ciphers</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">aead </span><span style="color:#7DCFFF">import</span><span style="color:#FF9E64"> AESGCM</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">key </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> AESGCM</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">generate_key</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">bit_length</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">256</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">box </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> AESGCM</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">key</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 這把臨時金鑰只加密一次。</span></span>
+<span class="line"><span style="color:#A9B1D6">nonce </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">12</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">context </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">export/v1:note42:rev18:pages3-5</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#A9B1D6">plain </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">synthetic page data</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 附加資料一併驗證，接收端另行取得預期值。</span></span>
+<span class="line"><span style="color:#A9B1D6">sealed </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> box</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">nonce</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> plain</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> context</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">plain</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">nonce</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF"> +</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> receive</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">blob</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> expected</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        data </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> box</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">decrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">nonce</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> blob</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> expected</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 驗證失敗時停止交付。</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#A9B1D6"> InvalidTag</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">reject</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">accept</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#A9B1D6"> data </span><span style="color:#BB9AF7">==</span><span style="color:#A9B1D6"> plain </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">unexpected</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 四次接收只改動被測條件，最後重送原件。</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">receive</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> context</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">receive</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> context</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">replace</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">18</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">19</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">receive</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">:-</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> context</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">receive</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">sealed</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> context</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="3"><table><thead><tr><th scope="col">接收條件</th><th scope="col">實測結果</th><th scope="col">判讀</th></tr></thead><tbody>
 <tr><th scope="row">原始密文與預期版本</th><td>accept</td><td>驗證成功，明文符合原始資料</td></tr>
 <tr><th scope="row">預期版本改為 19</th><td>reject</td><td>附加資料不一致</td></tr>
 <tr><th scope="row">少掉最後一個位元組</th><td>reject</td><td>這筆紀錄無法通過驗證</td></tr>
 <tr><th scope="row">原封不動再交付一次</th><td>accept</td><td>這次呼叫沒有保存先前收件狀態</td></tr>
 </tbody></table></div>
 <p>實驗中可以分辨第二、三列，因為我們知道各自改動了什麼。真實系統收到 InvalidTag，只能先判定這一組輸入無法通過驗證。金鑰版本、單次值、密文或 AAD 不符都可能造成這個結果。應停止交付並查核來源，避免輸出未驗證內容。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-5">為什麼 19 位元組最後變成 47？</h2>
+<h2 id="part-5" data-section="05">為什麼 19 位元組最後變成 47？</h2>
 <p>這個函式庫的 AESGCM.encrypt 回傳密文並在尾端附加 16 位元組標記。因此 19 ＋ 16 ＝ 35。若把實驗使用的 12 位元組單次值也一起保存，就是 47 位元組。金鑰、版本欄位、AAD 的儲存方式與文字編碼開銷都尚未計入。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>同樣 28 位元組的額外成本，放在一個小物件和一份大型文件裡占比完全不同。若改成逐段加密，每段都要有完整的驗證設計。還要能辨認順序、檔案歸屬和結尾，避免把收到的前幾段當成整份文件。大型檔案可評估現成的串流加密介面，例如 libsodium 的 secretstream。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<h2 id="part-6">單次值和防止重複交付，各由誰負責？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">把資料切成兩段，儲存成本如何變化？</h3><p>只比較長度，假定兩段各自使用一個 12 位元組的單次值和一個 16 位元組標記。將 19 位元組分成 10 與 9，總長是 (10 ＋ 28) ＋ (9 ＋ 28) ＝ 75，比單筆 47 多了 28。這個計算尚未包含順序和結尾等格式資訊，也不能直接拿來估計其他串流格式的成本。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p></aside><h2 id="part-6" data-section="06">單次值和防止重複交付，各由誰負責？</h2>
 <p>同一把 AES-GCM 金鑰下，每次加密都需要唯一的單次值。這是加密端的責任。實驗靠每次執行建立新金鑰、每把只用一次來簡化。多部工作者共用長期金鑰時，得依所用協定安排唯一性、使用上限與重啟恢復，不能只因資料看起來隨機就視為已經完成設計。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>重複接收同一份密文則是應用程式的決策。檔案下載可能允許重複讀取。若動作會扣除額度，就要把第 19 篇的操作識別碼與交易紀錄接回來。加密端只做了一次加密，和接收端願意執行幾次業務動作，是兩個分開的計數。</p>
-<p class="sec-connect">接續閱讀　<a href="/blog/transactions-idempotency/#part-2">19 · 如何認定同一次操作 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf">NIST · FIPS 197-upd1, Advanced Encryption Standard (AES)</a></li><li id="ref-2"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST · SP 800-38D, Galois/Counter Mode (GCM) and GMAC, §§5, 8 and Appendix C</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc5116.html">IETF · RFC 5116, An Interface and Algorithms for Authenticated Encryption, §§1–3, 5</a></li><li id="ref-4"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/aead/">Python cryptography 50.0.0 · Authenticated encryption, AESGCM</a></li><li id="ref-5"><a href="https://docs.python.org/3.12/library/secrets.html">Python 3.12 · secrets.token_bytes</a></li><li id="ref-6"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP · Cryptographic Storage Cheat Sheet</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, TLS 1.3, §§5.2–5.3</a></li><li id="ref-8"><a href="https://doc.libsodium.org/secret-key_cryptography/secretstream">libsodium · Encrypted streams and file encryption, secretstream</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/hashes-hmac-integrity/">上一篇 · 檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/public-keys-digital-signatures/">下一篇 · 要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>單次值<span lang="en">Nonce</span></dt><dd id="def-1">在此 AES-GCM 用法中，每次加密都要在同一把金鑰下使用不同的值。接收端解密時也需要它。</dd><dt>附加資料<span lang="en">Associated data</span></dt><dd id="def-2">需要和密文一起驗證、但這個介面不會加密的資訊，例如預期文件版次。</dd><dt>驗證標記<span lang="en">Tag</span></dt><dd id="def-3">隨密文交付、供接收端驗證的一段資料。驗證失敗時不可交付內容。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/transactions-idempotency/#part-2">19 · 如何認定同一次操作 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf">NIST · FIPS 197-upd1, Advanced Encryption Standard (AES)</a></li><li id="ref-2"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST · SP 800-38D, Galois/Counter Mode (GCM) and GMAC, §§5, 8 and Appendix C</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc5116.html">IETF · RFC 5116, An Interface and Algorithms for Authenticated Encryption, §§1–3, 5</a></li><li id="ref-4"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/aead/">Python cryptography 50.0.0 · Authenticated encryption, AESGCM</a></li><li id="ref-5"><a href="https://docs.python.org/3.12/library/secrets.html">Python 3.12 · secrets.token_bytes</a></li><li id="ref-6"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP · Cryptographic Storage Cheat Sheet</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc8446.html">IETF · RFC 8446, TLS 1.3, §§5.2–5.3</a></li><li id="ref-8"><a href="https://doc.libsodium.org/secret-key_cryptography/secretstream">libsodium · Encrypted streams and file encryption, secretstream</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/hashes-hmac-integrity/">上一篇 · 檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/public-keys-digital-signatures/">下一篇 · 要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

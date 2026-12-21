@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,81 +183,86 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-4">資訊安全系列</a>　/　19</nav>
 <h1>按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</h1><p>用 SQLite 重現提交前失敗與提交後遺失回應。分辨交易回滾、重複請求與外部交付，釐清「只做一次」到底涵蓋哪個範圍。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一次逾時，三種可能的世界</a><a href="#part-2"><span>02</span>先定義什麼叫同一次操作</a><a href="#part-3"><span>03</span>用一個 SQLite 交易重現回應遺失</a><a href="#part-4"><span>04</span>兩條連線同時查無資料會怎樣？</a><a href="#part-5"><span>05</span>資料庫已提交，信件卻沒寄出</a><a href="#part-6"><span>06</span>什麼時候應該停止重試？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">一次逾時，三種可能的世界</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一次逾時，三種可能的世界</a><a href="#part-2"><span>02</span>先定義什麼叫同一次操作</a><a href="#part-3"><span>03</span>用一個 SQLite 交易重現回應遺失</a><a href="#part-4"><span>04</span>兩條連線同時查無資料會怎樣？</a><a href="#part-5"><span>05</span>資料庫已提交，信件卻沒寄出</a><a href="#part-6"><span>06</span>什麼時候應該停止重試？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">一次逾時，三種可能的世界</h2>
 <p>小安匯出第 18 版筆記的第 3 到第 5 頁。畫面轉了十秒，只顯示「未收到回應」。她最想知道的是再按一次會不會多出一份。先把「使用者按了一次」、「服務收了一個請求」、「資料庫多了一筆工作」當成三個分開計數的事件。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">中斷位置</th><th scope="col">資料庫可能留下什麼</th><th scope="col">下一次需要辨認的事</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">中斷位置</th><th scope="col">資料庫可能留下什麼</th><th scope="col">下一次需要辨認的事</th></tr></thead><tbody>
 <tr><th scope="row">請求尚未抵達</th><td>沒有工作</td><td>是否應建立新工作</td></tr>
-<tr><th scope="row">寫入後、提交前發生例外並回滾</th><td>沒有已提交的工作</td><td>是否已回復到可重試狀態</td></tr>
-<tr><th scope="row">交易已提交，回應未送達</th><td>已有一筆工作</td><td>能否取回原本那一筆</td></tr>
+<tr><th scope="row">寫入後、提交前發生例外並<a class="note-term" href="#def-2" aria-describedby="def-2">回滾</a></th><td>沒有已提交的工作</td><td>是否已回復到可重試狀態</td></tr>
+<tr><th scope="row"><a class="note-term" href="#def-3" aria-describedby="def-3">交易</a>已提交，回應未送達</th><td>已有一筆工作</td><td>能否取回原本那一筆</td></tr>
 </tbody></table></div>
 <p>逾時表示呼叫端在期限內沒有取得可用結果。它沒有告訴我們交易是否提交。若介面直接寫「建立失敗」，使用者往往會重新建立一次。更精確的訊息是「尚未確認結果，正在查詢原工作」。</p>
-<h2 id="part-2">先定義什麼叫同一次操作</h2>
-<p>冪等性（idempotency）關注多次相同請求的預期效果是否等同一次。HTTP 對 PUT 等方法規定了這項語意。建立工作的 POST 需要應用層另外約定重試方式。第一次得到 created，第二次得到 existing，只要承諾的效果始終是一份工作，兩個回應可以不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
+<h2 id="part-2" data-section="02">先定義什麼叫同一次操作</h2>
+<p><a class="note-term" href="#def-1" aria-describedby="def-1">冪等性</a>（idempotency）關注多次相同請求的預期效果是否等同一次。HTTP 對 PUT 等方法規定了這項語意。建立工作的 POST 需要應用層另外約定重試方式。第一次得到 created，第二次得到 existing，只要承諾的效果始終是一份工作，兩個回應可以不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>本例把操作分成兩部分。查詢鍵由服務認定的使用者身分與本次操作識別碼（idempotency key）組成。工作內容則包含文件、不可變版本、正規化後的頁碼與格式。識別碼由第一次送出前產生，直到結果確認前都沿用。使用者日後刻意再匯出一次，應取得新識別碼。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">識別碼與身分</th><th scope="col">內容</th><th scope="col">產品行為</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">識別碼與身分</th><th scope="col">內容</th><th scope="col">產品行為</th></tr></thead><tbody>
 <tr><th scope="row">尚未使用</th><td>已驗證</td><td>建立並保存對應關係</td></tr>
 <tr><th scope="row">曾經使用</th><td>相同</td><td>回傳原工作狀態</td></tr>
 <tr><th scope="row">曾經使用</th><td>不同</td><td>回報衝突，保留原工作</td></tr>
 </tbody></table></div>
 <p>兩次點擊若各產生一把新鍵，資料庫就會視為兩次操作。前端需要讓同一次送出期間的重複點擊共用操作狀態。反過來，只看檔名和頁碼去重，又可能錯誤合併兩次有意識的匯出。</p>
 <p>實務參考是 Stripe API v1。官方文件說明同鍵重送會比對參數，也明定哪些結果開始被保存、舊鍵何時可能清除。這提醒我們把保存期限寫進契約。服務若忘記了舊鍵，晚到的重試可能成為新操作。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-3">用一個 SQLite 交易重現回應遺失</h2>
+<h2 id="part-3" data-section="03">用一個 SQLite 交易重現回應遺失</h2>
 <p>以下為 Python 3.12 的單連線實驗，存成 jobs4.py 即可執行。使用記憶體內資料庫，刻意只觀察一個程序存活期間的效果。actor 代表已驗證身分。intent 在這裡用固定字串簡化表示，實作上應使用已驗證的結構化欄位。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>import sqlite3
-
-db = sqlite3.connect(&quot;:memory:&quot;, autocommit=False)
-db.execute(&quot;&quot;&quot;CREATE TABLE jobs(
-    actor TEXT NOT NULL, token TEXT NOT NULL,
-    intent TEXT NOT NULL, PRIMARY KEY(actor, token))&quot;&quot;&quot;)
-db.commit()
-
-def submit(actor, token, intent, fail=False):
-    with db:
-        row = db.execute(
-            &quot;SELECT intent FROM jobs WHERE actor=? AND token=?&quot;,
-            (actor, token)).fetchone()
-        if row is not None:
-            if row[0] != intent:
-                raise ValueError(&quot;different intent&quot;)
-            return &quot;existing&quot;
-        db.execute(&quot;INSERT INTO jobs VALUES (?, ?, ?)&quot;,
-                   (actor, token, intent))
-        if fail:
-            raise RuntimeError(&quot;before commit&quot;)
-        return &quot;created&quot;
-
-args = (&quot;an&quot;, &quot;k1&quot;, &quot;note42:v18:3-5:pdf&quot;)
-try:
-    submit(*args, fail=True)
-except RuntimeError:
-    print(db.execute(&quot;SELECT count(*) FROM jobs&quot;).fetchone()[0])
-submit(*args)
-print(submit(*args))
-try:
-    submit(&quot;an&quot;, &quot;k1&quot;, &quot;note42:v19:3-5:pdf&quot;)
-except ValueError:
-    print(&quot;conflict&quot;)
-print(db.execute(&quot;SELECT count(*) FROM jobs&quot;).fetchone()[0])</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">jobs4.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · jobs4.py"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sqlite3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 單一連線的記憶體資料庫，每次執行都從空表開始。</span></span>
+<span class="line"><span style="color:#A9B1D6">db </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> sqlite3</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">connect</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">:memory:</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> autocommit</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">False</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"""</span><span style="color:#9ECE6A">CREATE TABLE jobs(</span></span>
+<span class="line"><span style="color:#9ECE6A">    actor TEXT NOT NULL, token TEXT NOT NULL,</span></span>
+<span class="line"><span style="color:#9ECE6A">    intent TEXT NOT NULL, PRIMARY KEY(actor, token))</span><span style="color:#89DDFF">"""</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">commit</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> submit</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">actor</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> token</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> intent</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> fail</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">False</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 正常離開時提交，例外離開時回滾。</span></span>
+<span class="line"><span style="color:#BB9AF7">    with</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        row </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#89DDFF">            "</span><span style="color:#9ECE6A">SELECT intent FROM jobs WHERE actor=? AND token=?</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">            (</span><span style="color:#C0CAF5">actor</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">is</span><span style="color:#BB9AF7"> not</span><span style="color:#FF9E64"> None</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">            # 相同代號卻指向不同工作時，不能沿用舊結果。</span></span>
+<span class="line"><span style="color:#BB9AF7">            if</span><span style="color:#A9B1D6"> row</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">0</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> !=</span><span style="color:#A9B1D6"> intent</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">                raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">different intent</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">            return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">existing</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#A9B1D6">        db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">INSERT INTO jobs VALUES (?, ?, ?)</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">                   (</span><span style="color:#C0CAF5">actor</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> intent</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 模擬已寫入但尚未提交就中斷。</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#A9B1D6"> fail</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> RuntimeError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">before commit</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">created</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">args </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">an</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v18:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#BB9AF7">try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#7AA2F7">    submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> fail</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">except</span><span style="color:#0DB9D7"> RuntimeError</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">SELECT count(*) FROM jobs</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 第一次成功後不讀回傳值，模擬回應遺失。</span></span>
+<span class="line"><span style="color:#7AA2F7">submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">args</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#7AA2F7">    submit</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">an</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">k1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">note42:v19:3-5:pdf</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">except</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">conflict</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">SELECT count(*) FROM jobs</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">0</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>with db 區塊正常離開時提交，若有未處理的例外離開區塊則回滾。在函式內看到 return 時，還要先執行上下文管理器的離開流程。若提交失敗，呼叫端不能據此收到一個成功的 created。這個管理器也不會自動關閉連線。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">實測輸出</th><th scope="col">發生了什麼</th><th scope="col">能確認的事</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">實測輸出</th><th scope="col">發生了什麼</th><th scope="col">能確認的事</th></tr></thead><tbody>
 <tr><th scope="row">0</th><td>新增後主動拋出例外</td><td>回滾後查無工作</td></tr>
 <tr><th scope="row">existing</th><td>忽略第一次成功回傳，再用同鍵重送</td><td>先前的工作可被辨認</td></tr>
 <tr><th scope="row">conflict</th><td>保留識別碼，改成第 19 版</td><td>相同識別碼不可換內容</td></tr>
 <tr><th scope="row">1</th><td>重新計算工作總數</td><td>最終只有一筆登記</td></tr>
 </tbody></table></div>
 <p>這裡以忽略回傳值模擬呼叫端沒有結果，沒有真的切斷網路或測試斷電。實驗也沒有把 PDF 寫到遠端。把能確認的結論限定在這張表裡，才看得見下一步還缺什麼。</p>
-<h2 id="part-4">兩條連線同時查無資料會怎樣？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">existing 能證明已經產生 PDF 嗎？</h3><p>試著指出資料表裡哪一欄能回答這個問題。範例只保存 actor、token 和 intent，沒有產物位置、完成時間或交付紀錄。因此最後的 1 只證明有一筆工作登記。若要把回應寫成「已可下載」，還要核對同版次的產物已經完成，並確認目前的下載權限。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p></aside><h2 id="part-4" data-section="04">兩條連線同時查無資料會怎樣？</h2>
 <p>先查再寫之間仍有時間差。若兩個工作者都判定不存在，限制同一組 actor 和 token 只能出現一次的是複合主鍵（composite primary key）。這裡額外明訂兩欄皆不可為空值，避免依賴 SQLite 不同表格形式對主鍵空值的處理差異。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <p>SQLite 同時只允許一個寫入者。依交易時機和日誌模式，另一條連線可能先遇到忙碌或快照衝突。正式版本要在適當回滾後開啟新交易，重讀同一把鍵，再比對內容。不能一律把所有資料庫錯誤翻譯成「已有工作」。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">資料庫已提交，信件卻沒寄出</h2>
+<h2 id="part-5" data-section="05">資料庫已提交，信件卻沒寄出</h2>
 <p>假設建立工作後還要通知排版服務。先提交再發通知，兩步之間當機會漏送。先發通知再提交，交易回滾又可能留下不存在的工作通知。交易式寄件匣（transactional outbox）將工作與待發送事件放在同一筆本機交易，交給另一個程序讀取已提交的事件並送出。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>若轉送者送出後尚未標記完成就停止，仍可能重送。收件端需要用事件識別碼去重，並讓去重紀錄和本地效果一致提交。若最終效果是外部寄信，還要看寄信服務提供什麼保證。這條界線決定了我們能對使用者承諾到哪裡。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<h2 id="part-6">什麼時候應該停止重試？</h2>
+<h2 id="part-6" data-section="06">什麼時候應該停止重試？</h2>
 <p>暫時性錯誤可以在總時間與嘗試次數限制內延後重試，並加入隨機抖動（jitter），避免許多工作一起重送。頁碼錯誤需要修改輸入，授權拒絕需要重新確認資格，同鍵不同內容則應先釐清操作意圖。三者都不適合原樣反覆送出。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
 <p>對外可依 RFC 9457 提供問題類型與簡短說明。對內記錄關聯編號、嘗試序號、交易結果與耗時，避免寫入完整憑證或私人筆記內容。重試取得舊工作也要檢查目前存取權，保留的操作識別碼不能代替下載授權。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p>
-<p class="sec-connect">接續閱讀　<a href="/blog/threads-concurrency/#part-3">12 · 工作領取的不變條件 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">IETF · RFC 9110, HTTP Semantics, §9.2.2 Idempotent Methods</a></li><li id="ref-2"><a href="https://docs.stripe.com/api/idempotent_requests">Stripe API Reference · Idempotent requests, API v1</a></li><li id="ref-3"><a href="https://www.sqlite.org/lang_transaction.html">SQLite · Transaction, implicit and explicit transactions</a></li><li id="ref-4"><a href="https://www.sqlite.org/lang_createtable.html">SQLite · CREATE TABLE, PRIMARY KEY and UNIQUE constraints</a></li><li id="ref-5"><a href="https://docs.python.org/3.12/library/sqlite3.html">Python 3.12 · sqlite3, Transaction control and connection context manager</a></li><li id="ref-6"><a href="https://www.sqlite.org/isolation.html">SQLite · Isolation In SQLite</a></li><li id="ref-7"><a href="https://microservices.io/patterns/data/transactional-outbox.html">C. Richardson · Pattern: Transactional outbox</a></li><li id="ref-8"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry">Microsoft Azure Architecture Center · Retry pattern</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc9457.html">IETF · RFC 9457, Problem Details for HTTP APIs, §§3, 5</a></li><li id="ref-10"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Cheat Sheet Series · Logging, Event attributes and data to exclude</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/input-validation-json/">上一篇 · 一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/code-review-regression-tests/">下一篇 · 1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>冪等性<span lang="en">Idempotency</span></dt><dd id="def-1">同一次操作重送後，約定的效果與只執行一次相同。回應文字可以不同。</dd><dt>回滾<span lang="en">Rollback</span></dt><dd id="def-2">放棄交易中尚未提交的變更。已經送到外部的信件不會自動收回。</dd><dt>交易<span lang="en">Transaction</span></dt><dd id="def-3">將一組資料庫動作視為共同提交或共同取消的單位。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/threads-concurrency/#part-3">12 · 工作領取的不變條件 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">IETF · RFC 9110, HTTP Semantics, §9.2.2 Idempotent Methods</a></li><li id="ref-2"><a href="https://docs.stripe.com/api/idempotent_requests">Stripe API Reference · Idempotent requests, API v1</a></li><li id="ref-3"><a href="https://www.sqlite.org/lang_transaction.html">SQLite · Transaction, implicit and explicit transactions</a></li><li id="ref-4"><a href="https://www.sqlite.org/lang_createtable.html">SQLite · CREATE TABLE, PRIMARY KEY and UNIQUE constraints</a></li><li id="ref-5"><a href="https://docs.python.org/3.12/library/sqlite3.html">Python 3.12 · sqlite3, Transaction control and connection context manager</a></li><li id="ref-6"><a href="https://www.sqlite.org/isolation.html">SQLite · Isolation In SQLite</a></li><li id="ref-7"><a href="https://microservices.io/patterns/data/transactional-outbox.html">C. Richardson · Pattern: Transactional outbox</a></li><li id="ref-8"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry">Microsoft Azure Architecture Center · Retry pattern</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc9457.html">IETF · RFC 9457, Problem Details for HTTP APIs, §§3, 5</a></li><li id="ref-10"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Cheat Sheet Series · Logging, Event attributes and data to exclude</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/input-validation-json/">上一篇 · 一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/code-review-regression-tests/">下一篇 · 1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

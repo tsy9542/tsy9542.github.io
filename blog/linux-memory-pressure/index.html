@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,55 +183,55 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-3">資訊安全系列</a>　/　15</nav>
 <h1>記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</h1><p>從兩個匯出行程的共用頁面算起，再讀控制群組的壓力與終止紀錄。學會區分工作量、快取、配置器保留和真正需要追查的長期成長。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>先確認儀表板在計算誰的記憶體</a><a href="#part-2"><span>02</span>手算一份共同影像的實體成本</a><a href="#part-3"><span>03</span>多少記憶體才夠用？先看工作集</a><a href="#part-4"><span>04</span>釋放物件之後，記憶體去了哪裡？</a><a href="#part-5"><span>05</span>Linux 如何限制一整組工作？</a><a href="#part-6"><span>06</span>從延遲到終止，證據夠不夠？</a><a href="#part-7"><span>07</span>把五篇串成一次容量決策</a><a href="#part-8"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">先確認儀表板在計算誰的記憶體</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>先確認儀表板在計算誰的記憶體</a><a href="#part-2"><span>02</span>手算一份共同影像的實體成本</a><a href="#part-3"><span>03</span>多少記憶體才夠用？先看工作集</a><a href="#part-4"><span>04</span>釋放物件之後，記憶體去了哪裡？</a><a href="#part-5"><span>05</span>Linux 如何限制一整組工作？</a><a href="#part-6"><span>06</span>從延遲到終止，證據夠不夠？</a><a href="#part-7"><span>07</span>把五篇串成一次容量決策</a><a href="#part-8"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-3">第三章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">先確認儀表板在計算誰的記憶體</h2>
 <p>一份匯出需要 16 MiB 影像空間。排版器把同一份輸入交給兩個行程，監控畫面各自增加 16 MiB。要知道總共多了多少實體記憶體，得先確認它們是各自複製資料，還是映射同一組頁框。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">指標</th><th scope="col">計算範圍</th><th scope="col">適合回答的問題</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">指標</th><th scope="col">計算範圍</th><th scope="col">適合回答的問題</th></tr></thead><tbody>
 <tr><th scope="row">虛擬大小（VSZ）</th><td>行程的虛擬位址範圍總量</td><td>程式映射了多少空間？</td></tr>
-<tr><th scope="row">常駐集大小（RSS）</th><td>目前駐留的映射頁面，共用部分也計入</td><td>這個行程當下有哪些資料在記憶體中？</td></tr>
+<tr><th scope="row"><a class="note-term" href="#def-2" aria-describedby="def-2">常駐集大小</a>（RSS）</th><td>目前駐留的映射頁面，共用部分也計入</td><td>這個行程當下有哪些資料在記憶體中？</td></tr>
 <tr><th scope="row">比例集大小（PSS）</th><td>把共用頁面依映射情形分攤</td><td>把共用成本分攤後，這個行程占多少？</td></tr>
 <tr><th scope="row">最大常駐集（ru_maxrss）</th><td>行程歷史峰值</td><td>它曾經用到多高？</td></tr>
 </tbody></table></div>
 <p>讀 Linux 的 /proc/PID/smaps 能逐個檢視映射。smaps_rollup 則彙整整個行程。第 13 篇解除映射後，當下 RSS 已經回落。若只保留歷史峰值，圖形會一直停在高點。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p>
-<h2 id="part-2">手算一份共同影像的實體成本</h2>
+<h2 id="part-2" data-section="02">手算一份共同影像的實體成本</h2>
 <p>假設 A 有 12 MiB 私有頁面，B 有 8 MiB。另有 16 MiB 影像只由兩者各映射一次。所有頁面都駐留，先排除頁表和其他核心成本。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">行程</th><th scope="col">私有</th><th scope="col">共用</th><th scope="col">RSS</th><th scope="col">PSS</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="5"><table><thead><tr><th scope="col">行程</th><th scope="col">私有</th><th scope="col">共用</th><th scope="col">RSS</th><th scope="col">PSS</th></tr></thead><tbody>
 <tr><th scope="row">A</th><td>12</td><td>16</td><td>28</td><td>20</td></tr>
 <tr><th scope="row">B</th><td>8</td><td>16</td><td>24</td><td>16</td></tr>
 <tr><th scope="row">合計（MiB）</th><td>20</td><td>同一份 16</td><td>52</td><td>36</td></tr>
 </tbody></table></div>
 <p>若 B 結束，且只有 B 的 8 MiB 私有頁面消失，A 的 RSS 維持 28 MiB，PSS 卻從 20 升到 28 MiB。兩者合計的實體資料量反而由 36 降至 28 MiB。只看 A 的 PSS，會把分攤比例變化誤判成新增配置。</p>
 <div class="sec-box sec-analysis"><strong>若 B 繼續執行，改寫一頁私有映射呢？</strong><p>沿用第 13 篇的寫入時複製模型。假設恰好複製一頁 4 KiB，兩者 RSS 合計不變。原來各分攤 2 KiB，現在各自持有 4 KiB，PSS 合計增加 4 KiB。</p></div>
-<h2 id="part-3">多少記憶體才夠用？先看工作集</h2>
-<p>Denning 在 1968 年發表的論文以工作集（working set）模型描述最近一段觀察窗內使用過的不同頁面，藉此分析局部性（locality）。簡化成最近四次參照，序列 A、B、A、C 的工作集為 A、B、C。再參照 D，視窗移到 B、A、C、D，工作集變成四頁。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-3" data-section="03">多少記憶體才夠用？先看工作集</h2>
+<p>Denning 在 1968 年發表的論文以<a class="note-term" href="#def-1" aria-describedby="def-1">工作集</a>（working set）模型描述最近一段觀察窗內使用過的不同頁面，藉此分析局部性（locality）。簡化成最近四次參照，序列 A、B、A、C 的工作集為 A、B、C。再參照 D，視窗移到 B、A、C、D，工作集變成四頁。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>假設只能容納三頁，採最近最少使用（least recently used, LRU）淘汰策略。看到 D 時，前三頁中 B 最久沒被用到，於是被換出。接著若又要 B，就得重新取得。這個練習描述一種理想化策略，Linux 的實際回收機制還要考慮頁面種類、髒頁和回收成本。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
 <p>匯出程式若依序完成一張圖再處理下一張，可能反覆使用同一塊緩衝區。若同時開十份各自持有影像的工作，光是十份私有影像就要 160 MiB。相同輸出量與不同並行度，峰值需求會完全不同。</p>
-<h2 id="part-4">釋放物件之後，記憶體去了哪裡？</h2>
+<h2 id="part-4" data-section="04">釋放物件之後，記憶體去了哪裡？</h2>
 <p>第一層是應用程式還能不能使用物件。第二層是配置器能否把空間再交給其他物件。第三層是作業系統能不能取回完整頁面。free 交還的區塊可能留在配置器裡等待重用。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>例如每頁能放四個同大小的物件，四頁各剩一個仍在使用的物件。總共已有十二格空閒，卻沒有完整空頁。這個簡化模型說明碎片化（fragmentation）。若無法搬動仍在使用的物件，就算總空間夠用也難以把整頁交回。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <p>確認洩漏時，固定輸入內容、工作數量與並行度，先暖機，再於每批工作結束且佇列清空時取樣。一起記錄仍存活的配置、快取筆數與匿名頁面用量。若存活配置持續增加，追查哪些物件被誰持有。若它維持平穩而 RSS 先上升後趨平，優先驗證重用與碎片化假說。</p>
-<h2 id="part-5">Linux 如何限制一整組工作？</h2>
+<h2 id="part-5" data-section="05">Linux 如何限制一整組工作？</h2>
 <p>控制群組（control group, cgroup）可以把服務與子行程放在同一資源範圍。以下使用 Linux cgroup v2 的記憶體控制器。memory.current 涵蓋該群組和後代目前被計入的記憶體，還可能包含檔案快取與核心用量。它採用自己的歸帳方式，不能直接用行程 PSS 相加代替。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">欄位</th><th scope="col">如何解讀</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-5" data-columns="2"><table><thead><tr><th scope="col">欄位</th><th scope="col">如何解讀</th></tr></thead><tbody>
 <tr><th scope="row">memory.stat</th><td>拆開匿名記憶體、檔案與核心等項目，部分細項互相包含，不能整欄相加</td></tr>
 <tr><th scope="row">memory.high</th><td>超過後加強回收並節流，可能拖慢工作。此門檻本身不會觸發 OOM 終止</td></tr>
 <tr><th scope="row">memory.max</th><td>硬上限。若無法有效回收，可能進入群組記憶體不足處理</td></tr>
 <tr><th scope="row">memory.events</th><td>預設包含後代事件。high、max、oom 和 oom_kill 各有不同意義</td></tr>
 <tr><th scope="row">memory.events.local</th><td>聚焦這一層的事件，協助區分子群組影響</td></tr>
 </tbody></table></div>
-<h2 id="part-6">從延遲到終止，證據夠不夠？</h2>
+<h2 id="part-6" data-section="06">從延遲到終止，證據夠不夠？</h2>
 <p>壓力停滯資訊（pressure stall information, PSI）描述工作因資源不足停滯了多久。memory.pressure 的 some 表示至少一項工作停滯，full 表示所有非閒置工作同時停滯。full 已包含在 some 裡，兩者不可相加。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<p>以下是同一個未重建群組的模擬紀錄，每段長 10 秒，表內都是累計值的差。total 單位為微秒，第一段的 1,200,000 ÷ 10,000,000 ＝ 12%，代表這段時間有 12% 至少一項工作因記憶體壓力停滯。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">時段</th><th scope="col">some 增量（微秒）</th><th scope="col">high</th><th scope="col">oom</th><th scope="col">oom_kill</th></tr></thead><tbody>
+<p>以下是同一個未重建群組的模擬紀錄，每段長 10 秒，表內都是累計值的差。total 單位為微秒，第一段的 1,200,000 ÷ 10,000,000 ＝ 12%，代表這段時間有 12% 至少一項工作因<a class="note-term" href="#def-3" aria-describedby="def-3">記憶體壓力</a>停滯。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-6" data-columns="5"><table><thead><tr><th scope="col">時段</th><th scope="col">some 增量（微秒）</th><th scope="col">high</th><th scope="col">oom</th><th scope="col">oom_kill</th></tr></thead><tbody>
 <tr><th scope="row">前 10 秒</th><td>1,200,000</td><td>36</td><td>0</td><td>0</td></tr>
 <tr><th scope="row">後 10 秒</th><td>3,000,000</td><td>58</td><td>1</td><td>1</td></tr>
 </tbody></table></div>
 <p>後段停滯占比升到 30%。high 的 58 是事件次數，無法換算成 58 秒。oom_kill 增加一，表示統計範圍內有一個行程遭記憶體不足（out of memory, OOM）機制終止。要指認是哪一個行程、哪層上限或全機壓力所致，仍需對照核心事件、群組階層與工作時間。兩個計數同時增加也不能單獨證明記憶體洩漏。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<h2 id="part-7">把五篇串成一次容量決策</h2>
+<h2 id="part-7" data-section="07">把五篇串成一次容量決策</h2>
 <p>假設群組預算為 256 MiB，固定成本 88 MiB，保留 40 MiB 緩衝，每份工作額外占 16 MiB 影像與 8 MiB 排版空間。可用 128 MiB 除以 24 MiB，先以同時五份工作為測試起點。六份會讓預估總量連同預留空間達到 272 MiB。</p>
 <p>這是教學估算。實際驗收時，先限制工作者能讀到的資料，再確保同一份工作只領一次。用映射和物件生命週期解釋每份工作的增量，最後比較不同並行度下的完成量、延遲第 95 百分位數、記憶體壓力與失敗率。若第五份只增加排隊時間而沒有提高完成量，就有理由降低並行度。</p>
-<p class="sec-connect">接續閱讀　<a href="/blog/virtual-memory-page-faults/#part-5">13 · 逐頁寫入的實測紀錄 ↗</a></p>
-<h2 id="part-8">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://docs.kernel.org/filesystems/proc.html">Linux kernel documentation · The /proc Filesystem, smaps and smaps_rollup</a></li><li id="ref-2"><a href="https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html">Linux man-pages · proc_pid_smaps(5)</a></li><li id="ref-3"><a href="https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf">P. J. Denning (1968) · The Working Set Model for Program Behavior, Communications of the ACM 11(5), 323–333</a></li><li id="ref-4"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 22, Beyond Physical Memory: Policies</a></li><li id="ref-5"><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel documentation · Memory Management Concepts</a></li><li id="ref-6"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 17, Free-Space Management</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man3/malloc_trim.3.html">Linux man-pages · malloc_trim(3)</a></li><li id="ref-8"><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel documentation · Control Group v2, Memory Interface Files</a></li><li id="ref-9"><a href="https://docs.kernel.org/accounting/psi.html">Linux kernel documentation · PSI — Pressure Stall Information</a></li><li id="ref-10"><a href="https://man7.org/linux/man-pages/man2/getrusage.2.html">Linux man-pages · getrusage(2)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/memory-safety-lifetimes/">上一篇 · 一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/compilers-runtime-assertions/">下一篇 · 同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">如果兩份工作同時進入排版高峰呢？</h3><p>沿用 256 MiB 的預算。五份工作原先合計 88 ＋ 5 × 24 ＝ 208 MiB，離上限還有 48 MiB。若其中兩份各多用 12 MiB，總量成為 232 MiB，只剩 24 MiB，低於原訂的 40 MiB 緩衝。此時仍未超過硬上限。驗收報告要把「保留量不足」和「發生 OOM」分開記錄。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p></aside><details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>工作集<span lang="en">Working set</span></dt><dd id="def-1">最近一段時間實際參照過的不同頁面集合。觀察窗長度會影響估計。</dd><dt>常駐集大小<span lang="en">Resident set size</span></dt><dd id="def-2">目前留在實體記憶體裡的頁面。共享頁面可同時計入多個行程的 RSS。</dd><dt>記憶體壓力<span lang="en">Memory pressure</span></dt><dd id="def-3">缺少可用記憶體使工作需要等待或回收資源。判讀時要對照停滯時間。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/virtual-memory-page-faults/#part-5">13 · 逐頁寫入的實測紀錄 ↗</a></p>
+<h2 id="part-8" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://docs.kernel.org/filesystems/proc.html">Linux kernel documentation · The /proc Filesystem, smaps and smaps_rollup</a></li><li id="ref-2"><a href="https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html">Linux man-pages · proc_pid_smaps(5)</a></li><li id="ref-3"><a href="https://denninginstitute.com/pjd/PUBS/WSModel_1968.pdf">P. J. Denning (1968) · The Working Set Model for Program Behavior, Communications of the ACM 11(5), 323–333 · DOI 10.1145/363095.363141</a></li><li id="ref-4"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf">R. H. Arpaci-Dusseau &amp; A. C. Arpaci-Dusseau · Operating Systems: Three Easy Pieces, Ch. 22, Beyond Physical Memory: Policies</a></li><li id="ref-5"><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel documentation · Memory Management Concepts</a></li><li id="ref-6"><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf">Arpaci-Dusseau &amp; Arpaci-Dusseau · OSTEP, Ch. 17, Free-Space Management</a></li><li id="ref-7"><a href="https://man7.org/linux/man-pages/man3/malloc_trim.3.html">Linux man-pages · malloc_trim(3)</a></li><li id="ref-8"><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel documentation · Control Group v2, Memory Interface Files</a></li><li id="ref-9"><a href="https://docs.kernel.org/accounting/psi.html">Linux kernel documentation · PSI — Pressure Stall Information</a></li><li id="ref-10"><a href="https://man7.org/linux/man-pages/man2/getrusage.2.html">Linux man-pages · getrusage(2)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/memory-safety-lifetimes/">上一篇 · 一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/compilers-runtime-assertions/">下一篇 · 同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

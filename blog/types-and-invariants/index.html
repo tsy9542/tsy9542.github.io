@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,71 +183,76 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-4">資訊安全系列</a>　/　17</nav>
 <h1>型別正確就代表資料有效嗎？用頁碼設計程式契約</h1><p>從第 3 到第 5 頁為何是三頁？把自然語言需求寫成不變條件，設計 Python 資料類別，再比較 Rust 如何表達互斥的工作狀態。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個合理的整數也可能答錯問題</a><a href="#part-2"><span>02</span>把「匯出第幾頁」改寫成契約</a><a href="#part-3"><span>03</span>從閉區間推導半開區間</a><a href="#part-4"><span>04</span>建立後就滿足規則的 PageSpan</a><a href="#part-5"><span>05</span>型別也能防止工作狀態互相矛盾</a><a href="#part-6"><span>06</span>反例能告訴我們什麼？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">一個合理的整數也可能答錯問題</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個合理的整數也可能答錯問題</a><a href="#part-2"><span>02</span>把「匯出第幾頁」改寫成契約</a><a href="#part-3"><span>03</span>從閉區間推導半開區間</a><a href="#part-4"><span>04</span>建立後就滿足規則的 PageSpan</a><a href="#part-5"><span>05</span>型別也能防止工作狀態互相矛盾</a><a href="#part-6"><span>06</span>反例能告訴我們什麼？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">一個合理的整數也可能答錯問題</h2>
 <p>匯出功能有三個數字。使用者選擇第 3 頁到第 5 頁，文件共 120 頁。若將三個值交給函式，first、last、total 都是整數。即使有人把後兩個參數對調，單看 int 也看不出問題。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>這裡有三個逐漸縮小的集合。整數包含負數，合法頁碼從 1 開始，某份文件的可選頁碼還得受到該版本總頁數限制。兩個合法頁碼組成的區間，仍可能反向或超出一次匯出的配額。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">工具</th><th scope="col">能表達的事</th><th scope="col">需要額外證據的事</th></tr></thead><tbody>
-<tr><th scope="row">型別別名（type alias）</th><td>給現有型別更清晰的名稱</td><td>檢查器仍視為原型別</td></tr>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">工具</th><th scope="col">能表達的事</th><th scope="col">需要額外證據的事</th></tr></thead><tbody>
+<tr><th scope="row"><a class="note-term" href="#def-3" aria-describedby="def-3">型別</a>別名（type alias）</th><td>給現有型別更清晰的名稱</td><td>檢查器仍視為原型別</td></tr>
 <tr><th scope="row">Python NewType</th><td>讓靜態檢查器區分文件編號和頁碼</td><td>執行時不會自動檢查數值範圍</td></tr>
 <tr><th scope="row">經驗證的資料物件</th><td>把多個欄位的關係集中在建立流程</td><td>資料來源是否可信、執行時是否仍獲授權</td></tr>
 </tbody></table></div>
 <p>靜態型別檢查（static type checking）可以在程式執行前指出部分誤用。Python 的型別提示則需搭配檢查工具。呼叫函式時，直譯器不會只因註記寫了 int 就替你拒絕字串。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-2">把「匯出第幾頁」改寫成契約</h2>
+<h2 id="part-2" data-section="02">把「匯出第幾頁」改寫成契約</h2>
 <p>本例限定文件有 1 到 10,000 頁，每次最多匯出 100 頁。這兩個數字是教學用的產品決策。程式契約（contract）將呼叫前提、成功結果及必須維持的規則分開。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">契約</th><th scope="col">本例的規則</th><th scope="col">由誰負責</th></tr></thead><tbody>
-<tr><th scope="row">前置條件（precondition）</th><td>總頁數對應這次指定的文件版本</td><td>載入文件的服務</td></tr>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">契約</th><th scope="col">本例的規則</th><th scope="col">由誰負責</th></tr></thead><tbody>
+<tr><th scope="row"><a class="note-term" href="#def-1" aria-describedby="def-1">前置條件</a>（precondition）</th><td>總頁數對應這次指定的文件版本</td><td>載入文件的服務</td></tr>
 <tr><th scope="row">不變條件（invariant）</th><td>1 ≤ first ≤ last ≤ total ≤ 10,000 且長度 ≤ 100</td><td>建立頁碼物件的程式</td></tr>
 <tr><th scope="row">後置條件（postcondition）</th><td>輸出恰好涵蓋指定範圍，順序不變且不重複</td><td>索引轉換和排版程式</td></tr>
 </tbody></table></div>
 <p>即使 total = 120 合理，建構子也無法證明這就是第 18 版的總頁數。讓前端自由填入 total，會把文件資訊的決定權交出去。第 18 篇將只接受 first 和 last，由服務端取得 total。</p>
-<h2 id="part-3">從閉區間推導半開區間</h2>
-<p>使用者的閉區間（closed interval）包含首尾兩頁。陣列以零為起點，半開區間（half-open interval）包含左端、排除右端。因此第 3 到第 5 頁對應索引 2、3、4，寫作 [2, 5)。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>start = first - 1
-stop  = last
-count = stop - start = last - first + 1</code></pre>
+<h2 id="part-3" data-section="03">從閉區間推導半開區間</h2>
+<p>使用者的閉區間（closed interval）包含首尾兩頁。陣列以零為起點，<a class="note-term" href="#def-2" aria-describedby="def-2">半開區間</a>（half-open interval）包含左端、排除右端。因此第 3 到第 5 頁對應索引 2、3、4，寫作 [2, 5)。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
+<figure class="snippet"><figcaption><span>公式</span><span class="filename">[3, 5]</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="公式 · [3, 5]"><code><span class="line"><span>start = first - 1</span></span>
+<span class="line"><span>stop  = last</span></span>
+<span class="line"><span>count = stop - start = last - first + 1</span></span></code></pre><div class="sx-caption">這是等式推導。代入第 3 至 5 頁，得到起點 2、停止位置 5，共 3 頁。</div></figure>
 <p>這三行是推導式。起點要減一，尾端先從頁碼減一變成索引，再加一表示排除端，兩步正好抵銷。Dijkstra 在 EWD 831 討論的另一項好處是相鄰區間可以共用端點。例如 [2, 5) 接 [5, 8)，索引 5 只出現一次。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">選取</th><th scope="col">內部範圍</th><th scope="col">預期結果</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">選取</th><th scope="col">內部範圍</th><th scope="col">預期結果</th></tr></thead><tbody>
 <tr><th scope="row">第 5 到 5 頁</th><td>[4, 5)</td><td>一頁</td></tr>
 <tr><th scope="row">第 2 到 101 頁</th><td>[1, 101)</td><td>正好一百頁</td></tr>
 <tr><th scope="row">第 1 到 101 頁</th><td>[0, 101)</td><td>超過配額，拒絕</td></tr>
 </tbody></table></div>
-<h2 id="part-4">建立後就滿足規則的 PageSpan</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">如何檢查分批匯出沒有漏頁？</h3><p>把第 3 至 8 頁拆成第 3 至 5 頁和第 6 至 8 頁。轉換後分別是 [2, 5) 與 [5, 8)，兩段在 5 接合，張數為 3 ＋ 3 ＝ 6。若誤把第二段起點設成 6，兩段各自仍是合法區間，合併後卻少了索引 5。測試時同時核對接點和合併後的完整索引序列。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p></aside><h2 id="part-4" data-section="04">建立後就滿足規則的 PageSpan</h2>
 <p>以下存成 span4.py，使用 Python 3.12。資料類別（dataclass）產生初始化方法，接著呼叫 __post_init__。在這條正常建構路徑中，只要條件不成立，例外就會中止建立，呼叫者拿不到一個成功回傳的物件。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class PageSpan:
-    first: int
-    last: int
-    total: int
-
-    def __post_init__(self):
-        values = (self.first, self.last, self.total)
-        if any(type(x) is not int for x in values):
-            raise TypeError(&quot;integer required&quot;)
-        if not 1 &lt;= self.first &lt;= self.last &lt;= self.total &lt;= 10_000:
-            raise ValueError(&quot;outside document&quot;)
-        if self.last - self.first + 1 &gt; 100:
-            raise ValueError(&quot;too many pages&quot;)
-
-    def indices(self):
-        return range(self.first - 1, self.last)</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">span4.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · span4.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> dataclasses </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> dataclass</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#89DDFF">@</span><span style="color:#7AA2F7">dataclass</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">frozen</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">class</span><span style="color:#C0CAF5"> PageSpan</span><span style="color:#9ABDF5">:</span></span>
+<span class="line"><span style="color:#A9B1D6">    first</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span></span>
+<span class="line"><span style="color:#A9B1D6">    last</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span></span>
+<span class="line"><span style="color:#A9B1D6">    total</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#C0CAF5"> __post_init__</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">        values </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> (</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">first</span><span style="color:#89DDFF">,</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">last</span><span style="color:#89DDFF">,</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">total</span><span style="color:#89DDFF">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 精確檢查型別，排除同樣能參與整數運算的布林值。</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#0DB9D7"> any</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">type</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> is</span><span style="color:#BB9AF7"> not</span><span style="color:#0DB9D7"> int</span><span style="color:#BB9AF7"> for</span><span style="color:#C0CAF5"> x </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> values</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> TypeError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">integer required</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#BB9AF7"> not</span><span style="color:#FF9E64"> 1</span><span style="color:#BB9AF7"> &lt;=</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">first </span><span style="color:#BB9AF7">&lt;=</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">last </span><span style="color:#BB9AF7">&lt;=</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">total </span><span style="color:#BB9AF7">&lt;=</span><span style="color:#FF9E64"> 10_000</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">outside document</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 使用者填的兩個端點都算在範圍內。</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">last </span><span style="color:#89DDFF">-</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">first </span><span style="color:#89DDFF">+</span><span style="color:#FF9E64"> 1</span><span style="color:#BB9AF7"> &gt;</span><span style="color:#FF9E64"> 100</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">too many pages</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">    def</span><span style="color:#7AA2F7"> indices</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 索引從零開始，range 不含停止位置。</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">first </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#F7768E"> self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">last</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>刻意使用 type(x) is int。Python 的 bool 是 int 的子類別，所以 isinstance(True, int) 會成立。此處協定只接受內建整數，連其他整數子類別也拒絕。若設計通用數值函式庫，這項取捨可能太嚴格。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>frozen=True 會限制一般欄位重新指定。這裡三個欄位都是不可變的整數，足以避免日常程式不小心改動端點。若欄位改放清單，凍結外層資料類別仍無法阻止清單內容改變。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">型別也能防止工作狀態互相矛盾</h2>
+<h2 id="part-5" data-section="05">型別也能防止工作狀態互相矛盾</h2>
 <p>假設資料庫有兩個布林欄位 done 和 failed。兩者都為真該顯示哪個訊息？兩者都為假又要怎麼區分等待與處理中？Rust 的列舉型別（enum）允許每個變體帶自己的資料。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>enum ExportState {
-    Queued,
-    Running { worker_id: u64 },
-    Ready { file_id: u64 },
-    Failed { reason: String },
-}</code></pre>
+<figure class="snippet"><figcaption><span>Rust</span><span class="filename">ExportState</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Rust · ExportState"><code><span class="line"><span style="color:#BB9AF7">enum</span><span style="color:#C0CAF5"> ExportState</span><span style="color:#89DDFF"> {</span></span>
+<span class="line"><span style="color:#C0CAF5">    Queued</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    // 只有執行中才需要工作者編號。</span></span>
+<span class="line"><span style="color:#C0CAF5">    Running</span><span style="color:#89DDFF"> {</span><span style="color:#C0CAF5"> worker_id</span><span style="color:#89DDFF">:</span><span style="color:#BB9AF7"> u64</span><span style="color:#89DDFF"> },</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    // 就緒狀態必須帶有檔案編號。</span></span>
+<span class="line"><span style="color:#C0CAF5">    Ready</span><span style="color:#89DDFF"> {</span><span style="color:#C0CAF5"> file_id</span><span style="color:#89DDFF">:</span><span style="color:#BB9AF7"> u64</span><span style="color:#89DDFF"> },</span></span>
+<span class="line"><span style="color:#C0CAF5">    Failed</span><span style="color:#89DDFF"> {</span><span style="color:#C0CAF5"> reason</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5"> String</span><span style="color:#89DDFF"> },</span></span>
+<span class="line"><span style="color:#89DDFF">}</span></span></code></pre></figure>
 <p>同一個值只會選擇一種變體。讀取 Ready 的檔案編號前，程式先辨認目前是哪種變體。不過程式仍可以直接把 Queued 換成 Ready。若規定必須先領件，還需要封裝狀態轉換，並在多人同時操作時維護交易順序。</p>
-<h2 id="part-6">反例能告訴我們什麼？</h2>
+<h2 id="part-6" data-section="06">反例能告訴我們什麼？</h2>
 <div class="sec-box sec-analysis"><strong>假設程式只檢查 last − first ≤ 100，哪個例子能找出漏算？</strong><p>第 1 到第 101 頁相差 100，實際包含 101 頁。只測第 1 到第 100 頁，正確和錯誤的判斷都會通過。下一步保留一組剛好合法與一組剛好超限的例子，交給第 20 篇驗證。</p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/memory-safety-lifetimes/#part-4">14 · C 的區間邊界檢查 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://peps.python.org/pep-0484/">G. van Rossum, J. Lehtosalo &amp; Ł. Langa · PEP 484, Type Hints</a></li><li id="ref-2"><a href="https://docs.python.org/3.12/library/typing.html">Python 3.12 · typing, NewType and type aliases</a></li><li id="ref-3"><a href="https://docs.python.org/3.12/library/stdtypes.html">Python 3.12 · Built-in Types, Boolean Type and Ranges</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/functions.html#isinstance">Python 3.12 · Built-in Functions, isinstance and type</a></li><li id="ref-5"><a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html">E. W. Dijkstra (1982) · Why numbering should start at zero, EWD 831</a></li><li id="ref-6"><a href="https://docs.python.org/3.12/library/dataclasses.html">Python 3.12 · dataclasses, Post-init processing and Frozen instances</a></li><li id="ref-7"><a href="https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html">The Rust Programming Language · §6.1 Defining an Enum</a></li><li id="ref-8"><a href="https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html">The Rust Programming Language · §9.3 Creating Custom Types for Validation</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/compilers-runtime-assertions/">上一篇 · 同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/input-validation-json/">下一篇 · 一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>前置條件<span lang="en">Precondition</span></dt><dd id="def-1">呼叫前必須已經成立的條件，例如總頁數來自指定版次。</dd><dt>半開區間<span lang="en">Half-open range</span></dt><dd id="def-2">左端算入、右端排除。相鄰的兩段可以共用一個接點，無需重複取頁。</dd><dt>型別<span lang="en">Type</span></dt><dd id="def-3">描述值能進行哪些操作的分類。相同型別的值仍可能使用不同單位。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/memory-safety-lifetimes/#part-4">14 · C 的區間邊界檢查 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://peps.python.org/pep-0484/">G. van Rossum, J. Lehtosalo &amp; Ł. Langa · PEP 484, Type Hints</a></li><li id="ref-2"><a href="https://docs.python.org/3.12/library/typing.html">Python 3.12 · typing, NewType and type aliases</a></li><li id="ref-3"><a href="https://docs.python.org/3.12/library/stdtypes.html">Python 3.12 · Built-in Types, Boolean Type and Ranges</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/functions.html#isinstance">Python 3.12 · Built-in Functions, isinstance and type</a></li><li id="ref-5"><a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html">E. W. Dijkstra (1982) · Why numbering should start at zero, EWD 831</a></li><li id="ref-6"><a href="https://docs.python.org/3.12/library/dataclasses.html">Python 3.12 · dataclasses, Post-init processing and Frozen instances</a></li><li id="ref-7"><a href="https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html">The Rust Programming Language · §6.1 Defining an Enum</a></li><li id="ref-8"><a href="https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html">The Rust Programming Language · §9.3 Creating Custom Types for Validation</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/compilers-runtime-assertions/">上一篇 · 同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/input-validation-json/">下一篇 · 一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

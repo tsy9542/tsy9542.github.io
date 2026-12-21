@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><script defer src="/assets/security-series.js?v=4"></script><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,35 +183,35 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　05</nav>
 <h1>Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</h1><p>為什麼修過的問題還會回來？從一份變體研究、一篇學術論文與新版揭露政策，分辨修補速度、修補完整性和使用者真正收到保護的時間。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個問題修好後，還有什麼值得研究？</a><a href="#part-2"><span>02</span>原先的例子通過了，規則也成立嗎？</a><a href="#part-3"><span>03</span>為什麼 50% 和 7% 可以同時成立？</a><a href="#study-1"><span>04</span>7% 是怎麼估出來的？</a><a href="#part-4"><span>05</span>從通報到安裝，有三個時鐘</a><a href="#concept-1"><span>06</span>把 29.9 天拆開，時間花在哪裡？</a><a href="#part-5"><span>07</span>舊文章提到的 90＋30，現在還適用嗎？</a><a href="#study-2"><span>08</span>通報、揭露和結案各要留下什麼？</a><a href="#part-6"><span>09</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/">系列目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">一個問題修好後，還有什麼值得研究？</h2>
-<p>截至 2022 年 6 月 15 日，Google Project Zero 統計了當年已被偵測、公開，且有實際利用紀錄的 18 個零時差漏洞。其中至少 9 個是過去已修補漏洞的變體（variant）。這個數字讓我想知道，工程團隊把問題單關掉的那一刻，究竟完成了什麼？<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>一個問題修好後，還有什麼值得研究？</a><a href="#part-2"><span>02</span>原先的例子通過了，規則也成立嗎？</a><a href="#part-3"><span>03</span>為什麼 50% 和 7% 可以同時成立？</a><a href="#study-1"><span>04</span>7% 是怎麼估出來的？</a><a href="#part-4"><span>05</span>從通報到安裝，有三個時鐘</a><a href="#concept-1"><span>06</span>把 29.9 天拆開，時間花在哪裡？</a><a href="#part-5"><span>07</span>舊文章提到的 90＋30，現在還適用嗎？</a><a href="#study-2"><span>08</span>通報、揭露和結案各要留下什麼？</a><a href="#part-6"><span>09</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-1">第一章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">一個問題修好後，還有什麼值得研究？</h2>
+<p>截至 2022 年 6 月 15 日，Google Project Zero 統計了當年已被偵測、公開，且有實際利用紀錄的 18 個零時差漏洞。其中至少 9 個是過去已<a class="note-term" href="#def-2" aria-describedby="def-2">修補</a>漏洞的變體（variant）。這個數字讓我想知道，工程團隊把問題單關掉的那一刻，究竟完成了什麼？<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>Google 在 2014 年成立 Project Zero，目標是減少因鎖定特定對象的攻擊而受害的人數。團隊關注許多人依賴的軟體，研究範圍也包含其他廠商的產品。從公開報告來看，研究還包括與維護者溝通、追蹤更新、分析重複出現的原因，以及檢討自己的揭露制度。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-2">原先的例子通過了，規則也成立嗎？</h2>
+<h2 id="part-2" data-section="02">原先的例子通過了，規則也成立嗎？</h2>
 <p>回想第一篇的研究筆記本。假設某次修正讓「儲存內文」保留原來的公開狀態。後來團隊加入「還原舊版本」，設計規格卻沒說還原時要不要一併恢復當年的分享設定。此時原本的測試仍然會通過，編輯者對隱私的期待卻可能落空。</p>
 <p>如果規則改寫成「所有只改變文章內容的動作，都要保留當下的可見範圍」，設計者就能清楚決定還原按鈕應該做什麼。原案例提供回歸測試，根本原因分析（root cause analysis）則幫忙找出需要長期維護的規則。這是教學比喻，並非報告中的真實產品。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-3">為什麼 50% 和 7% 可以同時成立？</h2>
-<p>Frank Li 與 Vern Paxson 在 2017 年 ACM CCS 發表安全修補研究，估計樣本中約 7% 的安全修補未完整處理原問題，近 5% 對軟體造成負面影響。初讀時，這和前面的「至少一半」相差很大。把分母寫出來就清楚了。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">研究</th><th scope="col">從哪裡開始數？</th><th scope="col">觀察到什麼？</th></tr></thead><tbody>
+<h2 id="part-3" data-section="03">為什麼 50% 和 7% 可以同時成立？</h2>
+<p>Frank Li 與 Vern Paxson 在 2017 年 ACM CCS 發表安全修補研究，估計<a class="note-term" href="#def-3" aria-describedby="def-3">樣本</a>中約 7% 的安全修補未完整處理原問題，近 5% 對軟體造成負面影響。初讀時，這和前面的「至少一半」相差很大。把分母寫出來就清楚了。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">研究</th><th scope="col">從哪裡開始數？</th><th scope="col">觀察到什麼？</th></tr></thead><tbody>
 <tr><th scope="row">Project Zero，2022 年截至 6 月 15 日</th><td>已知遭利用且公開的 18 個零時差漏洞</td><td>至少 9 個與先前漏洞有關</td></tr>
 <tr><th scope="row">Li 與 Paxson，2017 年</th><td>研究收錄的安全修補</td><td>約 7% 未完整處理問題</td></tr>
 </tbody></table></div>
 <p>前者先挑到已經出事、被發現又有公開資料的漏洞，再回頭看歷史。後者從修補紀錄出發追蹤品質。同一份修補可能關聯到多個後續問題，另一些問題也可能始終沒有被偵測。這兩個百分比不能相減，更無法據此推論五年間修補品質變差。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="study-1">7% 是怎麼估出來的？</h2>
+<h2 id="study-1" data-section="04">7% 是怎麼估出來的？</h2>
 <p>Li 與 Paxson 的論文表 4 有一個容易看錯的數字。在有多次提交的案例中，作者先排除 242 件在 24 小時內完成的分段修正，再從剩下的 440 件隨機抽出 50 件人工檢查。其中 26 件首次修補不完整，17 件修補後引入新錯誤，還有 4 件同時符合兩類。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">要估計什麼？</th><th scope="col">計算</th><th scope="col">解讀</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="study-1" data-columns="3"><table><thead><tr><th scope="col">要估計什麼？</th><th scope="col">計算</th><th scope="col">解讀</th></tr></thead><tbody>
 <tr><th scope="row">人工樣本中的不完整比例</th><td>26 ÷ 50 ＝ 52%</td><td>只描述抽出的多次提交案例</td></tr>
 <tr><th scope="row">推估整體不完整比例</th><td>14.2% × 52% ≈ 7.4%</td><td>440 件約占研究母體 14.2%</td></tr>
 <tr><th scope="row">樣本中至少有一種問題</th><td>26 ＋ 17 − 4 ＝ 39 件</td><td>交集只有一次計數</td></tr>
 </tbody></table></div>
 <p>作者把第二列概括成約 7%。這個估計依賴兩項判斷。抽出的 50 件能代表那 440 件，研究採用的提交紀錄也能呈現後來補救的情形。若某個缺口從未被發現，或後續修補沒有被連回原來的紀錄，這個方法就難以觀察到它。這也是為什麼不能把 7% 當成所有軟體的固定失敗率。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-4">從通報到安裝，有三個時鐘</h2>
+<h2 id="part-4" data-section="05">從通報到安裝，有三個時鐘</h2>
 <p>Project Zero 另一次統計涵蓋 2019 至 2021 年按一般 90 天期限通報的 376 件問題。統計當時，351 件已修正、14 件標記為不修正，另有 11 件尚未修正，其中 3 件仍在期限內。把 351 除以 376 得到的約 93.4%，只能解釋為該批案件當時的修正比例。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>假設第 0 天通報、第 20 天釋出更新、第 32 天裝置完成安裝、第 90 天公開細節。維護者用了 20 天，修補部署落差（patch gap）是 12 天，從通報到安裝則經過 32 天。揭露日另有用途。管理者如果想知道員工裝置是否安全，應該看實際安裝與生效紀錄。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <div class="sec-box" hidden><label for="sec-gap">第 20 天發布更新。調整部署天數，觀察從通報到安裝的總時間（0 至 80 天的部署落差）</label><input id="sec-gap" type="range" min="0" max="80" value="12"><div class="sec-axis" aria-hidden="true"><i id="sec-install"></i><b></b></div><output for="sec-gap" id="sec-result"></output></div>
-<h2 id="concept-1">把 29.9 天拆開，時間花在哪裡？</h2>
+<h2 id="concept-1" data-section="06">把 29.9 天拆開，時間花在哪裡？</h2>
 <p>Project Zero 在同一篇研究中，把 75 件瀏覽器相關問題的處理時間分成兩段。第一段是從通報到修正程式碼公開，第二段是從程式碼公開到含有修正的版本發布。這裡只看 2019 至 2021 年通報的歷史樣本，不能用來替今天的瀏覽器排名。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">樣本（件數）</th><th scope="col">通報至公開修正</th><th scope="col">公開修正至發布</th><th scope="col">全程平均</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="concept-1" data-columns="4"><table><thead><tr><th scope="col">樣本（件數）</th><th scope="col">通報至公開修正</th><th scope="col">公開修正至發布</th><th scope="col">全程平均</th></tr></thead><tbody>
 <tr><th scope="row">Chrome（40）</th><td>5.3 天</td><td>24.6 天</td><td>29.9 天</td></tr>
 <tr><th scope="row">WebKit（27）</th><td>11.6 天</td><td>61.1 天</td><td>72.7 天</td></tr>
 <tr><th scope="row">Firefox（8）</th><td>16.6 天</td><td>21.1 天</td><td>37.8 天</td></tr>
@@ -219,21 +219,21 @@ window.tsyMotion = (() => {
 </tbody></table></div>
 <p>資料取自 Project Zero 的瀏覽器統計表，單位為平均天數。各欄分別四捨五入，因此 Firefox 兩段相加和總欄差 0.1 天。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>拿 Chrome 這一列來算，24.6 ÷ 29.9 約為 82%。也就是說，這批案件從通報到版本發布的總等待時間，約八成落在程式碼已經公開修正之後。這個比值無法告訴我們每一件都花了八成時間等待，也不能單憑這張表把原因歸給測試流程或發版排程。</p>
-<p>全體平均也有一個容易算錯的地方。把三個總欄數字直接平均會得到 46.8 天，這等於讓每組的權重相同。若每件問題各算一次，應按 40、27、8 件加權。用表上已四捨五入的數字計算，結果約為 46.15 天。原表合計列為 46.1 天，僅靠各組顯示到小數一位的平均數，無法精確還原未捨入的總平均。前一個問題在比較三組，後一個問題才是估計這 75 件的平均等待。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<p>全體平均也有一個容易算錯的地方。把三個總欄數字直接平均會得到 46.8 天，這等於讓每組的權重相同。若每件問題各算一次，應按 40、27、8 件<a class="note-term" href="#def-1" aria-describedby="def-1">加權</a>。用表上已四捨五入的數字計算，結果約為 46.15 天。原表合計列為 46.1 天，僅靠各組顯示到小數一位的平均數，無法精確還原未捨入的總平均。前一個問題在比較三組，後一個問題才是估計這 75 件的平均等待。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>這份統計追到「版本可供下載」為止。若想知道裝置何時真正受到保護，還得補上各裝置成功安裝並生效的紀錄。將公開修正到版本發布的間隔誤當成部署落差，會把兩個應由不同資料來源回答的問題混在一起。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">舊文章提到的 90＋30，現在還適用嗎？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">要訂出「九成在 60 天內發布」的目標，平均值夠用嗎？</h3><p>兩組各有十件通報。甲組每件都等 30 天，乙組九件等 20 天、一件等 120 天。兩組平均都是 30 天，60 天內發布的比例卻是 100% 和 90%。再把尚未發布的案件列入追蹤，分開標明已逾期與觀察未滿 60 天。否則只挑已完成的案件，最久的等待反而可能消失。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p></aside><h2 id="part-5" data-section="07">舊文章提到的 90＋30，現在還適用嗎？</h2>
 <p>2021 年的一般規則是給廠商 90 天修補，若期限內完成，通常在修補發布後再等 30 天公開技術細節。因此，第 20 天發布修補的案例，通常會在第 50 天公開。把 90＋30 一律算成第 120 天，會誤讀這項舊政策。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
 <p>2026 年 11 月 13 日公布的新制改以通報日為起點。一般案件的公開日依固定天數計算。以下依該次公告整理，後兩個日期為公告預定的轉換時程。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">公告時程</th><th scope="col">一般案件的揭露期限</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-5" data-columns="2"><table><thead><tr><th scope="col">公告時程</th><th scope="col">一般案件的揭露期限</th></tr></thead><tbody>
 <tr><th scope="row">2026-11-13　Full 90</th><td>通報後 90 天</td></tr>
 <tr><th scope="row">2027-02-02　預定 Full 60</th><td>通報後 60 天</td></tr>
 <tr><th scope="row">2028-01-03　預定 Full 30</th><td>通報後 30 天</td></tr>
 </tbody></table></div>
 <p>已遭實際利用、細節已由他人公開或廠商要求公開等情況另有處理方式。這是 Project Zero 的通報政策，其他研究團隊可能採取不同期限。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <div class="sec-box sec-analysis"><strong>公司說「今年平均修補時間縮短一半」。下一個問題該問什麼？</strong><p>先問起點、終點和分母。有沒有排除尚未修好的案件？終點是程式碼合併、發布，還是安裝完成？若只計算快速關閉的問題，平均值可能變好，最久沒修的案件卻還在累積。</p></div>
-<h2 id="study-2">通報、揭露和結案各要留下什麼？</h2>
+<h2 id="study-2" data-section="08">通報、揭露和結案各要留下什麼？</h2>
 <p>協調式漏洞揭露（coordinated vulnerability disclosure, CVD）讓通報者、產品維護者與必要的協調單位交換資訊，安排修正與公開時機。底下用一個假想的組織整理交接紀錄，個別計畫的時限仍以其公告為準。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">階段</th><th scope="col">主要紀錄</th><th scope="col">能確認的結果</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="study-2" data-columns="3"><table><thead><tr><th scope="col">階段</th><th scope="col">主要紀錄</th><th scope="col">能確認的結果</th></tr></thead><tbody>
 <tr><th scope="row">私下通報與分流</th><td>收件時間、受影響版本、聯絡窗口</td><td>維護者已收到並開始評估</td></tr>
 <tr><th scope="row">修正與回歸測試</th><td>修正版本、原案例與同類情境的測試結果</td><td>已檢查指定範圍內的行為</td></tr>
 <tr><th scope="row">公告與發布</th><td>公告日期、可取得的版本與暫時緩解方式</td><td>使用者知道如何降低風險</td></tr>
@@ -241,8 +241,8 @@ window.tsyMotion = (() => {
 </tbody></table></div>
 <p>例如，100 臺受影響裝置中有 95 臺已下載，只有 80 臺已啟用新版。下載率是 95%，確認生效率是 80%。還有 15 臺已下載但尚未確認生效，另有 5 臺尚未下載。這兩組裝置需要不同的後續處理，不能只在報告留下一個完成率。</p>
 <blockquote class="sec-quote">讀研究報告時，圈出樣本怎麼選、時間怎麼算、哪些人沒有被觀察到。這三個註記，能幫你看出一個漂亮的百分比到底支持了哪項結論。</blockquote>
-<p class="sec-connect">接續閱讀　<a href="/blog/security-research-mindset/#study-2">01 · 從通報回到團隊分工 ↗</a></p>
-<h2 id="part-6">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://security.googleblog.com/2014/07/announcing-project-zero.html">Google Security Blog · Announcing Project Zero (2014)</a></li><li id="ref-2"><a href="https://projectzero.google/2022/02/a-walk-through-project-zero-metrics.html">Project Zero · A walk through Project Zero metrics (2022)</a></li><li id="ref-3"><a href="https://projectzero.google/2022/06/2022-0-day-in-wild-exploitationso-far.html">Project Zero · 2022 0-day in-the-wild exploitation… so far (2022)</a></li><li id="ref-4"><a href="https://faculty.cc.gatech.edu/~frankli/papers/li-ccs2017.pdf">F. Li &amp; V. Paxson · A Large-Scale Empirical Study of Security Patches, ACM CCS (2017), PDF</a></li><li id="ref-5"><a href="https://projectzero.google/2021/04/policy-and-disclosure-2021-edition.html">Project Zero · Policy and Disclosure, 2021 Edition</a></li><li id="ref-6"><a href="https://projectzero.google/2026/11/disclosure-policy.html">N. Silvanovich · Policy and Disclosure, 2026 Edition (2026-11-13)</a></li><li id="ref-7"><a href="https://www.sei.cmu.edu/library/the-cert-guide-to-coordinated-vulnerability-disclosure/">CERT/CC · The CERT Guide to Coordinated Vulnerability Disclosure (2017)</a></li><li id="ref-8"><a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final">NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning (2022)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/browser-navigation-timing/">上一篇 · 從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/tcp-ip-delivery/">下一篇 · TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>加權<span lang="en">Weighted</span></dt><dd id="def-1">每組數字依其代表的案件數分配影響力，讓每件案件在總平均中占相同份量。</dd><dt>修補<span lang="en">Patch</span></dt><dd id="def-2">修改軟體以處理一項問題。發布修正、安裝和實際啟用是不同時間點。</dd><dt>樣本<span lang="en">Sample</span></dt><dd id="def-3">拿來分析的觀察單位集合。抽取方式決定結論可以推廣到哪些對象。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/security-research-mindset/#study-2">01 · 從通報回到團隊分工 ↗</a></p>
+<h2 id="part-6" data-section="09">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://security.googleblog.com/2014/07/announcing-project-zero.html">Google Security Blog · Announcing Project Zero (2014)</a></li><li id="ref-2"><a href="https://projectzero.google/2022/02/a-walk-through-project-zero-metrics.html">Project Zero · A walk through Project Zero metrics (2022)</a></li><li id="ref-3"><a href="https://projectzero.google/2022/06/2022-0-day-in-wild-exploitationso-far.html">Project Zero · 2022 0-day in-the-wild exploitation… so far (2022)</a></li><li id="ref-4"><a href="https://faculty.cc.gatech.edu/~frankli/papers/li-ccs2017.pdf">F. Li &amp; V. Paxson · A Large-Scale Empirical Study of Security Patches, ACM CCS (2017), PDF</a></li><li id="ref-5"><a href="https://projectzero.google/2021/04/policy-and-disclosure-2021-edition.html">Project Zero · Policy and Disclosure, 2021 Edition</a></li><li id="ref-6"><a href="https://projectzero.google/2026/11/disclosure-policy.html">N. Silvanovich · Policy and Disclosure, 2026 Edition (2026-11-13)</a></li><li id="ref-7"><a href="https://www.sei.cmu.edu/library/the-cert-guide-to-coordinated-vulnerability-disclosure/">CERT/CC · The CERT Guide to Coordinated Vulnerability Disclosure (2017)</a></li><li id="ref-8"><a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final">NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning (2022)</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/browser-navigation-timing/">上一篇 · 從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/tcp-ip-delivery/">下一篇 · TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

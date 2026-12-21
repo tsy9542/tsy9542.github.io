@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,52 +183,56 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-4">資訊安全系列</a>　/　18</nav>
 <h1>一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</h1><p>沿著一份頁碼請求追蹤位元組、文字、欄位與業務規則，實測 11 組輸入，釐清每一道檢查能保證什麼。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>把信任邊界畫在資料改變意義的地方</a><a href="#part-2"><span>02</span>解析完成後，哪些證據已經消失？</a><a href="#part-3"><span>03</span>整數的數學定義與傳輸規格</a><a href="#part-4"><span>04</span>把驗證留在資訊仍然完整的地方</a><a href="#part-5"><span>05</span>十一組實測與第一個拒絕原因</a><a href="#part-6"><span>06</span>通過驗證後，資料將被放進哪裡？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">把信任邊界畫在資料改變意義的地方</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>把信任邊界畫在資料改變意義的地方</a><a href="#part-2"><span>02</span>解析完成後，哪些證據已經消失？</a><a href="#part-3"><span>03</span>整數的數學定義與傳輸規格</a><a href="#part-4"><span>04</span>把驗證留在資訊仍然完整的地方</a><a href="#part-5"><span>05</span>十一組實測與第一個拒絕原因</a><a href="#part-6"><span>06</span>通過驗證後，資料將被放進哪裡？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-4">第四章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">把信任邊界畫在資料改變意義的地方</h2>
 <p>前一篇建立了 PageSpan。這次服務收到一份 JSON，要求匯出共同筆記第 18 版的第 3 到第 5 頁。文件識別碼與版本由請求路徑指定，這一篇只處理下方的請求內容。路徑一樣來自請求端，需要另做驗證和授權。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>{&quot;first&quot;: 3, &quot;last&quot;: 5}</code></pre>
-<p>這行文字經過不同元件，意義逐漸改變。解碼器把位元組轉成文字，解析器辨認物件結構，應用程式才知道 first 是頁碼。哪一層資訊被丟掉，下一層就未必還能補查。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">邊界</th><th scope="col">要回答的問題</th><th scope="col">拒絕範例</th></tr></thead><tbody>
+<figure class="snippet"><figcaption><span>JSON</span><span class="filename">JSON</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="JSON · JSON"><code><span class="line"><span style="color:#9ABDF5">{</span><span style="color:#89DDFF">"</span><span style="color:#7AA2F7">first</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 3</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#7AA2F7">last</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 5</span><span style="color:#9ABDF5">}</span></span></code></pre><div class="sx-caption">兩端都包含在內。文件總頁數由服務依指定版次查得。</div></figure>
+<p>這行文字經過不同元件，意義逐漸改變。解碼器把位元組轉成文字，<a class="note-term" href="#def-1" aria-describedby="def-1">解析</a>器辨認物件結構，應用程式才知道 first 是頁碼。哪一層資訊被丟掉，下一層就未必還能補查。</p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">邊界</th><th scope="col">要回答的問題</th><th scope="col">拒絕範例</th></tr></thead><tbody>
 <tr><th scope="row">傳輸與解碼</th><td>資料量是否可接受，編碼是否正確？</td><td>超過本文上限或無效 UTF-8</td></tr>
 <tr><th scope="row">語法與結構</th><td>能否得到唯一解讀的物件？</td><td>重複欄位或多餘欄位</td></tr>
 <tr><th scope="row">領域規則</th><td>選取的頁面是否存在且符合配額？</td><td>起點大於終點</td></tr>
 <tr><th scope="row">授權</th><td>這個人可以匯出這一版嗎？</td><td>已撤銷的成員資格</td></tr>
 </tbody></table></div>
-<h2 id="part-2">解析完成後，哪些證據已經消失？</h2>
+<h2 id="part-2" data-section="02">解析完成後，哪些證據已經消失？</h2>
 <p>RFC 8259 第 4 節建議物件內名稱唯一，並提醒各實作對重複名稱的處理不一致。網際網路 JSON 格式（I-JSON）進一步要求不可重複。Python 的 json 預設保留最後一筆同名值。若等到字典建好才檢查鍵的個數，原先重複的事實可能已經消失。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<p>考慮 first 為 3、last 分別出現 5 和 7 的資料。有人可能預期匯出三頁，有人會讀成五頁。這個介面選擇在建立字典前拒絕重複鍵。因此要用 object_pairs_hook 取得有順序的鍵值對。若上游已將資料轉成普通字典，這項責任就要移到上游。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-3">整數的數學定義與傳輸規格</h2>
+<p>考慮 first 為 3、last 分別出現 5 和 7 的資料。有人可能預期匯出三頁，有人會讀成五頁。這個介面選擇在建立字典前拒絕重複鍵。因此要用 object_pairs_hook 取得有順序的<a class="note-term" href="#def-3" aria-describedby="def-3">鍵值對</a>。若上游已將資料轉成普通字典，這項責任就要移到上游。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-3" data-section="03">整數的數學定義與傳輸規格</h2>
 <p>JSON Schema 依數值判斷 integer，3 與 3.0 都可以符合。Python 的預設 JSON 解碼器則會將這兩個表示法分別讀成 int 和 float。第 17 篇的 PageSpan 採嚴格型別規則，會拒絕後者。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <p>這項設計要求產生請求的程式以整數形式送出頁碼。如果對外只公布 integer，客戶端可能完全符合文件，卻被實作拒絕。可行的調整有兩種。一是明訂此限制並提供跨語言測試。二是允許數值等價的表示法，訂清楚精度和範圍後再轉換。直接用 int 截掉小數部分會改變使用者的要求。</p>
-<h2 id="part-4">把驗證留在資訊仍然完整的地方</h2>
+<h2 id="part-4" data-section="04">把驗證留在資訊仍然完整的地方</h2>
 <p>將以下程式存成 decode4.py，與第 17 篇的 <a href="/blog/types-and-invariants/#part-4">span4.py</a> 放在同一個資料夾。total 由服務端提供。這裡的 1,024 位元組是這個兩欄介面的教學限制。Python 的 json 允許自訂非標準數字常數的處理方式，因此額外拒絕 NaN 等常數。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>import json
-from span4 import PageSpan
-
-def unique_pairs(pairs):
-    result = {}
-    for k, v in pairs:
-        if k in result:
-            raise ValueError(&quot;duplicate key&quot;)
-        result[k] = v
-    return result
-
-def reject_constant(name):
-    raise ValueError(&quot;nonstandard number&quot;)
-
-def decode(raw: bytes, total: int) -&gt; PageSpan:
-    if len(raw) &gt; 1024:
-        raise ValueError(&quot;too large&quot;)
-    obj = json.loads(raw.decode(&quot;utf-8&quot;),
-                     object_pairs_hook=unique_pairs,
-                     parse_constant=reject_constant)
-    if type(obj) is not dict or set(obj) != {&quot;first&quot;, &quot;last&quot;}:
-        raise ValueError(&quot;unexpected fields&quot;)
-    return PageSpan(obj[&quot;first&quot;], obj[&quot;last&quot;], total)</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">decode4.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · decode4.py"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> json</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> span4 </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> PageSpan</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> unique_pairs</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">pairs</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    result </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> {}</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> k</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> v </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> pairs</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 在轉成字典以前，還看得到重複的鍵。</span></span>
+<span class="line"><span style="color:#BB9AF7">        if</span><span style="color:#A9B1D6"> k </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> result</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">duplicate key</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">        result</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">k</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF"> =</span><span style="color:#A9B1D6"> v</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> result</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> reject_constant</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">name</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">nonstandard number</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> decode</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">raw</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> bytes</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> total</span><span style="color:#89DDFF">:</span><span style="color:#0DB9D7"> int</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF"> -&gt;</span><span style="color:#A9B1D6"> PageSpan</span><span style="color:#9ABDF5">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 先限制原始位元組數，再解碼文字。</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">raw</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &gt;</span><span style="color:#FF9E64"> 1024</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">too large</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 解析時保留鍵值對，拒絕非標準數字。</span></span>
+<span class="line"><span style="color:#A9B1D6">    obj </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> json</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">loads</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">raw</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">decode</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">utf-8</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#E0AF68">                     object_pairs_hook</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">unique_pairs</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#E0AF68">                     parse_constant</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">reject_constant</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#0DB9D7"> type</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">obj</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> is</span><span style="color:#BB9AF7"> not</span><span style="color:#0DB9D7"> dict</span><span style="color:#BB9AF7"> or</span><span style="color:#0DB9D7"> set</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">obj</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> !=</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">first</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">last</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}:</span></span>
+<span class="line"><span style="color:#BB9AF7">        raise</span><span style="color:#0DB9D7"> ValueError</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">unexpected fields</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 由 PageSpan 檢查型別、順序與上限。</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#7AA2F7"> PageSpan</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">obj</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">first</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> obj</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">last</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> total</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>有兩個實作邊界。第一，函式收到的是已經放進記憶體的 bytes，因此仍要在接收資料的階段限制讀取量。第二，parse_constant 處理的是特定拼法，無法替代數值範圍檢查。例如以指數表示的數字仍由數值解析程序處理，最後還要經過 PageSpan。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-5">十一組實測與第一個拒絕原因</h2>
+<h2 id="part-5" data-section="05">十一組實測與第一個拒絕原因</h2>
 <p>在 Python 3.12.16 將總頁數固定為 120。每一列只列出主要差異，完整資料與執行方式接在表後。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">輸入</th><th scope="col">觀察到的結果</th><th scope="col">決策位置</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-5" data-columns="3"><table><thead><tr><th scope="col">輸入</th><th scope="col">觀察到的結果</th><th scope="col">決策位置</th></tr></thead><tbody>
 <tr><th scope="row">3 到 5</th><td>索引 2、3、4</td><td>成功</td></tr>
 <tr><th scope="row">1 到 1</th><td>索引 0</td><td>成功</td></tr>
 <tr><th scope="row">起點為 true</th><td>integer required</td><td>精確型別</td></tr>
@@ -242,31 +246,35 @@ def decode(raw: bytes, total: int) -&gt; PageSpan:
 <tr><th scope="row">無效的 UTF-8 位元組</th><td>UnicodeDecodeError</td><td>文字解碼</td></tr>
 </tbody></table></div>
 <p>將以下內容存成 inputs4.py，執行 python inputs4.py。範例為方便觀察而印出例外訊息。正式介面應另外定義穩定的錯誤代碼，避免讓客戶端依賴某個 Python 版本的訊息文字。</p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from decode4 import decode
-
-for raw in [
-    b&#x27;{&quot;first&quot;:3,&quot;last&quot;:5}&#x27;,
-    b&#x27;{&quot;first&quot;:1,&quot;last&quot;:1}&#x27;,
-    b&#x27;{&quot;first&quot;:true,&quot;last&quot;:5}&#x27;,
-    b&#x27;{&quot;first&quot;:3.0,&quot;last&quot;:5}&#x27;,
-    b&#x27;{&quot;first&quot;:3,&quot;last&quot;:5,&quot;last&quot;:7}&#x27;,
-    b&#x27;{&quot;first&quot;:3,&quot;last&quot;:5,&quot;total&quot;:200}&#x27;,
-    b&#x27;{&quot;first&quot;:5,&quot;last&quot;:3}&#x27;,
-    b&#x27;{&quot;first&quot;:1,&quot;last&quot;:101}&#x27;,
-    b&#x27;{&quot;first&quot;:1,&quot;last&quot;:1}&#x27; + b&#x27; &#x27; * 1024,
-    b&#x27;{&quot;first&quot;:NaN,&quot;last&quot;:1}&#x27;,
-    b&#x27;\xff&#x27;
-]:
-    try:
-        print(list(decode(raw, 120).indices()))
-    except (ValueError, TypeError) as exc:
-        print(type(exc).__name__, str(exc)[:24])</code></pre>
-<h2 id="part-6">通過驗證後，資料將被放進哪裡？</h2>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">inputs4.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · inputs4.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> decode4 </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> decode</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> raw </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> [</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":3,"last":5}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":1,"last":1}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 比較布林值和浮點數是否符合整數契約。</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":true,"last":5}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":3.0,"last":5}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":3,"last":5,"last":7}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":3,"last":5,"total":200}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":5,"last":3}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":1,"last":101}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 有效的 JSON 加上大量空白，測試的是總長度。</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":1,"last":1}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> +</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF"> '</span><span style="color:#89DDFF"> *</span><span style="color:#FF9E64"> 1024</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'</span><span style="color:#9ECE6A">{"first":NaN,"last":1}</span><span style="color:#89DDFF">'</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#BB9AF7">    b</span><span style="color:#89DDFF">'\xff'</span></span>
+<span class="line"><span style="color:#89DDFF">]:</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 固定文件為 120 頁，輸出零起算的索引。</span></span>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">list</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">decode</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">raw</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 120</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">indices</span><span style="color:#9ABDF5">()))</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#89DDFF"> (</span><span style="color:#0DB9D7">ValueError</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> TypeError</span><span style="color:#89DDFF">)</span><span style="color:#BB9AF7"> as</span><span style="color:#A9B1D6"> exc</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 顯示第一個拒絕原因，繼續下一筆。</span></span>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">type</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">exc</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">__name__</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> str</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">exc</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">[:</span><span style="color:#FF9E64">24</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">為何 1,024 個空格無法驗證精確上限？</h3><p>第九筆輸入還有 20 位元組的物件本身，所以總長 1,044。它能證明過大的請求會被拒絕。要分辨程式使用大於或大於等於，固定同一個物件，分別補 1,004 與 1,005 個 ASCII 空格。長度恰為 1,024 時應得到索引 0，長度 1,025 時才回報 too large。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p></aside><h2 id="part-6" data-section="06">通過驗證後，資料將被放進哪裡？</h2>
 <p>假設匯出完成頁要顯示文件名稱 A&amp;B &lt;Spring&gt;。這是合理的名稱。若要插入 HTML 的一般文字位置，Python 的 html.escape 會得到 A&amp;amp;B &amp;lt;Spring&amp;gt;。瀏覽器顯示原名，資料庫仍保留原始文字。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<p>若模板已經自動跳脫，再手動處理一次會使讀者看到多餘的實體字串。若目的地改為網址、JavaScript 或 PDF 引擎，應依目的地的資料介面與編碼規則處理。輸入驗證負責決定資料能否進入流程，輸出編碼（output encoding）負責保留它在特定語境中的資料意義。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<p>若模板已經自動跳脫，再手動處理一次會使讀者看到多餘的實體字串。若目的地改為網址、JavaScript 或 PDF 引擎，應依目的地的資料介面與編碼規則處理。輸入驗證負責決定資料能否進入流程，<a class="note-term" href="#def-2" aria-describedby="def-2">輸出編碼</a>（output encoding）負責保留它在特定語境中的資料意義。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
 <div class="sec-box sec-analysis"><strong>合法頁碼是否等於有權匯出？</strong><p>第 3 到第 5 頁可以存在於很多人的文件裡。要讓這次操作成立，還要把已驗證的身分、文件、版本、動作和當下授權綁在一起。若在交付前撤權，仍須依第 10 篇的政策重新判斷。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/types-and-invariants/#part-4">17 · 取得 span4.py 的完整程式 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8259.html">IETF · RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format, §§4, 6, 8, 9</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc7493.html">IETF · RFC 7493, The I-JSON Message Format, §2</a></li><li id="ref-3"><a href="https://docs.python.org/3.12/library/json.html">Python 3.12 · json, Implementation Limitations and Standard Compliance</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/stdtypes.html#bytes.decode">Python 3.12 · Built-in Types, bytes.decode</a></li><li id="ref-5"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">OWASP Cheat Sheet Series · Input Validation</a></li><li id="ref-6"><a href="https://json-schema.org/understanding-json-schema/reference/numeric">JSON Schema · Understanding JSON Schema, Numeric types</a></li><li id="ref-7"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Cheat Sheet Series · Authorization</a></li><li id="ref-8"><a href="https://docs.python.org/3.12/library/html.html">Python 3.12 · html.escape</a></li><li id="ref-9"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">OWASP Cheat Sheet Series · Cross Site Scripting Prevention, Output Encoding</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/types-and-invariants/">上一篇 · 型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/transactions-idempotency/">下一篇 · 按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>解析<span lang="en">Parsing</span></dt><dd id="def-1">依格式規則把輸入轉成資料結構。過程中可能失去重複鍵或數字原本的寫法。</dd><dt>輸出編碼<span lang="en">Output encoding</span></dt><dd id="def-2">依使用資料的語境表示文字，讓資料保留原意，例如將標題放進 HTML 文字位置。</dd><dt>鍵值對<span lang="en">Pairs</span></dt><dd id="def-3">欄位名稱與對應的資料值。保留每一對才能看出名稱是否曾經重複。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/types-and-invariants/#part-4">17 · 取得 span4.py 的完整程式 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8259.html">IETF · RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format, §§4, 6, 8, 9</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc7493.html">IETF · RFC 7493, The I-JSON Message Format, §2</a></li><li id="ref-3"><a href="https://docs.python.org/3.12/library/json.html">Python 3.12 · json, Implementation Limitations and Standard Compliance</a></li><li id="ref-4"><a href="https://docs.python.org/3.12/library/stdtypes.html#bytes.decode">Python 3.12 · Built-in Types, bytes.decode</a></li><li id="ref-5"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">OWASP Cheat Sheet Series · Input Validation</a></li><li id="ref-6"><a href="https://json-schema.org/understanding-json-schema/reference/numeric">JSON Schema · Understanding JSON Schema, Numeric types</a></li><li id="ref-7"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Cheat Sheet Series · Authorization</a></li><li id="ref-8"><a href="https://docs.python.org/3.12/library/html.html">Python 3.12 · html.escape</a></li><li id="ref-9"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">OWASP Cheat Sheet Series · Cross Site Scripting Prevention, Output Encoding</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/types-and-invariants/">上一篇 · 型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/transactions-idempotency/">下一篇 · 按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

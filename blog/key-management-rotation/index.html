@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,69 +183,74 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-5">資訊安全系列</a>　/　25</nav>
 <h1>換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</h1><p>把同一把資料金鑰分別交給兩代金鑰保護，實測四種還原組合。再用一份備份清冊，判斷何時可以停用舊版本。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>兩份還原報告，為什麼一份成功、一份失敗？</a><a href="#part-2"><span>02</span>信封加密如何分開資料與金鑰？</a><a href="#part-3"><span>03</span>輪替、重新封裝與重新加密有什麼差別？</a><a href="#part-4"><span>04</span>實驗：同一份密文，四種解封組合</a><a href="#part-5"><span>05</span>如何讓輪替作業中斷後仍能繼續？</a><a href="#part-6"><span>06</span>刪除金鑰前，先回答兩個方向相反的問題</a><a href="#part-7"><span>07</span>回到第 42 號筆記，什麼時候能交給讀者？</a><a href="#part-8"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">兩份還原報告，為什麼一份成功、一份失敗？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>兩份還原報告，為什麼一份成功、一份失敗？</a><a href="#part-2"><span>02</span>信封加密如何分開資料與金鑰？</a><a href="#part-3"><span>03</span>輪替、重新封裝與重新加密有什麼差別？</a><a href="#part-4"><span>04</span>實驗：同一份密文，四種解封組合</a><a href="#part-5"><span>05</span>如何讓輪替作業中斷後仍能繼續？</a><a href="#part-6"><span>06</span>刪除金鑰前，先回答兩個方向相反的問題</a><a href="#part-7"><span>07</span>回到第 42 號筆記，什麼時候能交給讀者？</a><a href="#part-8"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">兩份還原報告，為什麼一份成功、一份失敗？</h2>
 <p>週一，老師匯出第 42 號筆記第 18 版的第 3 至 5 頁，備份系統在午夜拍下快照。週二，維運人員替線上物件換了保護金鑰，測試下載成功。週三演練還原週一的快照，卻發現復原服務已無權使用週一的金鑰。三天之間，PDF 的內容完全沒變。</p>
 <p>要解釋這兩份報告，可以先畫出「讀取這一份副本，需要哪些東西」。線上檔案和快照各自保留了當時的金鑰版本資訊。資料保存期限是一項業務承諾，能否在期限內取回正確版本的金鑰，決定了這項承諾能否兌現。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<h2 id="part-2">信封加密如何分開資料與金鑰？</h2>
-<p>信封加密（envelope encryption）把工作分成兩層。匯出服務為每份新物件產生隨機的資料加密金鑰（data encryption key, DEK），用它做第 22 篇的驗證式加密。另一把金鑰加密金鑰（key encryption key, KEK）專門保護 DEK。這層保護稱為金鑰封裝（key wrapping）。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">保存位置</th><th scope="col">範例內容</th><th scope="col">還原時的用途</th></tr></thead><tbody>
+<h2 id="part-2" data-section="02">信封加密如何分開資料與金鑰？</h2>
+<p><a class="note-term" href="#def-1" aria-describedby="def-1">信封加密</a>（envelope encryption）把工作分成兩層。匯出服務為每份新物件產生隨機的資料加密金鑰（data encryption key, DEK），用它做第 22 篇的驗證式加密。另一把金鑰加密金鑰（key encryption key, KEK）專門保護 DEK。這層保護稱為金鑰封裝（key wrapping）。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">保存位置</th><th scope="col">範例內容</th><th scope="col">還原時的用途</th></tr></thead><tbody>
 <tr><th scope="row">物件儲存區</th><td>密文、驗證標記、單次值</td><td>用 DEK 驗證內容後才交給讀者</td></tr>
 <tr><th scope="row">封裝紀錄</th><td>封裝後的 DEK、KEK 版本、格式版本</td><td>找到正確的解封方法及金鑰</td></tr>
 <tr><th scope="row">受信任的目錄</th><td>課程、筆記、版次、頁碼與存取規則</td><td>核對權限，重建預期的附加資料</td></tr>
 <tr><th scope="row">金鑰管理服務</th><td>受控的 KEK 與使用權限</td><td>核准解封操作，留下稽核紀錄</td></tr>
 </tbody></table></div>
 <p>應用程式先從已授權的課程決定可用的金鑰集合，再從集合中選取指定版本。檔案內的版本欄位只是查找線索。AES 金鑰封裝（AES Key Wrap, AES-KW）會檢查被封裝的金鑰材料，沒有替旁邊的課程欄位簽章。若要綁定課程，須將可信目錄中的課程識別碼納入內容驗證，或使用具相同綁定效果的既有格式。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-3">輪替、重新封裝與重新加密有什麼差別？</h2>
+<h2 id="part-3" data-section="03">輪替、重新封裝與重新加密有什麼差別？</h2>
 <p>金鑰使用期間（cryptoperiod）要考慮用途、保護的資料量、暴露後果與復原需求。實務上可以先停止用舊版保護新資料，暫時保留經授權的歷史解封能力。Azure Key Vault 文件用兩種識別碼說明這個差異。新作業可以透過不含版本的識別碼取得目前版本，已完成的作業則應保存實際使用的版本，以便日後解封。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">動作</th><th scope="col">改變什麼</th><th scope="col">驗收依據</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">動作</th><th scope="col">改變什麼</th><th scope="col">驗收依據</th></tr></thead><tbody>
 <tr><th scope="row">切換新寫入</th><td>後續匯出預設採用第二版 KEK</td><td>新建物件記錄第二版，舊物件仍可還原</td></tr>
-<tr><th scope="row">重新封裝（rewrap）</th><td>用第二版 KEK 保護同一把 DEK</td><td>內容密文與標記維持原值，新封裝可還原</td></tr>
+<tr><th scope="row"><a class="note-term" href="#def-2" aria-describedby="def-2">重新封裝</a>（rewrap）</th><td>用第二版 KEK 保護同一把 DEK</td><td>內容密文與標記維持原值，新封裝可還原</td></tr>
 <tr><th scope="row">重新加密（re-encrypt）</th><td>用新的 DEK 和新單次值再次加密內容</td><td>新物件通過驗證，明文與預期版本相符</td></tr>
 </tbody></table></div>
 <p>假設一份 2 GiB 的物件只用一把 32 位元組的 DEK，且內層驗證涵蓋固定的筆記和版次。重新封裝只需處理這把小金鑰。若當初還把可變的 KEK 版本放進內層附加資料，換版就會改變驗證輸入，不能原樣沿用舊標記。設計格式前要先列出哪些欄位可獨立更新。</p>
-<h2 id="part-4">實驗：同一份密文，四種解封組合</h2>
+<h2 id="part-4" data-section="04">實驗：同一份密文，四種解封組合</h2>
 <p>將下列內容存成 rotate5.py，在安裝 cryptography 50.0.0 的 Python 3.12 環境執行 python rotate5.py。程式只加密一次合成資料，並在記憶體裡保留新舊兩份封裝。附加資料沿用第 22 篇的單一筆記情境。正式系統應限制 KEK 的存取，讓受控服務執行金鑰操作。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from secrets import token_bytes
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.keywrap import (
-    aes_key_wrap, aes_key_unwrap, InvalidUnwrap,
-)
-
-old, new = token_bytes(32), token_bytes(32)
-dek = AESGCM.generate_key(bit_length=256)
-nonce = token_bytes(12)
-aad = b&quot;export/v1:note42:rev18:pages3-5&quot;
-data = b&quot;synthetic page data&quot;
-blob = AESGCM(dek).encrypt(nonce, data, aad)
-wrapped1 = aes_key_wrap(old, dek)
-wrapped2 = aes_key_wrap(new, aes_key_unwrap(old, wrapped1))
-
-def restore(kek, wrapped):
-    try:
-        key = aes_key_unwrap(kek, wrapped)
-    except InvalidUnwrap:
-        return &quot;unwrap rejected&quot;
-    return AESGCM(key).decrypt(nonce, blob, aad) == data
-
-print(len(wrapped1), len(wrapped2))
-print(restore(old, wrapped1), restore(new, wrapped2))
-print(restore(new, wrapped1), restore(old, wrapped2))
-print(restore(old, wrapped1))</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">rotate5.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · rotate5.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> secrets </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> token_bytes</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">ciphers</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">aead </span><span style="color:#7DCFFF">import</span><span style="color:#FF9E64"> AESGCM</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">keywrap </span><span style="color:#7DCFFF">import</span><span style="color:#89DDFF"> (</span></span>
+<span class="line"><span style="color:#A9B1D6">    aes_key_wrap</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> aes_key_unwrap</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> InvalidUnwrap</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 兩代封裝金鑰分開產生。</span></span>
+<span class="line"><span style="color:#A9B1D6">old</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> new </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">32</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">32</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">dek </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> AESGCM</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">generate_key</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">bit_length</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">256</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">nonce </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">12</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">aad </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">export/v1:note42:rev18:pages3-5</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#A9B1D6">data </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">synthetic page data</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 只加密一次，保留同一份內容密文。</span></span>
+<span class="line"><span style="color:#A9B1D6">blob </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> AESGCM</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">dek</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">nonce</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> aad</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">wrapped1 </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> aes_key_wrap</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> dek</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 解封後用新版金鑰重新保護同一把 DEK。</span></span>
+<span class="line"><span style="color:#A9B1D6">wrapped2 </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> aes_key_wrap</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">new</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> aes_key_unwrap</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> restore</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">kek</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> wrapped</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        key </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> aes_key_unwrap</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">kek</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 此處失敗表示尚未進入內容解密。</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#A9B1D6"> InvalidUnwrap</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">unwrap rejected</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#7AA2F7"> AESGCM</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">key</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">decrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">nonce</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> blob</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> aad</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#A9B1D6"> data</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">wrapped1</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">wrapped2</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">new</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped2</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">new</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped2</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 重試舊版組合，模擬仍可使用的舊備份。</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">restore</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">old</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> wrapped1</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
 <p>第一行印出 40 40。依 RFC 3394，這裡的 32 位元組輸入有四個 64 位元區塊，封裝後多一個 64 位元區塊，所以兩份各為 5 × 8 = 40 位元組。這是封裝後的金鑰長度，沒有計入檔案、版本欄位或單次值。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>第二行 True True 表示兩組配對都能取回相同內容。第三行兩次 unwrap rejected 表示兩組交叉配對都在解封階段被拒絕，還沒讀取內層明文。最後一行再次印出 True，模擬週一快照和舊版金鑰仍然同時存在。新封裝成功，舊路徑也仍然有效。</p>
-<h2 id="part-5">如何讓輪替作業中斷後仍能繼續？</h2>
+<h2 id="part-5" data-section="05">如何讓輪替作業中斷後仍能繼續？</h2>
 <p>沿用第四章的交易設計。工作程式讀取物件編號、版次和目前封裝版本，在旁邊建立候選封裝。驗證候選結果後，只有當資料庫中的版次與舊封裝版本仍等於讀取值，才在同一筆交易中更新封裝和版本。若更新筆數為零，就重讀紀錄，避免把別人剛寫好的新版覆蓋掉。</p>
 <p>假設線上 100 份都已轉換，另有 7 份不可變快照仍指向第一版。進度報表可以寫「線上 100/100，舊版相依快照 7 份」。從最舊、最新與不同權限範圍抽樣，用實際復原角色在隔離環境驗證解封、內容、版次及存取權。抽樣能檢查流程，仍需完整清冊找出所有相依物件。</p>
 <div class="sec-box sec-analysis"><strong>第一版 KEK 疑似外洩，例行重新封裝足夠嗎？</strong><p>如果舊封裝也可能被取得，就要把相關 DEK 列為可能已暴露，啟動事件處理，界定受影響範圍並評估以新 DEK 重新加密。已被複製的明文無法靠換版收回。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p></div>
-<h2 id="part-6">刪除金鑰前，先回答兩個方向相反的問題</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">七份快照就一定有七把金鑰嗎？</h3><p>假設七份快照中，六份保留同一個物件的舊封裝，另一份保留第二個物件的舊封裝。這裡有七份副本、兩把資料金鑰，卻可能只依賴同一版 KEK。還原演練按副本抽樣，評估停用影響則要反向列出每個金鑰版本仍被哪些副本引用。只按物件編號去重，可能漏掉需要保留的歷史版本。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p></aside><h2 id="part-6" data-section="06">刪除金鑰前，先回答兩個方向相反的問題</h2>
 <p>仍要保留的資料能否復原？逐一確認保存義務、快照到期日、備援區域與復原測試。稽核紀錄可保存操作身分、物件代號、金鑰版本、結果與時間，避免寫入明文、未封裝金鑰或認證資訊。停用通常還能撤回，銷毀則需要獨立的核准與查驗。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<p>應清除的資料是否仍有復原途徑？密碼式清除（cryptographic erase, CE）有適用條件。要確認敏感資料從寫入起就受到合適的加密保護，並清查可能解密的金鑰副本、其他封裝、託管與備份。明文暫存檔和已下載的 PDF 要另外處理。只刪除資料庫裡一列金鑰編號，無法支持「資料已清除」的結論。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<h2 id="part-7">回到第 42 號筆記，什麼時候能交給讀者？</h2>
+<p>應清除的資料是否仍有復原途徑？<a class="note-term" href="#def-3" aria-describedby="def-3">密碼式清除</a>（cryptographic erase, CE）有適用條件。要確認敏感資料從寫入起就受到合適的加密保護，並清查可能解密的金鑰副本、其他封裝、託管與備份。明文暫存檔和已下載的 PDF 要另外處理。只刪除資料庫裡一列金鑰編號，無法支持「資料已清除」的結論。<a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
+<h2 id="part-7" data-section="07">回到第 42 號筆記，什麼時候能交給讀者？</h2>
 <p>下載服務先核對讀者權限與指定版次。連線端驗證服務身分，儲存端根據封裝版本取回 DEK，使用預期的筆記、版次與頁碼驗證內容。若這是老師正式發布的教材，讀者還要驗證簽章清單、比對檔案摘要，並確認清單上的版本符合課程公告。</p>
 <p>假如公告已更新到第 19 版，第 18 版的憑證驗證、解密、驗章與摘要比對仍然可能全部成功。歷史查閱可以接受第 18 版，標示「最新版」的下載入口則應重新取得第 19 版。決定結果的最後一項證據，是課程目前授權發布的版本。</p>
-<p class="sec-connect">接續閱讀　<a href="/blog/aead-encrypted-exports/#part-3">22 · 從可信紀錄取得附加資料 ↗</a></p>
-<h2 id="part-8">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST · SP 800-57 Part 1 Rev. 5, Recommendation for Key Management, §§5, 7–9</a></li><li id="ref-2"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP · Cryptographic Storage Cheat Sheet, Key Management and Key Storage</a></li><li id="ref-3"><a href="https://csrc.nist.gov/pubs/sp/800/38/f/final">NIST · SP 800-38F, Methods for Key Wrapping</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc3394.html">IETF · RFC 3394, Advanced Encryption Standard (AES) Key Wrap Algorithm, §§2, 4</a></li><li id="ref-5"><a href="https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation">Microsoft Learn · Configure cryptographic key auto-rotation in Azure Key Vault</a></li><li id="ref-6"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/keywrap/">Python cryptography 50.0.0 · Key wrapping, AES Key Wrap and InvalidUnwrap</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/aead/">Python cryptography 50.0.0 · Authenticated encryption, AESGCM</a></li><li id="ref-8"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html">OWASP · Key Management Cheat Sheet, Key Lifecycle Management</a></li><li id="ref-9"><a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST · SP 800-88 Rev. 2, Guidelines for Media Sanitization</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/certificates-trust-paths/">上一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>信封加密<span lang="en">Envelope encryption</span></dt><dd id="def-1">內容由資料金鑰加密，另一把金鑰負責保護資料金鑰，兩層可分開管理。</dd><dt>重新封裝<span lang="en">Rewrap</span></dt><dd id="def-2">用新的保護金鑰包住原來的資料金鑰。舊快照仍可能保有舊封裝。</dd><dt>密碼式清除<span lang="en">Cryptographic erase</span></dt><dd id="def-3">在符合前提的情況下，清除必要的金鑰材料以使受保護資料無法復原。明文副本須另行處理。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/aead-encrypted-exports/#part-3">22 · 從可信紀錄取得附加資料 ↗</a></p>
+<h2 id="part-8" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST · SP 800-57 Part 1 Rev. 5, Recommendation for Key Management, §§5, 7–9</a></li><li id="ref-2"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP · Cryptographic Storage Cheat Sheet, Key Management and Key Storage</a></li><li id="ref-3"><a href="https://csrc.nist.gov/pubs/sp/800/38/f/final">NIST · SP 800-38F, Methods for Key Wrapping</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc3394.html">IETF · RFC 3394, Advanced Encryption Standard (AES) Key Wrap Algorithm, §§2, 4</a></li><li id="ref-5"><a href="https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation">Microsoft Learn · Configure cryptographic key auto-rotation in Azure Key Vault</a></li><li id="ref-6"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/keywrap/">Python cryptography 50.0.0 · Key wrapping, AES Key Wrap and InvalidUnwrap</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/aead/">Python cryptography 50.0.0 · Authenticated encryption, AESGCM</a></li><li id="ref-8"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html">OWASP · Key Management Cheat Sheet, Key Lifecycle Management</a></li><li id="ref-9"><a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST · SP 800-88 Rev. 2, Guidelines for Media Sanitization</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/certificates-trust-paths/">上一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

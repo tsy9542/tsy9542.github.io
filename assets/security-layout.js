@@ -97,7 +97,9 @@
       if (!desktop.matches) return
       const line = Math.max(135, Math.min(innerHeight * .29, 285))
       let i = chapters.length - 1
-      while (i > 0 && chapters[i].getBoundingClientRect().top > line) i--
+      while (i > 0 && (chapters[i].hidden || chapters[i].getBoundingClientRect().top > line)) i--
+      if (chapters[i].hidden) i = chapters.findIndex(c => !c.hidden)
+      if (i < 0) return
       setChapter(i)
     })
   }
@@ -108,4 +110,95 @@
   setChapter(0)
   grid.classList.add('with-path')
   track()
+})()
+
+
+// The series remains a complete index and code samples stay selectable without JS.
+;(() => {
+  const en = document.documentElement.lang === 'en'
+  const tools = document.querySelector('.sx-tools')
+  if (tools) {
+    const grid = tools.closest('.sx-grid')
+    const field = tools.querySelector('input')
+    const result = grid.querySelector('.sx-result')
+    const modes = [...tools.querySelectorAll('button')]
+    const chapters = [...grid.querySelectorAll('.sec-chapter')]
+    const groups = [...grid.querySelectorAll('.sx-group')]
+    const norm = s => s.normalize('NFKC').toLowerCase().replace(/[\s‐‑–—-]/g, '')
+    const notes = chapters.map(c => [...c.querySelectorAll('.sec-item')].map(row => {
+      const text = [c.querySelector('h2').textContent,row.textContent,row.dataset.keywords].map(norm)
+      return { row, text }
+    }))
+    function display(n) {
+      grid.classList.toggle('sx-compact', n === 0)
+      modes.forEach((b,i) => b.setAttribute('aria-pressed', String(i === n)))
+      dispatchEvent(new Event('resize'))
+    }
+    function search(){
+      const terms = field.value.trim().split(/\s+/).map(norm).filter(Boolean)
+      const active = terms.length > 0
+      let count = 0
+      for (const [i,rows] of notes.entries()) {
+        let matches = 0
+        for (const {row,text} of rows) {
+          row.hidden = !terms.every(term => text.some(v => v.includes(term)))
+          if (!row.hidden) matches++
+        }
+        chapters[i].hidden = !matches
+        groups[i].classList.toggle('sx-dim',!matches)
+        count += matches
+      }
+      grid.classList.toggle('sx-filtering',active)
+      grid.classList.toggle('sx-empty',!count)
+      result.hidden = !active
+      result.querySelector('span').textContent = count
+        ? (en ? count + ' of 25 notes' : '符合條件 ' + count + ' 篇，共 25 篇')
+        : (en ? 'No matches. Try TLS or Python.' : '沒有符合的筆記，試試 TLS 或 Python。')
+      dispatchEvent(new Event('resize'))
+    }
+    function clear() { field.value = ''; search() }
+    field.addEventListener('input',search)
+    result.querySelector('button').addEventListener('click',()=>{clear(); field.focus()})
+    modes.forEach((b,n)=>b.addEventListener('click',()=>display(n)))
+    // Restore hidden targets before following chapter links, even with an active query.
+    grid.addEventListener('click',e=>{
+      if(field.value && e.target.closest('a[href^="#chapter-"],.sx-extra')) clear()
+    })
+    addEventListener('hashchange',()=>{if (field.value && location.hash.startsWith('#chapter-')){
+      clear()
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    }})
+    tools.hidden = false
+    display(0)
+    search()
+    addEventListener('pageshow',search)
+  }
+  for (const figure of document.querySelectorAll('.security-view .snippet')){
+    const pre = figure.querySelector('pre')
+    const wrap = document.createElement('button')
+    wrap.type = 'button'
+    wrap.className = 'sx-wrap'
+    wrap.textContent = en ? 'Wrap' : '換行'
+    wrap.setAttribute('aria-label',en?'Wrap long lines':'自動換行')
+    const toggle = v => {
+      pre.classList.toggle('sx-wrap-on',v)
+      wrap.setAttribute('aria-pressed',String(v))
+    }
+    toggle(matchMedia('(max-width: 640px)').matches)
+    wrap.addEventListener('click',()=>toggle(!pre.classList.contains('sx-wrap-on')))
+    figure.querySelector('figcaption').insertBefore(wrap,figure.querySelector('[data-snippet]'))
+  }
+  const bank = document.querySelector('.term-bank')
+  if (bank) {
+    const show = () => {
+      const target = document.getElementById(location.hash.slice(1))
+      if (target && bank.contains(target)) bank.open=true
+    }
+    show()
+    document.querySelector('.note-keywords a[href="#terms"]')?.addEventListener('click',()=>{
+      bank.open = true
+      if(matchMedia('(max-width: 900px)').matches) document.querySelector('.contents').open=false
+    })
+    addEventListener('hashchange',show)
+  }
 })()

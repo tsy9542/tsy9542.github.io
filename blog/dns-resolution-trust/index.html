@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,49 +183,49 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　07</nav>
 <h1>DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</h1><p>網站搬家後，兩位同學在同一分鐘連到不同主機。沿著一次名稱解析，算出舊答案會保留多久，再看 DNSSEC 與加密 DNS 各自保護哪一段。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>同一個網址，兩個答案</a><a href="#part-2"><span>02</span>誰負責回答這個名稱？</a><a href="#part-3"><span>03</span>一個名稱可以有幾種紀錄？</a><a href="#part-4"><span>04</span>把舊答案的壽命算出來</a><a href="#part-5"><span>05</span>為什麼新增紀錄後，仍然查不到？</a><a href="#part-6"><span>06</span>DNSSEC 和加密 DNS 保護哪一段？</a><a href="#study-1"><span>07</span>沿著委派關係，判斷一份答案能否驗證</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/">系列目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">同一個網址，兩個答案</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>同一個網址，兩個答案</a><a href="#part-2"><span>02</span>誰負責回答這個名稱？</a><a href="#part-3"><span>03</span>一個名稱可以有幾種紀錄？</a><a href="#part-4"><span>04</span>把舊答案的壽命算出來</a><a href="#part-5"><span>05</span>為什麼新增紀錄後，仍然查不到？</a><a href="#part-6"><span>06</span>DNSSEC 和加密 DNS 保護哪一段？</a><a href="#study-1"><span>07</span>沿著委派關係，判斷一份答案能否驗證</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-2">第二章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">同一個網址，兩個答案</h2>
 <p>上午十點，筆記服務將 notes.example.org 從舊主機移到新主機。10:01，小安在校園網路開啟網站，小晴用行動網路開啟。兩人看到不同版本的首頁。工程師確認權威名稱伺服器早已指向新位址，為什麼還會這樣？</p>
 <p>只憑首頁不同，還不能把原因歸給網域名稱系統（Domain Name System, DNS）。瀏覽器可能重用舊連線，內容傳遞網路（Content Delivery Network, CDN）可能保留舊頁面，兩臺主機也可能部署了不同版本。為了看清 DNS 的角色，以下先假定兩人都建立新連線，兩個目的位址各自只對應一臺主機。</p>
-<h2 id="part-2">誰負責回答這個名稱？</h2>
-<p>DNS 把名稱空間組織成一棵樹。從最右邊的根開始，往下是 org、example.org，再往下才是 notes.example.org。管理者可以把樹的一部分委派（delegation）給另一組名稱伺服器。一個管理範圍稱為區域（zone），同一層級的每個名稱未必都是獨立區域。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<p>瀏覽器或作業系統通常把問題交給遞迴解析器（recursive resolver）。客戶端要的是最終答案。解析器如果沒有快取，就可以沿途向各層詢問，接受下一站的指引。這種一步一步取得轉介的過程稱為反覆查詢（iterative resolution）。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">角色</th><th scope="col">知道什麼？</th><th scope="col">本例的回應</th></tr></thead><tbody>
+<h2 id="part-2" data-section="02">誰負責回答這個名稱？</h2>
+<p>DNS 把名稱空間組織成一棵樹。從最右邊的根開始，往下是 org、example.org，再往下才是 notes.example.org。管理者可以把樹的一部分<a class="note-term" href="#def-2" aria-describedby="def-2">委派</a>（delegation）給另一組名稱伺服器。一個管理範圍稱為區域（zone），同一層級的每個名稱未必都是獨立區域。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<p>瀏覽器或作業系統通常把問題交給遞迴<a class="note-term" href="#def-1" aria-describedby="def-1">解析器</a>（recursive resolver）。客戶端要的是最終答案。解析器如果沒有快取，就可以沿途向各層詢問，接受下一站的指引。這種一步一步取得轉介的過程稱為反覆查詢（iterative resolution）。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-2" data-columns="3"><table><thead><tr><th scope="col">角色</th><th scope="col">知道什麼？</th><th scope="col">本例的回應</th></tr></thead><tbody>
 <tr><th scope="row">根名稱伺服器</th><td>頂級網域的委派</td><td>指向 org 的伺服器</td></tr>
 <tr><th scope="row">org 名稱伺服器</th><td>下層區域的委派</td><td>指向 example.org 的伺服器</td></tr>
 <tr><th scope="row">example.org 權威伺服器</th><td>管理範圍內的正式紀錄</td><td>回覆 notes 的位址</td></tr>
 <tr><th scope="row">遞迴解析器</th><td>目前查詢與尚未過期的快取</td><td>將答案交回客戶端</td></tr>
 </tbody></table></div>
 <p>這是未命中快取時的簡化路徑。解析器若已知道 example.org 的權威伺服器，便能省去前兩站。根伺服器不必保存每個網站的 IP 位址，網站搬家也無須逐一通知全世界的根伺服器。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<h2 id="part-3">一個名稱可以有幾種紀錄？</h2>
+<h2 id="part-3" data-section="03">一個名稱可以有幾種紀錄？</h2>
 <p>瀏覽器尋找 IPv4 位址時會用到 A 紀錄，IPv6 位址則由 AAAA 紀錄表示。CNAME 將一個別名指向另一個名稱，解析器還得取得目標名稱的位址。NS 指出哪些名稱伺服器負責該區域。這幾種資源紀錄（resource record）分別回答不同問題。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
 <p>假如 notes.example.org 是別名，指向 edge.example.org，兩者的快取時效可以不同。查詢者手上可能保有仍然有效的別名關係，卻需要重新查詢目標位址。只記下一個「這個網站的 TTL」會漏掉這項差異。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-4">把舊答案的壽命算出來</h2>
+<h2 id="part-4" data-section="04">把舊答案的壽命算出來</h2>
 <p>存活時間（Time to Live, TTL）以秒為單位。假設舊 A 紀錄的 TTL 為 300 秒，兩個解析器都保留答案到一般有效期結束。權威伺服器在 10:00:00 更新，以下是同一天的示例。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">解析器</th><th scope="col">取得舊答案</th><th scope="col">一般到期時間</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-4" data-columns="3"><table><thead><tr><th scope="col">解析器</th><th scope="col">取得舊答案</th><th scope="col">一般到期時間</th></tr></thead><tbody>
 <tr><th scope="row">校園</th><td>09:59:30</td><td>10:04:30</td></tr>
 <tr><th scope="row">行動網路</th><td>09:55:20</td><td>10:00:20</td></tr>
 </tbody></table></div>
 <p>到了 10:01，校園解析器的答案還有 210 秒可用。行動網路的舊答案已過期 40 秒，若此時重新查詢並取得更新，就會指向新主機。同樣的 TTL，兩人的到期時間卻差了 250 秒。</p>
 <p>這也解釋了為何計畫搬遷時會提前降低 TTL。若到切換當下才把 300 秒改成 30 秒，先前收到 300 秒的解析器手上仍拿著舊值。實際環境還可能提早淘汰快取，或在無法更新時依特定政策暫時提供過期資料（serve stale）。<a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">為什麼新增紀錄後，仍然查不到？</h2>
-<p>DNS 也能保存否定答案，稱為負向快取（negative caching）。NXDOMAIN 代表查詢名稱不存在。NODATA 則表示名稱存在，但沒有要求的紀錄類型。例如只有 A 紀錄的名稱，查 AAAA 時就可能得到 NODATA。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<h2 id="part-5" data-section="05">為什麼新增紀錄後，仍然查不到？</h2>
+<p>DNS 也能保存否定答案，稱為<a class="note-term" href="#def-3" aria-describedby="def-3">負向快取</a>（negative caching）。NXDOMAIN 代表查詢名稱不存在。NODATA 則表示名稱存在，但沒有要求的紀錄類型。例如只有 A 紀錄的名稱，查 AAAA 時就可能得到 NODATA。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
 <p>依 RFC 2308，適用的否定答案會參照區域起始授權紀錄（Start of Authority, SOA）的 TTL 與 MINIMUM 欄位，取較小值。假設兩值分別為 900 和 300 秒，初始負向快取時間就是 300 秒。新加入的 A 紀錄即使只有 30 秒 TTL，也不能靠這個較短的數字清掉之前的否定答案。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-6">DNSSEC 和加密 DNS 保護哪一段？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">只有一個查詢失敗，另一個還要送嗎？</h3><p>假設解析器在 10:00 快取了一筆針對 AAAA 的 NODATA，期限為 300 秒。10:01，同一個名稱的 A 查詢仍需獨立判斷，不能沿用 AAAA 的否定答案。若最初收到可快取的 NXDOMAIN，在相同名稱、相同類別且沒有別名的例子裡，A 查詢也能沿用到 10:05。只記錄「DNS 失敗」會失去這項判讀依據。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p></aside><h2 id="part-6" data-section="06">DNSSEC 和加密 DNS 保護哪一段？</h2>
 <p>DNS 安全擴充（DNSSEC）讓驗證端依信任鏈確認已簽署資料的來源與完整性。DNS over HTTPS（DoH）則以 HTTPS 保護用戶端和 DoH 解析器之間的查詢通道。前者本身不隱藏查詢名稱，後者仍讓負責解析的一方看到問題。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
 <div class="sec-box sec-analysis"><strong>兩個不同的答案都能通過驗證嗎？</strong><p>可以。切換前取得的簽署資料可能仍在有效期內，新資料也可能同時有效。資料來源可信、資料是否最新，以及連線對端能否證明網站身分，是三個需要分開回答的問題。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p></div>
 <p>回到首頁版本不同的案例。最有用的紀錄是同一時間點的查詢名稱、紀錄類型、解析器、剩餘 TTL、實際連線位址和頁面版本。若目的位址相同但內容不同，就該把注意力移向下一篇的 HTTP 快取與版本條件。</p>
-<h2 id="study-1">沿著委派關係，判斷一份答案能否驗證</h2>
+<h2 id="study-1" data-section="07">沿著委派關係，判斷一份答案能否驗證</h2>
 <p>假設這次查詢從根區域的信任錨點（trust anchor）開始，沿途的區域都已簽署。驗證解析器先確認父區域對子區域的委派簽署者紀錄（DS），再確認它對應到子區域的 DNSKEY。接著用通過驗證的金鑰確認該區域紀錄集上的簽章（RRSIG）。從根、org 到 example.org，每跨越一次已簽署的委派，都要把上一層的信任延續下去。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">驗證狀態</th><th scope="col">能下的結論</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="study-1" data-columns="2"><table><thead><tr><th scope="col">驗證狀態</th><th scope="col">能下的結論</th></tr></thead><tbody>
 <tr><th scope="row">安全（Secure）</th><td>可從信任錨點一路驗證到答案。這裡的「安全」只描述 DNS 資料。</td></tr>
 <tr><th scope="row">未受保護（Insecure）</th><td>例如已確認父區沒有替這個未簽署的子區建立信任鏈。</td></tr>
 <tr><th scope="row">驗證失敗（Bogus）</th><td>原本應可驗證的資料未通過檢查，可能涉及設定錯誤或簽章過期。</td></tr>
 <tr><th scope="row">無法判定（Indeterminate）</th><td>缺少適用的信任錨點等資訊，無從決定應否信任。</td></tr>
 </tbody></table></div>
 <p>這四個結果描述驗證狀態，和前面問的「名稱是否存在」是兩個維度。解析器可以收到通過驗證的不存在證明。同樣地，DoH 連線也能成功傳回一個未簽署區域的答案。若關心隱私，還要列出誰營運解析器、哪一段通道有加密，以及哪些查詢紀錄被保存。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a><a class="sec-ref" href="#ref-10" aria-label="參考文獻 10">[10]</a></p>
-<p class="sec-connect">接續閱讀　<a href="/blog/tls-https-service-identity/#part-3">09 · 查到位址之後的身分驗證 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc1034.html">IETF · RFC 1034, Domain Names — Concepts and Facilities, §§ 4–5</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc1035.html">IETF · RFC 1035, Domain Names — Implementation and Specification, §§ 3–4</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc2308.html">IETF · RFC 2308, Negative Caching of DNS Queries, §§ 3–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc4033.html">IETF · RFC 4033, DNS Security Introduction and Requirements, §§ 3–5</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc8484.html">IETF · RFC 8484, DNS Queries over HTTPS, §§ 4, 8–9</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8767.html">IETF · RFC 8767, Serving Stale Data to Improve DNS Resiliency</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc9499.html">IETF · RFC 9499, DNS Terminology</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc3596.html">IETF · RFC 3596, DNS Extensions to Support IP Version 6, § 2</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc4035.html#section-5">IETF · RFC 4035, Protocol Modifications for the DNS Security Extensions, § 5</a></li><li id="ref-10"><a href="https://www.rfc-editor.org/rfc/rfc9076.html">IETF · RFC 9076, DNS Privacy Considerations</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/tcp-ip-delivery/">上一篇 · TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/http-etag-conditional-requests/">下一篇 · HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>解析器<span lang="en">Resolver</span></dt><dd id="def-1">代替應用程式取得名稱紀錄的元件，可能從快取回答，也可能繼續查詢。</dd><dt>委派<span lang="en">Delegation</span></dt><dd id="def-2">父區域指出哪一組名稱伺服器負責回答子區域。</dd><dt>負向快取<span lang="en">Negative caching</span></dt><dd id="def-3">暫存名稱或特定型別不存在的答案，減少重複查詢。新紀錄可能要等它到期才看得到。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/tls-https-service-identity/#part-3">09 · 查到位址之後的身分驗證 ↗</a></p>
+<h2 id="part-7" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc1034.html">IETF · RFC 1034, Domain Names — Concepts and Facilities, §§ 4–5</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc1035.html">IETF · RFC 1035, Domain Names — Implementation and Specification, §§ 3–4</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc2308.html">IETF · RFC 2308, Negative Caching of DNS Queries, §§ 3–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc4033.html">IETF · RFC 4033, DNS Security Introduction and Requirements, §§ 3–5</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc8484.html">IETF · RFC 8484, DNS Queries over HTTPS, §§ 4, 8–9</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8767.html">IETF · RFC 8767, Serving Stale Data to Improve DNS Resiliency</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc9499.html">IETF · RFC 9499, DNS Terminology</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc3596.html">IETF · RFC 3596, DNS Extensions to Support IP Version 6, § 2</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc4035.html#section-5">IETF · RFC 4035, Protocol Modifications for the DNS Security Extensions, § 5</a></li><li id="ref-10"><a href="https://www.rfc-editor.org/rfc/rfc9076.html">IETF · RFC 9076, DNS Privacy Considerations</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/tcp-ip-delivery/">上一篇 · TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/http-etag-conditional-requests/">下一篇 · HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

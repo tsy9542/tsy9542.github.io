@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,84 +183,91 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-5">資訊安全系列</a>　/　23</nav>
 <h1>要保密給誰，又要證明誰發布？公鑰加密與數位簽章</h1><p>老師要把一份研究資料交給小安，同時讓全班驗證公告。用兩組獨立金鑰，分別實作資料金鑰傳送與檔案清單簽章。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>先替兩把公鑰各寫一張用途說明</a><a href="#part-2"><span>02</span>大檔案怎麼交付？先把金鑰與內容分開</a><a href="#part-3"><span>03</span>實驗一：交付 32 位元組的資料金鑰</a><a href="#part-4"><span>04</span>簽章究竟涵蓋哪些位元組？</a><a href="#part-5"><span>05</span>實驗二：清單正確，附件仍然可能不符</a><a href="#part-6"><span>06</span>從驗章成功到接受發布，還差幾步？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">先替兩把公鑰各寫一張用途說明</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>先替兩把公鑰各寫一張用途說明</a><a href="#part-2"><span>02</span>大檔案怎麼交付？先把金鑰與內容分開</a><a href="#part-3"><span>03</span>實驗一：交付 32 位元組的資料金鑰</a><a href="#part-4"><span>04</span>簽章究竟涵蓋哪些位元組？</a><a href="#part-5"><span>05</span>實驗二：清單正確，附件仍然可能不符</a><a href="#part-6"><span>06</span>從驗章成功到接受發布，還差幾步？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">先替兩把公鑰各寫一張用途說明</h2>
 <p>老師手上有一份只交給小安的研究資料，還有一份讓全班核對的發布公告。如果兩件事都只寫成「使用公鑰處理」，程式設計者下一步還無從決定該載入誰的金鑰。</p>
 <p>非對稱式密碼學（asymmetric cryptography）把公鑰和私鑰的操作角色分開。先寫出保護目標、金鑰擁有者與驗收條件，再選用支援相應操作的演算法。本文刻意讓接收和簽發使用不同金鑰對。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">需求</th><th scope="col">使用哪把金鑰</th><th scope="col">如何驗收</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">需求</th><th scope="col">使用哪把金鑰</th><th scope="col">如何驗收</th></tr></thead><tbody>
 <tr><th scope="row">只交給小安</th><td>寄件端使用小安的加密公鑰</td><td>小安能用對應私鑰取回資料金鑰</td></tr>
 <tr><th scope="row">讓全班驗證公告</th><td>發布端使用老師的簽章私鑰</td><td>全班用已信任的老師公鑰驗章</td></tr>
 <tr><th scope="row">只允許本學期授課者發布</th><td>課程服務查核簽發權限</td><td>金鑰與授課角色在指定時間均適用</td></tr>
 </tbody></table></div>
 <p>公鑰可以公開，但取得的那一份必須確實屬於預期的對象。私鑰需要控制誰能使用，即使它不能被匯出，持有呼叫簽章服務的權限也可能足以完成簽發。</p>
-<h2 id="part-2">大檔案怎麼交付？先把金鑰與內容分開</h2>
-<p>混合式加密（hybrid encryption）讓對稱式加密處理檔案，另用公鑰機制讓指定接收端取得所需的祕密。這樣一份大型檔案可以只產生一份內容密文，另為不同收件人保留各自的金鑰資料。收件名單、金鑰識別碼和檔案大小仍可能被看見。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
+<h2 id="part-2" data-section="02">大檔案怎麼交付？先把金鑰與內容分開</h2>
+<p><a class="note-term" href="#def-2" aria-describedby="def-2">混合式加密</a>（hybrid encryption）讓對稱式加密處理檔案，另用公鑰機制讓指定接收端取得所需的祕密。這樣一份大型檔案可以只產生一份內容密文，另為不同收件人保留各自的金鑰資料。收件名單、金鑰識別碼和檔案大小仍可能被看見。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
 <p>有兩種常見的設計語彙。金鑰傳送（key transport）可以先產生資料金鑰，再加密交給接收者。RFC 9180 的混合式公鑰加密（HPKE）則把金鑰封裝機制（KEM）、金鑰衍生函數（KDF）和鑑別加密（AEAD）組合起來，依規格建立加密脈絡。下面的 RSA-OAEP 範例只示範前一種做法。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-3">實驗一：交付 32 位元組的資料金鑰</h2>
+<h2 id="part-3" data-section="03">實驗一：交付 32 位元組的資料金鑰</h2>
 <p>將程式存成 recipient5.py，使用 Python 3.12 和 cryptography 50.0.0。為了能在一台電腦執行，程式同時扮演寄件端和收件端。真正部署時，寄件端只需要可信的收件公鑰。OAEP 的雜湊、遮罩產生函數與標籤設定需要兩端一致。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from secrets import token_bytes
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
-
-recipient = rsa.generate_private_key(public_exponent=65537,
-                                     key_size=3072)
-public = recipient.public_key()
-scheme = padding.OAEP(
-    mgf=padding.MGF1(hashes.SHA256()),
-    algorithm=hashes.SHA256(),
-    label=None,
-)
-data_key = token_bytes(32)
-wrapped = public.encrypt(data_key, scheme)
-restored = recipient.decrypt(wrapped, scheme)
-print(len(data_key), len(wrapped), restored == data_key)</code></pre>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">recipient5.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · recipient5.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> secrets </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> token_bytes</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> hashes</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">asymmetric </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> padding</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> rsa</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 實驗同時模擬兩端，收件人持有私鑰。</span></span>
+<span class="line"><span style="color:#A9B1D6">recipient </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> rsa</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">generate_private_key</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">public_exponent</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">65537</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#E0AF68">                                     key_size</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">3072</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">public </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> recipient</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">public_key</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 雙方約定相同的 OAEP 參數。</span></span>
+<span class="line"><span style="color:#A9B1D6">scheme </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> padding</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">OAEP</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#E0AF68">    mgf</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">padding</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">MGF1</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">hashes</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">SHA256</span><span style="color:#9ABDF5">())</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#E0AF68">    algorithm</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">hashes</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">SHA256</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#E0AF68">    label</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">None</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 傳送一把資料金鑰，大型文件另行加密。</span></span>
+<span class="line"><span style="color:#A9B1D6">data_key </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">32</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">wrapped </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> public</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">data_key</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> scheme</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">restored </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> recipient</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">decrypt</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">wrapped</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> scheme</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">data_key</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">wrapped</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> restored </span><span style="color:#BB9AF7">==</span><span style="color:#C0CAF5"> data_key</span><span style="color:#9ABDF5">)</span></span></code></pre></figure>
 <p>執行結果是 32、384、True。第一個值是原始資料金鑰長度。第二個值是這組 RSA 參數下的密文長度，3,072 位元對應 384 位元組。最後一項確認收件端取回同一把資料金鑰。它沒有檢查寄件人，也沒有處理檔案格式或收件者目錄。正式系統應採用已定義格式與驗證流程的工具，例如符合應用需求的 JWE 實作。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-4">簽章究竟涵蓋哪些位元組？</h2>
-<p>數位簽章（digital signature）有獨立的簽發與驗證操作。接收端輸入公鑰、訊息和簽章，得到驗證判斷。在本例使用的 Ed25519 介面裡，驗章前就要持有訊息。整個流程不需要把內容藏起來。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<p>假設只簽檔案摘要，接收者就很難從那份簽章判斷這是第幾版、匯出哪幾頁。改簽一份清單（manifest），列入用途、格式版本、文件編號、文件版本、頁碼和檔案摘要，接收端便能將這些宣告與實際工作比對。簽章只能保護列入範圍的內容。</p>
+<h2 id="part-4" data-section="04">簽章究竟涵蓋哪些位元組？</h2>
+<p><a class="note-term" href="#def-1" aria-describedby="def-1">數位簽章</a>（digital signature）有獨立的簽發與驗證操作。接收端輸入公鑰、訊息和簽章，得到驗證判斷。在本例使用的 Ed25519 介面裡，驗章前就要持有訊息。整個流程不需要把內容藏起來。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
+<p>假設只簽檔案摘要，接收者就很難從那份簽章判斷這是第幾版、匯出哪幾頁。改簽一份<a class="note-term" href="#def-3" aria-describedby="def-3">清單</a>（manifest），列入用途、格式版本、文件編號、文件版本、頁碼和檔案摘要，接收端便能將這些宣告與實際工作比對。簽章只能保護列入範圍的內容。</p>
 <p>清單在這裡使用固定的 ASCII 標頭與 LF 換行。如果採用 JSON，空白、鍵順序和數字表示可能讓重新序列化的位元組不同。可以保留原始簽發位元組，或事先約定 RFC 8785 的正規化方式。若選擇 JWS，則遵循它對簽章輸入的定義。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<h2 id="part-5">實驗二：清單正確，附件仍然可能不符</h2>
+<h2 id="part-5" data-section="05">實驗二：清單正確，附件仍然可能不符</h2>
 <p>將以下程式存為 sign5.py。驗證端在本次工作已知文件與頁碼，便能依相同格式重建預期紀錄。先驗證簽章，再拿實際收到的檔案重算摘要。這兩個結果要分開記錄。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from hashlib import sha256
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-    Ed25519PrivateKey,
-)
-
-signer = Ed25519PrivateKey.generate()
-trusted = signer.public_key()
-unrelated = Ed25519PrivateKey.generate().public_key()
-file_data = b&quot;synthetic page data&quot;
-def record_for(content):
-    prefix = b&quot;export/v1\nnote=42\nrevision=18\npages=3-5\nsha256=&quot;
-    return prefix + sha256(content).hexdigest().encode(&quot;ascii&quot;) + b&quot;\n&quot;
-
-manifest = record_for(file_data)
-signature = signer.sign(manifest)
-
-def check(key, record, content):
-    try:
-        key.verify(signature, record)
-    except InvalidSignature:
-        return &quot;signature rejected&quot;
-    return &quot;match&quot; if record_for(content) == record else &quot;file mismatch&quot;
-
-print(check(trusted, manifest, file_data))
-print(check(trusted, manifest.replace(b&quot;3-5&quot;, b&quot;3-6&quot;), file_data))
-print(check(unrelated, manifest, file_data))
-print(check(trusted, manifest, file_data + b&quot;\n&quot;))</code></pre>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">測試條件</th><th scope="col">輸出</th><th scope="col">可以確認的事</th></tr></thead><tbody>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">sign5.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · sign5.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> hashlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sha256</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">exceptions </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> InvalidSignature</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> cryptography</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">hazmat</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">primitives</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">asymmetric</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">ed25519 </span><span style="color:#7DCFFF">import</span><span style="color:#89DDFF"> (</span></span>
+<span class="line"><span style="color:#A9B1D6">    Ed25519PrivateKey</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">signer </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> Ed25519PrivateKey</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">generate</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">trusted </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> signer</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">public_key</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 無關公鑰只用來做對照。</span></span>
+<span class="line"><span style="color:#A9B1D6">unrelated </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> Ed25519PrivateKey</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">generate</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">public_key</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">file_data </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">synthetic page data</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> record_for</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">content</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">    # 固定欄位與換行，讓雙方重建相同的位元組。</span></span>
+<span class="line"><span style="color:#A9B1D6">    prefix </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">export/v1</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">note=42</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">revision=18</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">pages=3-5</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">sha256=</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> prefix </span><span style="color:#89DDFF">+</span><span style="color:#7AA2F7"> sha256</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">content</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">hexdigest</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encode</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">ascii</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF"> +</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"\n"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">manifest </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> record_for</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">file_data</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">signature </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> signer</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sign</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">manifest</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> check</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">key</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> record</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> content</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">        # 先驗證清單，再用實際附件重建預期內容。</span></span>
+<span class="line"><span style="color:#A9B1D6">        key</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">verify</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">signature</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> record</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#A9B1D6"> InvalidSignature</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">signature rejected</span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">match</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#7AA2F7"> record_for</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">content</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#A9B1D6"> record </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">file mismatch</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">trusted</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> manifest</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> file_data</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">trusted</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> manifest</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">replace</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">3-5</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">3-6</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> file_data</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">unrelated</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> manifest</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> file_data</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 只改附件，清單仍能通過驗章。</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#7AA2F7">check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">trusted</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> manifest</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> file_data </span><span style="color:#89DDFF">+</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"\n"</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-5" data-columns="3"><table><thead><tr><th scope="col">測試條件</th><th scope="col">輸出</th><th scope="col">可以確認的事</th></tr></thead><tbody>
 <tr><th scope="row">原清單與原檔案</th><td>match</td><td>兩層檢查都通過</td></tr>
 <tr><th scope="row">清單頁碼改成 3 到 6</th><td>signature rejected</td><td>提供的清單與簽章不相符</td></tr>
 <tr><th scope="row">換成無關的公鑰</th><td>signature rejected</td><td>這把公鑰無法驗證此筆簽章</td></tr>
 <tr><th scope="row">原始清單，附件多一個換行</th><td>file mismatch</td><td>清單驗章成功，附件摘要不符</td></tr>
 </tbody></table></div>
 <p>第二、三列有相同的外部結果。只有在實驗控制了變因時，才知道哪一項不同。第四列更值得留在回歸測試裡。即使清單有效，應用程式仍須確實核對使用者將下載的那一份附件。</p>
-<h2 id="part-6">從驗章成功到接受發布，還差幾步？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">程式回報 file mismatch，能斷定附件被改過嗎？</h3><p>假設老師完整簽發第 19 版，附件也正確，但接收端仍以第 18 版的固定欄位重建清單。驗章可以通過，最後整份清單比對卻會失敗。這個簡化函式把版次、頁碼和檔案摘要的差異合併為同一個結果。若要定位原因，可將驗章、預期版次、頁碼及附件摘要分別記錄。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p></aside><h2 id="part-6" data-section="06">從驗章成功到接受發布，還差幾步？</h2>
 <p>實驗直接從簽發者取得公鑰，相當於預先完成了信任設定。真實情境下，接收者需要獨立確認哪一把公鑰代表發布角色，並檢查清單版本是否符合期待。若要事後證明某一時點的簽發情況，還要考慮可信時間、金鑰保管紀錄與當時的授權資料。</p>
 <div class="sec-box sec-analysis"><strong>若全班共用一個簽章服務，驗章能指認是哪位老師按下發布嗎？</strong><p>只能先確認簽章對應該服務的金鑰。若要歸屬到個人，還要核對服務如何驗證操作者、授予權限與記錄每次簽發。下一篇會處理服務身分與公鑰的連結。</p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/certificates-trust-paths/#part-3">24 · 如何驗證憑證路徑 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8017.html">IETF · RFC 8017, PKCS #1 v2.2, §§6–7, RSAES-OAEP</a></li><li id="ref-2"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/">Python cryptography 50.0.0 · RSA, Generation and Encryption</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9180.html">IETF · RFC 9180, Hybrid Public Key Encryption, §§1, 4–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc7516.html">IETF · RFC 7516, JSON Web Encryption (JWE), §§3, 5</a></li><li id="ref-5"><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · FIPS 186-5, Digital Signature Standard (DSS)</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8032.html">IETF · RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA), §5.1</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/">Python cryptography 50.0.0 · Ed25519 signing</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc8785.html">IETF · RFC 8785, JSON Canonicalization Scheme (JCS)</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc7515.html">IETF · RFC 7515, JSON Web Signature (JWS), §§2–5</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/aead-encrypted-exports/">上一篇 · 加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/certificates-trust-paths/">下一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>數位簽章<span lang="en">Digital signature</span></dt><dd id="def-1">簽發者對指定訊息產生的證據，可用對應公鑰驗證。公鑰歸屬和簽發權限另行核對。</dd><dt>混合式加密<span lang="en">Hybrid encryption</span></dt><dd id="def-2">用對稱式加密保護大量內容，另以公鑰機制安排接收者取得所需的金鑰。</dd><dt>清單<span lang="en">Manifest</span></dt><dd id="def-3">列出文件、版次、範圍與摘要的紀錄。簽署清單後，仍要對照實際附件。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/certificates-trust-paths/#part-3">24 · 如何驗證憑證路徑 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc8017.html">IETF · RFC 8017, PKCS #1 v2.2, §§6–7, RSAES-OAEP</a></li><li id="ref-2"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/">Python cryptography 50.0.0 · RSA, Generation and Encryption</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9180.html">IETF · RFC 9180, Hybrid Public Key Encryption, §§1, 4–5</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc7516.html">IETF · RFC 7516, JSON Web Encryption (JWE), §§3, 5</a></li><li id="ref-5"><a href="https://csrc.nist.gov/pubs/fips/186-5/final">NIST · FIPS 186-5, Digital Signature Standard (DSS)</a></li><li id="ref-6"><a href="https://www.rfc-editor.org/rfc/rfc8032.html">IETF · RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA), §5.1</a></li><li id="ref-7"><a href="https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/">Python cryptography 50.0.0 · Ed25519 signing</a></li><li id="ref-8"><a href="https://www.rfc-editor.org/rfc/rfc8785.html">IETF · RFC 8785, JSON Canonicalization Scheme (JCS)</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc7515.html">IETF · RFC 7515, JSON Web Signature (JWS), §§2–5</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/aead-encrypted-exports/">上一篇 · 加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/certificates-trust-paths/">下一篇 · 憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

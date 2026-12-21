@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,54 +183,56 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　08</nav>
 <h1>HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</h1><p>同一個 ETag 可以節省下載流量，也能防止兩位編輯互相覆蓋。分清楚 GET、PUT、304、412 和重試的語意，讀懂伺服器到底承諾了什麼。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>兩次儲存都顯示成功，為什麼還會少一段？</a><a href="#part-2"><span>02</span>從一組訊息看懂資源與表述</a><a href="#part-3"><span>03</span>讀取時，問「我手上的副本還能用嗎？」</a><a href="#part-4"><span>04</span>寫入時，問「我編輯的版本還是最新版嗎？」</a><a href="#part-5"><span>05</span>後端如何讓條件真正生效？</a><a href="#study-1"><span>06</span>缺少條件、版本過舊和沒有權限怎麼區分？</a><a href="#part-6"><span>07</span>逾時後重送，為什麼可能收到 412？</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/">系列目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">兩次儲存都顯示成功，為什麼還會少一段？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>兩次儲存都顯示成功，為什麼還會少一段？</a><a href="#part-2"><span>02</span>從一組訊息看懂資源與表述</a><a href="#part-3"><span>03</span>讀取時，問「我手上的副本還能用嗎？」</a><a href="#part-4"><span>04</span>寫入時，問「我編輯的版本還是最新版嗎？」</a><a href="#part-5"><span>05</span>後端如何讓條件真正生效？</a><a href="#study-1"><span>06</span>缺少條件、版本過舊和沒有權限怎麼區分？</a><a href="#part-6"><span>07</span>逾時後重送，為什麼可能收到 412？</a><a href="#part-7"><span>08</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-2">第二章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">兩次儲存都顯示成功，為什麼還會少一段？</h2>
 <p>小安與小晴都打開第 17 版研究筆記。小安補了引用來源，先存成第 18 版。小晴在自己的第 17 版草稿修正錯字，稍後把整篇送回伺服器。若伺服器無條件接受最後送達的版本，錯字消失，引用也跟著消失。</p>
-<p>這是遺失更新（lost update）。兩位作者都有權編輯，兩次傳輸也都完整。缺少的資訊是「小晴修改的是哪一個版本」。超文字傳輸協定（Hypertext Transfer Protocol, HTTP）的條件請求（conditional request）可以把這項前提帶進更新流程。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-2">從一組訊息看懂資源與表述</h2>
-<p>網址 /notes/42 指向一份資源（resource）。伺服器回傳的 JSON 是該資源在這次請求中選定的表述（representation）。同一份筆記也可能另有 HTML 或其他語言的版本。以下用 HTTP/1.1 的文字格式呈現，為了聚焦欄位，省略身分憑證、日期與部分訊息框架資訊。這些是示意節錄。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<pre class="sec-wire"><code>GET /notes/42 HTTP/1.1
-Host: notes.example.org
-Accept: application/json</code></pre>
-<pre class="sec-wire"><code>HTTP/1.1 200 OK
-Content-Type: application/json
-ETag: &quot;n42-r17&quot;
-Cache-Control: private, no-cache
-
-{&quot;title&quot;:&quot;Draft&quot;,&quot;revision&quot;:17}</code></pre>
+<p>這是<a class="note-term" href="#def-1" aria-describedby="def-1">遺失更新</a>（lost update）。兩位作者都有權編輯，兩次傳輸也都完整。缺少的資訊是「小晴修改的是哪一個版本」。超文字傳輸協定（Hypertext Transfer Protocol, HTTP）的條件請求（conditional request）可以把這項前提帶進更新流程。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<h2 id="part-2" data-section="02">從一組訊息看懂資源與表述</h2>
+<p>網址 /notes/42 指向一份資源（resource）。伺服器回傳的 JSON 是該資源在這次請求中選定的<a class="note-term" href="#def-3" aria-describedby="def-3">表述</a>（representation）。同一份筆記也可能另有 HTML 或其他語言的版本。以下用 HTTP/1.1 的文字格式呈現，為了聚焦欄位，省略身分憑證、日期與部分訊息框架資訊。這些是示意節錄。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
+<figure class="snippet"><figcaption><span>HTTP</span><span class="filename">GET</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="HTTP · GET"><code><span class="line"><span style="color:#BB9AF7">GET</span><span style="color:#A9B1D6"> /notes/42 </span><span style="color:#89DDFF">HTTP</span><span style="color:#A9B1D6">/</span><span style="color:#FF9E64">1.1</span></span>
+<span class="line"><span style="color:#F7768E">Host</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> notes.example.org</span></span>
+<span class="line"><span style="color:#F7768E">Accept</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> application/json</span></span></code></pre><div class="sx-caption">Accept 指明偏好的表述格式。這份節錄省略了登入憑證。</div></figure>
+<figure class="snippet"><figcaption><span>HTTP</span><span class="filename">200 OK</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="HTTP · 200 OK"><code><span class="line"><span style="color:#89DDFF">HTTP</span><span style="color:#A9B1D6">/</span><span style="color:#FF9E64">1.1</span><span style="color:#FF9E64"> 200</span><span style="color:#9ECE6A"> OK</span></span>
+<span class="line"><span style="color:#F7768E">Content-Type</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> application/json</span></span>
+<span class="line"><span style="color:#F7768E">ETag</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> "n42-r17"</span></span>
+<span class="line"><span style="color:#F7768E">Cache-Control</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> private, no-cache</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ABDF5">{</span><span style="color:#89DDFF">"</span><span style="color:#0DB9D7">title</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Draft</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF">"</span><span style="color:#0DB9D7">revision</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64">17</span><span style="color:#9ABDF5">}</span></span></code></pre><div class="sx-caption">引號屬於 ETag 的值。空白行之後才是 JSON 本文。</div></figure>
 <p>GET 表示讀取，Accept 表達用戶端能接受的格式，Content-Type 說明這次實際回傳什麼。實體標籤（entity tag, ETag）是伺服器替選定表述提供的驗證值。這裡特意把標籤取名為 n42-r17 方便閱讀，實務上用戶端應保留完整標籤，不該拆開自行推算下一版。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>HTTP/2 與 HTTP/3 在網路上使用不同的訊框格式，例如請求方法會透過 :method 這類虛擬標頭欄位傳遞。閱讀時仍可沿用同一組方法、狀態碼和條件語意。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a><a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a></p>
-<h2 id="part-3">讀取時，問「我手上的副本還能用嗎？」</h2>
+<h2 id="part-3" data-section="03">讀取時，問「我手上的副本還能用嗎？」</h2>
 <p>小安重新開啟頁面時，瀏覽器若已有可供驗證的副本，可以附上 If-None-Match。下方的條件表示「目前選到的表述若沒有符合這個標籤，再傳完整內容」。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<pre class="sec-wire"><code>GET /notes/42 HTTP/1.1
-Host: notes.example.org
-Accept: application/json
-If-None-Match: &quot;n42-r17&quot;</code></pre>
+<figure class="snippet"><figcaption><span>HTTP</span><span class="filename">If-None-Match</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="HTTP · If-None-Match"><code><span class="line"><span style="color:#BB9AF7">GET</span><span style="color:#A9B1D6"> /notes/42 </span><span style="color:#89DDFF">HTTP</span><span style="color:#A9B1D6">/</span><span style="color:#FF9E64">1.1</span></span>
+<span class="line"><span style="color:#F7768E">Host</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> notes.example.org</span></span>
+<span class="line"><span style="color:#F7768E">Accept</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> application/json</span></span>
+<span class="line"><span style="color:#F7768E">If-None-Match</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> "n42-r17"</span></span></code></pre><div class="sx-caption">讀取端送回先前的標籤。條件符合 304 的情況下，沿用本機副本。</div></figure>
 <p>若表述仍是第 17 版，伺服器可以回覆 304 Not Modified，讓快取更新必要的中繼資料後沿用副本。若已更新為第 18 版，一般會回覆 200 與新內容。304 仍然有一次網路往返，只是不用再次傳送完整本文。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">回應中的快取指令</th><th scope="col">對一般 HTTP 快取的要求</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="2"><table><thead><tr><th scope="col">回應中的快取指令</th><th scope="col">對一般 HTTP 快取的要求</th></tr></thead><tbody>
 <tr><th scope="row">private</th><td>共用快取不得儲存，私人快取仍可依規則儲存</td></tr>
 <tr><th scope="row">no-cache</th><td>可儲存，但每次重用前須成功驗證</td></tr>
 <tr><th scope="row">no-store</th><td>要求快取不得儲存這次請求與回應</td></tr>
 </tbody></table></div>
 <p>這裡討論的是沒有額外欄位參數的回應指令。範例選 private, no-cache，允許個人瀏覽器留存副本，但重用前需先確認。若服務規格不允許 HTTP 快取保留私密本文，應另外評估 no-store。它也無法收回使用者早已另存的檔案。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
-<h2 id="part-4">寫入時，問「我編輯的版本還是最新版嗎？」</h2>
+<h2 id="part-4" data-section="04">寫入時，問「我編輯的版本還是最新版嗎？」</h2>
 <p>小晴以第 17 版為基礎，送出完整的新表述，並用 If-Match 指定前提。為了看清差別，以下只節錄請求的標頭區段。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<pre class="sec-wire"><code>PUT /notes/42 HTTP/1.1
-Host: notes.example.org
-Content-Type: application/json
-If-Match: &quot;n42-r17&quot;</code></pre>
+<figure class="snippet"><figcaption><span>HTTP</span><span class="filename">If-Match</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="HTTP · If-Match"><code><span class="line"><span style="color:#BB9AF7">PUT</span><span style="color:#A9B1D6"> /notes/42 </span><span style="color:#89DDFF">HTTP</span><span style="color:#A9B1D6">/</span><span style="color:#FF9E64">1.1</span></span>
+<span class="line"><span style="color:#F7768E">Host</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> notes.example.org</span></span>
+<span class="line"><span style="color:#F7768E">Content-Type</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> application/json</span></span>
+<span class="line"><span style="color:#F7768E">If-Match</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> "n42-r17"</span></span></code></pre><div class="sx-caption">只列標頭。若目前的強式標籤已變更，本例會保留草稿並回覆 412。</div></figure>
 <p>如果伺服器現在持有第 18 版，前提就不成立。本例回覆 412 Precondition Failed，保留第 18 版。畫面也應保留小晴的草稿，讓她比較原始第 17 版、自己的草稿和最新第 18 版，再把錯字修正合併回去。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
-<p>If-Match 要求強式比對（strong comparison）。標成 W/&quot;n42-r17&quot; 的弱式驗證值能表達某些語意上等價的表述，卻不符合此處的強式比對。另一方面，If-None-Match 的快取驗證使用弱式比對。兩個欄位看起來只差一個字，背後要保障的事情不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<h2 id="part-5">後端如何讓條件真正生效？</h2>
+<p>If-Match 要求<a class="note-term" href="#def-2" aria-describedby="def-2">強式比對</a>（strong comparison）。標成 W/"n42-r17" 的弱式驗證值能表達某些語意上等價的表述，卻不符合此處的強式比對。另一方面，If-None-Match 的快取驗證使用弱式比對。兩個欄位看起來只差一個字，背後要保障的事情不同。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
+<h2 id="part-5" data-section="05">後端如何讓條件真正生效？</h2>
 <p>若後端先讀一次第 17 版，過一會才無條件寫入，別人的更新仍有可能發生在兩步之間。以下是簡化的資料庫設計。假定伺服器已完成授權、將本服務的強式標籤對應到內部版本，並以單一條件更新完成檢查和修改。</p>
-<pre class="sec-wire"><code>UPDATE notes
-SET body = :body, revision = revision + 1
-WHERE id = :id AND revision = :expected_revision</code></pre>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">UPDATE</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="SQL · UPDATE"><code><span class="line"><span style="color:#51597D;font-style:italic">-- 在同一個敘述裡檢查版本並更新。</span></span>
+<span class="line"><span style="color:#7DCFFF">UPDATE</span><span style="color:#A9B1D6"> notes</span></span>
+<span class="line"><span style="color:#7DCFFF">SET</span><span style="color:#A9B1D6"> body </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> :body, revision </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> revision </span><span style="color:#89DDFF">+</span><span style="color:#FF9E64"> 1</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">-- 兩個條件都要成立，提交後再確認結果。</span></span>
+<span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> id </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> :id </span><span style="color:#7DCFFF">AND</span><span style="color:#A9B1D6"> revision </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> :expected_revision</span></span></code></pre></figure>
 <p>這段示意使用繫結參數（bound parameters）。若筆記編號唯一，更新一列表示指定版本符合條件。交易提交以前，受影響列數仍無法證明資料已經保存。零列只代表沒有符合條件的資料，資源已刪除也可能產生這個結果。正式系統還要處理交易提交失敗、權限異動和版本標籤涵蓋哪些欄位。SQL 片段只展示版本控制。</p>
-<h2 id="study-1">缺少條件、版本過舊和沒有權限怎麼區分？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">同一個修訂號可以給兩種格式共用嗎？</h3><p>假設 JSON 和 HTML 都由第 17 版產生，兩份表述的位元組不同，應分配不同的強式標籤。即使內文沒改，HTML 模板改版也可能改變回應內容。實作時，先確認標籤屬於可編輯的表述，再把它對應到資料庫的基準版次。只比對標籤末尾的 17 會漏掉格式與產生方式的差異。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p></aside><h2 id="study-1" data-section="06">缺少條件、版本過舊和沒有權限怎麼區分？</h2>
 <p>HTTP 的「安全方法」（safe method）描述用戶端請求的語意。例如 GET 用於讀取，即使伺服器另外記下存取日誌，仍然符合安全方法的定義。PUT 會要求改變資源，可以具有冪等性，卻不能因此當成讀取操作。把這兩項性質分開，才能判斷何時可以自動重試。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>假設這個服務要求所有編輯都帶版本條件，並允許對已知資源回報權限不足。依 RFC 9110 第 13.2.1 節，伺服器先做正常請求檢查，再評估前提。下表列出這套服務的回應設計，實際站點也可能為了隱藏資源存在而回覆 404。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">已知情況</th><th scope="col">回應</th><th scope="col">介面應保留或提示什麼？</th></tr></thead><tbody>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="study-1" data-columns="3"><table><thead><tr><th scope="col">已知情況</th><th scope="col">回應</th><th scope="col">介面應保留或提示什麼？</th></tr></thead><tbody>
 <tr><th scope="row">需要有效的身分憑證</th><td>401 Unauthorized</td><td>依驗證要求重新登入，避免遺失本機草稿</td></tr>
 <tr><th scope="row">已辨認使用者，但無編輯權</th><td>403 Forbidden</td><td>說明目前只能閱讀，避免自動重送</td></tr>
 <tr><th scope="row">可編輯，但未提供必要的條件</th><td>428 Precondition Required</td><td>取得可編輯的基準版本與標籤</td></tr>
@@ -238,12 +240,12 @@ WHERE id = :id AND revision = :expected_revision</code></pre>
 </tbody></table></div>
 <p>428 是服務可選用的狀態碼。若小晴既失去編輯權又持有舊標籤，本例先回覆 403。若她仍有權編輯，才需要解讀標籤是否符合。這個區別能避免把權限問題引導成無止盡的重新整理。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a></p>
 <p>以 PostgreSQL 的讀取已提交隔離層級（Read Committed）為例，兩筆交易若同時更新同一列，等待的一方會在前一筆提交後，依該列新版重新檢查更新條件。這能解釋上述版本條件的作用。成員資格若在另一張表，更新筆記列時不會自動替它取得相同保證。第 10 篇會把這個時間差放回撤權流程。<a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
-<h2 id="part-6">逾時後重送，為什麼可能收到 412？</h2>
+<h2 id="part-6" data-section="07">逾時後重送，為什麼可能收到 412？</h2>
 <p>PUT 具有冪等性（idempotency）。相同請求執行多次，預期對資源的效果和執行一次相同。每次回應的狀態碼仍可能不同，日誌也可能記錄多次。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <div class="sec-box sec-analysis"><strong>第一次請求已提交第 18 版，回應卻沒送達。第二次仍帶第 17 版標籤，收到 412。第一次失敗了嗎？</strong><p>不能這樣推論。第一次成功就足以使舊條件失效，其他人的修改也可能產生相同結果。要確認是哪一筆更新，還要核對版本歷程與伺服器保存的操作識別碼。RFC 9110 也允許能確認同一變更已成功的伺服器，在符合條件時回覆成功。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p></div>
 <p>版本條件保護的是「以哪份內容為基礎」。要知道回應是否真的來自預期網站，還得回到連線建立時的身分驗證。下一篇會把這一層拆開。</p>
-<p class="sec-connect">接續閱讀　<a href="/blog/cookies-sessions-jwt/#study-1">10 · 版本正確但權限已過期 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc9110.html">IETF · RFC 9110, HTTP Semantics, §§ 8–9, 13, 15</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9111.html">IETF · RFC 9111, HTTP Caching, §§ 3–5</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9112.html">IETF · RFC 9112, HTTP/1.1, §§ 2–3, 6</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc9113.html">IETF · RFC 9113, HTTP/2, §§ 4–5, 8</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc9114.html">IETF · RFC 9114, HTTP/3, § 4</a></li><li id="ref-6"><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match">MDN · If-Match header</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-3">IETF · RFC 6585, § 3, 428 Precondition Required</a></li><li id="ref-8"><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL · Transaction Isolation, Read Committed</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/dns-resolution-trust/">上一篇 · DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/tls-https-service-identity/">下一篇 · HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>遺失更新<span lang="en">Lost update</span></dt><dd id="def-1">兩人以同一舊版本修改，後一次寫入在沒有警告下覆蓋了前一次變更。</dd><dt>強式比對<span lang="en">Strong comparison</span></dt><dd id="def-2">兩個標籤都須是強式，而且不透明值完全相同，才能通過這項比對。</dd><dt>表述<span lang="en">Representation</span></dt><dd id="def-3">某項資源在這次回應中的資料與描述資訊，例如同一頁筆記的 JSON 版本。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/cookies-sessions-jwt/#study-1">10 · 版本正確但權限已過期 ↗</a></p>
+<h2 id="part-7" data-section="08">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://www.rfc-editor.org/rfc/rfc9110.html">IETF · RFC 9110, HTTP Semantics, §§ 8–9, 13, 15</a></li><li id="ref-2"><a href="https://www.rfc-editor.org/rfc/rfc9111.html">IETF · RFC 9111, HTTP Caching, §§ 3–5</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc9112.html">IETF · RFC 9112, HTTP/1.1, §§ 2–3, 6</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc9113.html">IETF · RFC 9113, HTTP/2, §§ 4–5, 8</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc9114.html">IETF · RFC 9114, HTTP/3, § 4</a></li><li id="ref-6"><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match">MDN · If-Match header</a></li><li id="ref-7"><a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-3">IETF · RFC 6585, § 3, 428 Precondition Required</a></li><li id="ref-8"><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL · Transaction Isolation, Read Committed</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/dns-resolution-trust/">上一篇 · DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/tls-https-service-identity/">下一篇 · HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">

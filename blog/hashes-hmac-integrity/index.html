@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
-<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=c9b62099c5"><script defer src="/assets/security-layout.js?v=c95e52683b"></script></head>
+<link rel="stylesheet" href="/assets/security-series.css?v=4"><link rel="stylesheet" href="/assets/security-layout.css?v=f2cb927ade"><script defer src="/assets/security-layout.js?v=86e28820b2"></script></head>
 <body class="view-blog security-view"><script>
 // Set the theme before the first frame. Storage is optional, so
 // privacy settings must not suppress the intro or the animation controls.
@@ -183,64 +183,67 @@ window.tsyMotion = (() => {
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/#chapter-5">資訊安全系列</a>　/　21</nav>
 <h1>檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</h1><p>一份筆記換了行尾，摘要就不同。用位元組實驗分辨檔案完整性、來源鑑別與密碼儲存，再看參考摘要應該從哪裡取得。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
-<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>資料離開網站後，還要回答哪些問題？</a><a href="#part-2"><span>02</span>摘要到底在比較什麼？</a><a href="#part-3"><span>03</span>實驗一：為什麼畫面相同，檔案卻不同？</a><a href="#part-4"><span>04</span>參考摘要從哪裡來？</a><a href="#part-5"><span>05</span>兩個服務共用祕密時，HMAC 能證明什麼？</a><a href="#part-6"><span>06</span>為什麼登入密碼要走另一套流程？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
-<div class="article-content"><h2 id="part-1">資料離開網站後，還要回答哪些問題？</h2>
+<aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav><a href="#part-1"><span>01</span>資料離開網站後，還要回答哪些問題？</a><a href="#part-2"><span>02</span>摘要到底在比較什麼？</a><a href="#part-3"><span>03</span>實驗一：為什麼畫面相同，檔案卻不同？</a><a href="#part-4"><span>04</span>參考摘要從哪裡來？</a><a href="#part-5"><span>05</span>兩個服務共用祕密時，HMAC 能證明什麼？</a><a href="#part-6"><span>06</span>為什麼登入密碼要走另一套流程？</a><a href="#part-7"><span>07</span>資料來源與參考文獻</a></nav><div class="note-keywords"><a href="#terms">本篇名詞 ↓</a><a href="/blog/security/#chapter-5">第五章目錄 ↗</a></div></details></aside>
+<div class="article-content"><h2 id="part-1" data-section="01">資料離開網站後，還要回答哪些問題？</h2>
 <p>第四章的匯出工作已經完成。小安下載了第 18 版筆記的第 3 到第 5 頁，一週後有人把同名 PDF 傳給她。她打開來看，封面、頁數與日期都一樣。她想知道檔案有沒有變過，還想知道這一份是不是老師發布的版本。</p>
 <p>前一個問題要有可信的比對基準。後一個問題還要知道誰能產生可驗證的證據。再加上「其他人可不可以閱讀」與「這是不是最新版」，同一份檔案就有四個彼此獨立的要求。</p>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">目標</th><th scope="col">要確認的事</th><th scope="col">本章對應工具</th></tr></thead><tbody>
-<tr><th scope="row">完整性（integrity）</th><td>位元組與可靠紀錄一致嗎？</td><td>雜湊與可信的參考摘要</td></tr>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-1" data-columns="3"><table><thead><tr><th scope="col">目標</th><th scope="col">要確認的事</th><th scope="col">本章對應工具</th></tr></thead><tbody>
+<tr><th scope="row"><a class="note-term" href="#def-3" aria-describedby="def-3">完整性</a>（integrity）</th><td>位元組與可靠紀錄一致嗎？</td><td>雜湊與可信的參考摘要</td></tr>
 <tr><th scope="row">來源鑑別（data origin authentication）</th><td>誰有資格產生這份證據？</td><td>訊息鑑別碼或數位簽章</td></tr>
 <tr><th scope="row">機密性（confidentiality）</th><td>誰能還原內容？</td><td>加密和金鑰權限</td></tr>
 <tr><th scope="row">新鮮度（freshness）</th><td>內容是否符合目前要求的版本？</td><td>可信版本紀錄與接收政策</td></tr>
 </tbody></table></div>
-<h2 id="part-2">摘要到底在比較什麼？</h2>
-<p>密碼雜湊函數（cryptographic hash function）把輸入位元序列映射為固定長度的訊息摘要（message digest）。SHA-256 的輸出是 256 位元，也就是 32 位元組。相同位元組使用相同演算法，結果可以重現。摘要本身沒有記錄簽發者、取得時間或檔案擁有人。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
+<h2 id="part-2" data-section="02">摘要到底在比較什麼？</h2>
+<p>密碼雜湊函數（cryptographic hash function）把輸入位元序列映射為固定長度的<a class="note-term" href="#def-1" aria-describedby="def-1">訊息摘要</a>（message digest）。SHA-256 的輸出是 256 位元，也就是 32 位元組。相同位元組使用相同演算法，結果可以重現。摘要本身沒有記錄簽發者、取得時間或檔案擁有人。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a><a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a></p>
 <p>若兩個摘要不同，且演算法和表示方式都已核對，輸入必然不同。若兩個摘要相同，實務上可以把它當作很強的一致性證據。固定長度摘要無法給所有長度的輸入各自分配唯一編號，所以別把相符寫成數學上的逐位元相等證明。<a class="sec-ref" href="#ref-1" aria-label="參考文獻 1">[1]</a></p>
 <p>比較前還要分清楚摘要和它的文字表示。十六進位（hexadecimal）每個字元表示 4 位元，32 位元組寫成 64 個字元。標準 Base64 每 3 位元組編成 4 個字元，含補位後為 4 × ⌈32 ÷ 3⌉ ＝ 44 個字元。兩種標記長度不同，承載的是同一組位元。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a></p>
-<h2 id="part-3">實驗一：為什麼畫面相同，檔案卻不同？</h2>
+<h2 id="part-3" data-section="03">實驗一：為什麼畫面相同，檔案卻不同？</h2>
 <p>以下將匯出清單縮成三行 ASCII 文字，存為 digest5.py，用 Python 3.12 執行。前半段比較換行和分段讀取，後半段用新產生的共用金鑰驗證訊息。程式不會把金鑰寫入檔案。<a class="sec-ref" href="#ref-2" aria-label="參考文獻 2">[2]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>from hashlib import sha256
-import base64, hmac, secrets
-
-body = b&quot;note=42\nrevision=18\npages=3-5\n&quot;
-other = body.replace(b&quot;\n&quot;, b&quot;\r\n&quot;)
-d = sha256(body).digest()
-print(len(body), len(other), len(d))
-print(d.hex())
-print(base64.b64encode(d).decode())
-
-stream = sha256()
-stream.update(body[:8])
-stream.update(body[8:])
-print(stream.digest() == d, sha256(other).digest() == d)
-
-key = secrets.token_bytes(32)
-tag = hmac.digest(key, body, &quot;sha256&quot;)
-for data in (body, other):
-    actual = hmac.digest(key, data, &quot;sha256&quot;)
-    print(hmac.compare_digest(actual, tag))</code></pre>
-<div class="table-scroll sec-table"><table><thead><tr><th scope="col">控制變因</th><th scope="col">實測</th><th scope="col">可以得出的結論</th></tr></thead><tbody>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">digest5.py</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="Python · digest5.py"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> hashlib </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sha256</span></span>
+<span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> base64</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> hmac</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> secrets</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">body </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">note=42</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">revision=18</span><span style="color:#89DDFF">\n</span><span style="color:#9ECE6A">pages=3-5</span><span style="color:#89DDFF">\n"</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 只改三個換行，其他位元組保持不變。</span></span>
+<span class="line"><span style="color:#A9B1D6">other </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> body</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">replace</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">b</span><span style="color:#89DDFF">"\n"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> b</span><span style="color:#89DDFF">"\r\n"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">d </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> sha256</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">digest</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">other</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">d</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">d</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">hex</span><span style="color:#9ABDF5">())</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">base64</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">b64encode</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">d</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">decode</span><span style="color:#9ABDF5">())</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 分兩段依序輸入，與一次計算的結果比對。</span></span>
+<span class="line"><span style="color:#A9B1D6">stream </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> sha256</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">stream</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">update</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64">8</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#A9B1D6">stream</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">update</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">8</span><span style="color:#89DDFF">:</span><span style="color:#9ABDF5">])</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">stream</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">digest</span><span style="color:#9ABDF5">()</span><span style="color:#BB9AF7"> ==</span><span style="color:#C0CAF5"> d</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> sha256</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">other</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">digest</span><span style="color:#9ABDF5">()</span><span style="color:#BB9AF7"> ==</span><span style="color:#C0CAF5"> d</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#51597D;font-style:italic"># 每次執行產生臨時金鑰，兩次驗證共用同一把。</span></span>
+<span class="line"><span style="color:#A9B1D6">key </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> secrets</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">token_bytes</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">32</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">tag </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hmac</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">digest</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">key</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> body</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">sha256</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> data </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">body</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> other</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    actual </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> hmac</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">digest</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">key</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> data</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">sha256</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">hmac</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">compare_digest</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">actual</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> tag</span><span style="color:#9ABDF5">))</span></span></code></pre></figure>
+<div class="table-scroll sec-table" tabindex="0" role="region" aria-labelledby="part-3" data-columns="3"><table><thead><tr><th scope="col">控制變因</th><th scope="col">實測</th><th scope="col">可以得出的結論</th></tr></thead><tbody>
 <tr><th scope="row">原始內容與另一種換行</th><td>30 與 33 位元組</td><td>三個 LF 改成 CRLF，各多一個位元組</td></tr>
 <tr><th scope="row">一次讀完與拆成兩段</th><td>True</td><td>順序相同，切割位置不影響結果</td></tr>
 <tr><th scope="row">兩種換行的 SHA-256</th><td>False</td><td>顯示相似，輸入位元組不同</td></tr>
 <tr><th scope="row">原始與換行後內容驗證同一標記</th><td>True、False</td><td>只有原始內容通過這次驗證</td></tr>
 </tbody></table></div>
 <p>原始 30 位元組的 SHA-256 如下。第一行為十六進位，第二行為 Base64。執行時最後兩個布林值可以重現，每次產生的祕密金鑰則不同。</p>
-<pre class="sec-wire" tabindex="0" style="white-space:pre;overflow-x:auto;max-width:100%"><code>b30dea44d054c9ad3694fcf394b2215d37329c747395e1a6050778596ecd88ac
-sw3qRNBUya02lPzzlLIhXTcynHRzleGmBQd4WW7NiKw=</code></pre>
+<figure class="snippet"><figcaption><span>輸出</span><span class="filename">SHA-256</span><button data-snippet type="button"><svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"></path></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0" aria-label="輸出 · SHA-256"><code><span class="line"><span>b30dea44d054c9ad3694fcf394b2215d37329c747395e1a6050778596ecd88ac</span></span>
+<span class="line"><span>sw3qRNBUya02lPzzlLIhXTcynHRzleGmBQd4WW7NiKw=</span></span></code></pre><div class="sx-caption">上行是十六進位，下行是 Base64。兩行表示同一份 32 位元組摘要。</div></figure>
 <p>換成 PDF 時，兩份文件即使排版相同，也可能帶有不同的建立時間或中繼資料。要保留原始檔案，就以二進位模式逐段讀取原始位元組。若研究問題是「匯出的文字是否相同」，另行記錄抽取工具、版本和正規化規則，兩份結果都值得保存。</p>
-<h2 id="part-4">參考摘要從哪裡來？</h2>
+<h2 id="part-4" data-section="04">參考摘要從哪裡來？</h2>
 <p>如果檔案和摘要由同一個尚未確認身分的來源提供，兩者吻合只能告訴我們它們彼此一致。若老師透過已確認身分的課程系統公布摘要，學生就可以拿那筆紀錄去核對其他管道收到的檔案。信任來自那筆紀錄的發布流程。</p>
 <p>HTTP 的 Content-Digest 描述該訊息所承載的內容，Repr-Digest 描述所選表示形式。若伺服器支援部分內容，單次傳回的片段和完整表示形式就有不同範圍。RFC 9530 也明載，這些欄位本身不提供身分鑑別或隱私。<a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p>
-<h2 id="part-5">兩個服務共用祕密時，HMAC 能證明什麼？</h2>
+<aside class="sx-case" aria-labelledby="case-q"><h3 id="case-q">兩份摘要看起來不同，該先重算檔案嗎？</h3><p>把實驗印出的 64 個十六進位字元與 44 個 Base64 字元各自解碼。兩者都會還原成同樣的 32 位元組。若只把兩行文字放進字串比較，結果一定不相等。實務上的比對紀錄可以分三欄，分別保存演算法、涵蓋範圍和表示方式，讓下一位讀者知道該重算哪一段資料。<a class="sec-ref" href="#ref-3" aria-label="參考文獻 3">[3]</a><a class="sec-ref" href="#ref-4" aria-label="參考文獻 4">[4]</a></p></aside><h2 id="part-5" data-section="05">兩個服務共用祕密時，HMAC 能證明什麼？</h2>
 <p>雜湊式訊息鑑別碼（hash-based message authentication code, HMAC）將祕密金鑰與訊息交給標準演算法產生標記。接收端依約定的位元組重新計算，再用 compare_digest 比對。實驗裡兩次驗證沿用同一把金鑰，這樣才能單獨觀察內容改變的影響。<a class="sec-ref" href="#ref-5" aria-label="參考文獻 5">[5]</a><a class="sec-ref" href="#ref-6" aria-label="參考文獻 6">[6]</a></p>
 <p>有一個常被忽略的權限問題。若全班都持有同一把 HMAC 金鑰來驗證公告，每位同學同時也能產生標記。若需求是讓全班公開驗證、只讓老師簽發，就需要第 23 篇的公鑰簽章。即使標記有效，接收者仍須核對版本是否過期。</p>
-<h2 id="part-6">為什麼登入密碼要走另一套流程？</h2>
+<h2 id="part-6" data-section="06">為什麼登入密碼要走另一套流程？</h2>
 <p>大型檔案核對講求快速。伺服器儲存使用者密碼時，要讓每次候選值驗證都付出可調整的計算成本。NIST 要求使用適合密碼儲存的加鹽雜湊方法，OWASP 也提供 Argon2id 等方案的部署建議。記憶體、時間與平行度參數需要配合服務容量評估。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a><a class="sec-ref" href="#ref-9" aria-label="參考文獻 9">[9]</a></p>
-<p>鹽值（salt）隨每筆密碼紀錄產生，可與演算法、參數及驗證值一起保存。若另外使用伺服器端祕密值（pepper），它需要獨立的保管和輪替計畫。兩種資料的保護責任不同。密碼儲存應交給維護中的身分驗證元件。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
+<p><a class="note-term" href="#def-2" aria-describedby="def-2">鹽值</a>（salt）隨每筆密碼紀錄產生，可與演算法、參數及驗證值一起保存。若另外使用伺服器端祕密值（pepper），它需要獨立的保管和輪替計畫。兩種資料的保護責任不同。密碼儲存應交給維護中的身分驗證元件。<a class="sec-ref" href="#ref-7" aria-label="參考文獻 7">[7]</a><a class="sec-ref" href="#ref-8" aria-label="參考文獻 8">[8]</a></p>
 <div class="sec-box sec-analysis"><strong>收到一份摘要正確的舊公告，可以直接採用嗎？</strong><p>先確認參考摘要的來源，再核對文件識別碼、版本和發布狀態。去年公告的原始檔也能完整無誤，卻已經不適用今年。</p></div>
-<p class="sec-connect">接續閱讀　<a href="/blog/public-keys-digital-signatures/#part-5">23 · 驗證一份簽章清單 ↗</a></p>
-<h2 id="part-7">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST · FIPS 180-4, Secure Hash Standard (SHS)</a></li><li id="ref-2"><a href="https://docs.python.org/3.12/library/hashlib.html">Python 3.12 · hashlib, Hash Objects</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc4648.html">IETF · RFC 4648, The Base16, Base32, and Base64 Data Encodings, §§3–4, 8</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc9530.html">IETF · RFC 9530, Digest Fields, §§2–3, 6</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc2104.html">IETF · RFC 2104, HMAC: Keyed-Hashing for Message Authentication</a></li><li id="ref-6"><a href="https://docs.python.org/3.12/library/hmac.html">Python 3.12 · hmac, digest and compare_digest</a></li><li id="ref-7"><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST · SP 800-63B-4, Authentication and Authenticator Management, §3.1.1.2</a></li><li id="ref-8"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP · Password Storage Cheat Sheet</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc9106.html">IETF · RFC 9106, Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications, §§3–4</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/code-review-regression-tests/">上一篇 · 1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/aead-encrypted-exports/">下一篇 · 加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+<details class="term-bank" id="terms"><summary>本篇名詞解釋<span>3</span></summary><dl><dt>訊息摘要<span lang="en">Message digest</span></dt><dd id="def-1">依指定演算法從輸入算出的短值。比對時要確定演算法與資料範圍一致。</dd><dt>鹽值<span lang="en">Salt</span></dt><dd id="def-2">為每筆密碼紀錄另行產生的值，和密碼一起交給密碼雜湊函數，可隨紀錄保存。</dd><dt>完整性<span lang="en">Integrity</span></dt><dd id="def-3">資料維持預期狀態的性質。驗證時需要可信的基準和清楚的資料範圍。</dd></dl></details><p class="sec-connect">接續閱讀　<a href="/blog/public-keys-digital-signatures/#part-5">23 · 驗證一份簽章清單 ↗</a></p>
+<h2 id="part-7" data-section="07">資料來源與參考文獻</h2><ol class="sec-sources"><li id="ref-1"><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST · FIPS 180-4, Secure Hash Standard (SHS)</a></li><li id="ref-2"><a href="https://docs.python.org/3.12/library/hashlib.html">Python 3.12 · hashlib, Hash Objects</a></li><li id="ref-3"><a href="https://www.rfc-editor.org/rfc/rfc4648.html">IETF · RFC 4648, The Base16, Base32, and Base64 Data Encodings, §§3–4, 8</a></li><li id="ref-4"><a href="https://www.rfc-editor.org/rfc/rfc9530.html">IETF · RFC 9530, Digest Fields, §§2–3, 6</a></li><li id="ref-5"><a href="https://www.rfc-editor.org/rfc/rfc2104.html">IETF · RFC 2104, HMAC: Keyed-Hashing for Message Authentication</a></li><li id="ref-6"><a href="https://docs.python.org/3.12/library/hmac.html">Python 3.12 · hmac, digest and compare_digest</a></li><li id="ref-7"><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST · SP 800-63B-4, Authentication and Authenticator Management, §3.1.1.2</a></li><li id="ref-8"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP · Password Storage Cheat Sheet</a></li><li id="ref-9"><a href="https://www.rfc-editor.org/rfc/rfc9106.html">IETF · RFC 9106, Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications, §§3–4</a></li></ol></div><footer class="more-notes"><div><h2>系列導讀</h2><a href="/blog/security/">資訊安全系列 →</a></div><a href="/blog/code-review-regression-tests/">上一篇 · 1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/aead-encrypted-exports/">下一篇 · 加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a></footer></article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
   <div class="shell">
     <div class="contact-main">
       <div class="contact-text">
