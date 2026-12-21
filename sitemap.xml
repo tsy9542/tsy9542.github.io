@@ -2,11 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tsy9542.github.io/</loc></url>
   <url><loc>https://tsy9542.github.io/projects/</loc></url>
-  <url><loc>https://tsy9542.github.io/projects/otoha/</loc></url>
-  <url><loc>https://tsy9542.github.io/projects/yoin-graph/</loc></url>
-  <url><loc>https://tsy9542.github.io/projects/aji-graph/</loc></url>
+  <url><loc>https://tsy9542.github.io/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/kyushu-trip-planner/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/projects/otoha/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/projects/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/projects/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/projects/chunbi/</loc></url>
-  <url><loc>https://tsy9542.github.io/projects/kyushu/</loc></url>
+  <url><loc>https://tsy9542.github.io/projects/kyushu/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/projects/yunxiao-xiamen/</loc></url>
   <url><loc>https://tsy9542.github.io/projects/night-market/</loc></url>
   <url><loc>https://tsy9542.github.io/projects/crewinvest/</loc></url>
@@ -61,11 +64,11 @@
   <url><loc>https://tsy9542.github.io/blog/sqlite-query-plan/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://tsy9542.github.io/en/</loc></url>
   <url><loc>https://tsy9542.github.io/en/projects/</loc></url>
-  <url><loc>https://tsy9542.github.io/en/projects/otoha/</loc></url>
-  <url><loc>https://tsy9542.github.io/en/projects/yoin-graph/</loc></url>
-  <url><loc>https://tsy9542.github.io/en/projects/aji-graph/</loc></url>
+  <url><loc>https://tsy9542.github.io/en/projects/otoha/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/projects/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://tsy9542.github.io/en/projects/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/en/projects/chunbi/</loc></url>
-  <url><loc>https://tsy9542.github.io/en/projects/kyushu/</loc></url>
+  <url><loc>https://tsy9542.github.io/en/projects/kyushu/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://tsy9542.github.io/en/projects/yunxiao-xiamen/</loc></url>
   <url><loc>https://tsy9542.github.io/en/projects/night-market/</loc></url>
   <url><loc>https://tsy9542.github.io/en/projects/crewinvest/</loc></url>
