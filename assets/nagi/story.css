@@ -20,3 +20,9 @@
 .nagi-story .otoha-observation{margin:18px 0 22px}
 .nagi-story .otoha-case h3{scroll-margin-top:120px}
 @media(max-width:640px){.nagi-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nagi-tabs button{padding:6px 2px;font-size:13px}.nagi-story .nagi-pipeline{margin-top:0}.nagi-jump a{font-size:14px}}
+
+.project-detail a.note-term{display:inline-block;max-width:100%;line-height:1.5;overflow-wrap:anywhere;color:#bee1ff;text-decoration:underline dashed #8ebbe3 1.5px;text-underline-offset:.24em;text-decoration-skip-ink:none;cursor:help;border-radius:3px}
+.project-detail a.note-term:is(:hover,:focus-visible,[data-shown]){color:#f3fbff;background:#2e4a6d;text-decoration-color:#d1edff}
+.project-detail .term-bank{font-size:16px;line-height:1.75;color:var(--muted)}
+.project-detail .term-bank a{color:var(--blue)}
+.nagi-story #go~p strong{color:var(--text,#eaf2fd)}
