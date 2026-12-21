@@ -1,0 +1,87 @@
+#!/bin/sh
+set -eu
+# Temporary lab only. No changes to the OS trust store.
+umask 077
+work=$(mktemp -d)
+server=
+cleanup() {
+  if [ -n "$server" ]; then
+    kill "$server" 2>/dev/null || true
+    wait "$server" 2>/dev/null || true
+  fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+cd "$work"
+
+openssl req -new -x509 -newkey ed25519 -noenc -days 14 \
+  -subj /CN=StudyRoot -keyout root.key -out root.pem \
+  -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' \
+  -addext 'keyUsage=critical,keyCertSign,cRLSign'
+openssl req -new -newkey ed25519 -noenc -subj /CN=StudyLeaf \
+  -keyout leaf.key -out leaf.csr
+# Restrict the leaf to the test DNS name.
+cat > leaf.ext <<'END'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:export.example
+END
+openssl x509 -req -in leaf.csr -CA root.pem -CAkey root.key \
+  -set_serial 42 -days 1 -extfile leaf.ext -out leaf.pem
+# Keep the private keys out of the HTTPS document root.
+mkdir public
+printf 'TLS lab 24\n' >public/hello.txt
+(
+  cd public
+  exec openssl s_server -accept 127.0.0.1:8443 -tls1_3 \
+    -cert ../leaf.pem -key ../leaf.key -WWW -num_tickets 0 -quiet
+) >server.log 2>&1 &
+server=$!
+sleep 1
+if ! kill -0 "$server" 2>/dev/null; then cat server.log; exit 1; fi
+
+# The TCP destination and SNI are fixed. Change only the verification input.
+run() {
+  label=$1
+  name=$2
+  shift 2
+  code=0
+  printf 'GET /hello.txt HTTP/1.0\r\nHost: export.example\r\n\r\n' |
+    openssl s_client -connect 127.0.0.1:8443 -tls1_3 \
+      -servername export.example -verify_hostname "$name" \
+      -verify_return_error -no-CApath -no-CAstore \
+      -keylogfile "$work/session.keys" -quiet "$@" \
+      >"$label.http" 2>"$label.log" || code=$?
+  printf '%s  exit=%s\n' "$label" "$code"
+  if [ "$label" = ok ]; then
+    cat "$label.http"
+    if [ "$code" != 0 ] || ! grep -q '^TLS lab 24' "$label.http"; then
+      cat "$label.log"; exit 1
+    fi
+  else
+    if [ "$code" = 0 ] || [ -s "$label.http" ]; then
+      echo 'Unexpected result'; exit 1
+    fi
+    grep 'verify error:' "$label.log" || { cat "$label.log"; exit 1; }
+  fi
+}
+# Start capturing on lo before running these four separate connections.
+run ok      export.example -CAfile root.pem
+run name    other.example  -CAfile root.pem
+run trust   export.example -no-CAfile
+run expired export.example -CAfile root.pem \
+  -attime "$(( $(date +%s) + 172800 ))"
+
+
+# Keep the temporary key log on this machine only while viewing your own trace.
+# Stop the local server before pausing, then delete the directory on exit.
+kill "$server" 2>/dev/null || true
+wait "$server" 2>/dev/null || true
+server=
+if [ "${1:-}" = "--inspect" ]; then
+  printf 'Wireshark TLS key log for this run only: %s/session.keys\n' "$work"
+  printf 'Stop capture, load this file locally, then press Enter to clean up.\n'
+  read -r done_reading
+fi
