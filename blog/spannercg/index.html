@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式 · Seren</title>
+  <meta name="description" content="Google SpannerCG 把函式與呼叫關係建成圖譜。用 ADK Python 的 15 處呼叫，練習找出受影響的程式、辨認測試與別名，並檢查原始碼儲存設定。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/spannercg/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式 · Seren">
+  <meta property="og:description" content="Google SpannerCG 把函式與呼叫關係建成圖譜。用 ADK Python 的 15 處呼叫，練習找出受影響的程式、辨認測試與別名，並檢查原始碼儲存設定。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/spannercg/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式","description":"Google SpannerCG 把函式與呼叫關係建成圖譜。用 ADK Python 的 15 處呼叫，練習找出受影響的程式、辨認測試與別名，並檢查原始碼儲存設定。","datePublished":"2026-12-21","articleSection":"AI 與開發","keywords":["SpannerCG","程式碼圖譜","MCP","Spanner Graph","Python","SCIP","影響分析"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/spannercg/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/spannercg/","@id":"https://tsy9542.github.io/blog/spannercg/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-21","citation":["https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner","https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/README.md","https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/using-spannercg.md","https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents","https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/src/google/adk/telemetry/tracing.py#L623-L651","https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/src/google/adk/flows/llm_flows/core/_model_call.py#L186-L307","https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/tests/unittests/telemetry/test_spans.py","https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/tests/unittests/flows/llm_flows/core/test_model_call.py#L393-L428","https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/db/spanner-config.ts#L128-L151","https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/db/spanner-push.ts","https://github.com/scip-code/scip"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式","item":"https://tsy9542.github.io/blog/spannercg/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/spannercg/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/spannercg/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script>
+<style>
+.reader .cg-check{margin:.75rem 0;border:1px solid #405873;border-radius:12px;background:#172637;overflow:hidden}
+.reader .cg-check summary{cursor:pointer;padding:14px 18px;line-height:1.65;color:#cbe2ff;font-weight:600}
+.reader .cg-check[open] summary{background:#243850}
+.reader .cg-check p{margin:0;padding:14px 18px}
+.reader .cg-check summary:focus-visible{outline:2px solid #a8d3ff;outline-offset:-4px}
+.reader .article-content :not(pre)>code{overflow-wrap:anywhere}
+.reader .snippet pre.shiki code{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+.reader .snippet pre.shiki .line{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:3.8em;text-indent:-3.8em}
+.reader .snippet pre.shiki .line:before{text-indent:0}
+.reader .article-content .snippet pre.shiki code{font-size:0}
+.reader .article-content .snippet .line{font-size:.94rem}
+@media(max-width:600px){.reader .article-content .snippet .line{font-size:.82rem}}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/spannercg/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</h1><p>Google SpannerCG 把函式與呼叫關係建成圖譜。用 ADK Python 的 15 處呼叫，練習找出受影響的程式、辨認測試與別名，並檢查原始碼儲存設定。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>AI 怎麼找到受影響的程式？</a><a href="#part-2"><span>02</span>15 處呼叫，哪些真的會跑？</a><a href="#part-3"><span>03</span>在本機重現查詢</a><a href="#part-4"><span>04</span>哪些資料會存進 Spanner？</a><a href="#part-5"><span>05</span>最多省 50%，怎麼驗證？</a><a href="#part-6"><span>06</span>參考資料</a></nav>
+<div class="note-keywords"><a href="/blog/?q=SpannerCG">#SpannerCG</a><a href="/blog/?q=%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%9C%96%E8%AD%9C">#程式碼圖譜</a><a href="/blog/?q=MCP">#MCP</a><a href="/blog/?q=Spanner%20Graph">#Spanner Graph</a><a href="/blog/?q=Python">#Python</a><a href="/blog/?q=SCIP">#SCIP</a><a href="/blog/?q=%E5%BD%B1%E9%9F%BF%E5%88%86%E6%9E%90">#影響分析</a></div></details></aside>
+<div class="article-content"><h2 id="part-1">AI 怎麼找到受影響的程式？</h2>
+<p>如果把 <code>trace_call_llm</code> 的一個參數改成必填，哪些地方會壞？搜尋函式名稱，會一起找到定義、匯入、註解和測試。要回答「誰得跟著改」，還得確認每一處到底有沒有呼叫它，以及傳了哪些參數。</p>
+<p>Google 的開源工具 <strong>Spanner Code Graph（SpannerCG）</strong> 先把這些關係整理成程式碼圖譜（code graph），讓 Claude Code、Codex 或 Antigravity 能沿著呼叫關係找程式碼。團隊可以共用同一份索引，省下每次開新對話都要從頭搜尋的成本。<a href="#ref-1" aria-label="參考資料 1">[1]</a> <a href="#ref-2" aria-label="參考資料 2">[2]</a></p>
+<ol><li><strong>建圖。</strong>索引器解析抽象語法樹（Abstract Syntax Tree, AST），把函式、類別等符號（symbol）當作節點。呼叫、匯入和繼承各有不同的關係類型。</li>
+<li><strong>查圖。</strong>Spanner Graph 負責儲存與查詢。若 A 呼叫 B，圖上的邊就從 A 指向 B。想知道改 B 會影響誰，可以沿著指向 B 的邊反查 A，再往上找誰呼叫 A。</li>
+<li><strong>交給 AI。</strong>透過模型上下文協定（Model Context Protocol, MCP），代理可以用 <code>spannercg_list_repos</code> 找到已索引的儲存庫，再用 <code>spannercg_explore</code> 查呼叫路徑、相依項目與可取得的原始碼片段。<a href="#ref-3" aria-label="參考資料 3">[3]</a> <a href="#ref-4" aria-label="參考資料 4">[4]</a></li></ol>
+<p>如果只想改掉一行錯誤訊息，直接搜尋文字就夠了。當問題變成「改這個共用函式，串流回覆跟一般回覆會不會一起受影響」，圖譜才開始派上用場。</p>
+<h2 id="part-2">15 處呼叫，哪些真的會跑？</h2>
+<p>Google 的 Python 代理開發套件（Agent Development Kit, ADK）用 <code>trace_call_llm</code> 把模型請求與回應的資訊寫入追蹤區段（span）。官方教學在版本 <code>6be386d8</code> 查到 15 筆呼叫關係。這個數字能告訴我們一次請求用了幾次模型嗎？<a href="#ref-4" aria-label="參考資料 4">[4]</a> <a href="#ref-5" aria-label="參考資料 5">[5]</a></p>
+<p>我用 Python 的 <code>ast</code> 模組解析同一版本的三個檔案，計算呼叫運算式中直接寫出 <code>trace_call_llm</code> 的位置，包含帶模組前綴的寫法。結果也有 15 處，其中 <strong>12 處在測試檔，正式程式的 3 處都在同一個函式裡</strong>。這是原始碼核對，沒有重跑 Spanner 查詢，也無法僅憑總數確認兩邊逐筆相同。<a href="#ref-6" aria-label="參考資料 6">[6]</a> <a href="#ref-7" aria-label="參考資料 7">[7]</a> <a href="#ref-8" aria-label="參考資料 8">[8]</a></p>
+<div class="table-scroll"><table><thead><tr><th scope="col">檔案與位置</th><th scope="col">這些呼叫在做什麼</th></tr></thead><tbody><tr><th scope="row"><a href="#ref-6">_model_call.py</a><br>3 處</th><td>在 <code>_call_llm_with_tracing</code> 裡，依不同回應路徑記錄追蹤資訊。</td></tr><tr><th scope="row"><a href="#ref-7">test_spans.py</a><br>11 處</th><td>測試正常回應、缺少用量資訊、快取等情況下，追蹤欄位是否正確。</td></tr><tr><th scope="row"><a href="#ref-8">test_model_call.py</a><br>1 處</th><td>第 426 行直接呼叫追蹤函式，建立比對用的預期屬性。</td></tr></tbody></table></div>
+<h3>同一個追蹤函式，三條執行路徑</h3>
+<p>點開各段程式碼的位置，看看什麼情況下會走到這一行。<a href="#ref-6" aria-label="參考資料 6">[6]</a></p>
+<details class="cg-check"><summary>第 196 行｜模型還沒收到請求</summary><p>前置回呼（callback）已經提供回覆。系統仍要記下事件識別碼，接著直接回傳。這條路徑會呼叫追蹤函式，卻沒有呼叫模型。</p></details>
+<details class="cg-check"><summary>第 278 行｜收到非片段回覆</summary><p>程式收到完整回覆時，會清除暫存的片段並記錄這次回覆。若只統計這一行，就會漏掉前置回呼直接回傳的情況。</p></details>
+<details class="cg-check"><summary>第 298 行｜結束時還留著片段</summary><p>串流期間會暫存最新片段。離開迴圈時，若仍有片段尚未被完整回覆取代，才在 finally 區塊補記。這能避免每個片段都覆寫同一份追蹤資料。</p></details>
+<p><strong>還有一處值得手動看。</strong>測試程式在第 393 行把原函式存成 <code>real_trace_call_llm</code>，第 399 行再透過別名呼叫。剛才按名稱計數的方式會漏掉它。審查修改時，應另外查別名和測試替身，並用測試確認實際行為。<a href="#ref-8" aria-label="參考資料 8">[8]</a></p>
+<h2 id="part-3">在本機重現查詢</h2>
+<p>先準備 Node.js 22.16 以上版本，依<a href="https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents">官方教學的 Track B</a> 啟動 Spanner Omni Developer Edition 容器，確認本機連接埠 15000 已就緒。在尚未設定 SpannerCG 的環境、空白工作目錄中執行下列指令。這條路徑使用本機資料庫。若團隊已有共用索引，可直接用 <code>spannercg connect</code> 連線。<a href="#ref-2" aria-label="參考資料 2">[2]</a> <a href="#ref-4" aria-label="參考資料 4">[4]</a></p>
+<figure class="snippet"><figcaption><span>Shell</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" tabindex="0"><code><span class="line">npm install -g @google-cloud/spannercg</span>
+<span class="line">spannercg setup --backend omni</span>
+<span class="line">git clone https://github.com/google/adk-python.git</span>
+<span class="line">cd adk-python</span>
+<span class="line">git switch -c cg-demo 6be386d8939c4898aa2c0fc8a1f7cb34e7df7904</span>
+<span class="line">spannercg census</span>
+<span class="line">spannercg index --no-store-source</span>
+<span class="line">spannercg status</span>
+<span class="line">spannercg explore trace_call_llm</span></code></pre></figure>
+<p><code>census</code> 先盤點檔案，確認排除清單後再建索引。這裡選擇不把完整原始碼存進資料庫，查詢後可在本機逐行對照。若想列出直接呼叫位置，在該儲存庫的 Spanner 資料庫執行以下圖形查詢語言（Graph Query Language, GQL）範例。</p>
+<figure class="snippet"><figcaption><span>GQL</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" tabindex="0"><code><span class="line">GRAPH cg_graph</span>
+<span class="line">MATCH (c:Symbol)-[r:Ref]-&gt;(f:Symbol)</span>
+<span class="line">WHERE r.kind = &#x27;calls&#x27; AND f.name = &#x27;trace_call_llm&#x27;</span>
+<span class="line">RETURN c.file_path AS caller_file, c.name AS caller, r.line AS line_no</span>
+<span class="line">ORDER BY caller_file, line_no</span></code></pre></figure>
+<p>查詢只保留 <code>calls</code> 這種邊。若有多個同名函式，需再按定義檔路徑篩選。把下面這段交給已連好 MCP 的代理，就能要求它把查到的路徑變成可檢查的測試計畫。</p>
+<figure class="snippet"><figcaption><span>提示詞</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" tabindex="0"><code><span class="line">請先用 spannercg_explore 查 trace_call_llm，暫時不要改檔。</span>
+<span class="line">分開列出正式程式與測試的呼叫位置，附檔名、行號和觸發條件。</span>
+<span class="line">回到原始碼查別名、前置回呼與串流結束時的處理。</span>
+<span class="line">若新增必填參數，哪些地方要改？每條路徑各提一個測試。</span>
+<span class="line">請標出圖譜無法確認、需要執行測試才能回答的部分。</span></code></pre></figure>
+<h2 id="part-4">哪些資料會存進 Spanner？</h2>
+<p>官方公告提到原始碼留在自己的環境，教學卻用 <code>--store-source</code> 上傳完整檔案。兩種模式都存在。查閱 SpannerCG 版本 <code>b4f3013</code> 的設定與寫入程式後，可以把選擇拆成兩件事。<a href="#ref-1" aria-label="參考資料 1">[1]</a> <a href="#ref-4" aria-label="參考資料 4">[4]</a> <a href="#ref-9" aria-label="參考資料 9">[9]</a> <a href="#ref-10" aria-label="參考資料 10">[10]</a></p>
+<ul><li><strong>資料庫放在哪裡？</strong>本機可用 Spanner Omni，團隊可用 Cloud Spanner。即使只保存符號、檔案路徑和相依關係，仍可能揭露內部架構。</li>
+<li><strong>是否儲存完整檔案？</strong><code>--store-source</code> 讓沒有下載儲存庫的成員也能讀取原文片段。<code>--no-store-source</code> 關閉這次寫入。判定順序依次為命令列選項、環境變數 <code>SPANNERCG_STORE_SOURCE</code>、專案設定 <code>spannercg.json</code> 的 <code>storeSource</code>，都未指定才預設關閉。</li></ul>
+<p>對私有專案，我會在建索引與後續執行 <code>spannercg sync</code> 時都明確指定儲存策略，另查代理送給模型的內容。關閉後續寫入也不能當作先前資料已經刪除的證明。</p>
+<p>索引品質也有差別。預設的名稱比對可能連錯同名函式。若語言支援，可用 <code>--scip</code> 匯入編譯器或型別檢查器產生的 SCIP 索引，補強跨檔案引用。圖譜反映建索引時的程式，分支改動後要先核對版本。<a href="#ref-2" aria-label="參考資料 2">[2]</a> <a href="#ref-11" aria-label="參考資料 11">[11]</a></p>
+<h2 id="part-5">最多省 50%，怎麼驗證？</h2>
+<p>Google Cloud 在開源專案上做內部 A/B 測試，與一般檔案搜尋相比，報告的詞元（token）用量最多減少 <strong>50%</strong>，工具呼叫次數最多減少 <strong>65%</strong>。公告沒有提供各任務的完整分布，也沒有說兩個最大值來自同一輪測試。不能直接把每月帳單除以二。<a href="#ref-1" aria-label="參考資料 1">[1]</a></p>
+<p>我會用上面的案例做配對測試。固定模型、推理設定、程式版本和題目，每次開新對話，一組只用文字搜尋與讀檔，另一組加上 SpannerCG。兩組都要求列出可查證的行號和測試。</p>
+<ol><li><strong>先看有沒有答對。</strong>是否辨認出模型未執行也會留下追蹤紀錄？是否找出三條路徑與測試別名？漏掉其中一條，就記下漏掉的情境。</li>
+<li><strong>再算每次合格回答的成本。</strong>把重試在內的模型費用、分攤的建索引、同步和資料庫費用加總，除以合格回答數。同時記錄耗時與工具呼叫次數。</li></ol>
+<blockquote><p>這個案例最值得帶走的差別是，程式碼圖譜能找出「哪些地方可能呼叫它」。要知道「這次請求實際走了哪一條路」，仍要看執行紀錄或測試結果。</p></blockquote>
+<h2 id="part-6">參考資料</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner">Google Cloud · Charlie Qian &amp; Piyush Mathur, Reduce your AI spend and accelerate coding agent development with Spanner Graph (2026-12-19)</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/README.md">SpannerCG · README, installation, language support and license</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/using-spannercg.md">SpannerCG · Using the graph with an AI agent</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents">Google Codelabs · Accelerate AI coding agents with Spanner Code Graphs</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/src/google/adk/telemetry/tracing.py#L623-L651">Google ADK · tracing.py, trace_call_llm</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/src/google/adk/flows/llm_flows/core/_model_call.py#L186-L307">Google ADK · _model_call.py, response paths</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/tests/unittests/telemetry/test_spans.py">Google ADK · test_spans.py</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://github.com/google/adk-python/blob/6be386d8939c4898aa2c0fc8a1f7cb34e7df7904/tests/unittests/flows/llm_flows/core/test_model_call.py#L393-L428">Google ADK · test_model_call.py, alias and direct call</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/db/spanner-config.ts#L128-L151">SpannerCG · shouldStoreSource, configuration precedence</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/db/spanner-push.ts">SpannerCG · pushFileContents, source upload</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/scip-code/scip">SCIP · Code intelligence protocol</a></li>
+</ol></div>
+<footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/mcp-server-first-tool/">MCP 是什麼？讓 AI 助理學會使用一個工具<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a><a href="/blog/ai-coding-evidence/">AI 寫程式解對八成題目，能幫你省幾小時？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" >預測市場入門：Polymarket 的 62% 怎麼來？</a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=20261221cg"></script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
