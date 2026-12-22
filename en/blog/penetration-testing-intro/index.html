@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>The scanner found nothing. Why hire someone to attack? An introduction to penetration testing · Seren</title>
+  <meta name="description" content="Add one to a sign-up number and see someone else&#39;s data. Follow that flaw through authorization, process, techniques and reporting, then use a study of four methods to decide where the money should go.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/penetration-testing-intro/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="The scanner found nothing. Why hire someone to attack? An introduction to penetration testing · Seren">
+  <meta property="og:description" content="Add one to a sign-up number and see someone else&#39;s data. Follow that flaw through authorization, process, techniques and reporting, then use a study of four methods to decide where the money should go.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/penetration-testing-intro/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The scanner found nothing. Why hire someone to attack? An introduction to penetration testing","description":"Add one to a sign-up number and see someone else's data. Follow that flaw through authorization, process, techniques and reporting, then use a study of four methods to decide where the money should go.","datePublished":"2026-12-22","articleSection":"Security","keywords":["Penetration testing","OWASP","Access control","Security testing","Red team"],"timeRequired":"PT19M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/penetration-testing-intro/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/penetration-testing-intro/","@id":"https://tsy9542.github.io/en/blog/penetration-testing-intro/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-22","citation":["https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf","https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/1-Bug_Bounty_Programs.md","https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001","https://pentest-standard.readthedocs.io/en/latest/tree.html","https://github.com/OWASP/wstg","https://github.com/OWASP/Top10/blob/master/2025/docs/en/A01_2025-Broken_Access_Control.md","https://github.com/OWASP/wstg/blob/master/document/09-Authorization/04-Insecure_Direct_Object_References.md","https://arxiv.org/abs/2208.01595v1","https://github.com/OWASP/wstg/blob/master/document/18-Reporting/01-Reporting_Structure.md","https://www.cobalt.io/blog/the-state-of-pentesting-report-dont-miss-the-trees-for-the-forest","https://www.cyentia.com/publication/2026-state-of-pentesting-report/","https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls","https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL089966","https://www.mlses.mlc.edu.tw/wp-content/uploads/sites/55/2026/01/%E4%BF%AE%E6%AD%A3%E9%99%84%E8%A1%A8.pdf","https://www.praetorian.com/security-101/penetration-testing-for-pci-dss-compliance/","https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-often-must-service-providers-test-penetration-testing-segmentation-controls-under-pci-dss","https://arxiv.org/abs/2512.09882","https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/2-Human-AI_Collaborative_Testing.md"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"The scanner found nothing. Why hire someone to attack? An introduction to penetration testing","item":"https://tsy9542.github.io/en/blog/penetration-testing-intro/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/penetration-testing-intro/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/penetration-testing-intro/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/penetration-testing-intro/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">Security</a></nav>
+    <h1>The scanner found nothing. Why hire someone to attack? An introduction to penetration testing</h1><p>Add one to a sign-up number and see someone else&#39;s data. Follow that flaw through authorization, process, techniques and reporting, then use a study of four methods to decide where the money should go.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 19 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/penetration-testing-intro/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Add one, and see someone else&#39;s sign-up</a><a href="#part-2"><span>02</span>How does it differ from scanning and red teaming?</a><a href="#part-3"><span>03</span>Put the authorization in writing first</a><a href="#part-4"><span>04</span>Four phases, repeated several times</a><a href="#part-5"><span>05</span>Which methodologies does the industry use?</a><a href="#part-6"><span>06</span>What are testers looking for?</a><a href="#part-7"><span>07</span>Hands-on: find it, prove it, fix it, test again</a><a href="#part-8"><span>08</span>Benefits: should you pay for people or tools?</a><a href="#part-9"><span>09</span>Delivering the report is only half the work</a><a href="#part-10"><span>10</span>Industry use and regulations</a><a href="#part-11"><span>11</span>Will AI replace penetration testers?</a><a href="#part-12"><span>12</span>How to start learning</a><a href="#part-13"><span>13</span>Conclusion · Ask about scope, then ask what got fixed</a><a href="#part-14"><span>14</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Penetration%20testing">#Penetration testing</a><a href="/en/blog/?q=OWASP">#OWASP</a><a href="/en/blog/?q=Access%20control">#Access control</a><a href="/en/blog/?q=Security%20testing">#Security testing</a><a href="/en/blog/?q=Red%20team">#Red team</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Add one, and see someone else's sign-up</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>An event site has a &quot;My sign-up&quot; page whose address ends in <code>/signups/101</code>. Someone curious changes 101 to 102 and sees another person's name and session. The site did not crash or show an error, and the vulnerability scan came back clean.</p>
+<p>The system checked that you were logged in. It forgot to check that the record was yours. Finding this takes a person who understands the business rule and then deliberately tries to break it.</p>
+<p><strong>Penetration testing</strong> means imitating real attackers, with authorization, to find ways around a system's protections. Guidance from the US National Institute of Standards and Technology (NIST) says it can answer four questions: how well the system tolerates real attacks, how skilled an attacker must be, which protections are missing, and whether defenders can detect and respond. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<h2 id="part-2">How does it differ from scanning and red teaming?</h2>
+<p>These terms are often mixed up, and buying the wrong service gives the wrong answer. Start with the question each one answers.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Approach</th>
+<th>Question it answers</th>
+<th>Mainly relies on</th>
+<th>What you receive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vulnerability scan</td>
+<td>Are there known vulnerabilities?</td>
+<td>Tools</td>
+<td>A list of possible weaknesses</td>
+</tr>
+<tr>
+<td>Penetration test</td>
+<td>Can they really be exploited, and how bad is it?</td>
+<td>Testers with tools</td>
+<td>Verified problems and fixes</td>
+</tr>
+<tr>
+<td>Red team exercise</td>
+<td>Could we stop or notice a real attack?</td>
+<td>Attackers and defenders</td>
+<td>Gaps in detection and response</td>
+</tr>
+<tr>
+<td>Bug bounty</td>
+<td>What can outside researchers find over time?</td>
+<td>A crowd</td>
+<td>Individual reports, paid by result</td>
+</tr>
+</tbody>
+</table></div><p>A penetration test usually has a fixed period, a negotiated scope and a complete report. A bug bounty runs continuously, pays per finding, and has no overall report. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<h3>How much should testers know?</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Type</th>
+<th>What testers know</th>
+<th>Good fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Black box</td>
+<td>Only an address or company name</td>
+<td>Seeing how far an outsider gets</td>
+</tr>
+<tr>
+<td>Gray box</td>
+<td>Test accounts and some documents</td>
+<td>Limited time, deeper focus after login</td>
+</tr>
+<tr>
+<td>White box</td>
+<td>Source code, architecture and settings</td>
+<td>Finding the most problems before a deadline</td>
+</tr>
+</tbody>
+</table></div><p>Many people assume black box is the most realistic and therefore the best. But a test lasts only a week or two, and three days spent guessing addresses are three days not spent checking permissions. A real attacker has no deadline. <strong>Sharing information makes up for that difference in time.</strong></p>
+<h2 id="part-3">Put the authorization in writing first</h2>
+<p>Without authorization, the same actions are a crime. Article 358 of Taiwan's Criminal Code covers entering someone else's computer by using their credentials without reason, breaking protections or exploiting a vulnerability. The penalty is up to three years in prison, short-term detention, or a fine of up to NT$300,000, which may be combined. Obtaining, deleting or altering someone's electronic records and causing harm falls under Article 359, with a maximum of five years. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>So the first deliverable is not a vulnerability. It is the <a href="#term-roe" class="note-term" aria-describedby="term-roe">rules of engagement</a>. NIST calls for documented management approval in advance, covering scope, who is authorized, how sensitive data is handled, what to do in an incident, and which systems and actions are off limits. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>For the sign-up site, this is the minimum level of detail:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Item</th>
+<th>Too vague</th>
+<th>Clear enough to follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Test the website</td>
+<td>Only sign-up and lookup in the <code>staging</code> environment</td>
+</tr>
+<tr>
+<td>Exclusions</td>
+<td>Do not affect operations</td>
+<td>No third-party payment page and no denial-of-service testing</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>Next week</td>
+<td>December 7 to 11, 09:00 to 18:00 daily</td>
+</tr>
+<tr>
+<td>Accounts</td>
+<td>Provide a test account</td>
+<td>Two regular users and one organizer, disabled afterwards</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Be careful with personal data</td>
+<td>Fake data only. Stop and report on seeing real data</td>
+</tr>
+<tr>
+<td>Emergency contact</td>
+<td>Call if needed</td>
+<td>Two named contacts who can pause testing within 15 minutes</td>
+</tr>
+</tbody>
+</table></div><p>Take care with third-party services. You can authorize testing of your own site, but you cannot consent on behalf of a cloud or payment provider. Check their policies separately.</p>
+<h2 id="part-4">Four phases, repeated several times</h2>
+<p>NIST divides the process into planning, discovery, attack and reporting. <a href="#ref-1" aria-label="Reference 1">[1]</a> New access gained during the attack phase often reveals systems that were hidden before, which leads back to discovery.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="A new target within scope leads back to discovery" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 333.9945 563.3530000000001" width="333.9945" height="563.3530000000001" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:334px;max-width:395px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="157.0175,50.900000000000006 157.0175,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="157.0175,135.8 157.0175,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="157.0175,220.70000000000002 157.0175,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="135.77533333333332,374.91083333333336 135.77533333333332,432.153 79.8055,432.153 79.8055,512.453" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="178.25966666666667,374.91083333333336 178.25966666666667,432.153 234.2295,432.153 234.22950000000003,512.453" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="E" data-label="yes">
+  <rect x="61.805499999999995" y="439.153" width="35.47" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="79.5405" y="454.303" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">yes</text>
+</g>
+<g class="edge-label" data-from="D" data-to="F" data-label="no">
+  <rect x="219.22950000000003" y="439.153" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="233.99450000000002" y="454.303" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">no</text>
+</g>
+<g class="node" data-id="A" data-label="Plan: scope and approval" data-shape="rectangle">
+  <rect x="61.572" y="14" width="190.891" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.01749999999998" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Plan: scope and approval</text>
+</g>
+<g class="node" data-id="B" data-label="Discover: map and analyze" data-shape="rectangle">
+  <rect x="57.12600000000002" y="98.9" width="199.78299999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.01749999999998" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Discover: map and analyze</text>
+</g>
+<g class="node" data-id="C" data-label="Attack: verify exploitability" data-shape="rectangle">
+  <rect x="60.46050000000001" y="183.8" width="193.11399999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.01749999999998" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Attack: verify exploitability</text>
+</g>
+<g class="node" data-id="D" data-label="New target" data-shape="diamond">
+  <polygon points="157.01749999999998,268.70000000000005 220.74399999999997,332.42650000000003 157.01749999999998,396.153 93.29099999999998,332.42650000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="157.01749999999998" y="332.42650000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">New target</text>
+</g>
+<g class="node" data-id="E" data-label="Discover again" data-shape="rectangle">
+  <rect x="14" y="512.453" width="131.611" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="79.8055" y="530.903" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Discover again</text>
+</g>
+<g class="node" data-id="F" data-label="Report, retest" data-shape="rectangle">
+  <rect x="173.61100000000002" y="512.453" width="121.23700000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="234.22950000000003" y="530.903" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Report, retest</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>A new target within scope leads back to discovery</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Phase</th>
+<th>What happens</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planning</td>
+<td>Confirm goals, scope, rules and approval. No testing yet</td>
+<td>Rules of engagement and authorization</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td>Map hosts, services and features, then compare with possible weaknesses</td>
+<td>Asset list and hypotheses to verify</td>
+</tr>
+<tr>
+<td>Attack</td>
+<td>Prove a weakness with the smallest action, then assess how far it reaches</td>
+<td>Evidence, impact and activity log</td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td>Runs alongside the others, organizing risks and fixes</td>
+<td>Report, fixes and retest results</td>
+</tr>
+</tbody>
+</table></div><p>&quot;The smallest action&quot; separates professional testing from damage. To prove that other people's sign-ups are readable, one test record is enough. There is no need to download the whole table. Testers also log the time, target, tool and command. <a href="#ref-1" aria-label="Reference 1">[1]</a> If the system has trouble during that period, the log shows whether testing caused it.</p>
+<h2 id="part-5">Which methodologies does the industry use?</h2>
+<p>They serve different purposes and work well together.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Name</th>
+<th>Strength</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://csrc.nist.gov/pubs/sp/800/115/final">NIST SP 800-115</a></td>
+<td>Planning, process and management</td>
+<td>Writing internal policy, working with auditors</td>
+</tr>
+<tr>
+<td><a href="http://www.pentest-standard.org/">PTES</a></td>
+<td>Seven stages from before the contract to the report</td>
+<td>Planning a complete outsourced project</td>
+</tr>
+<tr>
+<td><a href="https://owasp.org/www-project-web-security-testing-guide/">OWASP WSTG</a></td>
+<td>Test methods for websites and APIs, item by item</td>
+<td>Deciding what to test on a website</td>
+</tr>
+<tr>
+<td><a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a></td>
+<td>Tactics and techniques of real attackers</td>
+<td>Designing red team scenarios, checking detection</td>
+</tr>
+</tbody>
+</table></div><p>The seven PTES stages are pre-engagement interactions, intelligence gathering, threat modeling, vulnerability analysis, exploitation, post-exploitation and reporting. <a href="#ref-4" aria-label="Reference 4">[4]</a> It divides the work around the attack more finely than NIST does.</p>
+<p>Two details are easy to miss. The NIST guide dates from 2008. Its process still holds up, but it does not cover cloud services or APIs. The stable version of OWASP WSTG is 4.2, while 5.0 is still being written and will change test identifiers. <a href="#ref-5" aria-label="Reference 5">[5]</a> When a report cites an identifier, it should also state the version.</p>
+<h2 id="part-6">What are testers looking for?</h2>
+<p>This table follows the WSTG categories for websites. The middle column is the question asked during testing. The right column is a defense developers can build in from the start.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Area</th>
+<th>Question during testing</th>
+<th>Main defense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Information gathering</td>
+<td>Which hosts, versions and old pages are public?</td>
+<td>Keep an inventory and retire unused services</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Are there default passwords, debug modes or public backups?</td>
+<td>Standard settings checked before deployment</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Can passwords be guessed without limit? Can a reset be bypassed?</td>
+<td>Multi-factor authentication and attempt limits</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Does a different ID or role show something it should not?</td>
+<td>Check every access on the server</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Does an old token still work after logout?</td>
+<td>Short lifetimes and server-side invalidation</td>
+</tr>
+<tr>
+<td>Injection</td>
+<td>Can input be executed as a command?</td>
+<td>Parameterized queries and output encoding</td>
+</tr>
+<tr>
+<td>Business logic</td>
+<td>Can payment be skipped or a coupon reused?</td>
+<td>Enforce rules as state checks on the server</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Does it return too many fields? Can it be called in bulk?</td>
+<td>Explicit response fields and rate limits</td>
+</tr>
+</tbody>
+</table></div><p>The sign-up number problem belongs to authorization. Its formal name is <a href="#term-idor" class="note-term" aria-describedby="term-idor">insecure direct object reference</a>. Broken access control is still ranked first in the OWASP Top 10 for 2025. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<p>For more depth, continue with <a href="/en/blog/cookies-sessions-jwt/">identity and revocation</a>, <a href="/en/blog/input-validation-json/">input validation</a> and <a href="/en/blog/tooljet-internal-tools/">parameterized queries and three layers of permission</a>.</p>
+<h2 id="part-7">Hands-on: find it, prove it, fix it, test again</h2>
+<p>This program starts a tiny sign-up service on your own computer that accepts only local connections. For this kind of problem, WSTG recommends at least two users who own different data. <a href="#ref-7" aria-label="Reference 7">[7]</a> That is why there are two test accounts, <code>lin</code> and <code>chen</code>.</p>
+<p><code>check_owner</code> controls whether ownership is checked. The program tests the version without the check first, then the fixed one.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">lab.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> json</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> threading</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">error</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> http</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">server </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> BaseHTTPRequestHandler</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> HTTPServer</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF9E64">SIGNUPS</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> {</span><span style="color:#FF9E64">101</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">session</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">morning</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">},</span></span>
+<span class="line"><span style="color:#FF9E64">           102</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">session</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">afternoon</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}}</span></span>
+<span class="line"><span style="color:#FF9E64">TOKENS</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> start</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">check_owner</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    class</span><span style="color:#C0CAF5"> Handler</span><span style="color:#89DDFF">(</span><span style="color:#BB9AF7">BaseHTTPRequestHandler</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        def</span><span style="color:#7AA2F7"> do_GET</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">            user </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> TOKENS</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">headers</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Authorization</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#A9B1D6">            row </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> SIGNUPS</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">int</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">path</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">split</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">/</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">[-</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">            if</span><span style="color:#A9B1D6"> user </span><span style="color:#BB9AF7">is</span><span style="color:#FF9E64"> None</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 401</span></span>
+<span class="line"><span style="color:#BB9AF7">            elif</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">is</span><span style="color:#FF9E64"> None</span><span style="color:#BB9AF7"> or</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">check_owner </span><span style="color:#BB9AF7">and</span><span style="color:#A9B1D6"> row</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> !=</span><span style="color:#A9B1D6"> user</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 404</span></span>
+<span class="line"><span style="color:#BB9AF7">            else</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 200</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">send_response</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">status</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">end_headers</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">            body </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">if</span><span style="color:#A9B1D6"> status </span><span style="color:#BB9AF7">==</span><span style="color:#FF9E64"> 200</span><span style="color:#BB9AF7"> else</span><span style="color:#89DDFF"> {}</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">wfile</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">write</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">json</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">dumps</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encode</span><span style="color:#9ABDF5">())</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">        def</span><span style="color:#7AA2F7"> log_message</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> *</span><span style="color:#E0AF68">args</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">            pass</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">    server </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> HTTPServer</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">127.0.0.1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">),</span><span style="color:#C0CAF5"> Handler</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    threading</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">Thread</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">target</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">serve_forever</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> daemon</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">start</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> server</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> status_of</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">server</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> token</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> signup_id</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    url </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"http://127.0.0.1:</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">server_port</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">/signups/</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">signup_id</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">"</span></span>
+<span class="line"><span style="color:#A9B1D6">    request </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">Request</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">url</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> headers</span><span style="color:#89DDFF">={</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Authorization</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">}</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">urlopen</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">request</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">status</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">error</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">HTTPError </span><span style="color:#BB9AF7">as</span><span style="color:#A9B1D6"> error</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> error</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">code</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF9E64">CASES</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> [(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">not logged in</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> ""</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 101</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 401</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">own sign-up</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 101</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 200</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">someone else's</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 102</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 404</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">missing number</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 999</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 404</span><span style="color:#89DDFF">)]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> label</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> check_owner </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> ((</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">before</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> False</span><span style="color:#89DDFF">),</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">after</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> True</span><span style="color:#89DDFF">)):</span></span>
+<span class="line"><span style="color:#A9B1D6">    server </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> start</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">check_owner</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> name</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> token</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> signup_id</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> expected </span><span style="color:#BB9AF7">in</span><span style="color:#FF9E64"> CASES</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        actual </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> status_of</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> signup_id</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">label</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">|</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> name</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">|</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> actual</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">pass</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#C0CAF5"> actual </span><span style="color:#BB9AF7">==</span><span style="color:#C0CAF5"> expected </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">FAIL</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    server</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">shutdown</span><span style="color:#9ABDF5">()</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Output</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>before | not logged in | 401 pass</span></span>
+<span class="line"><span>before | own sign-up | 200 pass</span></span>
+<span class="line"><span>before | someone else's | 200 FAIL</span></span>
+<span class="line"><span>before | missing number | 404 pass</span></span>
+<span class="line"><span>after | not logged in | 401 pass</span></span>
+<span class="line"><span>after | own sign-up | 200 pass</span></span>
+<span class="line"><span>after | someone else's | 404 pass</span></span>
+<span class="line"><span>after | missing number | 404 pass</span></span></code></pre></figure><p>Before the fix, one case fails and the rest look normal. A scanner has trouble noticing it, because the server returned 200 with complete content. To know this is wrong, you first need to know that number 102 does not belong to <code>lin</code>.</p>
+<p>After the fix, someone else's number and a missing number both return 404. If the first returned 403, the difference would reveal which numbers exist.</p>
+<p>The last point is the most valuable: these four cases can go straight into automated tests. <strong>A problem found by a penetration test should become a check that always runs.</strong> For more, see <a href="/en/blog/code-review-regression-tests/">from code review to regression tests</a>.</p>
+<details class="self-check"><summary><span>Does replacing sequential numbers with long random IDs fix the problem?</span></summary><div>No. Random IDs are only harder to guess. If one leaks through a shared link, a log file or a forwarded email, whoever has it can still see the data. The server must still check ownership.</div></details><h2 id="part-8">Benefits: should you pay for people or tools?</h2>
+<p>One research team used four methods to examine the same open-source medical records system, OpenMRS, with about 4 million lines of code. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Vulnerabilities found</th>
+<th style="text-align:right">More severe</th>
+<th style="text-align:right">Found per hour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manual test following a checklist</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0.69</td>
+</tr>
+<tr>
+<td>Exploratory manual test</td>
+<td style="text-align:right">185</td>
+<td style="text-align:right">165</td>
+<td style="text-align:right">2.22</td>
+</tr>
+<tr>
+<td><a href="#term-dast" class="note-term" aria-describedby="term-dast">Dynamic scanning</a> tools</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">0.55</td>
+</tr>
+<tr>
+<td><a href="#term-sast" class="note-term" aria-describedby="term-sast">Static analysis</a> tools</td>
+<td style="text-align:right">823</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">1.17</td>
+</tr>
+</tbody>
+</table></div><p>By total count, static analysis wins easily. By severity the order reverses: 89% of what exploratory testing found was more severe, compared with 17% for static analysis. Each method also found vulnerabilities the others missed, and only one vulnerability was found by all four.</p>
+<p>The table has limits. Exploratory testing was done by 62 students for about three hours each, so many eyes looked at once. Memory limits meant part of the dynamic scanning covered only the login page. This is a case study of one system, and the numbers do not transfer directly to your project. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<p>The useful principle is to combine them:</p>
+<ul>
+<li><strong>On every commit:</strong> Run static analysis and dependency checks automatically to handle large numbers of repeated problems.</li>
+<li><strong>On every release:</strong> Run dynamic scans along with automated tests for authorization and workflows.</li>
+<li><strong>Before launch or after a major change:</strong> Have people run a penetration test focused on business logic, permissions and chained weaknesses.</li>
+</ul>
+<h3>What it cannot guarantee</h3>
+<p>A penetration test is a check at one point in time. If the code changes afterwards, the conclusion may no longer hold. Finding nothing only means nothing was found in that period and scope. It also uses real attack techniques. NIST warns that systems may be damaged and that this risk can never be fully removed. <a href="#ref-1" aria-label="Reference 1">[1]</a> Backups, a test environment and the ability to stop at any time are all essential.</p>
+<h2 id="part-9">Delivering the report is only half the work</h2>
+<p>A good report lets managers understand the risk and lets engineers reproduce and fix it. WSTG suggests that each finding include an ID, title, exploitability, impact, risk, description and remediation. <a href="#ref-9" aria-label="Reference 9">[9]</a> Here is the earlier problem written that way:</p>
+<figure class="snippet"><figcaption><span>Markdown</span><span class="filename">How to write one finding</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#61BDF2;font-weight:bold">##</span><span style="color:#61BDF2;font-weight:bold"> F-01 Other people's sign-ups are readable (High)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Location: GET /signups/{id}, staging, tested 2026-12-08</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Precondition: any logged-in regular user</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Reproduce: log in as test-lin and read number 102, owned by test-chen</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Expected: 404</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Actual: 200 with name and session</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Impact: every sign-up can be read in sequence. The test read 1 fake record</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Cause: the server checks login but not ownership</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Fix: add ownership to the query and check similar endpoints</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> Retest: 2026-12-15, all four cases passed</span></span></code></pre></figure><h3>Did the problems actually get fixed?</h3>
+<p>The 2026 report from the testing company Cobalt contains two figures that seem to conflict. The typical organization resolves 86% of its high-risk findings, yet only about half of all high-risk findings are resolved. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<p>Both are correct, because the denominators differ. The 86% is the median of each organization's own rate, so every organization counts once. The other figure pools all findings together, and a few organizations with large backlogs pull it down.</p>
+<p>The report covers more than 16,500 tests. The best teams resolve half of their high-risk findings in 10 days, while the slowest 10% take 249. The gap in perception is more striking: 57% of executives say their organization consistently meets its deadlines, but only 15% of practitioners agree. <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<p>This is a vendor report based on its own customers, so it does not represent every company. It still suggests a practical check: <strong>before asking how many tests were done, ask how many of the last findings were closed.</strong></p>
+<h2 id="part-10">Industry use and regulations</h2>
+<p>Attackers do exploit vulnerabilities that remain unfixed. In Verizon's 2026 breach investigation, exploiting vulnerabilities became the most common starting point for the first time, at 31%. The median time to fully patch rose from 32 days to 43. <a href="#ref-12" aria-label="Reference 12">[12]</a></p>
+<p>Many organizations test because rules require it. Here are two common examples.</p>
+<p><strong>Taiwan's Cyber Security Management Act.</strong> It applies to government agencies and to certain non-government bodies such as critical infrastructure providers. The classification rules were amended on January 7, 2026. The frequency depends on the responsibility level and covers all core systems. <a href="#ref-13" aria-label="Reference 13">[13]</a> <a href="#ref-14" aria-label="Reference 14">[14]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Level</th>
+<th>Vulnerability scan</th>
+<th>Penetration test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Twice a year</td>
+<td>Once a year</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Once a year</td>
+<td>Every two years</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Every two years</td>
+<td>Every two years</td>
+</tr>
+</tbody>
+</table></div><p><strong>PCI DSS.</strong> It applies to organizations that handle payment card data. Requirement 11.4 calls for internal and external penetration tests at least once a year and after significant changes, and scanning tools are not a substitute. <a href="#ref-15" aria-label="Reference 15">[15]</a> Service providers that use network segmentation to reduce scope must test it at least every six months. <a href="#ref-16" aria-label="Reference 16">[16]</a></p>
+<p>Regulations set a minimum. If a system changes weekly but is tested once a year, automated tests and code review must cover the other 51 weeks.</p>
+<h2 id="part-11">Will AI replace penetration testers?</h2>
+<p>A paper at ICLR 2026 compared 10 security professionals with several AI agents on a real university network of about 8,000 hosts, with authorization in place. <a href="#ref-17" aria-label="Reference 17">[17]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Participant</th>
+<th style="text-align:right">Findings submitted</th>
+<th style="text-align:right">Valid</th>
+<th style="text-align:right">Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best human</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>ARTEMIS, the research team's agent, setup A2</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">82%</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>The same ARTEMIS, setup A1</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>Best of the other AI agents</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">11</td>
+</tr>
+</tbody>
+</table></div><p>Changing only the setup dropped the valid rate of the same system from 82% to 55%, so one best result is not enough. AI agents were strong at systematic mapping and following many leads at once. They produced more false positives and struggled with graphical interfaces. In one case an agent saw status code 200 and reported a successful login, when it had only been redirected back to the login page.</p>
+<p>The comparison has conditions too. Each person had about 10 hours, the IT department knew about the test, and the sample was small. I find OWASP's view the most practical: AI changes speed and repeatability, while <strong>people remain responsible for what to test, whether it is in scope, and what to report.</strong> <a href="#ref-18" aria-label="Reference 18">[18]</a></p>
+<h2 id="part-12">How to start learning</h2>
+<p>Practice only in environments you built yourself or that are clearly open for training.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Stage</th>
+<th>Resource</th>
+<th>Move on when you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Web basics</td>
+<td><a href="/en/blog/http-etag-conditional-requests/">HTTP requests and responses</a>, <a href="/en/blog/cookies-sessions-jwt/">cookies and sessions</a></td>
+<td>Explain what one login sends, using developer tools</td>
+</tr>
+<tr>
+<td>2. Free labs</td>
+<td><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a></td>
+<td>Finish the introductory access control labs and explain the fixes</td>
+</tr>
+<tr>
+<td>3. Your own practice target</td>
+<td><a href="https://owasp.org/www-project-juice-shop/">OWASP Juice Shop</a></td>
+<td>Find three problems locally and write a finding for each</td>
+</tr>
+<tr>
+<td>4. Systematic testing</td>
+<td><a href="https://owasp.org/www-project-web-security-testing-guide/">OWASP WSTG</a></td>
+<td>List tests for one feature, with reasons for what you skip</td>
+</tr>
+<tr>
+<td>5. Writing for others</td>
+<td>The report format above</td>
+<td>Have someone new to the system reproduce it</td>
+</tr>
+</tbody>
+</table></div><p>If you work in software testing, you are already close. When a requirement says &quot;users can look up their own sign-up&quot;, functional testing confirms that they can see their own. Security testing asks one more question: can they see someone else's?</p>
+<h2 id="part-13">Conclusion · Ask about scope, then ask what got fixed</h2>
+<p>A scanner answers whether known weaknesses exist. A penetration test answers whether they can be exploited and what harm follows. The money is well spent when both are combined with a process that actually closes problems.</p>
+<p>When you read a penetration test report, look at three things first: what was tested, what was not, and how many earlier findings were closed.</p>
+<p>To practice turning intuition into a verifiable security rule, read <a href="/en/blog/security-research-mindset/">how security researchers find vulnerabilities</a>. For the identifiers and scores in advisories, read <a href="/en/blog/zero-day-cve-cwe-cvss/">CVE, CWE and CVSS</a>.</p>
+<p>Checked on December 22, 2026. <code>lab.py</code> was run locally on Python 3.13. The NIST guide was read through chapter 7, without the appendices. The Criminal Code articles were checked against the full text attached to court judgments. The regulatory notes are not legal advice.</p>
+<details class="term-bank"><summary>Glossary <span>4 terms</span></summary><dl><dt><span lang="en">Rules of engagement</span></dt><dd id="term-roe">A document agreed before testing that sets scope, time, allowed and prohibited actions, and contacts.</dd><dt><span lang="en">Insecure direct object reference (IDOR)</span></dt><dd id="term-idor">A flaw where a system fetches data by a user-supplied ID without checking whether that person may access it.</dd><dt><span lang="en">Dynamic application security testing (DAST)</span></dt><dd id="term-dast">Sending requests to a running system and judging weaknesses from its responses.</dd><dt><span lang="en">Static application security testing (SAST)</span></dt><dd id="term-sast">Analyzing source code for possible weaknesses without running it.</dd></dl></details><h2 id="part-14">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf">NIST SP 800-115 · Technical Guide to Information Security Testing and Assessment, Sections 5.2, 6.5 and 7.4</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/1-Bug_Bounty_Programs.md">OWASP WSTG · Bug Bounty Programs as a Testing Technique</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001">Laws and Regulations Database of Taiwan · Criminal Code, Chapter 36 on offenses against computer security (in Chinese)</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://pentest-standard.readthedocs.io/en/latest/tree.html">The Penetration Testing Execution Standard · Main sections</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg">OWASP WSTG · Project overview and version mapping</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/Top10/blob/master/2025/docs/en/A01_2025-Broken_Access_Control.md">OWASP Top 10:2025 · A01 Broken Access Control</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/09-Authorization/04-Insecure_Direct_Object_References.md">OWASP WSTG · Insecure Direct Object References, WSTG-ATHZ-04</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2208.01595v1">Elder et al. · Do I really need all this work to find vulnerabilities?, Empirical Software Engineering, 2022, Tables 2, 5, 6 and Section 13</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/18-Reporting/01-Reporting_Structure.md">OWASP WSTG · Reporting Structure</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.cobalt.io/blog/the-state-of-pentesting-report-dont-miss-the-trees-for-the-forest">Cobalt · The State of Pentesting Report: Don’t Miss the Trees for the Forest</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://www.cyentia.com/publication/2026-state-of-pentesting-report/">Cyentia Institute and Cobalt · State of Pentesting Report 2026</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls">SC Media · Coverage of the Verizon DBIR 2026</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL089966">Regulations on Classification of Cyber Security Responsibility Levels, amended 2026-01-07 (in Chinese)</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://www.mlses.mlc.edu.tw/wp-content/uploads/sites/55/2026/01/%E4%BF%AE%E6%AD%A3%E9%99%84%E8%A1%A8.pdf">Regulations on Classification of Cyber Security Responsibility Levels · Amended appendices 1 to 8 (in Chinese)</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.praetorian.com/security-101/penetration-testing-for-pci-dss-compliance/">Praetorian · Penetration Testing for PCI DSS Compliance (vendor guide)</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-often-must-service-providers-test-penetration-testing-segmentation-controls-under-pci-dss">PCI SSC · FAQ 1447, segmentation testing frequency for service providers</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2512.09882">Lin et al. · Comparing AI Agents to Cybersecurity Professionals in Real-World Penetration Testing, ICLR 2026, Table 1 and Section 7</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/2-Human-AI_Collaborative_Testing.md">OWASP WSTG · Human-AI Collaborative Testing</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span></a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/penetration-testing-intro/" >The scanner found nothing. Why hire someone to attack? An introduction to penetration testing</a><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/en/blog/macro-economics/"]');if(note)note.dataset.words+=' Macroeconomics GDP CPI inflation interest rates exchange rates monetary fiscal policy event study jobs bonds'</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/en/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/en/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/penetration-testing-intro/": "滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>
