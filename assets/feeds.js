@@ -35,9 +35,12 @@ export async function combine(input) {
       (e) => e.region === code && Date.parse(e.date) === Date.parse(date) && e.original === title,
     )
     if (current) {
-      current.forecast = forecast
+      // Events saved without a forecast must not erase one that the live calendar has since received.
+      if (forecast) {
+        current.forecast = forecast
+        current.checked = checked
+      }
       current.previous ??= previous
-      current.checked = checked
       continue
     }
     const [name] = titles[key] || [title]
@@ -54,7 +57,7 @@ export async function combine(input) {
       date,
       forecast,
       previous,
-      checked,
+      checked: forecast ? checked : undefined,
       source: 'Forex Factory',
       url: links.ff,
     })
