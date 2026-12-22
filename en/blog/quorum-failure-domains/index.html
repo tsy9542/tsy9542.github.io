@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Five servers can lose two. Why did Coinbase still stop for eight hours? · Seren</title>
+  <meta name="description" content="Use the May 2026 Coinbase outage to see what a majority vote protects and what it leaves exposed. Four server layouts, a short program and measurements from Google help you find the parts of your own system that fail together.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/quorum-failure-domains/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Five servers can lose two. Why did Coinbase still stop for eight hours? · Seren">
+  <meta property="og:description" content="Use the May 2026 Coinbase outage to see what a majority vote protects and what it leaves exposed. Four server layouts, a short program and measurements from Google help you find the parts of your own system that fail together.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/quorum-failure-domains/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Five servers can lose two. Why did Coinbase still stop for eight hours?","description":"Use the May 2026 Coinbase outage to see what a majority vote protects and what it leaves exposed. Four server layouts, a short program and measurements from Google help you find the parts of your own system that fail together.","datePublished":"2026-12-22","articleSection":"Systems","keywords":["Fault isolation","Quorum","Raft","High availability","Incident review"],"timeRequired":"PT25M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/quorum-failure-domains/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/quorum-failure-domains/","@id":"https://tsy9542.github.io/en/blog/quorum-failure-domains/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-22","citation":["https://fxnewsgroup.com/forex-news/cryptocurrency/coinbase-issues-statement-on-may-7-2026-outage/","https://www.scs.stanford.edu/~zyedidia/docs/papers/raft.pdf","https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html","https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html","https://etcd.io/docs/v3.7/op-guide/recovery/","https://etcd.io/docs/v3.4/op-guide/recovery/","https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html","https://blog.cloudflare.com/code-orange-fail-small-complete/","https://www.infoq.com/news/2026/12/microsoft-outage-resilience/","https://blog.pragmaticengineer.com/coinbase-fail/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Five servers can lose two. Why did Coinbase still stop for eight hours?","item":"https://tsy9542.github.io/en/blog/quorum-failure-domains/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/quorum-failure-domains/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/quorum-failure-domains/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script><style>
+.qd .qd-body{padding:18px 18px 14px;color:#e6f1ff;font-size:14px;line-height:1.5;letter-spacing:0}
+.article-content .qd :is(p,h4,ol,li){margin:0;padding:0;line-height:1.5}
+.article-content .qd ol{list-style:none}
+.qd figcaption em{font-style:normal;color:inherit}
+.qd-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px;font-size:13px;color:#c5d5e8}
+.qd-key span{display:inline-flex;align-items:center;gap:7px}
+.qd-key i{width:12px;height:12px;border-radius:3px}
+.qd-mttf .qd-key i{border-radius:50%}
+.qd .stop,.qd .cor{background:#c9813f}.qd .part,.qd .ind{background:#4a90d9}.qd .ok{background:#3aa583}
+.qd-lane{display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;gap:0 14px;margin:9px 0}
+.qd-lane strong{font-size:14px;font-weight:600;line-height:1.35}
+.qd-track{position:relative;height:24px;border-radius:4px;background:#22354b}
+.qd-track>i{position:absolute;top:0;height:24px;border-radius:4px;box-shadow:0 0 0 1px #182638;color:#0b1420;font:700 13px/24px inherit;font-style:normal;font-family:inherit;font-weight:700;font-size:13px;line-height:24px;text-align:center;white-space:nowrap}
+.qd-lane.marks .qd-track{height:auto;min-height:24px;background:none}
+.qd-track em{display:block;position:relative;width:max-content;max-width:100%;padding-left:9px;border-left:2px solid #9ac1f0;font-style:normal;font-size:13px;line-height:22px;color:#c5d5e8}
+.qd-track em+em{margin-top:3px}
+.qd-track em.left{transform:translateX(-100%);padding:0 9px 0 0;border-left:0;border-right:2px solid #9ac1f0}
+.qd-track em b,.qd-dots b{color:#e6f1ff;font-weight:600}
+.qd-axis{position:relative;height:28px;margin-left:142px;border-top:1px solid #42597a;font-size:12px;color:#b7cce6;font-variant-numeric:tabular-nums}
+.qd-axis span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}
+.qd-axis span:first-child{transform:none}.qd-axis span:last-child{transform:translateX(-100%)}
+.qd-dots{position:relative;height:66px}
+.qd-dots u{position:absolute;top:32px;height:2px;background:#5b7698}
+.qd-dots i{position:absolute;top:27px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #182638}
+.qd-dots b{position:absolute;transform:translateX(-50%);font-size:13px;line-height:20px;white-space:nowrap}
+.qd-dots .up{top:3px}.qd-dots .dn{top:44px}
+.qd-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qd-pick[hidden]{display:none}
+.qd-pick button{min-height:44px;padding:6px 16px;border:1px solid #6684aa;border-radius:8px;background:#142234;color:#e6f1ff;font:inherit;font-size:15px;cursor:pointer}
+.qd-pick button[aria-pressed=true]{background:#aacffd;border-color:#aacffd;color:#0b1420;font-weight:700}
+.lays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lay{padding:13px 14px;border:1px solid #33455b;border-radius:10px;background:#142234}
+.qd .lay h4{font-size:17px;line-height:1.4;color:#e6f1ff}
+.sites{display:flex;gap:8px;margin:9px 0 11px}
+.site{flex:1 1 0;min-width:0;padding:6px 8px 9px;border:1px solid #42597a;border-radius:8px}
+.site>span{font-size:12px;color:#b7cce6}
+.article-content .qd .site p{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.site i{width:16px;height:16px;border-radius:50%;background:#4a90d9}
+.site.down{border-style:dashed;border-color:#c9813f}
+.site.down i{background:linear-gradient(45deg,transparent 43%,#e0a06a 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#e0a06a 43% 57%,transparent 57%)}
+.qd .verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.verdict b{font-size:15px}.verdict b:before{display:inline-block;width:1.25em;font-weight:700}
+.verdict.good b:before{content:"✓";color:#6fd3b1}.verdict.bad b:before{content:"✕";color:#e0a06a}
+.verdict span,.wait{font-size:13px;color:#c5d5e8}
+.qd-lay .nojs{display:inline}.qd-lay .js,.qd-lay.live .nojs{display:none}.qd-lay.live .js{display:inline}
+.step{padding:12px 0;border-top:1px solid #33455b}.step:first-child{padding-top:0;border:0}.step:last-child{padding-bottom:4px}
+.step strong{font-size:15px;font-weight:600}.step small{font-size:13px;color:#c5d5e8}
+.article-content .qd .step ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:460px;margin:8px 0 5px;list-style:none}
+.article-content .qd .step li{padding:5px 2px;border:1px solid #42597a;border-radius:8px;text-align:center;line-height:1.35}
+.step li b{display:block;font-size:15px}.step li span{display:block;font-size:12px;color:#c5d5e8}
+.article-content .qd .step li.has{background:#4a90d9;border-color:#4a90d9}.step li.has b,.step li.has span{color:#0b1420}
+.article-content .qd .step li.gone{border-style:dashed;border-color:#c9813f}.step li.gone b{text-decoration:line-through;color:#c5d5e8}
+.article-content .qd .step li.new{border-color:#3aa583}
+.article-content .qd .ask{font-size:16px;font-weight:700;color:#e6f1ff}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px}
+.qd-decide .qd-body>.split{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.ans{padding:12px 14px;border:1px solid #33455b;border-radius:10px;background:#142234}
+.ans .ans{background:#1b2d43}
+.ans>b{display:block;margin-bottom:8px;font-size:13px;color:#9ac1f0}
+.out strong{display:block;font-size:15px;line-height:1.45}.out span{display:block;margin-top:3px;font-size:13px;color:#c5d5e8}
+.out.warn{padding-left:10px;border-left:3px solid #c9813f}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.cols ol{display:flex;flex-direction:column}
+.article-content .qd .cols li,.article-content .qd .end{position:relative;padding:9px 8px;border:1px solid #42597a;border-radius:8px;background:#142234;font-size:14px;text-align:center}
+.article-content .qd .cols li{margin-top:22px}
+.article-content .qd .cols li:last-child{margin-bottom:22px}
+.cols ol:first-child{border:0}
+.article-content .qd .end{font-weight:700;border-color:#c9813f}
+.cols li:before,.cols li:last-child:after{content:"";position:absolute;left:50%;width:1px;background:#9ac1f0}
+.cols li:before{top:-22px;height:21px}
+.cols li>b,.end>b{position:absolute;top:-8px;left:50%;width:8px;height:7px;margin-left:-3.5px;background:#9ac1f0;clip-path:polygon(0 0,100% 0,50% 100%)}
+.end>b{left:calc(25% - 3.5px)}.end>b+b{left:calc(75% + 3.5px)}
+.cols li:last-child:after{top:100%;height:21px}
+.article-content .qd .cols ol:first-child li:last-child{margin-bottom:0}
+.cols ol:first-child:after{content:"";flex:1;width:1px;margin:0 auto;background:#9ac1f0}
+.cols ol:first-child li:last-child:after{display:none}
+@media(max-width:700px){
+.qd-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.qd-pick button{padding:6px 2px;font-size:14px}
+.qd-decide .qd-body>.split,.split{grid-template-columns:minmax(0,1fr)}
+.qd .qd-body{padding:15px 13px 11px}
+.qd-lane{grid-template-columns:minmax(0,1fr);gap:4px;margin:12px 0}
+.qd-axis{margin-left:0}
+.lays{grid-template-columns:minmax(0,1fr)}
+.qd-dots{height:64px}
+}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/quorum-failure-domains/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a></nav>
+    <h1>Five servers can lose two. Why did Coinbase still stop for eight hours?</h1><p>Use the May 2026 Coinbase outage to see what a majority vote protects and what it leaves exposed. Four server layouts, a short program and measurements from Google help you find the parts of your own system that fail together.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 25 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/quorum-failure-domains/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Trading stopped 28 minutes after the cooling failed</a><a href="#part-2"><span>02</span>Where does &quot;five can lose two&quot; come from?</a><a href="#part-3"><span>03</span>The assumption that &quot;can lose two&quot; leaves out</a><a href="#part-4"><span>04</span>Can another layout be both fast and safe?</a><a href="#part-5"><span>05</span>To stay in one site, first decide what you can lose</a><a href="#part-6"><span>06</span>After losing the majority, why not just add three new nodes?</a><a href="#part-7"><span>07</span>The copies were fine, so why was Kafka stuck?</a><a href="#part-8"><span>08</span>Turn assumptions into tests</a><a href="#part-9"><span>09</span>Conclusion | Ask what fails together first</a><a href="#part-10"><span>10</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Fault%20isolation">#Fault isolation</a><a href="/en/blog/?q=Quorum">#Quorum</a><a href="/en/blog/?q=Raft">#Raft</a><a href="/en/blog/?q=High%20availability">#High availability</a><a href="/en/blog/?q=Incident%20review">#Incident review</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Trading stopped 28 minutes after the cooling failed</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>At 7:20 PM Eastern Time on May 7, 2026, several chillers failed at once in one AWS data hall in the US East region. Temperatures rose and racks shut themselves down to protect the hardware. Twenty-eight minutes later almost all trading stopped on the crypto exchange Coinbase. Customers could not buy, sell, deposit or withdraw. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>The heart of an exchange is its <strong>matching engine</strong>, which pairs buy orders with sell orders. Coinbase runs it on five nodes together and can keep going without two of them. At 9:29 PM AWS terminated the machines under three of those nodes. The other two were alive, yet could not process a single trade. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<figure class="diagram qd qd-time"><div class="qd-body" role="img" aria-label="Timeline from 7 PM to 5 AM Eastern Time. Cooling fails at 7:20 PM. Trading stops at 7:48 PM, reopens for cancellations at 2:25 AM and fully at 3:49 AM. The matching engine loses its majority at 9:29 PM and regains it at 12:06 AM. Kafka partitions are moved by hand at 3:00 AM."><div class="qd-key"><span><i class="stop"></i>Stopped</span><span><i class="part"></i>Cancel only, then auction</span><span><i class="ok"></i>Restored</span></div><div class="qd-lane marks"><strong>AWS data hall</strong><div class="qd-track"><em class="" style="left:3.33%"><b>7:20 PM</b> Cooling fails</em><em class="" style="left:24.83%"><b>9:29 PM</b> Three hosts terminated</em></div></div><div class="qd-lane "><strong>Trading</strong><div class="qd-track"><i class="stop" style="left:8.00%;width:66.17%">Stopped 7:48 PM, 6 h 37 min</i><i class="part" style="left:74.17%;width:14.00%"></i><i class="ok" style="left:88.17%;width:11.83%"></i></div></div><div class="qd-lane "><strong>Matching engine majority</strong><div class="qd-track"><i class="stop" style="left:24.83%;width:26.17%">2 h 37 min</i></div></div><div class="qd-lane marks"><strong>Kafka</strong><div class="qd-track"><em class="left" style="left:80.00%"><b>3:00 AM</b> Partitions moved by hand</em></div></div><div class="qd-axis"><span style="left:0%">7 PM</span><span style="left:20%">9 PM</span><span style="left:40%">11 PM</span><span style="left:60%">1 AM</span><span style="left:80%">3 AM</span><span style="left:100%">5 AM</span></div></div><figcaption><span>Fig. 01</span>The evening of May 7 to the morning of May 8, Eastern Time. The statement does not say when Kafka trouble began</figcaption></figure>
+<p>Look at the third row. The matching engine was without a majority for 2 hours 37 minutes, about a third of the time trading was stopped. Trading had already been down for 1 hour 41 minutes before that. Another 3 hours 43 minutes passed afterwards before every market reopened.</p>
+<p>That leaves two questions. Why did a five-node design fail to absorb this? And what held up the other two thirds of the time?</p>
+<h2 id="part-2">Where does &quot;five can lose two&quot; come from?</h2>
+<p>Each of the five nodes keeps a copy of the same trade log. One of them is the leader and decides the order. For every new entry, the leader sends it to the others and <strong>replies &quot;confirmed&quot; only after at least three nodes have written it down</strong>. This is a <a href="#term-quorum" class="note-term" aria-describedby="term-quorum">quorum</a>, and Coinbase uses the <a href="#term-raft" class="note-term" aria-describedby="term-raft">Raft</a> algorithm to run it. <a href="#ref-1" aria-label="Reference 1">[1]</a><a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p>Why three? Pick any two groups of three from five nodes and they share at least one member. A new leader also needs three votes, so someone among the voters always holds the last confirmed entry. Nodes refuse to vote for a candidate whose log is older than their own, and that carries confirmed data to the next leader. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Total nodes</th>
+<th>Majority</th>
+<th>Can lose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>4</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div><p>When only two nodes remain, they cannot tell whether the other three are broken or are on the far side of a cut network, still taking orders. If both sides took orders, there would be two contradictory ledgers. Raft chooses to stop.</p>
+<p>So the two surviving nodes that evening <strong>did exactly what the algorithm requires</strong>. The thing to examine is why three nodes disappeared together.</p>
+<h2 id="part-3">The assumption that &quot;can lose two&quot; leaves out</h2>
+<p>The table above counts how many nodes fail. It never asks whether they fail together. Some numbers show the difference.</p>
+<p>Suppose each node has a 0.1% chance of being down at any moment, independently of the rest. The chance that three or more of the five are down together is about one in a hundred million.</p>
+<p>Now put all five in one data center, and suppose the whole site has a 0.01% chance of being down, roughly 53 minutes a year. When the site goes, all five go. The chance of losing the majority is at least one in ten thousand, <strong>ten thousand times higher than the first estimate</strong>. Seven or nine nodes in the same building still give one in ten thousand.</p>
+<p>Failures that happen together because something is shared are called <a href="#term-correlated" class="note-term" aria-describedby="term-correlated">correlated failures</a>. In 2010 Google published what it saw in its own storage systems. About 37% of node failures had another node fail within two minutes. Large bursts of more than 20 nodes were also clearly concentrated in the same racks. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>The researchers then calculated how long data lasts on average before it is lost. They did it twice for the same number of copies, once assuming independent failures and once using the correlation they had measured.</p>
+<figure class="diagram qd qd-mttf"><div class="qd-body" role="img" aria-label="Average time before data is lost. Two copies: 1,367 years if independent, 403 with correlation. Three copies: 3.7 million years if independent, 18,700 with correlation."><div class="qd-key"><span><i class="ind"></i>Failures assumed independent</span><span><i class="cor"></i>Measured correlation included</span></div><div class="qd-lane"><strong>Two copies</strong><div class="qd-dots"><u style="left:12.10%;width:10.62%"></u><i class="ind" style="left:22.72%"></i><i class="cor" style="left:12.10%"></i><b class="up" style="left:22.72%">1,367 yr</b><b class="dn" style="left:12.10%">403 yr</b></div></div><div class="qd-lane"><strong>Three copies</strong><div class="qd-dots"><u style="left:45.43%;width:45.93%"></u><i class="ind" style="left:91.36%"></i><i class="cor" style="left:45.43%"></i><b class="up" style="left:91.36%">3.7M yr</b><b class="dn" style="left:45.43%">18,700 yr</b></div></div><div class="qd-axis"><span style="left:0%">100 yr</span><span style="left:20%">1K</span><span style="left:40%">10K</span><span style="left:60%">100K</span><span style="left:80%">1M</span><span style="left:100%">10M</span></div></div><figcaption><span>Fig. 02</span>Average time before one group of data is lost. Each step on the axis is ten times longer. Converted from days in Ford et al., Table 3</figcaption></figure>
+<p>If failures are independent, going from two copies to three makes data last 2,705 times longer. With correlation included, the gain is 46 times. A third copy still helps, but far less than multiplying probabilities suggests. This is hardware from more than a decade ago, so the values do not transfer to systems today. The gap between the two methods is the part to remember.</p>
+<h3>List what can fail together</h3>
+<p>The area that one cause can take out at once is a <a href="#term-domain" class="note-term" aria-describedby="term-domain">failure domain</a>. There are several layers, and each needs its own kind of separation.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Scope</th>
+<th>Common shared causes</th>
+<th>How to avoid failing together</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One physical host</td>
+<td>Hardware fault, host maintenance</td>
+<td>Put nodes on different hosts</td>
+</tr>
+<tr>
+<td>One rack</td>
+<td>Rack power, network switch</td>
+<td>Put nodes in different racks</td>
+</tr>
+<tr>
+<td>One Availability Zone</td>
+<td>Cooling, power supply, flooding</td>
+<td>Put nodes in different zones</td>
+</tr>
+<tr>
+<td>Same software or configuration</td>
+<td>A bad update reaching every node at once</td>
+<td>Release in stages and keep a way back</td>
+</tr>
+</tbody>
+</table></div><p>Cloud providers divide a region into several <a href="#term-az" class="note-term" aria-describedby="term-az">Availability Zones</a>. AWS says its zones do not share generators or cooling equipment, sit up to about 100 km apart, and receive updates at different times. <a href="#ref-4" aria-label="Reference 4">[4]</a> The cooling that failed here belongs to that zone layer.</p>
+<p>The last row is easy to overlook. Five nodes in five cities will still stop together if they all receive the same broken configuration.</p>
+<h2 id="part-4">Can another layout be both fast and safe?</h2>
+<p>If one building is the problem, is spreading the nodes out the answer? Coinbase knew that was possible. It says keeping them together was deliberate, because the speed and throughput a matching engine needs rule out network trips across zones between voting nodes. <a href="#ref-1" aria-label="Reference 1">[1]</a> The cluster placement group it used keeps machines close to each other and is limited to one Availability Zone. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<p>Here are four ways to place five nodes. Each circle is a node, and a filled circle is running.</p>
+<figure class="diagram qd qd-lay" data-words='["Keeps running","Stops","{l} left, {q} needed"]'><div class="qd-body"><div class="qd-pick" role="group" aria-label="Choose which site is down" hidden><button type="button" data-down="-1" aria-pressed="false">All up</button><button type="button" data-down="0" aria-pressed="true">A down</button><button type="button" data-down="1" aria-pressed="false">B down</button><button type="button" data-down="2" aria-pressed="false">C down</button></div><div class="lays"><div class="lay" data-zones="5"><h4>5 (all in one site)</h4><div class="sites"><div class="site down" data-site="0"><span>Site A</span><p><i></i><i></i><i></i><i></i><i></i></p></div></div><p class="verdict bad"><b>Stops</b><span>0 left, 3 needed</span></p><p class="wait">Each confirmation normally: stays in one site</p></div><div class="lay" data-zones="3,2"><h4>3 + 2</h4><div class="sites"><div class="site down" data-site="0"><span>Site A</span><p><i></i><i></i><i></i></p></div><div class="site" data-site="1"><span>Site B</span><p><i></i><i></i></p></div></div><p class="verdict bad"><b>Stops</b><span>2 left, 3 needed</span></p><p class="wait">Each confirmation normally: stays in one site</p></div><div class="lay" data-zones="3,1,1"><h4>3 + 1 + 1</h4><div class="sites"><div class="site down" data-site="0"><span>Site A</span><p><i></i><i></i><i></i></p></div><div class="site" data-site="1"><span>Site B</span><p><i></i></p></div><div class="site" data-site="2"><span>Site C</span><p><i></i></p></div></div><p class="verdict bad"><b>Stops</b><span>2 left, 3 needed</span></p><p class="wait">Each confirmation normally: stays in one site</p></div><div class="lay" data-zones="2,2,1"><h4>2 + 2 + 1</h4><div class="sites"><div class="site down" data-site="0"><span>Site A</span><p><i></i><i></i></p></div><div class="site" data-site="1"><span>Site B</span><p><i></i><i></i></p></div><div class="site" data-site="2"><span>Site C</span><p><i></i></p></div></div><p class="verdict good"><b>Keeps running</b><span>3 left, 3 needed</span></p><p class="wait">Each confirmation normally: waits for another site</p></div></div></div><figcaption><span>Fig. 03</span><em class="js">Use the buttons to choose which site is down. A layout without that site is unaffected</em><em class="nojs">What happens to each layout when site A is down</em></figcaption></figure>
+<p>Only 2 + 2 + 1 survives the loss of any one site, and the price is waiting for another site on every confirmation. The 3 + 2 layout looks spread out but depends on luck. Losing B is fine. Losing A stops everything.</p>
+<h3>Why does no layout give you both?</h3>
+<p>Work through it with five nodes.</p>
+<ol>
+<li>To survive the loss of any one site, no site may hold more than two nodes. With three in one site, losing it leaves two.</li>
+<li>To confirm without waiting for another site, the site with the leader must supply three nodes by itself.</li>
+<li>One site cannot hold &quot;at most two&quot; and &quot;at least three&quot; at the same time.</li>
+</ol>
+<p>The argument is the same for any odd number of nodes. A program that tries every layout of 3, 5, 7 and 9 nodes finds no exception.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">quorum_check.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#FF9E64">LOCAL_MS</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> CROSS_MS</span><span style="color:#89DDFF"> =</span><span style="color:#FF9E64"> 0.1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1.0</span><span style="color:#565F89;font-style:italic">      # round-trip times assumed for teaching</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> check</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">zones</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    total </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> sum</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">zones</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    quorum </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> total </span><span style="color:#89DDFF">//</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF"> +</span><span style="color:#FF9E64"> 1</span></span>
+<span class="line"><span style="color:#A9B1D6">    survives </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> all</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">total </span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5"> lost </span><span style="color:#BB9AF7">>=</span><span style="color:#C0CAF5"> quorum </span><span style="color:#BB9AF7">for</span><span style="color:#C0CAF5"> lost </span><span style="color:#BB9AF7">in</span><span style="color:#C0CAF5"> zones</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">    # Leader in the largest site votes once, then waits for the fastest replies</span></span>
+<span class="line"><span style="color:#A9B1D6">    home </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> max</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">zones</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    replies </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> sorted</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">[</span><span style="color:#FF9E64">LOCAL_MS</span><span style="color:#89DDFF">]*(</span><span style="color:#C0CAF5">home </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">)</span><span style="color:#89DDFF"> +</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">CROSS_MS</span><span style="color:#89DDFF">]*(</span><span style="color:#C0CAF5">total </span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5"> home</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> survives</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> replies</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">quorum </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 2</span><span style="color:#9ABDF5">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> layouts</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">total</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> largest</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">None</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#A9B1D6"> total </span><span style="color:#BB9AF7">==</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        yield</span><span style="color:#89DDFF"> []</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> first </span><span style="color:#BB9AF7">in</span><span style="color:#0DB9D7"> range</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">total</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> largest </span><span style="color:#BB9AF7">or</span><span style="color:#C0CAF5"> total</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> -</span><span style="color:#FF9E64">1</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        for</span><span style="color:#A9B1D6"> rest </span><span style="color:#BB9AF7">in</span><span style="color:#7AA2F7"> layouts</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">total </span><span style="color:#89DDFF">-</span><span style="color:#C0CAF5"> first</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> first</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            yield</span><span style="color:#89DDFF"> [</span><span style="color:#A9B1D6">first</span><span style="color:#89DDFF">]</span><span style="color:#89DDFF"> +</span><span style="color:#A9B1D6"> rest</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> zones </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> ([</span><span style="color:#FF9E64">5</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">],</span><span style="color:#89DDFF"> [</span><span style="color:#FF9E64">2</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 2</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">]):</span></span>
+<span class="line"><span style="color:#A9B1D6">    survives</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> wait </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">zones</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">zones</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">survives</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#C0CAF5"> survives </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">stops</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">wait</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A"> ms"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">every </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#A9B1D6">z </span><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> n </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 5</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 7</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 9</span><span style="color:#89DDFF">)</span><span style="color:#BB9AF7"> for</span><span style="color:#A9B1D6"> z </span><span style="color:#BB9AF7">in</span><span style="color:#7AA2F7"> layouts</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">n</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">]</span></span>
+<span class="line"><span style="color:#A9B1D6">both </span><span style="color:#89DDFF">=</span><span style="color:#89DDFF"> [</span><span style="color:#A9B1D6">z </span><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> z </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> every </span><span style="color:#BB9AF7">if</span><span style="color:#7AA2F7"> check</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">z</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> ==</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">True</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> LOCAL_MS</span><span style="color:#89DDFF">)]</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">every</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A"> layouts checked, </span><span style="color:#BB9AF7">{</span><span style="color:#0DB9D7">len</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">both</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A"> are both fast and safe"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Output</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>[5] stops 0.1 ms</span></span>
+<span class="line"><span>[3, 2] stops 0.1 ms</span></span>
+<span class="line"><span>[3, 1, 1] stops 0.1 ms</span></span>
+<span class="line"><span>[2, 2, 1] survives 1.0 ms</span></span>
+<span class="line"><span>55 layouts checked, 0 are both fast and safe</span></span></code></pre></figure><p>This limit does not depend on the algorithm. One question is enough: <strong>at the moment you reply &quot;confirmed&quot;, has the data left this site?</strong> If it has not, it can vanish along with the site. If you wait for it to leave, you pay for the round trip.</p>
+<h3>What does one extra millisecond change?</h3>
+<p>Light travels about 200,000 km per second in optical fiber. Two sites 100 km apart need 1 millisecond for the round trip alone, and better machines cannot remove it. AWS describes latency between zones as single-digit milliseconds. <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<p>Most websites would never notice 1 millisecond. A matching engine is different because orders have to be handled in one sequence. If it confirms one order at a time and each waits 0.1 ms, the ceiling is 10,000 a second. At 1 ms it falls to 1,000. Confirming orders in batches recovers throughput, but the wait for each order does not get shorter.</p>
+<details class="self-check"><summary><span>Seven nodes are placed as 4 + 3. Can they survive the loss of either site?</span></summary><div>No. The majority of seven is four. If the site with four nodes stops, three remain and cannot form a majority. With only two sites and an odd number of nodes, one side always holds the majority, so you need at least three sites.</div></details><h2 id="part-5">To stay in one site, first decide what you can lose</h2>
+<p>If the business really cannot wait that extra millisecond, there is another route. Keep the voting nodes in one site and run a <a href="#term-standby" class="note-term" aria-describedby="term-standby">warm standby</a> in another zone. It receives the log continuously without voting and takes over when the main site stops. Coinbase says it will improve the cross-zone warm standby for its matching engines. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>One detail decides everything here. Before replying &quot;confirmed&quot;, do you wait for the standby to receive the entry too?</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Approach</th>
+<th>Each confirmation waits for</th>
+<th>Confirmed data if the site is lost</th>
+<th>How it recovers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vote in one site, no standby</td>
+<td>Same site</td>
+<td>Depends on whether the disks can be recovered</td>
+<td>Rebuild by hand</td>
+</tr>
+<tr>
+<td>Vote in one site, do not wait for the standby</td>
+<td>Same site</td>
+<td>The last few entries may be lost</td>
+<td>Promote the standby</td>
+</tr>
+<tr>
+<td>Vote in one site, wait for the standby</td>
+<td>Another site</td>
+<td>All kept</td>
+<td>Promote the standby</td>
+</tr>
+<tr>
+<td>Vote across three sites</td>
+<td>Another site</td>
+<td>All kept</td>
+<td>Elects a new leader by itself</td>
+</tr>
+</tbody>
+</table></div><p>How much the second approach can lose depends on how far the standby lags. At 5,000 confirmations a second, a 2 ms lag puts 10 entries at risk. If congestion stretches the lag to 3 seconds, that becomes 15,000. <strong>However far the standby lags is how much recent data you can lose.</strong> The limit you accept is called the <a href="#term-rpo" class="note-term" aria-describedby="term-rpo">RPO</a>. Set it in advance and monitor it all the time.</p>
+<p>For an exchange, losing a confirmed trade means both sides believe it happened while the system has no record. If you choose not to wait for the standby, write down in advance how such cases are reconciled and compensated. The Coinbase statement does not say whether its new standby will be waited for.</p>
+<figure class="diagram qd qd-decide"><div class="qd-body"><p class="ask">May the last few confirmed entries be lost?</p><div class="split"><div class="ans"><b>Yes, and there is a remedy</b><div class="out "><strong>Reply without waiting for the standby</strong><span>Set and monitor a lag limit, rehearse the switch</span></div></div><div class="ans"><b>No</b><p class="ask">Can you wait for another site?</p><div class="split"><div class="ans"><b>Yes</b><div class="out "><strong>Vote across three sites</strong><span>Rehearse losing a site</span></div></div><div class="ans"><b>No</b><div class="out warn"><strong>Revisit the requirements</strong><span>The two demands conflict</span></div></div></div></div></div></div><figcaption><span>Fig. 04</span>The loss the business accepts decides when data must leave the site</figcaption></figure>
+<p>The box &quot;Revisit the requirements&quot; deserves a pause. Those two demands conflict physically, so engineers cannot tune their way out. The business has to help decide which matters more.</p>
+<h2 id="part-6">After losing the majority, why not just add three new nodes?</h2>
+<p>The obvious move is to start three new machines and join them. The trouble is that the way a majority protects data also blocks this path.</p>
+<p>The first obstacle is the rules. Adding or removing Raft nodes needs a majority of the old membership. <a href="#ref-2" aria-label="Reference 2">[2]</a> With three nodes gone, that majority can never be reached, so only an emergency procedure is left.</p>
+<p>The second obstacle is the data. Consider the worst case.</p>
+<figure class="diagram qd qd-surv"><div class="qd-body" role="img" aria-label="Nodes 1, 2 and 3 of five hold the confirmed trade. After they vanish, nodes 4 and 5 do not have it. With empty node 6 added, none of the three knows about the trade."><div class="step"><strong>1. Three nodes store the trade</strong><ol><li class="has"><b>1</b><span>has it</span></li><li class="has"><b>2</b><span>has it</span></li><li class="has"><b>3</b><span>has it</span></li><li class="no"><b>4</b><span>does not</span></li><li class="no"><b>5</b><span>does not</span></li></ol><small>Three have it, so the reply is "confirmed"</small></div><div class="step"><strong>2. Exactly those three vanish</strong><ol><li class="gone"><b>1</b><span>gone</span></li><li class="gone"><b>2</b><span>gone</span></li><li class="gone"><b>3</b><span>gone</span></li><li class="no"><b>4</b><span>does not</span></li><li class="no"><b>5</b><span>does not</span></li></ol><small>Two are left, which is no majority</small></div><div class="step"><strong>3. An empty node joins</strong><ol><li class="no"><b>4</b><span>does not</span></li><li class="no"><b>5</b><span>does not</span></li><li class="new"><b>6</b><span>new</span></li></ol><small>Three can vote again, but none knows about the trade</small></div></div><figcaption><span>Fig. 05</span>A confirmed entry can vanish along with three nodes</figcaption></figure>
+<p>An entry counts as confirmed once three nodes have it, and those may be exactly the three that vanish. There are ten ways to lose three nodes out of five, and one of them removes the only three copies. Add an empty node and you have three again, <strong>but none of them knows the trade ever existed</strong>. The system looks healthy with an entry missing from its books.</p>
+<p>The etcd database behind Kubernetes also uses Raft. Its documentation treats this situation as irrevocable and tells you to build a new cluster from a snapshot. A flag can force a new cluster to keep the existing data, but older documentation strongly discourages it because trouble follows if old members are still alive. <a href="#ref-6" aria-label="Reference 6">[6]</a><a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>Coinbase hit a third obstacle. Its startup code assumed the addresses of all five nodes could be found. With three gone, that was false. Engineers had to change the code in an emergency and create new nodes outside the original placement group to get back to three. From losing the majority to restoring it took 2 hours 37 minutes. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>The statement does not explain how the new nodes obtained their data. A news report quotes Coinbase as saying no data was lost, but that passage is about Kafka and does not mention the matching engine specifically. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<p>Before rebuilding, answer at least three questions:</p>
+<ul>
+<li><strong>Have the old nodes really stopped?</strong> Take away their right to write first, which is called <a href="#term-fencing" class="note-term" aria-describedby="term-fencing">fencing</a>. Otherwise two leaders may exist once they reconnect.</li>
+<li><strong>Which survivor has the newest log?</strong> Choose wrongly and old data overwrites new data.</li>
+<li><strong>Is there evidence elsewhere?</strong> Trade reports already sent to customers, for example, can reveal missing entries.</li>
+</ul>
+<p>Even with the data verified, do not open everything at once. Coinbase first allowed cancellations, then ran an auction, then resumed normal trading. <a href="#ref-1" aria-label="Reference 1">[1]</a> Prices had moved during the outage, so letting customers withdraw stale orders first avoids trades at old prices the moment the market opens. That reason is my inference. The statement does not explain it.</p>
+<h2 id="part-7">The copies were fine, so why was Kafka stuck?</h2>
+<p>Back to the second question. The matching engine had its majority again at 12:06 AM. Why did full trading wait until 3:49 AM? The statement says another system was the main cause. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>Coinbase uses Kafka to pass messages between services and lets AWS manage it. Kafka splits messages into many partitions, and each has a leader that handles writes. If the leader's machine stops, the management system should pick a new leader from the other copies. This time a defect in the <a href="#term-plane" class="note-term" aria-describedby="term-plane">control plane</a> of the managed service prevented that, so messages could not be written. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<figure class="diagram qd qd-paths"><div class="qd-body"><p class="end">The data hall overheats</p><div class="cols"><ol><li><b></b>Three matching nodes stop</li><li><b></b>The majority is lost</li></ol><ol><li><b></b>Kafka machines stop</li><li><b></b>Partitions get no new leader</li><li><b></b>The fee service is blocked</li><li><b></b>No quotes</li></ol></div><p class="end"><b></b><b></b>Trading stops</p></div><figcaption><span>Fig. 06</span>One starting point, two paths to a trading halt</figcaption></figure>
+<p>The path on the right deserves attention. The fee service depends on Kafka, and quotes depend on fees. Most customers therefore saw broken quotes and orders, with nothing pointing to a messaging system. <a href="#ref-1" aria-label="Reference 1">[1]</a> The statement does not directly explain why trading stopped at 7:48 PM. One news report says the first thing Coinbase's internal monitoring caught was a wave of quote failures at about the same time. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<p><strong>Even if the matching engine had been untouched that day, the path on the right could still have stopped trading.</strong></p>
+<h3>After placement, check the failover itself</h3>
+<p>One Coinbase Kafka cluster covered only two zones, which widened the impact and slowed recovery. The statement also says the defect affected two-zone and three-zone clusters in a similar way. <a href="#ref-1" aria-label="Reference 1">[1]</a> The copies were already spread out. The system in charge of switching was broken, and service stopped anyway.</p>
+<p>The AWS architecture guidance offers a test called <a href="#term-static" class="note-term" aria-describedby="term-static">static stability</a>. The system has everything it needs before a failure and asks the control plane for nothing during one. A service across three zones, for example, runs extra machines all the time so the remaining zones can carry the load without starting new ones. <a href="#ref-9" aria-label="Reference 9">[9]</a></p>
+<p>With a managed service, the provider's control plane elects new leaders, and that is hard to avoid entirely. The next best thing is to ask: <strong>if it does not switch by itself, what tools do we have?</strong> Coinbase moved partitions by hand together with AWS engineers. It also plans its own tools and runbooks, including controls the managed service does not expose. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<h3>Must quotes stop when the fee service does?</h3>
+<p>This is a design question that grows out of the incident, and the answer is my own. For each service you depend on, ask whether it is safe to continue without fresh data.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Dependency</th>
+<th>If fresh data is unavailable</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fee rates</td>
+<td>Usually unchanged for a short while</td>
+<td>Reuse the last rate and stop after a time limit</td>
+</tr>
+<tr>
+<td>Account balance</td>
+<td>People may spend money that is not there</td>
+<td>Stop taking orders</td>
+</tr>
+<tr>
+<td>Market notices</td>
+<td>Trades remain correct</td>
+<td>Hide them and fill in later</td>
+</tr>
+</tbody>
+</table></div><p>Cloudflare follows a similar principle in its 2026 improvement plan. When a new configuration cannot be read, systems keep using the last good one. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<h3>Why does it take so long after the fix?</h3>
+<p>The website and app were fully back at 9:53 AM the next day, and the message backlog cleared at 2:00 PM. <a href="#ref-1" aria-label="Reference 1">[1]</a> At the moment of repair a mountain of messages is waiting, and new ones keep arriving.</p>
+<p>Try it with assumed numbers. At 1,000 messages a second, two hours of downtime leaves 7.2 million waiting. If the repaired system handles 1,500 a second and 1,000 of those are new arrivals, only 500 a second reduce the backlog. Dividing 7.2 million by 500 gives <strong>4 hours</strong> to catch up.</p>
+<p>Capacity planning therefore needs one more number: how long it takes to get from a backlog back to normal. A system that can only just handle its usual traffic never catches up.</p>
+<h2 id="part-8">Turn assumptions into tests</h2>
+<p>Several assumptions in this incident looked harmless until the day they broke. Testing should make them fail early.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Hidden assumption</th>
+<th>How to test it</th>
+<th>What counts as a pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All five nodes can be found at startup</td>
+<td>Make three addresses fail, then restart</td>
+<td>The runbook can start it with a chosen member list</td>
+</tr>
+<tr>
+<td>The standby keeps up</td>
+<td>Cut off the main site at peak traffic</td>
+<td>Lost entries stay under the agreed limit</td>
+</tr>
+<tr>
+<td>Old nodes stop taking orders</td>
+<td>Reconnect them after the switch</td>
+<td>Every write they send is rejected</td>
+</tr>
+<tr>
+<td>The managed service elects new leaders</td>
+<td>Stop one zone and assume the election fails</td>
+<td>Partitions are moved by runbook within the time limit</td>
+</tr>
+<tr>
+<td>The fee service never stops</td>
+<td>Make it time out continuously</td>
+<td>The last rate is used and quotes stop only when it expires</td>
+</tr>
+<tr>
+<td>Fixed means recovered</td>
+<td>Restart with two hours of backlog</td>
+<td>The backlog clears within the target time</td>
+</tr>
+</tbody>
+</table></div><p>Every row has a clear pass condition. A plan that only says &quot;test failover&quot; makes it hard to judge the result afterwards.</p>
+<p>Rehearsals can grow step by step. Walk through the runbook at a table, then in a test environment stop one node, then three, then a whole site. Production comes last, in a maintenance window. Coinbase also plans regular production drills, with its largest venue taking part during maintenance windows. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<h3>Automatic failover can cause outages too</h3>
+<p>It is tempting to conclude that everything should switch automatically. The Microsoft 365 incident of November 2026 is a warning. A software defect took about 14% of gateway capacity offline. Automation moved the traffic to healthy servers and overwhelmed them as well. <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<p>Before a system switches by itself, confirm two things: the receiving side has enough capacity, and the switch can be halted when the diagnosis is wrong. Drills should also check that it holds back when no switch is needed.</p>
+<h3>Was the trade-off reasonable?</h3>
+<p>The author of The Pragmatic Engineer newsletter is blunt. He considers the lack of automated zone failover highly unprofessional for a company of Coinbase's size, and he found no other company that went down globally because of the same AWS event. <a href="#ref-12" aria-label="Reference 12">[12]</a></p>
+<p>Put the two views side by side. Keeping the nodes in one building for speed is a design with a reason behind it. The problem came after that choice, because <strong>the steps for recovering from a lost building were not ready to run</strong>, and the code had to be changed that night. Accepting a risk includes accepting the work of preparing for it.</p>
+<h2 id="part-9">Conclusion | Ask what fails together first</h2>
+<p>The next time someone says &quot;we have three copies&quot; or &quot;we can lose two&quot;, follow up with five questions:</p>
+<ol>
+<li>What do the copies share? A host, a rack, a building, a network, or one configuration?</li>
+<li>When we reply &quot;confirmed&quot;, has the data left this site?</li>
+<li>Who performs the switch, and can that system fail along with ours?</li>
+<li>If the automatic switch does not happen, which runbook has the next step, and when was it last rehearsed?</li>
+<li>After the repair, how long until the backlog is gone?</li>
+</ol>
+<details class="self-check"><summary><span>A campus event database has three nodes, all in the same university server room. Does going to five nodes help?</span></summary><div>It helps when a single machine fails. If the room loses power, all five disappear together, exactly like three. Nobody notices a few extra milliseconds when signing up, so spreading three nodes over three locations works better than adding two more in the same room.</div></details><p>The sign-up system and the exchange get different answers because they can wait for different lengths of time. Once that condition is clear, the choice of architecture usually becomes clear too.</p>
+<p>To read on, the note on <a href="/en/blog/architecture-queue/">message queues</a> covers how to avoid doing the work twice when one message arrives twice. The note on <a href="/en/blog/architecture-tail-latency/">tail latency</a> shows from another angle why the assumption of independence needs checking.</p>
+<p>Checked on December 22, 2026. The incident account relies on the full Coinbase statement as reprinted by FX News Group. The official page could not be opened that day, so the two were not compared word for word. <code>quorum_check.py</code> was run locally with Python 3. It verifies the arithmetic of the layouts and was not tested on a real Raft cluster. The 0.1 ms, 1 ms and failure probabilities are assumptions for teaching.</p>
+<details class="term-bank"><summary>Glossary <span>10 terms</span></summary><dl><dt><span lang="en">Quorum</span></dt><dd id="term-quorum">More than half of the nodes must agree before a decision counts. Five nodes need three.</dd><dt><span lang="en">Raft consensus algorithm</span></dt><dd id="term-raft">An algorithm that gets several nodes to agree on the order of one log, with a leader deciding the order.</dd><dt><span lang="en">Correlated failure</span></dt><dd id="term-correlated">Several components fail together or in quick succession because they share power, cooling, network or configuration.</dd><dt><span lang="en">Failure domain</span></dt><dd id="term-domain">The area a single cause can affect at once, such as a host, a rack or an Availability Zone.</dd><dt><span lang="en">Availability Zone (AZ)</span></dt><dd id="term-az">An isolated group of data centers in a cloud region with its own power, cooling and network.</dd><dt><span lang="en">Warm standby</span></dt><dd id="term-standby">A backup system that is already running and receiving data, so it does not start from zero.</dd><dt><span lang="en">Recovery point objective</span></dt><dd id="term-rpo">The longest stretch of recent data you accept losing in a disaster.</dd><dt><span lang="en">Fencing</span></dt><dd id="term-fencing">Removing the old leader's ability to write before switching, so two leaders never accept writes together.</dd><dt><span lang="en">Control plane</span></dt><dd id="term-plane">The part that manages and schedules, such as starting machines or electing leaders. The part that handles the data is the data plane.</dd><dt><span lang="en">Static stability</span></dt><dd id="term-static">A design that keeps working without any change when something it depends on fails.</dd></dl></details><h2 id="part-10">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://fxnewsgroup.com/forex-news/cryptocurrency/coinbase-issues-statement-on-may-7-2026-outage/">Coinbase · Full statement on the May 7, 2026 outage, reprinted by FX News Group</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://www.scs.stanford.edu/~zyedidia/docs/papers/raft.pdf">Ongaro and Ousterhout · In Search of an Understandable Consensus Algorithm (Extended Version), Sections 2, 5.3, 5.4 and 6</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf">Ford et al. · Availability in Globally Distributed Storage Systems, OSDI 2010, Sections 4 and 8.3, Table 3</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html">AWS Fault Isolation Boundaries · Availability Zones</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html">Amazon EC2 User Guide · Placement strategies</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://etcd.io/docs/v3.7/op-guide/recovery/">etcd v3.7 · Disaster recovery</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://etcd.io/docs/v3.4/op-guide/recovery/">etcd v3.4 · Disaster recovery, warning about force-new-cluster</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/">Cryptopolitan · Early monitoring and comments from the head of platform at Coinbase</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html">AWS Fault Isolation Boundaries · Static stability</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://blog.cloudflare.com/code-orange-fail-small-complete/">Cloudflare · Code Orange: Fail Small is complete</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://www.infoq.com/news/2026/12/microsoft-outage-resilience/">InfoQ · Coverage of the Microsoft 365 outage, December 2026</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://blog.pragmaticengineer.com/coinbase-fail/">The Pragmatic Engineer · Commentary on the Coinbase outage</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/architecture-tail-latency/">An average of 59 ms, yet someone waits a second<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 4 min</span></a><a href="/en/blog/architecture-queue/">One registration, two tickets. What happened?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/quorum-failure-domains/" >Five servers can lose two. Why did Coinbase still stop for eight hours?</a><a href="/en/blog/penetration-testing-intro/" >The scanner found nothing. Why hire someone to attack? An introduction to penetration testing</a><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/en/blog/macro-economics/"]');if(note)note.dataset.words+=' Macroeconomics GDP CPI inflation interest rates exchange rates monetary fiscal policy event study jobs bonds'</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/en/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/en/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/penetration-testing-intro/": "滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/quorum-failure-domains/": "Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script><script type="module">
+for(const figure of document.querySelectorAll('.qd-lay')){
+  const [run,stop,count]=JSON.parse(figure.dataset.words),buttons=[...figure.querySelectorAll('[data-down]')]
+  const show=down=>{
+    for(const b of buttons)b.setAttribute('aria-pressed',String(+b.dataset.down===down))
+    for(const card of figure.querySelectorAll('.lay')){
+      const zones=card.dataset.zones.split(',').map(Number),total=zones.reduce((a,b)=>a+b),need=Math.floor(total/2)+1
+      const left=total-(zones[down]??0),ok=left>=need,verdict=card.querySelector('.verdict')
+      for(const site of card.querySelectorAll('.site'))site.classList.toggle('down',+site.dataset.site===down)
+      verdict.className='verdict '+(ok?'good':'bad')
+      verdict.querySelector('b').textContent=ok?run:stop
+      verdict.querySelector('span').textContent=count.replace('{l}',left).replace('{q}',need)
+    }
+  }
+  for(const b of buttons)b.onclick=()=>show(+b.dataset.down)
+  figure.querySelector('.qd-pick').hidden=false;figure.classList.add('live')
+}
+</script></body>
+</html>
