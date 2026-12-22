@@ -16,7 +16,7 @@
   <meta property="og:title" content="五台伺服器可以壞兩台，Coinbase 為什麼還是停了八小時？ · Seren">
   <meta property="og:description" content="從 Coinbase 2026 年的兩次事故，看懂多數決保護了什麼、沒有保護什麼。用機房擺法、一支小程式和 Google 的實測資料，練習替自己的系統找出會一起壞的東西。">
   <meta property="og:url" content="https://tsy9542.github.io/blog/quorum-failure-domains/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"五台伺服器可以壞兩台，Coinbase 為什麼還是停了八小時？","description":"從 Coinbase 2026 年的兩次事故，看懂多數決保護了什麼、沒有保護什麼。用機房擺法、一支小程式和 Google 的實測資料，練習替自己的系統找出會一起壞的東西。","datePublished":"2026-12-22","articleSection":"系統架構","keywords":["故障隔離","多數決","Raft","高可用","事故檢討"],"timeRequired":"PT24M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/quorum-failure-domains/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/quorum-failure-domains/","@id":"https://tsy9542.github.io/blog/quorum-failure-domains/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://www.coinbase.com/blog/a-postmortem-of-our-may-7-2026-outage","https://www.scs.stanford.edu/~zyedidia/docs/papers/raft.pdf","https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html","https://www.coinbase.com/blog/a-postmortem-of-our-july-14-2026-incident","https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html","https://aws.amazon.com/blogs/industries/aeron-on-aws-2025-performance-benchmark-results","https://aws.amazon.com/solutions/case-studies/coinbase-cryptocurrency-exchange-case-study","https://etcd.io/docs/v3.7/op-guide/recovery/","https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/","https://www.infoq.com/news/2026/12/microsoft-outage-resilience/","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html","https://blog.cloudflare.com/code-orange-fail-small-complete/","https://blog.pragmaticengineer.com/coinbase-fail/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"五台伺服器可以壞兩台，Coinbase 為什麼還是停了八小時？","description":"從 Coinbase 2026 年的兩次事故，看懂多數決保護了什麼、沒有保護什麼。用機房擺法、一支小程式和 Google 的實測資料，練習替自己的系統找出會一起壞的東西。","datePublished":"2026-12-22","articleSection":"系統架構","keywords":["故障隔離","多數決","Raft","高可用","事故檢討"],"timeRequired":"PT27M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/quorum-failure-domains/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/quorum-failure-domains/","@id":"https://tsy9542.github.io/blog/quorum-failure-domains/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://www.coinbase.com/blog/a-postmortem-of-our-may-7-2026-outage","https://www.scs.stanford.edu/~zyedidia/docs/papers/raft.pdf","https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf","https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html","https://www.coinbase.com/blog/a-postmortem-of-our-july-14-2026-incident","https://aws.amazon.com/blogs/industries/aeron-on-aws-2025-performance-benchmark-results","https://aws.amazon.com/solutions/case-studies/coinbase-cryptocurrency-exchange-case-study","https://www.nngroup.com/articles/website-response-times/","https://www.nber.org/system/files/working_papers/w29011/w29011.pdf","https://www.richmondfed.org/publications/research/econ_focus/2015/q3/research_spotlight","https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html","https://etcd.io/docs/v3.7/op-guide/recovery/","https://learn.hashicorp.com/consul/day-2-operations/outage","https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/","https://www.coinbase.com/legal/trading_rules","https://status.exchange.coinbase.com/incidents/q5s03rng3nc0","https://www.cboe.com/document/tech-spec/content/technical-specifications/cboe-titanium-u.s.-equities-opening-process/market-opening-process/halt-re-opening-process/non-regulatory-halt","https://docs.aws.amazon.com/msk/latest/developerguide/msk-cluster-states.html","https://sre.google/sre-book/monitoring-distributed-systems/","https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs","https://www.infoq.com/news/2026/12/microsoft-outage-resilience/","https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html","https://blog.cloudflare.com/code-orange-fail-small-complete/","https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks","https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.md","https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees","https://csrc.nist.gov/files/pubs/shared/itlb/itlbul2006-12.pdf","https://webarchive.library.unt.edu/web/20120915121659/http://www.ready.gov/business/testing/exercises","https://blog.pragmaticengineer.com/coinbase-fail/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -280,7 +280,7 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/quorum-failure-domains/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
     <h1>五台伺服器可以壞兩台，Coinbase 為什麼還是停了八小時？</h1><p>從 Coinbase 2026 年的兩次事故，看懂多數決保護了什麼、沒有保護什麼。用機房擺法、一支小程式和 Google 的實測資料，練習替自己的系統找出會一起壞的東西。</p>
-    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 24 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 27 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
    <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>冷卻失效二十八分鐘後，交易停了</a><a href="#part-2"><span>02</span>五台能壞兩台，是怎麼算出來的？</a><a href="#part-3"><span>03</span>「能壞兩台」少說了一個前提</a><a href="#part-4"><span>04</span>換個擺法，能不能又快又安全？</a><a href="#part-5"><span>05</span>想留在同一個機房，就先決定能失去什麼</a><a href="#part-6"><span>06</span>失去多數之後，為什麼不能直接補三台新的？</a><a href="#part-7"><span>07</span>Kafka 的副本都在，為什麼也卡住？</a><a href="#part-8"><span>08</span>負責救援的系統，自己也會壞</a><a href="#part-9"><span>09</span>官方的改善計畫，補上了哪些洞？</a><a href="#part-10"><span>10</span>把假設變成測試</a><a href="#part-11"><span>11</span>結論｜先問哪些東西會一起壞</a><a href="#part-12"><span>12</span>參考文獻</a></nav>
    <div class="note-keywords"><a href="/blog/?q=%E6%95%85%E9%9A%9C%E9%9A%94%E9%9B%A2">#故障隔離</a><a href="/blog/?q=%E5%A4%9A%E6%95%B8%E6%B1%BA">#多數決</a><a href="/blog/?q=Raft">#Raft</a><a href="/blog/?q=%E9%AB%98%E5%8F%AF%E7%94%A8">#高可用</a><a href="/blog/?q=%E4%BA%8B%E6%95%85%E6%AA%A2%E8%A8%8E">#事故檢討</a></div></details></aside>
@@ -367,10 +367,10 @@ window.tsyMotion = (() => {
 <td>分批發布，保留退回的方法</td>
 </tr>
 </tbody>
-</table></div><p>雲端業者會把一個區域分成幾個<a href="#term-az" class="note-term" aria-describedby="term-az">可用區</a>。AWS 說明，各可用區不共用發電機和冷卻設備，彼此最遠相距約 100 公里，更新也會錯開時間。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a>這次停擺的冷卻設備，正好屬於可用區這一層。</p>
-<p>表格的最後一列常被忽略，Coinbase 兩個月後就遇上了。7 月 14 日，一次被歸類為低風險的例行設定更新，因為資源名稱重複，意外改到了叢集的網路入口。三分鐘內，所有流量都進不來。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a>節點分散在再多座城市，也擋不住同一份錯誤設定。</p>
+</table></div><p>雲端業者會把一個區域分成幾個<a href="#term-az" class="note-term" aria-describedby="term-az">可用區</a>。機櫃這一層，AWS 的分散置放群組會把主機放在不同機櫃，各有自己的網路和電源。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a>可用區這一層，AWS 說明各區不共用發電機和冷卻設備，彼此最遠相距約 100 公里，更新也會錯開時間。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a>這次停擺的冷卻設備，正好屬於可用區這一層。</p>
+<p>表格的最後一列，Coinbase 兩個月後就遇上了。7 月 14 日，一次被歸類為低風險的例行設定更新，因為資源名稱重複，意外改到了叢集的網路入口。三分鐘內，所有流量都進不來。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a>節點分散在再多座城市，也擋不住同一份錯誤設定。</p>
 <h2 id="part-4">換個擺法，能不能又快又安全？</h2>
-<p>既然問題出在同一個機房，把節點分散開來就好了嗎？Coinbase 當然知道可以分散。他們說明，把節點集中在一起是刻意的選擇，因為撮合引擎對延遲和處理量的要求，不允許投票的節點之間跨可用區傳輸。要經營一個公平、買賣活絡的市場，結論也一樣。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>他們使用的叢集置放群組會讓主機彼此靠近，依規定只能位於單一可用區。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>既然問題出在同一個機房，把節點分散開來就好了嗎？Coinbase 當然知道可以分散。他們說明，把節點集中在一起是刻意的選擇，因為撮合引擎對延遲和處理量的要求，不允許投票的節點之間跨可用區傳輸。要經營一個公平、買賣活絡的市場，結論也一樣。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>他們使用的叢集置放群組會讓主機彼此靠近，依規定只能位於單一可用區。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
 <p>下面是五個節點的四種擺法。每個圓點是一個節點，實心代表還在運作。</p>
 <figure class="diagram qd qd-lay" data-words='["繼續運作","停止處理","剩 {l} 個，需要 {q} 個"]'><div class="qd-body"><div class="qd-pick" role="group" aria-label="選擇停擺的機房" hidden><button type="button" data-down="-1" aria-pressed="false">都正常</button><button type="button" data-down="0" aria-pressed="true">A 停擺</button><button type="button" data-down="1" aria-pressed="false">B 停擺</button><button type="button" data-down="2" aria-pressed="false">C 停擺</button></div><div class="lays"><div class="lay" data-zones="5"><h4>5（全部同一處）</h4><div class="sites"><div class="site down" data-site="0"><span>機房 A</span><p><i></i><i></i><i></i><i></i><i></i></p></div></div><p class="verdict bad"><b>停止處理</b><span>剩 0 個，需要 3 個</span></p><p class="wait">平時每次確認：同機房就夠</p></div><div class="lay" data-zones="3,2"><h4>3＋2</h4><div class="sites"><div class="site down" data-site="0"><span>機房 A</span><p><i></i><i></i><i></i></p></div><div class="site" data-site="1"><span>機房 B</span><p><i></i><i></i></p></div></div><p class="verdict bad"><b>停止處理</b><span>剩 2 個，需要 3 個</span></p><p class="wait">平時每次確認：同機房就夠</p></div><div class="lay" data-zones="3,1,1"><h4>3＋1＋1</h4><div class="sites"><div class="site down" data-site="0"><span>機房 A</span><p><i></i><i></i><i></i></p></div><div class="site" data-site="1"><span>機房 B</span><p><i></i></p></div><div class="site" data-site="2"><span>機房 C</span><p><i></i></p></div></div><p class="verdict bad"><b>停止處理</b><span>剩 2 個，需要 3 個</span></p><p class="wait">平時每次確認：同機房就夠</p></div><div class="lay" data-zones="2,2,1"><h4>2＋2＋1</h4><div class="sites"><div class="site down" data-site="0"><span>機房 A</span><p><i></i><i></i></p></div><div class="site" data-site="1"><span>機房 B</span><p><i></i><i></i></p></div><div class="site" data-site="2"><span>機房 C</span><p><i></i></p></div></div><p class="verdict good"><b>繼續運作</b><span>剩 3 個，需要 3 個</span></p><p class="wait">平時每次確認：要等另一個機房</p></div></div></div><figcaption><span>圖 03</span><em class="js">點按鈕切換停擺的機房。B、C 不存在的擺法不受影響</em><em class="nojs">機房 A 停擺時，四種擺法的結果</em></figcaption></figure>
 <p>只有 2＋2＋1 能撐過任何一個機房停擺，代價是每次確認都要等另一個機房回覆。3＋2 看起來有分散，其實要看運氣。壞的是 B 就沒事，壞的是 A 就會停。</p>
@@ -412,10 +412,12 @@ window.tsyMotion = (() => {
 <span class="line"><span>[2, 2, 1] 撐得住 1.0 ms</span></span>
 <span class="line"><span>檢查 55 種擺法，又快又撐得住的有 0 種</span></span></code></pre></figure><p>這個限制和用哪一種演算法無關。只問一件事就夠了：<strong>回覆「已確認」的那一刻，資料有沒有離開這個機房？</strong> 沒有離開，機房消失時就可能跟著消失。要等它離開，就得付出來回的時間。</p>
 <h3>多等一毫秒，差在哪裡？</h3>
-<p>程式裡的 0.1 毫秒有實測可以參考。AWS 在 2025 年公布過一項測試，用的是金融業常見的 Aeron 叢集軟體（開源版）。三個節點放在同一個置放群組，過半數寫入磁碟才回覆，在每秒 10 萬則訊息下，來回時間的中位數是 95 微秒。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
-<p>跨機房就受物理限制了。光在光纖裡每秒大約走 20 萬公里，相距 100 公里的兩個機房，光是來回就要 1 毫秒，換再好的機器也省不掉。AWS 給的說法是可用區之間的延遲在個位數毫秒。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>程式裡的 0.1 毫秒有實測可以參考。AWS 在 2025 年公布過一項測試，用的是金融業使用的 Aeron 叢集軟體（開源版）。三個節點放在同一個置放群組，過半數寫入磁碟才回覆，在每秒 10 萬則訊息下，來回時間的中位數是 95 微秒。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>跨機房就受物理限制了。光在玻璃裡大約比真空中慢三分之一，每秒約 20 萬公里。相距 100 公里的兩個機房，光是來回就要 1 毫秒，換再好的機器也省不掉。AWS 給的說法是可用區之間的延遲在個位數毫秒。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
 <p>處理量可以靠接連送出訊息追回來，不必等前一筆確認才送下一筆。代價是還沒確認的訊息會變多。以每秒 10 萬則來算，等 0.1 毫秒時，隨時有 10 則在等待。等 1 毫秒，就變成 100 則。Coinbase 旗下的國際交易所，設計目標正是每秒 10 萬則。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
-<p><strong>每一筆自己要等的時間，則怎麼樣都不會變短。</strong> 對多數網站來說，1 毫秒完全感覺不到。對報價的人來說，等待期間市場價格可能已經改變，想撤單也要多等這一段。</p>
+<p><strong>每一筆自己要等的時間，則怎麼樣都不會變短。</strong> 這對兩種系統的意義差很多。</p>
+<p>一般網站感覺不到。使用者經驗研究長期採用的標準是，0.1 秒以內的反應都像是立即發生。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a>1 毫秒只有它的百分之一。</p>
+<p>交易市場則會。價格變動後，來不及撤回的舊報價會被速度更快的人搶先成交，金融研究稱為搶過時報價。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a>有研究分析 S&amp;P 500 期貨和 ETF 之間的價差機會，2011 年的中位數只持續 7 毫秒。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a>在這種尺度下，多等 1 毫秒就是可觀的差距。</p>
 <details class="self-check"><summary><span>七個節點擺成 4＋3，能撐過任何一個機房停擺嗎？</span></summary><div>不能。七個節點的多數是四個。放四個的機房停了，只剩三個，湊不到多數。只有兩個機房時，節點總數是奇數就一定有一邊占多數，所以至少要三個機房。</div></details><h2 id="part-5">想留在同一個機房，就先決定能失去什麼</h2>
 <p>如果業務真的不能多等那一毫秒，還有一條路。投票的節點留在同一個機房，另外在別的可用區放一組<a href="#term-standby" class="note-term" aria-describedby="term-standby">暖備援</a>。它持續接收紀錄，但不參與投票，主機房停擺時再接手。</p>
 <p>這裡有個關鍵的細節：回覆「已確認」之前，要不要等備援也收到？</p>
@@ -454,38 +456,41 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>第二種做法會遺失多少，取決於備援落後多久。假設每秒確認 5,000 筆，備援落後 2 毫秒，危險的是 10 筆。如果當時網路壅塞，落後拉長到 3 秒，就變成 15,000 筆。<strong>備援落後多久，就可能遺失多久的資料</strong>。能接受的上限稱為 <a href="#term-rpo" class="note-term" aria-describedby="term-rpo">RPO</a>，要事先訂好，並且隨時監控。</p>
-<p>對交易所來說，遺失一筆已確認的成交，代表買賣雙方都以為成交了，系統裡卻找不到。如果選擇不等備援，就要事先寫好這種情況怎麼對帳、怎麼賠償。</p>
+<p>對交易所來說，遺失一筆已確認的成交，代表買賣雙方都以為成交了，系統裡卻找不到。</p>
 <figure class="diagram qd qd-decide"><div class="qd-body"><p class="ask">已確認的資料，能不能遺失最後幾筆？</p><div class="split"><div class="ans"><b>可以，而且有辦法補救</b><div class="out "><strong>不等備援，直接回覆</strong><span>訂出落後上限並監控，定期演練切換</span></div></div><div class="ans"><b>不能</b><p class="ask">能不能多等跨機房的時間？</p><div class="split"><div class="ans"><b>可以</b><div class="out "><strong>分散三個機房投票</strong><span>定期演練機房停擺</span></div></div><div class="ans"><b>不行</b><div class="out warn"><strong>回頭討論需求</strong><span>兩個要求互相衝突</span></div></div></div></div></div></div><figcaption><span>圖 04</span>從業務能接受的損失，決定資料何時離開機房</figcaption></figure>
-<p>圖中的「回頭討論需求」值得停下來想。這兩個要求在物理上互相衝突，工程師沒辦法靠調整參數解決，得由業務端一起決定哪一個比較重要。</p>
+<p>圖中的「回頭討論需求」不能只由工程師決定。AWS 的架構指引要求，能停多久、能遺失多少，都要依業務影響訂定，而且業務和技術兩邊都要同意。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a>前面的推論也說明，這兩個要求在物理上互相衝突，調整參數解決不了。</p>
 <h2 id="part-6">失去多數之後，為什麼不能直接補三台新的？</h2>
 <p>最直覺的做法是馬上開三台新主機加進去。麻煩在於，多數決保護資料的方式，也會擋住這條路。</p>
 <p>第一個障礙是規則。Raft 增減節點時，要舊名單的多數同意。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a>三個節點已經消失，這個多數再也湊不到，只能走平常不會用的緊急程序。</p>
 <p>第二個障礙是資料。看看最壞的情況。</p>
 <figure class="diagram qd qd-surv"><div class="qd-body" role="img" aria-label="五個節點中，1、2、3 號存有已確認的成交。這三個消失後，剩下 4、5 號沒有這筆資料。補上空的 6 號，三個節點都不知道這筆成交。"><div class="step"><strong>1. 成交寫進三個節點</strong><ol><li class="has"><b>1</b><span>有</span></li><li class="has"><b>2</b><span>有</span></li><li class="has"><b>3</b><span>有</span></li><li class="no"><b>4</b><span>沒有</span></li><li class="no"><b>5</b><span>沒有</span></li></ol><small>三個都寫下來，回覆「已確認」</small></div><div class="step"><strong>2. 正好是這三個消失</strong><ol><li class="gone"><b>1</b><span>消失</span></li><li class="gone"><b>2</b><span>消失</span></li><li class="gone"><b>3</b><span>消失</span></li><li class="no"><b>4</b><span>沒有</span></li><li class="no"><b>5</b><span>沒有</span></li></ol><small>剩兩個，湊不到多數</small></div><div class="step"><strong>3. 補一台空的新節點</strong><ol><li class="no"><b>4</b><span>沒有</span></li><li class="no"><b>5</b><span>沒有</span></li><li class="new"><b>6</b><span>全新</span></li></ol><small>又有三個能投票，但沒有人知道那筆成交</small></div></div><figcaption><span>圖 05</span>已確認的紀錄，可能跟著三個節點一起消失</figcaption></figure>
 <p>一筆紀錄寫進三個節點就算確認，而消失的可能正好是這三個。五個節點失去三個，共有十種組合，其中一種會帶走僅有的三份。這時候補一台空的新節點，雖然又湊滿三個，<strong>卻沒有任何一個知道那筆成交存在過</strong>。系統看起來恢復正常，帳已經少了一筆。</p>
-<p>Kubernetes 使用的資料庫 etcd 同樣採用 Raft。它的官方文件把永久失去多數視為無法挽回，要求用快照建立一個全新的叢集。有一個參數可以強制沿用現有資料，文件卻強烈不建議，因為舊叢集只要還有節點活著，程式就會當掉。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
-<p>第三個障礙是 Coinbase 當天才發現的。程式啟動時，會假設五個節點的位址都查得到。三個節點消失後，這個假設不成立，工程師只好在事故中緊急修改程式，在原本的置放群組外建立新節點，再小心地湊回三個。從失去多數到恢復，花了 2 小時 37 分。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
-<p>官方文章沒有說明新節點如何取得資料。有媒體引述 Coinbase 表示沒有遺失資料，不過那段話談的是 Kafka，沒有特別提到撮合引擎。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<p>Kubernetes 使用的資料庫 etcd 同樣採用 Raft。它的官方文件把永久失去多數視為無法挽回，要求用快照建立一個全新的叢集。有一個參數可以強制沿用現有資料，文件卻強烈不建議，因為舊叢集只要還有節點活著，程式就會當掉。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a>同樣使用 Raft 的 Consul 也提醒，失去多台伺服器後，留下的紀錄可能不完整。強制恢復時，還可能把原本沒確認的資料變成已確認。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
+<p>第三個障礙在 Coinbase 自己的程式裡。啟動時，程式會假設五個節點的位址都查得到。三個節點消失後，這個假設不成立，工程師只好在事故中緊急修改程式，在原本的置放群組外建立新節點，再小心地湊回三個。從失去多數到恢復，花了 2 小時 37 分。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>官方文章沒有說明新節點如何取得資料。有媒體引述 Coinbase 表示沒有遺失資料，不過那段話談的是 Kafka，沒有特別提到撮合引擎。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
 <p>重建之前，至少要先回答三個問題：</p>
 <ul>
-<li><strong>舊節點真的停了嗎？</strong> 要先收回它們的寫入權限，這個動作叫做<a href="#term-fencing" class="note-term" aria-describedby="term-fencing">隔離</a>。否則舊節點恢復連線後，可能出現兩個領導者。</li>
-<li><strong>存活的節點裡，誰的紀錄最新？</strong> 選錯了，會用舊資料蓋掉新資料。</li>
-<li><strong>外面有沒有其他證據？</strong> 例如送給客戶的成交回報，可以用來核對有沒有少掉的紀錄。</li>
+<li><strong>舊節點真的停了嗎？</strong> 要先收回它們的寫入權限，這個動作叫做<a href="#term-fencing" class="note-term" aria-describedby="term-fencing">隔離</a>。Raft 論文說明過，新舊兩份名單各自湊成多數時，就可能同時選出兩個領導者。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></li>
+<li><strong>存活的節點裡，誰的紀錄最新？</strong> Raft 平常靠投票規則避免選到舊紀錄，<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a>強制恢復會繞過這層保護。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></li>
+<li><strong>外面有沒有其他證據？</strong> 存活的節點可能不知道少了什麼，要靠叢集以外的紀錄核對，例如已經送給客戶的成交回報。</li>
 </ul>
-<p>資料確認無誤，也不適合一次全部打開。Coinbase 先開放撤單，再進入集合競價，最後才恢復正常交易。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>官方沒有解釋理由，我的推論是，停機期間價格已經變動，先讓使用者撤回過時的訂單，可以避免一開門就用舊價格成交。</p>
+<h3>資料救回來了，為什麼還要先開放撤單？</h3>
+<p>Coinbase 先開放撤單，再進入集合競價，最後才恢復正常交易。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>它的交易規則寫明，遇到技術問題時可以改成只能撤單。競價期間則收集限價單但不成交，結束時再用同一個開盤價撮合。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a>2024 年 10 月的例行維護，也照同樣的順序重新開放，可見這套流程在事故前就有了。<a href="#ref-17" aria-label="參考文獻 17">〔17〕</a></p>
+<p>重開前先處理舊訂單，還有其他例子。Coinbase 的機構平台保留了重開前取消所有未成交訂單的權利。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a>Cboe 旗下的美國股票交易所，遇到自行發起的停牌時，會直接取消全部未成交訂單。<a href="#ref-18" aria-label="參考文獻 18">〔18〕</a>停機期間市場價格照樣在變，舊訂單的價格很可能已經過時，正是前面提到的過時報價。</p>
 <h2 id="part-7">Kafka 的副本都在，為什麼也卡住？</h2>
 <p>回到開頭的第二個問題。撮合引擎的多數在凌晨 0 點 6 分就恢復了，為什麼到 3 點 49 分才全面開放？官方說，主要是被另一個系統拖住。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
 <p>Coinbase 用 Kafka 在各服務之間傳遞訊息，並交給 AWS 代管。Kafka 把訊息切成許多分區，每個分區有一個領導者負責寫入。領導者所在的機器停了，管理系統應該從其他副本裡選出新的。這次 AWS 代管服務的<a href="#term-plane" class="note-term" aria-describedby="term-plane">控制平面</a>有缺陷，沒有自動改選。兩個叢集一直停在「修復中」的狀態，訊息寫不進去。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
 <figure class="diagram qd qd-paths"><div class="qd-body"><p class="end">機房過熱</p><div class="cols"><ol><li><b></b>三個撮合節點停止</li><li><b></b>失去多數</li></ol><ol><li><b></b>Kafka 主機停止</li><li><b></b>分區沒有自動改選</li><li><b></b>手續費服務停擺</li><li><b></b>無法報價</li></ol></div><p class="end"><b></b><b></b>交易停止</p></div><figcaption><span>圖 06</span>同一個起點，兩條路都通往交易停止</figcaption></figure>
-<p>右邊這條路值得仔細看。手續費服務要靠 Kafka，報價又要靠手續費。所以多數使用者看到的是報價和下單壞掉，看不出問題出在訊息系統。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>官方沒有直接解釋 7 點 48 分交易為何停止，不過有媒體報導，內部監控最早發現的就是大量報價失敗，時間也接近。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
-<p>凌晨 3 點，Coinbase 和 AWS 的工程師手動把分區搬離故障的機器。49 分鐘後，交易全面開放。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>官方的說法是，這兩個問題分開來都能各自恢復，疊在一起才拖成這麼久。換個角度看，<strong>就算撮合引擎那天完全沒事，右邊這條路仍然可能讓交易停下來。</strong></p>
-<h3>狀態寫著「修復中」，不代表正在好轉</h3>
-<p>管理畫面顯示的是系統認為自己在做什麼。控制平面本身有缺陷時，這個狀態就不可靠了。</p>
-<p>比較穩當的做法是直接量結果。每隔幾秒真的寫一則測試訊息，看它能不能送達。連續失敗幾分鐘就通知人處理，不管狀態欄寫的是什麼。</p>
+<p>右邊這條路值得仔細看。手續費服務要靠 Kafka，報價又要靠手續費。所以多數使用者看到的是報價和下單壞掉，看不出問題出在訊息系統。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>官方沒有直接解釋 7 點 48 分交易為何停止，不過有媒體報導，內部監控最早發現的就是大量報價失敗，時間也接近。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<p>凌晨 3 點，Coinbase 和 AWS 的工程師手動把分區搬離故障的機器。49 分鐘後，交易全面開放。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>官方的說法是，這兩個問題分開來都能各自恢復，疊在一起才拖成這麼久。</p>
+<p>凌晨 0 點 6 分到 3 點 49 分這段時間，就是右邊這條路的證據。撮合引擎已經湊回多數，市場卻還不能全面開放，官方把延遲主要歸因於 Kafka。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a><strong>只修好左邊，交易還是回不來。</strong></p>
+<h3>狀態寫著「修復中」，卻不能寫入</h3>
+<p>AWS 的文件說明，叢集處於「修復中」時，仍然可以寫入和讀取資料。<a href="#ref-19" aria-label="參考文獻 19">〔19〕</a>當晚的情況正好相反，兩個叢集停在這個狀態，程式卻寫不進去。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>只看狀態欄，會以為服務還能用。</p>
+<p>Google 的維運團隊把「照使用者的方式，從外面測試」稱為黑箱監控。它的好處是，問題已經發生、而且真的造成影響時，才會叫醒人。<a href="#ref-20" aria-label="參考文獻 20">〔20〕</a>套用到 Kafka，就是定期寫入一則測試訊息，再確認讀得回來。連續失敗就通知人處理，不管狀態欄寫的是什麼。</p>
 <h3>恢復之後，為什麼還要等那麼久？</h3>
 <p>網站和 App 到隔天上午 9 點 53 分才完全恢復，積壓的訊息到下午 2 點才清完，距離冷卻失效已經 18 小時 40 分。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>修好的那一刻，待處理的訊息已經堆成一座山，新的還在持續進來。</p>
 <p>用假設的數字算一次。平時每秒進來 1,000 則，停了 2 小時就積壓 720 萬則。恢復後每秒能處理 1,500 則，扣掉新進的 1,000 則，每秒只能消化 500 則。720 萬除以 500，要 <strong>4 小時</strong>才追得上。</p>
-<p>所以容量規劃要多看一個數字：從積壓追回正常，需要多久。處理能力剛好等於平時流量的系統，永遠追不上。</p>
+<p>Amazon 的工程師也寫過同樣的現象。使用佇列的系統，處理停了但訊息繼續進來，積壓會讓恢復時間大幅拉長。<a href="#ref-21" aria-label="參考文獻 21">〔21〕</a>所以容量規劃要多看一個數字：從積壓追回正常，需要多久。從算式也看得出來，處理能力剛好等於平時流量的系統，永遠追不上。</p>
 <h2 id="part-8">負責救援的系統，自己也會壞</h2>
 <p>Coinbase 有一個 Kafka 叢集只跨兩個可用區，這讓影響變大、恢復變慢。但官方也說，這個缺陷對兩區和三區的叢集造成類似的影響。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>副本已經分散，負責切換的系統壞了，結果還是停擺。</p>
 <p>把 2026 年的三次事故放在一起，會看到同一個模式。</p>
@@ -513,13 +518,13 @@ window.tsyMotion = (() => {
 <td>接手的伺服器負載過高，跟著故障</td>
 </tr>
 </tbody>
-</table></div><p>7 月那次最容易看懂。只要退回上一版就能修好，但工程師要先通過那個壞掉的入口，才連得到退回用的工具。最後他們改在雲端業者的平台上手動啟動退回，權限檢查又多花了時間。從流量中斷到入口恢復，一共 43 分鐘。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+</table></div><p>7 月那次最容易看懂。只要退回上一版就能修好，但工程師要先通過那個壞掉的入口，才連得到退回用的工具。最後他們改在雲端業者的平台上手動啟動退回，權限檢查又多花了時間。從流量中斷到入口恢復，一共 43 分鐘。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
 <figure class="diagram qd qd-routes"><div class="qd-body"><div class="routes"><div><strong>平常的路線</strong><ol><li class=""><b></b>工程師</li><li class="bad"><b></b>網路入口（已故障）</li><li class="off"><b></b>部署工具，連不上</li><li class="off"><b></b>退回上一版，做不到</li></ol></div><div><strong>當天的備用路線</strong><ol><li class=""><b></b>工程師</li><li class=""><b></b>雲端業者的平台</li><li class=""><b></b>手動退回上一版</li><li class="good"><b></b>網路入口恢復</li></ol></div></div></div><figcaption><span>圖 07</span>修復工具和故障的入口綁在一起，只能繞路</figcaption></figure>
-<p>11 月的 Microsoft 365 則是自動切換幫了倒忙。當時將近 14% 的閘道容量正在維護，一個程式缺陷又會在特定負載下耗盡伺服器資源。自動系統把流量轉到剩下的健康伺服器，讓它們的負載更高，造成更多故障。伺服器恢復時，排隊的請求一次湧入，又把它們壓垮。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<p>11 月的 Microsoft 365 則是自動切換幫了倒忙。當時將近 14% 的閘道容量正在維護，一個程式缺陷又會在特定負載下耗盡伺服器資源。自動系統把流量轉到剩下的健康伺服器，讓它們的負載更高，造成更多故障。伺服器恢復時，排隊的請求一次湧入，又把它們壓垮。<a href="#ref-22" aria-label="參考文獻 22">〔22〕</a></p>
 <h3>三個可以帶走的做法</h3>
-<p><strong>故障當下，盡量不需要做任何改變。</strong> AWS 的架構指引稱為<a href="#term-static" class="note-term" aria-describedby="term-static">靜態穩定</a>。例如分散在三個可用區的服務，平時就多開機器，少掉一區時剩下的直接撐住，不用臨時請控制平面開新的。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
-<p><strong>每個自動機制都配一條人工路線，而且兩條路不能共用同一個弱點。</strong> 這種平時封存、緊急時才啟用的權限，稱為<a href="#term-breakglass" class="note-term" aria-describedby="term-breakglass">緊急通道</a>。Cloudflare 在 2026 年替 18 個關鍵服務準備了備用的授權路線，還找了 200 多人一起演練。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
-<p><strong>自動切換要有煞車。</strong> 切換前先確認接手的一方有足夠的容量，誤判時能夠停下來。</p>
+<p><strong>故障當下，盡量不需要做任何改變。</strong> AWS 的架構指引稱為<a href="#term-static" class="note-term" aria-describedby="term-static">靜態穩定</a>。例如分散在三個可用區的服務，平時就多開機器，少掉一區時剩下的直接撐住，不用臨時請控制平面開新的。<a href="#ref-23" aria-label="參考文獻 23">〔23〕</a></p>
+<p><strong>每個自動機制都配一條人工路線，而且兩條路不能共用同一個弱點。</strong> 這種平時封存、緊急時才啟用的權限，稱為<a href="#term-breakglass" class="note-term" aria-describedby="term-breakglass">緊急通道</a>。Coinbase 在 7 月事故後宣布，要讓部署工具不會和它管理的設施一起倒下，並定期演練緊急通道。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a>Cloudflare 在 2026 年替 18 個關鍵服務準備了備用的授權路線，還找了 200 多人一起演練。<a href="#ref-24" aria-label="參考文獻 24">〔24〕</a></p>
+<p><strong>自動切換要有煞車。</strong> Amazon 的工程師提醒，自動機制如果撤下仍能工作的伺服器，造成的傷害會大於好處。<a href="#ref-25" aria-label="參考文獻 25">〔25〕</a>Microsoft 365 的例子則說明，接手的一方要有足夠的容量。<a href="#ref-22" aria-label="參考文獻 22">〔22〕</a></p>
 <h2 id="part-9">官方的改善計畫，補上了哪些洞？</h2>
 <p>讀事故檢討時，可以把暴露的弱點和宣布的做法排在一起，再補上還沒有答案的問題。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
@@ -552,32 +557,35 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p>第一列最值得追問。前面談過，等不等備援決定了機房消失時會不會遺失成交，也決定了平時的速度。</p>
-<p>最後一列沒有出現在承諾裡，但它正是多數使用者感受到的故障。以下是我的想法：先替每個相依的服務回答一個問題，暫時沒有新資料時，還能不能安全地繼續？</p>
+<p>最後一列沒有出現在承諾裡，但它正是多數使用者感受到的故障。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>AWS 的架構指引有一套對應的做法：列出每個相依的服務，寫清楚它壞掉時，系統還必須做到什麼。可以回傳稍舊的資料，但付款這類系統通常要把正確性放在前面。<a href="#ref-26" aria-label="參考文獻 26">〔26〕</a></p>
+<p>下表把這個方法套用到 Coinbase 公開的規則上。這是推演，Coinbase 沒有說明內部的實際做法。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
 <th>相依的服務</th>
+<th>依據</th>
 <th>暫時拿不到新資料時</th>
-<th>可以怎麼做</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>手續費率</td>
-<td>短時間內通常不變</td>
-<td>沿用上一次的費率，超過期限才停止</td>
+<td>Coinbase Advanced 的費率等級每小時重算一次<a href="#ref-27" aria-label="參考文獻 27">〔27〕</a></td>
+<td>沿用最近一次的費率，最多一小時</td>
 </tr>
 <tr>
 <td>帳戶餘額</td>
-<td>可能讓人花掉不存在的錢</td>
-<td>停止下單</td>
+<td>下單前，餘額要足以支付訂單和手續費<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></td>
+<td>停止接受新訂單</td>
 </tr>
 <tr>
 <td>市場公告</td>
-<td>不影響交易正確性</td>
+<td>不是核心功能，少了它仍能交易<a href="#ref-26" aria-label="參考文獻 26">〔26〕</a></td>
 <td>先隱藏，之後補上</td>
 </tr>
 </tbody>
-</table></div><p>Cloudflare 也採用類似原則。讀不到新設定時，盡可能沿用最後一份可用的版本。做不到的，就逐一決定該放行還是該擋下。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+</table></div><p>第二列也能幫助理解，手續費服務為什麼會影響下單：不知道手續費，就無法確認餘額夠不夠。指引還提醒，從來沒有執行過的備用路線，真正需要時往往是壞的，<a href="#ref-26" aria-label="參考文獻 26">〔26〕</a>所以它要和主要路線一樣定期測試。</p>
+<p>Cloudflare 也採用類似原則。讀不到新設定時，盡可能沿用最後一份可用的版本。做不到的，就逐一決定該放行還是該擋下。<a href="#ref-24" aria-label="參考文獻 24">〔24〕</a></p>
 <h2 id="part-10">把假設變成測試</h2>
 <p>這些事故裡有好幾個假設，平常看不出問題，出事那天才暴露出來。測試要做的，就是讓它們提早出錯。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
@@ -604,7 +612,7 @@ window.tsyMotion = (() => {
 <td>它送出的寫入全部被拒絕</td>
 </tr>
 <tr>
-<td>「修復中」就會修好</td>
+<td>「修復中」仍然可以寫入</td>
 <td>擋住寫入，狀態維持修復中</td>
 <td>幾分鐘內依寫入失敗發出警報</td>
 </tr>
@@ -616,7 +624,7 @@ window.tsyMotion = (() => {
 <tr>
 <td>手續費服務不會停</td>
 <td>讓它持續逾時</td>
-<td>沿用舊費率，到期才停止報價</td>
+<td>沿用最近的費率，到期才停止報價</td>
 </tr>
 <tr>
 <td>修好就等於恢復</td>
@@ -624,11 +632,11 @@ window.tsyMotion = (() => {
 <td>在目標時間內清完</td>
 </tr>
 </tbody>
-</table></div><p>每一列都有明確的通過標準。如果只寫「測試備援切換」，做完之後很難判斷結果是好是壞。</p>
-<p>演練可以由小到大：先在會議桌上照著手冊走一遍，再到測試環境關掉一個節點、關掉三個節點、關掉整個機房，最後才在正式環境的維護時段執行。Coinbase 計畫讓最大的交易場所在維護時段演練，其餘在沙盒環境定期進行。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+</table></div><p>每一列都有明確的通過標準。美國國家標準暨技術研究院（NIST）對測試的定義，就是用可以量化的指標，驗證系統能不能運作。<a href="#ref-28" aria-label="參考文獻 28">〔28〕</a>如果只寫「測試備援切換」，做完之後很難判斷結果是好是壞。</p>
+<p>美國政府的防災網站 Ready.gov 建議，先做桌上推演，等計畫成熟了，再做實際操作的演練。<a href="#ref-29" aria-label="參考文獻 29">〔29〕</a>套用到這個例子，就是先照著手冊討論一遍，再到測試環境關掉一個節點、關掉三個節點、關掉整個機房，最後才在正式環境的維護時段執行。Coinbase 計畫讓最大的交易場所在維護時段演練，其餘在沙盒環境定期進行。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
 <h3>這個取捨合理嗎？</h3>
-<p>技術電子報 The Pragmatic Engineer 的作者批評得很直接。他認為以 Coinbase 的規模，沒有自動切換可用區的能力非常不專業。他也提到，Coinbase 在 2025 年 10 月的 AWS 事故後說過要檢討部署策略，卻沒有找出這個單一可用區的風險。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
-<p>Coinbase 自己也寫道，設計良好的系統應該撐得過整個可用區消失。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>為了速度把節點放在同一個機房，是有理由的設計。問題出在做了這個選擇之後，<strong>機房消失時的恢復步驟沒有準備到能直接執行</strong>，當晚還得緊急修改程式。接受一個風險，就要連同它的應變計畫一起接受。</p>
+<p>技術電子報 The Pragmatic Engineer 的作者批評得很直接。他認為以 Coinbase 的規模，沒有自動切換可用區的能力非常不專業。他也提到，Coinbase 在 2025 年 10 月的 AWS 事故後說過要檢討部署策略，卻沒有找出這個單一可用區的風險。<a href="#ref-30" aria-label="參考文獻 30">〔30〕</a></p>
+<p>Coinbase 自己也寫道，設計良好的系統應該撐得過整個可用區消失。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>為了速度把節點放在同一個機房，是有理由的設計。問題出在做了這個選擇之後，<strong>機房消失時的恢復步驟沒有準備到能直接執行</strong>，當晚還得緊急修改程式。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a>選擇集中放置，就更需要事先訂好能停多久、能遺失多少，並實際演練過。</p>
 <h2 id="part-11">結論｜先問哪些東西會一起壞</h2>
 <p>下次看到「我們有三份副本」或「可以壞兩台」，可以接著問五個問題：</p>
 <ol>
@@ -638,25 +646,41 @@ window.tsyMotion = (() => {
 <li>如果自動切換沒有發生，下一步寫在哪份手冊，上次演練是什麼時候？</li>
 <li>修好之後，要多久才能追上積壓？</li>
 </ol>
-<details class="self-check"><summary><span>校園活動的報名資料庫有三個節點，都放在學校的同一個機房。加到五個節點，能不能改善？</span></summary><div>能改善個別主機故障的情況。機房停電時，五個還是會一起消失，結果和三個一樣。報名系統多等幾毫秒沒有人會發現，把三個節點分散到三個地點，會比在同一處加到五個更有效。</div></details><p>報名系統和交易所的答案不同，因為能接受的等待時間不同。把這個條件問清楚，架構的選擇通常就會跟著清楚起來。</p>
+<details class="self-check"><summary><span>校園活動的報名資料庫有三個節點，都放在學校的同一個機房。加到五個節點，能不能改善？</span></summary><div>能改善個別主機故障的情況。機房停電時，五個還是會一起消失，結果和三個一樣。報名系統多等幾毫秒沒有人會發現，把三個節點分散到三個地點，會比在同一處加到五個更有效。</div></details><p>報名系統和交易所的答案不同，因為能接受的等待時間不同。前面提到的 0.1 秒標準，就足以容納跨機房多花的幾毫秒。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a>把這個條件問清楚，架構的選擇通常就會跟著清楚起來。</p>
 <p>想繼續讀，<a href="/blog/architecture-queue/">訊息佇列</a>那篇談同一則訊息重複送達時，怎麼避免做兩次。<a href="/blog/architecture-tail-latency/">尾端延遲</a>那篇則從另一個角度說明，為什麼「彼此獨立」這個假設需要檢查。</p>
-<p>查核於 2026 年 12 月 22 日。5 月和 7 月的事故經過，依據 Coinbase 官方文章逐項核對。<code>quorum_check.py</code> 以 Python 3 在本機執行，只驗證擺法的數學關係，沒有在真實的 Raft 叢集上測試。0.1 毫秒、1 毫秒和各項故障機率都是教學用的假設。圖 02 的年數由論文的天數換算。</p>
+<p>查核於 2026 年 12 月 22 日。5 月和 7 月的事故經過，依據 Coinbase 官方文章逐項核對。<code>quorum_check.py</code> 以 Python 3 在本機執行，只驗證擺法的數學關係，沒有在真實的 Raft 叢集上測試。故障機率、每秒 5,000 筆和積壓的計算都是教學用的假設。圖 02 的年數由論文的天數換算。相依服務的降級做法是依公開規則推演，文中已標明。</p>
 <details class="term-bank"><summary>名詞解釋 <span>11 則</span></summary><dl><dt>多數決 <span lang="en">Quorum</span></dt><dd id="term-quorum">要超過一半的節點同意才能做決定。五個節點需要三個。</dd><dt>Raft <span lang="en">Raft consensus algorithm</span></dt><dd id="term-raft">讓多個節點對同一份紀錄順序達成一致的演算法，由領導者負責排序。</dd><dt>相關故障 <span lang="en">Correlated failure</span></dt><dd id="term-correlated">因為共用電源、冷卻、網路或設定等原因，多個元件同時或接連故障。</dd><dt>故障域 <span lang="en">Failure domain</span></dt><dd id="term-domain">單一原因能夠同時影響的範圍，例如一台主機、一個機櫃或一個可用區。</dd><dt>可用區 <span lang="en">Availability Zone (AZ)</span></dt><dd id="term-az">雲端區域內彼此隔離的機房群，有各自的供電、冷卻和網路。</dd><dt>暖備援 <span lang="en">Warm standby</span></dt><dd id="term-standby">平時就在運作並持續接收資料的備用系統，切換時不必從零啟動。</dd><dt>RPO <span lang="en">Recovery point objective</span></dt><dd id="term-rpo">災難發生時，最多能接受遺失多長時間的資料。</dd><dt>隔離 <span lang="en">Fencing</span></dt><dd id="term-fencing">切換前先撤銷舊主節點的寫入能力，避免兩個主節點同時接受寫入。</dd><dt>控制平面 <span lang="en">Control plane</span></dt><dd id="term-plane">負責管理和調度的部分，例如開機器、改選領導者。實際處理資料的部分稱為資料平面。</dd><dt>靜態穩定 <span lang="en">Static stability</span></dt><dd id="term-static">相依的系統故障時，不需要做任何改變就能繼續運作的設計。</dd><dt>緊急通道 <span lang="en">Break-glass access</span></dt><dd id="term-breakglass">正常流程不能用時才啟用的高權限路線，通常會留下紀錄並事後檢查。</dd></dl></details><h2 id="part-12">參考文獻</h2>
 <ol>
 <li id="ref-1" style="scroll-margin-top:7rem"><a href="https://www.coinbase.com/blog/a-postmortem-of-our-may-7-2026-outage">Coinbase · A postmortem of our May 7, 2026 outage, 2026 年 6 月 1 日</a></li>
 <li id="ref-2" style="scroll-margin-top:7rem"><a href="https://www.scs.stanford.edu/~zyedidia/docs/papers/raft.pdf">Ongaro 與 Ousterhout · In Search of an Understandable Consensus Algorithm (Extended Version), 第 2、5.3、5.4、6 節</a></li>
 <li id="ref-3" style="scroll-margin-top:7rem"><a href="https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf">Ford 等人 · Availability in Globally Distributed Storage Systems, OSDI 2010, 第 4、7.2、8 節與表 3、表 4</a></li>
-<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html">AWS Fault Isolation Boundaries · Availability Zones</a></li>
-<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://www.coinbase.com/blog/a-postmortem-of-our-july-14-2026-incident">Coinbase · A postmortem of our July 14, 2026 incident, 2026 年 7 月 21 日</a></li>
-<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html">Amazon EC2 User Guide · Placement strategies</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/us_en/AWSEC2/latest/UserGuide/placement-strategies.html">Amazon EC2 User Guide · Placement strategies</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html">AWS Fault Isolation Boundaries · Availability Zones</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://www.coinbase.com/blog/a-postmortem-of-our-july-14-2026-incident">Coinbase · A postmortem of our July 14, 2026 incident, 2026 年 7 月 21 日</a></li>
 <li id="ref-7" style="scroll-margin-top:7rem"><a href="https://aws.amazon.com/blogs/industries/aeron-on-aws-2025-performance-benchmark-results">AWS for Industries · Aeron on AWS 2025 performance benchmark results</a></li>
 <li id="ref-8" style="scroll-margin-top:7rem"><a href="https://aws.amazon.com/solutions/case-studies/coinbase-cryptocurrency-exchange-case-study">AWS 客戶案例 · Coinbase International Exchange</a></li>
-<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://etcd.io/docs/v3.7/op-guide/recovery/">etcd v3.7 · Disaster recovery</a></li>
-<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/">Cryptopolitan · 事故初期的監控紀錄與 Coinbase 平台主管說明</a></li>
-<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://www.infoq.com/news/2026/12/microsoft-outage-resilience/">InfoQ · Microsoft 365 事故報導, 2026 年 12 月</a></li>
-<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html">AWS Fault Isolation Boundaries · Static stability</a></li>
-<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://blog.cloudflare.com/code-orange-fail-small-complete/">Cloudflare · Code Orange: Fail Small is complete</a></li>
-<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://blog.pragmaticengineer.com/coinbase-fail/">The Pragmatic Engineer · Coinbase 事故評論</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://www.nngroup.com/articles/website-response-times/">Nielsen Norman Group · Website Response Times</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.nber.org/system/files/working_papers/w29011/w29011.pdf">Aquilina、Budish 與 O’Neill · Quantifying the High-Frequency Trading “Arms Race”, NBER Working Paper 29011</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://www.richmondfed.org/publications/research/econ_focus/2015/q3/research_spotlight">Richmond 聯邦準備銀行 · Budish、Cramton 與 Shim (2015) 研究摘要</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html">AWS Well-Architected · REL13-BP01 Define recovery objectives for downtime and data loss</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://etcd.io/docs/v3.7/op-guide/recovery/">etcd v3.7 · Disaster recovery</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://learn.hashicorp.com/consul/day-2-operations/outage">HashiCorp · Disaster recovery for Consul clusters</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.cryptopolitan.com/coinbase-pivot-to-ai-led-operations-failing/">Cryptopolitan · 事故初期的監控紀錄與 Coinbase 平台主管說明</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://www.coinbase.com/legal/trading_rules">Coinbase · Trading Rules, 第 1.21、1.68、2.31、7.4 條</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://status.exchange.coinbase.com/incidents/q5s03rng3nc0">Coinbase Exchange Status · 2024 年 10 月 26 日例行維護紀錄</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://www.cboe.com/document/tech-spec/content/technical-specifications/cboe-titanium-u.s.-equities-opening-process/market-opening-process/halt-re-opening-process/non-regulatory-halt">Cboe US Equities Opening Process · Non-Regulatory Halt</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/msk/latest/developerguide/msk-cluster-states.html">Amazon MSK Developer Guide · Cluster states</a></li>
+<li id="ref-20" style="scroll-margin-top:7rem"><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book · Monitoring Distributed Systems</a></li>
+<li id="ref-21" style="scroll-margin-top:7rem"><a href="https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs">Amazon Builders' Library · Avoiding insurmountable queue backlogs</a></li>
+<li id="ref-22" style="scroll-margin-top:7rem"><a href="https://www.infoq.com/news/2026/12/microsoft-outage-resilience/">InfoQ · Microsoft 365 事故報導, 2026 年 12 月</a></li>
+<li id="ref-23" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html">AWS Fault Isolation Boundaries · Static stability</a></li>
+<li id="ref-24" style="scroll-margin-top:7rem"><a href="https://blog.cloudflare.com/code-orange-fail-small-complete/">Cloudflare · Code Orange: Fail Small is complete</a></li>
+<li id="ref-25" style="scroll-margin-top:7rem"><a href="https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks">Amazon Builders' Library · Implementing health checks</a></li>
+<li id="ref-26" style="scroll-margin-top:7rem"><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.md">AWS Well-Architected · REL05-BP01 Implement graceful degradation</a></li>
+<li id="ref-27" style="scroll-margin-top:7rem"><a href="https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees">Coinbase Help · Coinbase Advanced fees</a></li>
+<li id="ref-28" style="scroll-margin-top:7rem"><a href="https://csrc.nist.gov/files/pubs/shared/itlb/itlbul2006-12.pdf">NIST ITL Bulletin, 2006 年 12 月 · Test, training, and exercise programs</a></li>
+<li id="ref-29" style="scroll-margin-top:7rem"><a href="https://webarchive.library.unt.edu/web/20120915121659/http://www.ready.gov/business/testing/exercises">Ready.gov · Exercises（存檔頁面）</a></li>
+<li id="ref-30" style="scroll-margin-top:7rem"><a href="https://blog.pragmaticengineer.com/coinbase-fail/">The Pragmatic Engineer · Coinbase 事故評論</a></li>
 </ol>
 </div>
    <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/architecture-tail-latency/">平均只要 59 毫秒，為什麼還是有人等了一秒？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 4 分鐘</span></a><a href="/blog/architecture-queue/">報名只按一次，為什麼系統可能發兩張票？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
