@@ -1,0 +1,27 @@
+{
+  "kubernetes-intro": {
+    "output": "9c0266818f3408b3d9714e6adb3df0ffc59acd8435a7700e3e1a3f0a40f7d73e",
+    "zh": "5be98b414c47c78111b50acb99e40fcf000cfa6224f5711192fd87688703a652",
+    "en": "4d721e5aeeac0cc5f7224fb61d4032fecdeb87ce1ecff2e69918343ed44fd8cf"
+  },
+  "n8n-workflow-automation": {
+    "output": "f95749c1b5ae5825ba49b016a920eaf2463addb493e71e21e9fbb121d8a162ff",
+    "zh": "908ea3b057ea50f9da823b3327ba01e14724e7b352b644a75e2fcbf96472d5c9",
+    "en": "56804650ffefa7d5ebe7a1e26e87cff28ad0207cc8410622c3242e43f705c01e"
+  },
+  "penetration-testing-intro": {
+    "output": "748203e557578726fe09a7512d940e556259685052bedb88d2fd5409a3017ff2",
+    "zh": "7861512302e9df4980291708c56cdeb937f916236e0c5dd148445bc22a02a23c",
+    "en": "cbe59646afef8113a6366262830e751bb03c0910165ff0bed4f8acef5062443b"
+  },
+  "quorum-failure-domains": {
+    "output": "94cdf9da44853d86c06b8272b9671738efe3cc3abd81ec78ce36554c3b008677",
+    "zh": "9d658481c7027d804c684afa1bf59b504fd8dbdd6a27be76afebcc89f96de0d9",
+    "en": "31815bf76e1ef23b85008238c0757696393263559bd0c027b93cb7d0850542e4"
+  },
+  "tooljet-internal-tools": {
+    "output": "ac7286d15108857d82c3c3846705846b786e33879b95e4edddd73f12a81f716c",
+    "zh": "0cf5a06454b71c5ab6dfe60d10450864737ebb21bccb26d19bc28625f2b50cd8",
+    "en": "d030d48ac93769651b23705a40a9b81b23969b11d387328055c55ec62e6c4a16"
+  }
+}
