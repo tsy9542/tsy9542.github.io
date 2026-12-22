@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Does hiding the delete button protect the data? Building an event back office in ToolJet · Seren</title>
+  <meta name="description" content="Build a sign-up back office in ToolJet while learning permissions, parameterized queries and concurrent edits. Includes a runnable experiment, an acceptance checklist, official pricing and low-code research.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/tooljet-internal-tools/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Does hiding the delete button protect the data? Building an event back office in ToolJet · Seren">
+  <meta property="og:description" content="Build a sign-up back office in ToolJet while learning permissions, parameterized queries and concurrent edits. Includes a runnable experiment, an acceptance checklist, official pricing and low-code research.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/tooljet-internal-tools/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Does hiding the delete button protect the data? Building an event back office in ToolJet","description":"Build a sign-up back office in ToolJet while learning permissions, parameterized queries and concurrent edits. Includes a runnable experiment, an acceptance checklist, official pricing and low-code research.","datePublished":"2026-12-22","articleSection":"AI & dev","keywords":["ToolJet","Low-code","Internal tools","Back office","Permissions"],"timeRequired":"PT14M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/tooljet-internal-tools/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/tooljet-internal-tools/","@id":"https://tsy9542.github.io/en/blog/tooljet-internal-tools/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/ToolJet/ToolJet","https://docs.tooljet.com/docs/setup/try-tooljet","https://docs.tooljet.com/docs/setup/system-requirements","https://docs.tooljet.com/docs/getting-started/quickstart-guide","https://docs.tooljet.com/docs/user-management/role-based-access/access-control","https://docs.tooljet.com/docs/data-sources/postgresql","https://docs.tooljet.com/docs/security/constants/","https://arxiv.org/pdf/2103.11429","https://arxiv.org/abs/2107.07482","https://docs.tooljet.com/docs/app-builder/anti-patterns","https://tooljet.com/pricing","https://blog.tooljet.com/retool-alternatives-2026/","https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/","https://tray.ai/blog/tooljet-alternatives/","https://www.ox.security/ox-radar/vendor/tooljet/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Does hiding the delete button protect the data? Building an event back office in ToolJet","item":"https://tsy9542.github.io/en/blog/tooljet-internal-tools/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/tooljet-internal-tools/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/tooljet-internal-tools/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/tooljet-internal-tools/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>Does hiding the delete button protect the data? Building an event back office in ToolJet</h1><p>Build a sign-up back office in ToolJet while learning permissions, parameterized queries and concurrent edits. Includes a runnable experiment, an acceptance checklist, official pricing and low-code research.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/tooljet-internal-tools/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Is a screen only colleagues use worth building from scratch?</a><a href="#part-2"><span>02</span>What happens after you click Approve?</a><a href="#part-3"><span>03</span>Hands-on: a sign-up back office</a><a href="#part-4"><span>04</span>Why does hiding a button not stop anyone?</a><a href="#part-5"><span>05</span>Two people edit the same record. Who wins?</a><a href="#part-6"><span>06</span>Acceptance checklist before release</a><a href="#part-7"><span>07</span>Is low-code really faster?</a><a href="#part-8"><span>08</span>ToolJet, n8n or your own code?</a><a href="#part-9"><span>09</span>Cost: count users before comparing prices</a><a href="#part-10"><span>10</span>Industry use</a><a href="#part-11"><span>11</span>Read the update history before you self-host</a><a href="#part-12"><span>12</span>Suggested learning path</a><a href="#part-13"><span>13</span>Conclusion · Start with a page that only reads</a><a href="#part-14"><span>14</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=ToolJet">#ToolJet</a><a href="/en/blog/?q=Low-code">#Low-code</a><a href="/en/blog/?q=Internal%20tools">#Internal tools</a><a href="/en/blog/?q=Back%20office">#Back office</a><a href="/en/blog/?q=Permissions">#Permissions</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Is a screen only colleagues use worth building from scratch?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>Once sign-ups open, the organizers ask the same questions every day. Did this person register? Can we move them to another session? How many cancelled today?</p>
+<p>The quickest answer is to ask an engineer to query the database, and so is the most tiring one. A back office would be better, but login, tables, search, forms and permissions built from scratch rarely fit the schedule. Software used only inside an organization is called an <a href="#term-internal" class="note-term" aria-describedby="term-internal">internal tool</a>.</p>
+<p>ToolJet is a low-code platform for building internal tools. You drag tables and buttons onto a canvas, connect a database or API, and define what each click does. The project lists more than 80 components and 90 data sources, with JavaScript and Python when needed. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<h2 id="part-2">What happens after you click Approve?</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="The path of one approval" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612.2 320" width="612.2" height="320" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:613px;max-width:723px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="diagram-1-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="U" x1="76.615" y1="70" x2="76.615" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="A" x1="225.7765" y1="70" x2="225.7765" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="S" x1="390.12850000000003" y1="70" x2="390.12850000000003" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="D" x1="537.067" y1="70" x2="537.067" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="U" data-to="A" data-label="Click Approve" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="76.615" y1="90" x2="225.7765" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="151.19575" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Click Approve</text>
+</g>
+<g class="message" data-from="A" data-to="S" data-label="Run query" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="225.7765" y1="130" x2="390.12850000000003" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="307.9525" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Run query</text>
+</g>
+<g class="message" data-from="S" data-to="D" data-label="Update status" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="390.12850000000003" y1="170" x2="537.067" y2="170" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="463.59775" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Update status</text>
+</g>
+<g class="message" data-from="D" data-to="S" data-label="Return row count" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="537.067" y1="210" x2="390.12850000000003" y2="210" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="463.59775" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Return row count</text>
+</g>
+<g class="message" data-from="S" data-to="A" data-label="Reload table" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="390.12850000000003" y1="250" x2="225.7765" y2="250" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="307.9525" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">Reload table</text>
+</g>
+<g class="actor" data-id="U" data-label="Colleague" data-type="participant">
+  <rect x="30" y="30" width="93.22999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="76.615" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Colleague</text>
+</g>
+<g class="actor" data-id="A" data-label="ToolJet screen" data-type="participant">
+  <rect x="163.23" y="30" width="125.093" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="225.7765" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ToolJet screen</text>
+</g>
+<g class="actor" data-id="S" data-label="ToolJet server" data-type="participant">
+  <rect x="328.32300000000004" y="30" width="123.611" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="390.12850000000003" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ToolJet server</text>
+</g>
+<g class="actor" data-id="D" data-label="Database" data-type="participant">
+  <rect x="491.934" y="30" width="90.26599999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="537.067" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Database</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>The path of one approval</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+<th>In the sign-up back office</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Component</td>
+<td>What colleagues see and use</td>
+<td>The sign-up table and Approve button</td>
+</tr>
+<tr>
+<td>Data source</td>
+<td>Connection settings for a database or API</td>
+<td>Host and account of the sign-up database</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>Reads or writes data</td>
+<td>List sign-ups awaiting review</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>Decides when each query runs</td>
+<td>Update after Approve, then reload</td>
+</tr>
+</tbody>
+</table></div><p>The middle layer matters most. Database passwords stay on the ToolJet server, and a colleague's browser never connects to the database directly. That makes ToolJet the keeper of the keys, which is why permissions take up much of this note.</p>
+<h2 id="part-3">Hands-on: a sign-up back office</h2>
+<h3>Start a trial environment</h3>
+<p>The project provides a trial image that includes PostgreSQL. This version uses port 8080. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Try it locally</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">docker</span><span style="color:#9ECE6A"> run</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --name</span><span style="color:#9ECE6A"> tooljet</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --restart</span><span style="color:#9ECE6A"> unless-stopped</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -p</span><span style="color:#9ECE6A"> 8080:8080</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -e</span><span style="color:#9ECE6A"> PORT=</span><span style="color:#FF9E64">8080</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --platform</span><span style="color:#9ECE6A"> linux/amd64</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -v</span><span style="color:#9ECE6A"> tooljet_data:/var/lib/postgresql/13/main</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -v</span><span style="color:#9ECE6A"> temporal_sqlite:/etc/temporal</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#9ECE6A">  tooljet/try:ee-latest</span></span></code></pre></figure><p>Open <code>http://localhost:8080</code> and create an account. The <code>ee</code> in the tag means Enterprise Edition, so some features you see may not be in the free license. Only x86 processors are supported. <a href="#ref-3" aria-label="Reference 3">[3]</a> Macs with Apple silicon run it through emulation, so the free cloud plan is simpler there.</p>
+<h3>Build the list in six steps</h3>
+<p>These steps adapt the official employee directory tutorial to sign-up data. <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<ol>
+<li>Create an app and drag a <strong>Table</strong> onto the canvas.</li>
+<li>In ToolJet Database, create a <code>signups</code> table with name, email, session and status.</li>
+<li>Add a query named <code>getSignups</code>, choose List rows, and set it to run when the app loads.</li>
+<li>Select the table and enter the line below in its Data field.</li>
+<li>Add a query named <code>addSignup</code>, choose Create row, and run <code>getSignups</code> after it succeeds.</li>
+<li>Set the table's Add new rows event to run <code>addSignup</code>.</li>
+</ol>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Bind query results to the table</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>{{queries.getSignups.data}}</span></span></code></pre></figure><p>Double braces mark content to be evaluated. Check it with Preview, then publish with Release. You now have a back office that can list and add records.</p>
+<h2 id="part-4">Why does hiding a button not stop anyone?</h2>
+<p>A new part-time helper should not delete sign-ups, so you hide the delete button. The screen looks clean, but the delete action still exists on the server. If someone can send the same request directly, the button makes no difference.</p>
+<p>Real protection needs three layers.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Layer</th>
+<th>What to do</th>
+<th>What it stops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screen</td>
+<td>Hide buttons people do not need</td>
+<td>Accidental clicks</td>
+</tr>
+<tr>
+<td>ToolJet permissions</td>
+<td>Use groups to limit who can view or change each app and data source <a href="#ref-5" aria-label="Reference 5">[5]</a></td>
+<td>Colleagues without permission</td>
+</tr>
+<tr>
+<td>Database account</td>
+<td>Use a read-only account for lookup pages and a separate one for writes</td>
+<td>Mistakes in ToolJet settings, or a flaw in ToolJet</td>
+</tr>
+</tbody>
+</table></div><p>The third layer is skipped most often, yet it is the last safeguard. This is how it looks in PostgreSQL.</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">A read-only account for lookup pages</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> ROLE</span><span style="color:#A9B1D6"> signup_viewer </span><span style="color:#89DDFF">LOGIN</span><span style="color:#89DDFF"> PASSWORD</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">replace-with-a-long-generated-password</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">;</span></span>
+<span class="line"><span style="color:#89DDFF">GRANT</span><span style="color:#A9B1D6"> USAGE </span><span style="color:#89DDFF">ON</span><span style="color:#89DDFF"> SCHEMA</span><span style="color:#A9B1D6"> public </span><span style="color:#89DDFF">TO</span><span style="color:#A9B1D6"> signup_viewer;</span></span>
+<span class="line"><span style="color:#89DDFF">GRANT</span><span style="color:#7DCFFF"> SELECT</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> signups </span><span style="color:#89DDFF">TO</span><span style="color:#A9B1D6"> signup_viewer;</span></span></code></pre></figure><h3>Two settings that catch people out</h3>
+<p><strong>Joining input directly into SQL.</strong> If search text is pasted into a query string, a user can change what the query means. This is <a href="#term-sqli" class="note-term" aria-describedby="term-sqli">SQL injection</a>. ToolJet supports parameterized queries: use a colon and a name as a placeholder, then supply the value under Parameters. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">Receive search text as a parameter</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#A9B1D6"> id, </span><span style="color:#89DDFF">name</span><span style="color:#A9B1D6">, email, </span><span style="color:#89DDFF">status</span></span>
+<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> signups</span></span>
+<span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> email </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> :email;</span></span></code></pre></figure><p><strong>Storing a key in the wrong place.</strong> ToolJet has two kinds of constants. Global constants are resolved in the browser, so anyone who opens the developer tools may see them. Save keys and passwords as Secrets, which are used only on the server. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<h2 id="part-5">Two people edit the same record. Who wins?</h2>
+<p>Two colleagues open Ms. Lin's sign-up at the same time. The first clicks Approve. The second does not see that and clicks Reject ten seconds later. The later save overwrites the earlier one. The first colleague believes it was approved, while Ms. Lin receives a rejection.</p>
+<p>A common solution is <a href="#term-lock" class="note-term" aria-describedby="term-lock">optimistic locking</a>. Each record stores a version number, and an update includes the version the user saw. If they do not match, someone changed the record in between.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">version_check.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sqlite3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">db </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> sqlite3</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">connect</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">:memory:</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT, version INTEGER)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">INSERT INTO orders VALUES (42, 'pending', 7)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">status</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> seen_version</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    changed </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">UPDATE orders SET status = ?, version = version + 1 </span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">WHERE id = 42 AND version = ?</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#C0CAF5">status</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> seen_version</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#9ABDF5">    )</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">rowcount</span></span>
+<span class="line"><span style="color:#A9B1D6">    db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">commit</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">saved</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#A9B1D6"> changed </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">changed by someone else, please reload</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Colleague A:</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">approved</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 7</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Colleague B:</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">rejected</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 7</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">SELECT status, version FROM orders</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">())</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Output</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Colleague A: saved</span></span>
+<span class="line"><span>Colleague B: changed by someone else, please reload</span></span>
+<span class="line"><span>('approved', 8)</span></span></code></pre></figure><p>In ToolJet, add the same <code>AND version = :version</code> to the update and check how many rows changed. If the count is zero, show a warning instead of &quot;Saved&quot;.</p>
+<details class="self-check"><summary><span>An update ran without an error. Does that mean the data changed?</span></summary><div>Not necessarily. When no row matches the condition, the database runs normally and updates zero rows, which is not an error. Check the row count.</div></details><h2 id="part-6">Acceptance checklist before release</h2>
+<p>Tools built by dragging still need testing. The whole list can be done by hand in about half an hour.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>What to test</th>
+<th>How</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Permissions</td>
+<td>Log in as a regular user and open the admin page URL</td>
+<td>No access and no data</td>
+</tr>
+<tr>
+<td>Empty result</td>
+<td>Search for an email that does not exist</td>
+<td>&quot;No results&quot;, not a blank screen or an error</td>
+</tr>
+<tr>
+<td>Special characters</td>
+<td>Search for <code>O'Brien</code></td>
+<td>A normal query with no SQL error</td>
+</tr>
+<tr>
+<td>Concurrent edits</td>
+<td>Open one record in two browsers and save in turn</td>
+<td>The second person sees a warning</td>
+</tr>
+<tr>
+<td>Repeated clicks</td>
+<td>Click Approve twice quickly</td>
+<td>One update and one notification</td>
+</tr>
+<tr>
+<td>Lost connection</td>
+<td>Disable the test database account for a moment</td>
+<td>A readable message and no half-finished change</td>
+</tr>
+</tbody>
+</table></div><p>One study examined Stack Overflow discussions of nine low-code platforms. Of 900 sampled questions, only 14 concerned testing, and the reported difficulties included missing documentation for automated tests. <a href="#ref-8" aria-label="Reference 8">[8]</a> Little discussion does not mean few problems. It may also mean that people are not testing.</p>
+<h2 id="part-7">Is low-code really faster?</h2>
+<p>Research suggests it is faster at the start, and after that it depends. Luo and colleagues analyzed 301 posts from Stack Overflow and Reddit. Among 210 mentions of benefits, 65 cited faster development and 52 cited ease of learning and use. In the same data, the most common complaint was a steep learning curve, with 21 mentions, followed by price with 13 and limited customization with 11. <a href="#ref-9" aria-label="Reference 9">[9]</a></p>
+<p>Easy to start and hard to master can both be true. Dragging out a first table is simple. Special interactions, permissions and external services require learning the platform's own rules. The Stack Overflow study found the same pattern: about 40% of questions concerned customization, and 69.9% of questions on access control and security had no accepted answer. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<p>Both datasets end by 2021 and neither focuses on ToolJet, so they only suggest which kinds of problems to expect.</p>
+<p>The official documentation also lists practices that slow an app down. It recommends at most 2,500 components per app, server-side pagination for large data, and not running every query when a page loads. <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<h2 id="part-8">ToolJet, n8n or your own code?</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Need</th>
+<th>Better fit</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colleagues look up data and change statuses</td>
+<td>ToolJet</td>
+<td>The focus is a screen for people</td>
+</tr>
+<tr>
+<td>Send an email after each sign-up</td>
+<td><a href="/en/blog/n8n-workflow-automation/">n8n</a></td>
+<td>The focus is a background process</td>
+</tr>
+<tr>
+<td>Approve, then notify five systems</td>
+<td>Both together</td>
+<td>The screen decides and the workflow carries it out</td>
+</tr>
+<tr>
+<td>A website for the public</td>
+<td>Your own code</td>
+<td>You need control over speed, design and search ranking</td>
+</tr>
+<tr>
+<td>A core system with complex rules</td>
+<td>Your own code</td>
+<td>You need full automated tests and code review</td>
+</tr>
+</tbody>
+</table></div><p>Now that AI can generate web pages directly, is a platform like this still needed? I think its value moves behind the screen, to storing connections, permissions, audit records and deployment. Those do not disappear because screens are faster to generate. ToolJet is moving the same way, with a beta <a href="/en/blog/mcp-server-first-tool/">MCP</a> server that lets tools such as Claude Code build apps on the platform. <a href="#ref-1" aria-label="Reference 1">[1]</a> For one screen and one table, your own code may be simpler.</p>
+<h2 id="part-9">Cost: count users before comparing prices</h2>
+<p>ToolJet charges per <a href="#term-builder" class="note-term" aria-describedby="term-builder">builder</a>, while the number of end users decides which plan you can stay on. These are the official cloud prices with annual billing. <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Plan</th>
+<th style="text-align:right">Per builder per month</th>
+<th style="text-align:right">Builders</th>
+<th style="text-align:right">End users</th>
+<th style="text-align:right">Apps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td style="text-align:right">$0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Basic</td>
+<td style="text-align:right">$23</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td style="text-align:right">$79</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">Unlimited</td>
+</tr>
+<tr>
+<td>Team</td>
+<td style="text-align:right">$199</td>
+<td style="text-align:right">Pay per builder</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">Unlimited</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td style="text-align:right">Custom</td>
+<td style="text-align:right">Custom</td>
+<td style="text-align:right">Unlimited</td>
+<td style="text-align:right">Unlimited</td>
+</tr>
+</tbody>
+</table></div><p>Suppose you have 3 builders. With 40 users, Pro costs 3 × 79 = $237 a month. With 60 users you need Team, at 3 × 199 = $597. <strong>Twenty more users make it 2.5 times as expensive.</strong> Single sign-on, audit logs and Git sync also start at Team.</p>
+<p>Many comparison articles quote limits that are already out of date, so check the official page before deciding.</p>
+<p>You can also self-host. The Community edition uses the AGPL v3 license and has no license fee. <a href="#ref-12" aria-label="Reference 12">[12]</a> The server, backups, upgrades and on-call work are yours. Before modifying the source and offering it to others, ask someone familiar with licensing about the AGPL's obligations.</p>
+<h2 id="part-10">Industry use</h2>
+<p>Far less public data exists for ToolJet than for Kubernetes or n8n. I found no independent market share survey this time. Most comparison articles were written by ToolJet or its competitors, and their conclusions usually favor the author.</p>
+<p>The product direction is clear, though. In an early 2026 review, ToolJet described itself as moving from low-code to an AI-native enterprise platform, with pricing based on builders. <a href="#ref-13" aria-label="Reference 13">[13]</a> Among similar products, Appsmith charges per user, and Retool counts builders and internal users separately. <a href="#ref-14" aria-label="Reference 14">[14]</a> The cheapest answer depends on the makeup of your team.</p>
+<h2 id="part-11">Read the update history before you self-host</h2>
+<p>A tool like this holds the keys to your databases, so a flaw reaches the data directly. OX Security lists 42 ToolJet vulnerabilities. Three were published on December 14, 2026, and all were fixed in 4.0.11-lts. <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Vulnerability</th>
+<th>Impact</th>
+<th>Login required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CVE-2026-151642</td>
+<td>Data source credentials readable from query responses</td>
+<td>No</td>
+</tr>
+<tr>
+<td>CVE-2026-151643</td>
+<td>LDAP connection password can be retrieved</td>
+<td>No</td>
+</tr>
+<tr>
+<td>CVE-2026-151641</td>
+<td>SQL can run as the database administrator</td>
+<td>Builder account</td>
+</tr>
+</tbody>
+</table></div><p><strong>If you self-host a version below 4.0.11-lts, update first, then replace any credentials that may have leaked.</strong> Updating alone is not enough, because stolen credentials still work. On the day of checking, the newest tag in the official repository was <a href="https://github.com/ToolJet/ToolJet/tags">4.0.16-lts</a>.</p>
+<p>Three more steps are worth taking first. Put the service on an internal network or behind a VPN. Generate your own encryption keys instead of keeping sample values. Back up PostgreSQL and actually restore it once. One vulnerability on the list came from an installation template that shipped with a fixed, public key. <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<h2 id="part-12">Suggested learning path</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Stage</th>
+<th>Resource</th>
+<th>Move on when you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. First app</td>
+<td><a href="https://docs.tooljet.com/docs/getting-started/quickstart-guide">Official Quickstart</a></td>
+<td>Build a table that accepts new rows</td>
+</tr>
+<tr>
+<td>2. SQL basics</td>
+<td><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL tutorial</a></td>
+<td>Write a <code>JOIN</code> and a paginated query</td>
+</tr>
+<tr>
+<td>3. Real data</td>
+<td><a href="https://docs.tooljet.com/docs/">Data source docs</a></td>
+<td>Connect to a test database with a read-only account</td>
+</tr>
+<tr>
+<td>4. Permissions and tests</td>
+<td>The three layers and the checklist above</td>
+<td>Pass all six tests</td>
+</tr>
+<tr>
+<td>5. Compare tools</td>
+<td><a href="https://docs.appsmith.com/">Appsmith docs</a></td>
+<td>Build the same thing there and explain the differences</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-13">Conclusion · Start with a page that only reads</h2>
+<p>For a first app, choose one that looks up data without changing it. With a read-only account, even a wrong setting cannot damage the data. Once colleagues use it daily, add editing along with version checks and permission tests.</p>
+<p>Dragging a screen together is quick. The time it saves is well spent on these parts nobody sees.</p>
+<p>Together, the three notes sketch a complete event sign-up system. <a href="/en/blog/kubernetes-intro/">Kubernetes</a> keeps the site running, <a href="/en/blog/n8n-workflow-automation/">n8n</a> handles the chores after each sign-up, and ToolJet gives the organizers a place to work.</p>
+<p>Checked on December 22, 2026. <code>version_check.py</code> was run on Python 3.13 with SQLite 3.55. The ToolJet steps and PostgreSQL account setup follow documentation and were not run.</p>
+<details class="term-bank"><summary>Glossary <span>4 terms</span></summary><dl><dt><span lang="en">Internal tool</span></dt><dd id="term-internal">Software used only inside an organization, such as back offices, review pages and reports.</dd><dt><span lang="en">SQL injection</span></dt><dd id="term-sqli">An attack that mixes malicious content into a query string to change the database command.</dd><dt><span lang="en">Optimistic locking</span></dt><dd id="term-lock">Checking whether a version changed before updating, so a later save does not overwrite someone else's edit.</dd><dt><span lang="en">Builder</span></dt><dd id="term-builder">A person who can create and change apps, counted separately from people who only use them.</dd></dl></details><h2 id="part-14">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/ToolJet/ToolJet">ToolJet · GitHub README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/setup/try-tooljet">ToolJet Docs · Try ToolJet</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/setup/system-requirements">ToolJet Docs · System Requirements</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/getting-started/quickstart-guide">ToolJet Docs · Quickstart Guide</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/user-management/role-based-access/access-control">ToolJet Docs · Access Control</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/data-sources/postgresql">ToolJet Docs · PostgreSQL, Parameterized Queries</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/security/constants/">ToolJet Docs · Workspace Constants</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2103.11429">Alamin et al. · An Empirical Study of Developer Discussions on Low-Code Software Development Challenges, MSR 2021, Tables I and II</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2107.07482">Luo et al. · Characteristics and Challenges of Low-Code Development, ESEM 2021, Tables 8 and 9</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/app-builder/anti-patterns">ToolJet Docs · Anti-Patterns to Avoid</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://tooljet.com/pricing">ToolJet · Pricing</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://blog.tooljet.com/retool-alternatives-2026/">ToolJet Blog · Retool Alternatives in 2026</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/">ToolJet Blog · ToolJet at the Start of 2026</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://tray.ai/blog/tooljet-alternatives/">Tray.ai · ToolJet alternatives (vendor comparison)</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.ox.security/ox-radar/vendor/tooljet/">OX Security · ToolJet vulnerability list</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/kubernetes-intro/">Who replaces a crashed service when sign-ups open? An introduction to Kubernetes<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 15 min</span></a><a href="/en/blog/n8n-workflow-automation/">Can the chores after a sign-up run themselves? An introduction to n8n<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/en/blog/macro-economics/"]');if(note)note.dataset.words+=' Macroeconomics GDP CPI inflation interest rates exchange rates monetary fiscal policy event study jobs bonds'</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/en/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/en/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>

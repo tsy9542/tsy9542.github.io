@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>報名之後的雜事，能不能自己跑完？n8n 流程自動化入門 · Seren</title>
+  <meta name="description" content="從報名確認信開始做一條 n8n 流程，處理重複送出、失敗通知和 AI 分類。再從三份公開範本研究，看多數人漏掉了哪些保護。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/n8n-workflow-automation/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="報名之後的雜事，能不能自己跑完？n8n 流程自動化入門 · Seren">
+  <meta property="og:description" content="從報名確認信開始做一條 n8n 流程，處理重複送出、失敗通知和 AI 分類。再從三份公開範本研究，看多數人漏掉了哪些保護。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/n8n-workflow-automation/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"報名之後的雜事，能不能自己跑完？n8n 流程自動化入門","description":"從報名確認信開始做一條 n8n 流程，處理重複送出、失敗通知和 AI 分類。再從三份公開範本研究，看多數人漏掉了哪些保護。","datePublished":"2026-12-22","articleSection":"AI 與開發","keywords":["n8n","流程自動化","AI Agent","Webhook","低程式碼"],"timeRequired":"PT13M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/n8n-workflow-automation/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/n8n-workflow-automation/","@id":"https://tsy9542.github.io/blog/n8n-workflow-automation/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/n8n-io/n8n","https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup","https://docs.n8n.io/changelog/v30-breaking-changes","https://www.neura.market/research-assets/papers/nm-tr-2026-02-nobody-handles-the-error.pdf","https://arxiv.org/pdf/2606.29116","https://docs.n8n.io/build/flow-logic/handle-errors-gracefully","https://arxiv.org/pdf/2605.11229","https://heise.de/-10748098","https://n8n.io/plans","https://docs.n8n.io/deploy/host-n8n/community-edition-features","https://docs.n8n.io/n8n-community-license/license-faq","https://www.highlandeurope.com/n8n-valuation-doubles-to-5-2bn-as-sap-makes-strategic-investment-and-plans-to-embed-the-ai-platform-into-joule-studio/","https://tech.eu/2025/10/09/hyped-ai-business-automation-startup-n8n-raises-180m-valuing-it-at-2bn/","https://www.rapid7.com/blog/post/etr-ni8mare-n8scape-flaws-multiple-critical-vulnerabilities-affecting-n8n/","https://heise.de/-11165900","https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/security-checklist","https://community.n8n.io/t/announcing-n8n-version-3-0/324016"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"報名之後的雜事，能不能自己跑完？n8n 流程自動化入門","item":"https://tsy9542.github.io/blog/n8n-workflow-automation/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/n8n-workflow-automation/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/n8n-workflow-automation/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/n8n-workflow-automation/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</h1><p>從報名確認信開始做一條 n8n 流程，處理重複送出、失敗通知和 AI 分類。再從三份公開範本研究，看多數人漏掉了哪些保護。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>每收到一筆報名，要做五件事</a><a href="#part-2"><span>02</span>一筆資料怎麼走完流程？</a><a href="#part-3"><span>03</span>動手做第一條流程</a><a href="#part-4"><span>04</span>同一筆報名送來兩次，會寄兩封信嗎？</a><a href="#part-5"><span>05</span>失敗的時候，誰會知道？</a><a href="#part-6"><span>06</span>接上 AI：讓它判斷，別讓它直接動手</a><a href="#part-7"><span>07</span>什麼工作適合交給它？</a><a href="#part-8"><span>08</span>費用與授權</a><a href="#part-9"><span>09</span>業界情況</a><a href="#part-10"><span>10</span>自架前，先把門鎖好</a><a href="#part-11"><span>11</span>建議的學習順序</a><a href="#part-12"><span>12</span>結論｜先讓它會失敗，再讓它上線</a><a href="#part-13"><span>13</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=n8n">#n8n</a><a href="/blog/?q=%E6%B5%81%E7%A8%8B%E8%87%AA%E5%8B%95%E5%8C%96">#流程自動化</a><a href="/blog/?q=AI%20Agent">#AI Agent</a><a href="/blog/?q=Webhook">#Webhook</a><a href="/blog/?q=%E4%BD%8E%E7%A8%8B%E5%BC%8F%E7%A2%BC">#低程式碼</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">每收到一筆報名，要做五件事</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>有人送出活動報名表。你把資料貼進試算表、檢查信箱格式、寄確認信、在群組通知同事，再把特殊需求轉給場務。一筆只要幾分鐘，兩百筆就是一整天，而且第 137 筆很可能漏掉一步。</p>
+<p>n8n 是一套流程自動化平台，適合處理這種「規則清楚、跨好幾個服務」的工作。你在畫布上把<a href="#term-node" class="note-term" aria-describedby="term-node">節點</a>連起來，前一步的輸出就會交給下一步。官方列出 1,500 種以上的整合，也能插入 JavaScript 或 Python，或接上語言模型。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 名稱是 nodemation 的縮寫，唸作 n-eight-n。</p>
+<p>它和自己寫程式的差別，在於流程本身看得見。同事打開畫布，就能看到資料經過哪些步驟、卡在哪裡。</p>
+<h2 id="part-2">一筆資料怎麼走完流程？</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="報名資料經過的步驟" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 377.635 717.76" width="377.635" height="717.76" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:378px;max-width:446px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="146.345,50.900000000000006 146.345,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="125.47333333333333,203.25833333333333 125.47333333333333,416.76 72.025,416.76 72.025,497.06" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="167.21666666666664,203.25833333333335 167.21666666666664,260.13 220.66500000000002,260.13 220.665,340.43000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="199.79333333333332,444.7883333333333 199.79333333333332,501.65999999999997 163.46,501.65999999999997 163.45999999999998,581.96" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="241.53666666666666,444.7883333333333 241.53666666666666,501.65999999999997 277.87,501.65999999999997 277.87,581.96" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="277.87,618.8599999999999 277.87,666.8599999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="F" data-label="否">
+  <rect x="57.025000000000006" y="423.76" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="71.79" y="438.90999999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="B" data-to="C" data-label="是">
+  <rect x="205.66500000000002" y="267.13" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="220.43" y="282.28" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="C" data-to="G" data-label="是">
+  <rect x="148.46000000000004" y="508.65999999999997" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="163.22500000000002" y="523.81" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="C" data-to="D" data-label="否">
+  <rect x="262.87" y="508.65999999999997" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="277.635" y="523.81" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="node" data-id="A" data-label="收到報名" data-shape="rectangle">
+  <rect x="95.73" y="14" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="146.345" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">收到報名</text>
+</g>
+<g class="node" data-id="B" data-label="資料完整" data-shape="diamond">
+  <polygon points="146.345,98.89999999999999 208.95999999999998,161.515 146.345,224.13 83.73,161.515" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="146.345" y="161.515" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">資料完整</text>
+</g>
+<g class="node" data-id="F" data-label="轉人工處理" data-shape="rectangle">
+  <rect x="14" y="497.06" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="72.025" y="515.51" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">轉人工處理</text>
+</g>
+<g class="node" data-id="C" data-label="已處理過" data-shape="diamond">
+  <polygon points="220.66500000000002,340.43 283.28000000000003,403.045 220.66500000000002,465.66 158.05,403.045" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="220.66500000000002" y="403.045" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">已處理過</text>
+</g>
+<g class="node" data-id="G" data-label="略過" data-shape="rectangle">
+  <rect x="127.66499999999999" y="581.96" width="71.59" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="163.45999999999998" y="600.4100000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">略過</text>
+</g>
+<g class="node" data-id="D" data-label="寫入名單" data-shape="rectangle">
+  <rect x="227.255" y="581.96" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="277.87" y="600.4100000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">寫入名單</text>
+</g>
+<g class="node" data-id="E" data-label="寄確認信" data-shape="rectangle">
+  <rect x="227.255" y="666.8599999999999" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="277.87" y="685.31" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">寄確認信</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>報名資料經過的步驟</figcaption></figure><p>節點之間傳遞的是 <a href="#term-json" class="note-term" aria-describedby="term-json">JSON</a> 資料。後面的節點用兩組大括號取出前一步的欄位，例如把收件人設成下面這行。</p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">取出信箱欄位</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>{{ $json.email }}</span></span></code></pre></figure><p>有四個名詞會一直出現。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>名稱</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>觸發節點</td>
+<td>決定流程何時開始，例如收到 <a href="#term-webhook" class="note-term" aria-describedby="term-webhook">Webhook</a> 或到了固定時間</td>
+</tr>
+<tr>
+<td>一般節點</td>
+<td>做一件事，例如查資料庫、呼叫 API、判斷條件</td>
+</tr>
+<tr>
+<td>憑證</td>
+<td>連接外部服務的帳號或金鑰，和流程分開保存</td>
+</tr>
+<tr>
+<td>執行</td>
+<td>整條流程跑完一次，也是付費方案的計算單位</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-3">動手做第一條流程</h2>
+<h3>安裝</h3>
+<p>先安裝並啟動 Docker。官方提供一行安裝指令，會建立 <code>n8n</code> 資料夾、產生設定並啟動服務。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> 這種寫法等於直接執行網路上的腳本，我建議先下載、讀過再執行。</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">下載、檢查、執行</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">curl</span><span style="color:#E0AF68"> -fsSL</span><span style="color:#9ECE6A"> https://get.n8n.io</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> get-n8n.sh</span></span>
+<span class="line"><span style="color:#C0CAF5">less</span><span style="color:#9ECE6A"> get-n8n.sh</span></span>
+<span class="line"><span style="color:#C0CAF5">sh</span><span style="color:#9ECE6A"> get-n8n.sh</span></span></code></pre></figure><p>完成後開啟 <code>http://localhost:5678</code>。看到教學寫 <code>npx n8n</code> 或 <code>npm install n8n</code> 時要留意版本，n8n 3.0 起自架只支援 Docker 部署。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<h3>建立流程</h3>
+<ol>
+<li>新增 <strong>Webhook</strong> 節點，方法選 POST，路徑填 <code>signup</code>。</li>
+<li>接上 <strong>If</strong>，檢查 <code>email</code> 不是空白。</li>
+<li>條件成立的一側，接到試算表或資料庫節點寫入名單。</li>
+<li>再接寄信節點，收件人先填自己的信箱。</li>
+<li>按下測試，複製節點顯示的測試網址，從終端機送一筆假資料。</li>
+</ol>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">送出一筆測試報名</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">curl</span><span style="color:#E0AF68"> -X</span><span style="color:#9ECE6A"> POST</span><span style="color:#9ECE6A"> http://localhost:5678/webhook-test/signup</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -H</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">Content-Type: application/json</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -d</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">{"event_id":"A101","email":"lin@example.com"}</span><span style="color:#89DDFF">'</span></span></code></pre></figure><p>點開每個節點，核對左側輸入和右側輸出。確認無誤後再啟用流程，改用正式網址。到這裡，順利的情況已經完成。接下來的兩節處理不順利的情況，這才是自動化能不能信任的關鍵。</p>
+<h2 id="part-4">同一筆報名送來兩次，會寄兩封信嗎？</h2>
+<p>網路不穩時，對方的系統沒收到回應，常會再送一次。流程如果只會照做，報名者就收到兩封信。解法是替每筆報名設定唯一編號，處理前先登記，登記不進去就代表做過了。這種性質叫<a href="#term-idem" class="note-term" aria-describedby="term-idem">冪等</a>。</p>
+<p>下面用 SQLite 重現。<code>ON CONFLICT DO NOTHING</code> 讓資料庫負責判斷，比「先查有沒有、再新增」可靠，因為兩筆同時抵達時，查詢可能都回答沒有。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">dedupe.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sqlite3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">db </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> sqlite3</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">connect</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">:memory:</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">CREATE TABLE inbox (event_id TEXT PRIMARY KEY, email TEXT NOT NULL)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> receive</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">event_id</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> email</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    row </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">INSERT INTO inbox VALUES (?, ?) </span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">ON CONFLICT (event_id) DO NOTHING RETURNING event_id</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#C0CAF5">event_id</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> email</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#9ABDF5">    )</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">    db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">commit</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">寄出確認信</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">重複，略過</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> event </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> [(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A101</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">              (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A102</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">              (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A101</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)]:</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">event</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">0</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> receive</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">event</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><figure class="snippet"><figcaption><span>純文字</span><span class="filename">執行結果</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>A101 寄出確認信</span></span>
+<span class="line"><span>A102 寄出確認信</span></span>
+<span class="line"><span>A101 重複，略過</span></span></code></pre></figure><p>PostgreSQL 也支援同樣的寫法，可以放進 n8n 的 Postgres 節點，有回傳資料才繼續寄信。</p>
+<p>這個版本仍有缺口：登記成功後、寄信前若當機，那封信就不會寄出。重要的流程要多存一個狀態，例如「待寄」和「已寄」，再用另一條流程定期補寄。<a href="/blog/architecture-queue/">報名只按一次，為什麼系統可能發兩張票？</a>有更完整的說明。</p>
+<h2 id="part-5">失敗的時候，誰會知道？</h2>
+<p>有兩份研究分析了公開的 n8n 範本，結果都指向同一個弱點。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>研究</th>
+<th>分析對象</th>
+<th>發現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neura Market 報告</td>
+<td>5,147 個會呼叫外部服務的範本</td>
+<td>81.0% 沒有任何錯誤處理，只有 7.5% 設定重試 <a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></td>
+</tr>
+<tr>
+<td>2026 年預印本</td>
+<td>6,003 個使用語言模型的範本</td>
+<td>30.5% 有平台層級的錯誤處理 <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></td>
+</tr>
+</tbody>
+</table></div><p>兩個比例不同，是因為挑選的範本和計算方式不同。前者由範本市集出資，也沒有經過同儕審查。兩份研究都只看公開範本，不知道使用者匯入後有沒有補強。</p>
+<p>對使用者來說，結論很直接：<strong>範本示範的是順利的情況，匯入後要自己補上失敗的處理。</strong> 至少做三件事。</p>
+<p><strong class="tip-label">用途</strong>　讓外部服務短暫斷線時能自行恢復，真的失敗時有人知道。</p>
+<p><strong class="tip-label">操作</strong>　在呼叫外部服務的節點設定開啟失敗重試。另外建立一條以 <strong>Error Trigger</strong> 開頭的流程，負責傳送通知，再到原流程的設定中，把它選為錯誤流程。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> 最後用 <strong>Stop And Error</strong> 節點，讓「格式正確但內容不合理」的資料也觸發通知。</p>
+<p><strong class="tip-label benefit">效益</strong>　故意填錯一個 API 網址，應該會收到通知。這個測試每次大改流程後都值得重做。</p>
+<details class="self-check"><summary><span>流程顯示執行成功，就代表結果正確嗎？</span></summary><div>不一定。成功只表示節點沒有回報錯誤。收件人填錯，或把空白寫進名單，也可能顯示成功，所以仍要抽查輸出內容。</div></details><h2 id="part-6">接上 AI：讓它判斷，別讓它直接動手</h2>
+<p>報名表有一欄「特殊需求」，內容可能是「吃素」，也可能是「輪椅要從哪個門進場」。規則很難寫完，適合交給語言模型分類。前述 6,003 個範本中，最多的用途是產生文字，占 31.1%，其次是擷取資訊的 18.3%。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<p>問題在後面的動作。同一份研究發現，只有 2.78% 的範本在 AI 影響外部系統之前，安排了人工確認。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<p>另一組研究者檢查 9,154 個公開範本，實際攻擊成功的有 8 個，約 0.09%。比例很低，後果卻很重，其中包括用聊天訊息讓 AI 執行資料庫指令，以及透過 Telegram 訊息在主機上執行命令。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a> 共同點是陌生人可以輸入文字，AI 手上又有強大的工具。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="AI 只負責分類，動作由規則和人決定" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 323.25 491.05" width="323.25" height="491.05" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:324px;max-width:382px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="151.46000000000004,50.900000000000006 151.45999999999998,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="151.45999999999998,135.8 151.46,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="128.11833333333334,300.5083333333333 128.11833333333334,359.85 79.435,359.85 79.435,440.15000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="174.80166666666668,300.5083333333333 174.80166666666668,359.85 223.485,359.85 223.485,440.15000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="edge-label" data-from="C" data-to="D" data-label="是">
+  <rect x="64.435" y="366.85" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="79.2" y="382" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="C" data-to="E" data-label="否">
+  <rect x="208.485" y="366.85" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="223.25" y="382" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="node" data-id="A" data-label="特殊需求" data-shape="rectangle">
+  <rect x="100.84500000000003" y="14" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="151.46000000000004" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">特殊需求</text>
+</g>
+<g class="node" data-id="B" data-label="AI 分類" data-shape="rectangle">
+  <rect x="108.62549999999999" y="98.9" width="85.66900000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="151.45999999999998" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AI 分類</text>
+</g>
+<g class="node" data-id="C" data-label="在允許清單" data-shape="diamond">
+  <polygon points="151.46,183.8 221.485,253.82500000000002 151.46,323.85 81.435,253.82500000000002" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="151.46" y="253.82500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">在允許清單</text>
+</g>
+<g class="node" data-id="D" data-label="通知對應窗口" data-shape="rectangle">
+  <rect x="14" y="440.15000000000003" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="79.435" y="458.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">通知對應窗口</text>
+</g>
+<g class="node" data-id="E" data-label="人工確認" data-shape="rectangle">
+  <rect x="172.87" y="440.15000000000003" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="223.485" y="458.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">人工確認</text>
+</g>
+</svg></div><figcaption><span>圖 02</span>AI 只負責分類，動作由規則和人決定</figcaption></figure><p>比較穩當的分工是這樣：AI 只能回傳「飲食、無障礙、其他」其中一個值，流程用 If 節點檢查，不在清單內就轉給人。要動到付款、刪除或對外寄信時，一律先由人確認。原理可以參考<a href="/blog/security-prompt-injection/">AI 讀完一封信，為什麼不該照信裡的要求做事？</a></p>
+<h2 id="part-7">什麼工作適合交給它？</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>適合</th>
+<th>不適合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跨系統同步資料、發送通知</td>
+<td>毫秒等級的即時交易</td>
+</tr>
+<tr>
+<td>定期產生報告、整理信件</td>
+<td>大量資料的複雜轉換</td>
+</tr>
+<tr>
+<td>有人工確認的 AI 流程</td>
+<td>讓模型自行決定付款或刪除</td>
+</tr>
+<tr>
+<td>快速驗證一個流程值不值得做</td>
+<td>分支多到畫布難以閱讀的核心系統</td>
+</tr>
+</tbody>
+</table></div><p>這是我依產品特性做的整理。判斷時可以問一句：這條流程壞掉一天，後果能不能補救？不能的話，就該用有完整測試和審查的程式來做。</p>
+<h3>算算看值不值得</h3>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">每月淨省時間與回本</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>每月淨省 = 每次省下的分鐘 × 每月次數 − 每月維護分鐘</span></span>
+<span class="line"><span>回本月數 = 建置分鐘 ÷ 每月淨省</span></span></code></pre></figure><p>假設每筆報名省 6 分鐘，每月 200 筆，維護花 120 分鐘。淨省 6 × 200 − 120 = 1,080 分鐘，也就是 18 小時。建置花 8 小時，約 0.44 個月回本。</p>
+<p>如果每月只有 15 筆，同樣的條件會變成每月倒貼 30 分鐘。<strong>次數太少的工作，寫一份檢查清單往往更划算。</strong></p>
+<p>廠商公布的成效可以參考，但不能直接套用。例如 n8n 執行長提過 Vodafone 等客戶省下成本，報導沒有附上計算方式。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<h2 id="part-8">費用與授權</h2>
+<p>付費方案依「整條流程跑幾次」計算，不看裡面有幾個步驟。以下是官方價格頁的年繳價，換算成每月。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">每月</th>
+<th style="text-align:right">執行次數</th>
+<th>部署方式</th>
+<th>登入與版本控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Community</td>
+<td style="text-align:right">免費</td>
+<td style="text-align:right">依自己的主機</td>
+<td>自架</td>
+<td>無 SSO、無 Git</td>
+</tr>
+<tr>
+<td>Starter</td>
+<td style="text-align:right">€20</td>
+<td style="text-align:right">2,500</td>
+<td>雲端</td>
+<td>無 SSO、無 Git</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td style="text-align:right">€50</td>
+<td style="text-align:right">10,000</td>
+<td>雲端</td>
+<td>無 SSO、無 Git</td>
+</tr>
+<tr>
+<td>Business</td>
+<td style="text-align:right">€667</td>
+<td style="text-align:right">40,000</td>
+<td>自架</td>
+<td>有 SSO、有 Git</td>
+</tr>
+</tbody>
+</table></div><p>觸發頻率比步驟數更影響費用。每 5 分鐘檢查一次新報名，30 天就是 12 × 24 × 30 = 8,640 次，光這條流程就超過 Starter 的額度，而且大部分時間都沒有新資料。改用 Webhook，200 筆報名就只算 200 次。</p>
+<p>社群版功能很完整，少的是多人協作：不能分享流程與憑證，也沒有團隊專案。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a> 一個人用影響不大，兩個人要一起維護時就會碰到。</p>
+<h3>看得到原始碼，不等於開源</h3>
+<p>n8n 採用<a href="#term-faircode" class="note-term" aria-describedby="term-faircode">公平程式碼</a>授權。公司內部使用、個人學習，或替客戶建置流程並收費，都可以。如果要讓客戶在你架設的 n8n 上自己建立流程，就需要另外取得商業授權。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<h2 id="part-9">業界情況</h2>
+<p>2026 年 5 月，SAP 策略投資 n8n，估值達 52 億美元，並計畫把它嵌入 Joule Studio。新聞稿稱 n8n 有超過 1,400 家企業客戶、每月 170 萬名活躍開發者與建置者。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<p>有趣的是，2025 年 10 月的報導寫的是超過 3,000 家企業客戶。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a> 兩邊都沒有說明定義，可能是計算方式改了，不能據此認為客戶變少。引用公司自己公布的規模時，日期和定義要一起寫。</p>
+<p>能確定的方向是，流程自動化和 AI Agent 正在合流。大公司選擇把這類工具放進自己的產品，也代表懂得設計「AI 判斷、規則把關、人工確認」的流程，會是有用的能力。</p>
+<h2 id="part-10">自架前，先把門鎖好</h2>
+<p>n8n 裡面存著信箱、資料庫和雲端服務的金鑰。它被入侵，等於那些服務一起失守。</p>
+<p>2026 年 1 月公布的 CVE-2026-21858 就是例子，<a href="#term-cvss" class="note-term" aria-describedby="term-cvss">CVSS</a> 為滿分 10 分，不需登入就能利用，影響 1.65.0 以上、1.121.0 之前的版本。觸發條件是流程中有接受檔案上傳的表單。攻擊者可以讀取檔案，有些情況還能取得管理權限。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> 2 月又修補了能在主機執行指令的 CVE-2026-25049。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<p>官方的安全檢查清單很長，我挑出最先該做的。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<ul>
+<li>編輯介面放在內網或 VPN 後面，不直接公開到網路上。</li>
+<li>接收外部資料的 Webhook 要設定驗證。</li>
+<li>備份加密金鑰，並和主機分開存放。遺失金鑰，備份裡的憑證就解不開。</li>
+<li>封鎖用不到的高風險節點，例如執行系統指令和讀寫主機檔案。</li>
+<li>每組憑證只給需要的權限。</li>
+<li>開發和正式環境分開，更新前先備份。</li>
+</ul>
+<p>3.x 正式版在 2026 年 11 月 26 日推出，升上去之後無法退回 2.x。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a><a href="#ref-17" aria-label="參考文獻 17">〔17〕</a> 先在測試環境跑一次內建的 Migration Report，再安排正式升級。</p>
+<h2 id="part-11">建議的學習順序</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>資源</th>
+<th>做到這件事再往下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 第一條流程</td>
+<td><a href="https://docs.n8n.io/">官方文件</a>入門教學</td>
+<td>用 Webhook 收資料並寄信給自己</td>
+</tr>
+<tr>
+<td>2. 補基礎</td>
+<td><a href="https://developer.mozilla.org/zh-TW/docs/Web/HTTP">MDN 的 HTTP 概觀</a></td>
+<td>看得懂 JSON、狀態碼，分得出 401 和 500</td>
+</tr>
+<tr>
+<td>3. 系統化學習</td>
+<td><a href="https://learn.n8n.io/">n8n Academy</a></td>
+<td>完成一門課的練習和測驗</td>
+</tr>
+<tr>
+<td>4. 處理失敗</td>
+<td>本文的重複與錯誤兩節</td>
+<td>關掉外部服務，流程能重試並通知</td>
+</tr>
+<tr>
+<td>5. 拆解範本</td>
+<td><a href="https://n8n.io/workflows">範本庫</a></td>
+<td>匯入一個範本，說得出資料送到哪裡、缺了哪些保護</td>
+</tr>
+</tbody>
+</table></div><p>第 5 階段最能練判斷力。匯入前先讀每個節點，特別留意 HTTP 請求和程式碼節點會把資料送去哪裡。</p>
+<h2 id="part-12">結論｜先讓它會失敗，再讓它上線</h2>
+<p>把節點接起來不難，難的是重複、失敗和誤判時還能正確收場。公開範本的研究顯示，多數人停在第一步。</p>
+<p>選一件每週都做、做錯也容易補救的事開始。加上唯一編號、錯誤通知，再故意弄壞它一次。跑兩週，記下省了多少時間、失敗幾次，再決定要不要擴大。</p>
+<p>確認信能自動寄出後，主辦方還需要一個地方查名單、改狀態。下一篇看<a href="/blog/tooljet-internal-tools/">怎麼用 ToolJet 做出這個後台</a>。</p>
+<p>查核於 2026 年 12 月 22 日。<code>dedupe.py</code> 以 Python 3.13、SQLite 3.55 實測。n8n 的安裝與操作步驟依官方文件整理，未實際執行。授權說明不是法律意見，價格以官方頁面為準。</p>
+<details class="term-bank"><summary>名詞解釋 <span>6 則</span></summary><dl><dt>節點 <span lang="en">Node</span></dt><dd id="term-node">流程中的一個步驟，負責觸發、處理或傳送資料。</dd><dt>JSON <span lang="en">JavaScript Object Notation</span></dt><dd id="term-json">以欄位名稱和值組成的文字資料格式，常用於系統間交換資料。</dd><dt>Webhook <span lang="en">Webhook</span></dt><dd id="term-webhook">事件發生時，由對方主動呼叫你指定的網址來通知你。</dd><dt>冪等 <span lang="en">Idempotency</span></dt><dd id="term-idem">同一個操作執行一次或多次，最後的結果都相同。</dd><dt>公平程式碼 <span lang="en">Fair-code</span></dt><dd id="term-faircode">公開原始碼並允許多數使用，但限制部分商業用途的授權模式。</dd><dt>通用漏洞評分系統 <span lang="en">CVSS</span></dt><dd id="term-cvss">以 0 到 10 分表示漏洞嚴重程度的標準。</dd></dl></details><h2 id="part-13">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/n8n-io/n8n">n8n · GitHub 專案說明</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup">n8n Docs · One-line setup</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/changelog/v30-breaking-changes">n8n Docs · v3.0 Breaking changes</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://www.neura.market/research-assets/papers/nm-tr-2026-02-nobody-handles-the-error.pdf">Millson · Nobody Handles the Error, NM-TR-2026-02, 第 4.1 節（Neura Market 出資）</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2606.29116">Characterizing Large Language Model Agentic Workflows: A Study on N8n Ecosystem, arXiv 2606.29116, 圖 2、表 3 至 6</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/build/flow-logic/handle-errors-gracefully">n8n Docs · Handle errors gracefully</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2605.11229">Comment and Control: Hijacking Agentic Workflows via Context-Grounded Evolution, arXiv 2605.11229, 第 5.1 節</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://heise.de/-10748098">heise · n8n reaches 2.5 billion dollar valuation</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://n8n.io/plans">n8n · Plans and pricing</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/community-edition-features">n8n Docs · Compare plans and editions</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/n8n-community-license/license-faq">n8n Docs · Community license FAQ</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://www.highlandeurope.com/n8n-valuation-doubles-to-5-2bn-as-sap-makes-strategic-investment-and-plans-to-embed-the-ai-platform-into-joule-studio/">n8n 與 SAP 合作新聞稿, 2026-05-12（Highland Europe 轉載）</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://tech.eu/2025/10/09/hyped-ai-business-automation-startup-n8n-raises-180m-valuing-it-at-2bn/">Tech.eu · n8n raises $180M, 2025-10-09</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://www.rapid7.com/blog/post/etr-ni8mare-n8scape-flaws-multiple-critical-vulnerabilities-affecting-n8n/">Rapid7 · Ni8mare and N8scape flaws</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://heise.de/-11165900">heise · Further critical vulnerabilities patched</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/security-checklist">n8n Docs · Security checklist</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://community.n8n.io/t/announcing-n8n-version-3-0/324016">n8n Community · Announcing n8n version 3.0</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/tooljet-internal-tools/">藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a><a href="/blog/architecture-queue/">報名只按一次，為什麼系統可能發兩張票？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/kubernetes-intro/" >報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</a><a href="/blog/n8n-workflow-automation/" >報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</a><a href="/blog/tooljet-internal-tools/" >藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</a><a href="/blog/macro-economics/" >總經入門｜從臺灣 GDP 讀懂通膨、利率與股債匯</a><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場入門：Polymarket 的 62% 怎麼來？</span></a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/blog/macro-economics/"]');if(note)note.dataset.words+=' 總體經濟 GDP CPI 通膨 通貨膨脹 利率 匯率 事件研究 總經 央行 貨幣政策 財政政策 債券 就業 Macroeconomics'</script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>

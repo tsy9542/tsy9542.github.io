@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門 · Seren</title>
+  <meta name="description" content="從活動報名網站看懂 Kubernetes 如何補回容器、更新版本和增加副本。附可操作的設定檔、擴展公式，以及 81 起故障與 628 份問卷告訴我們的事。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/kubernetes-intro/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門 · Seren">
+  <meta property="og:description" content="從活動報名網站看懂 Kubernetes 如何補回容器、更新版本和增加副本。附可操作的設定檔、擴展公式，以及 81 起故障與 628 份問卷告訴我們的事。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/kubernetes-intro/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門","description":"從活動報名網站看懂 Kubernetes 如何補回容器、更新版本和增加副本。附可操作的設定檔、擴展公式，以及 81 起故障與 628 份問卷告訴我們的事。","datePublished":"2026-12-22","articleSection":"系統架構","keywords":["Kubernetes","k8s","容器","雲端原生","DevOps"],"timeRequired":"PT15M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/kubernetes-intro/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/kubernetes-intro/","@id":"https://tsy9542.github.io/blog/kubernetes-intro/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://kubernetes.io/docs/concepts/overview/","https://cacm.acm.org/?p=78597","https://kubernetes.io/docs/concepts/workloads/controllers/deployment/","https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/","https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/","https://arxiv.org/abs/2404.11169v1","https://research.google/pubs/pub43438","https://cast.ai/reports/kubernetes-optimization-report/","https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/","https://www.linuxfoundation.org/hubfs/Research%20Reports/CNCF_Annual_Survey_Report_1.15.26.pdf","https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml","https://buttondown.com/LastWeekInKubernetes/archive/lwkd-week-ending-december-13-2026/","https://kubernetes.io/docs/concepts/configuration/secret/","https://kubernetes.io/docs/concepts/services-networking/ingress/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門","item":"https://tsy9542.github.io/blog/kubernetes-intro/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/kubernetes-intro/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/kubernetes-intro/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/kubernetes-intro/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">系統架構</a></nav>
+    <h1>報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</h1><p>從活動報名網站看懂 Kubernetes 如何補回容器、更新版本和增加副本。附可操作的設定檔、擴展公式，以及 81 起故障與 628 份問卷告訴我們的事。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 15 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>報名開放那天會出什麼事？</a><a href="#part-2"><span>02</span>寫下結果，剩下交給控制迴圈</a><a href="#part-3"><span>03</span>動手做：弄壞它，再看它修好</a><a href="#part-4"><span>04</span>更新版本時，為什麼不用停機？</a><a href="#part-5"><span>05</span>流量變大時，要加幾份？</a><a href="#part-6"><span>06</span>Kubernetes 自己也會出事</a><a href="#part-7"><span>07</span>效益有多少？先看機制，再看現實</a><a href="#part-8"><span>08</span>業界情況：82% 的分母是誰？</a><a href="#part-9"><span>09</span>你的專案需要它嗎？</a><a href="#part-10"><span>10</span>建議的學習順序</a><a href="#part-11"><span>11</span>結論｜它修復的是數量，不是判斷</a><a href="#part-12"><span>12</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=Kubernetes">#Kubernetes</a><a href="/blog/?q=k8s">#k8s</a><a href="/blog/?q=%E5%AE%B9%E5%99%A8">#容器</a><a href="/blog/?q=%E9%9B%B2%E7%AB%AF%E5%8E%9F%E7%94%9F">#雲端原生</a><a href="/blog/?q=DevOps">#DevOps</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">報名開放那天會出什麼事？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>活動報名網站在你的電腦上跑得很順。中午十二點開放報名，三件事接連發生：一個程式當掉沒人重開，流量超過一台機器能負荷的量，同事又急著上線一個修正版。</p>
+<p>這三件事都可以靠人處理，只是要有人一直盯著。Kubernetes 把它們交給程式：你寫下「隨時要有三份報名服務」，它就持續檢查，少一份就補一份，更新時也逐份替換。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>Kubernetes 管理的是<a href="#term-container" class="note-term" aria-describedby="term-container">容器</a>，也就是把程式和它需要的套件包在一起的執行單位。名稱源自希臘文的「舵手」，K 和 s 之間有 8 個字母，所以簡寫成 k8s。Google 在 2014 年將它開源，設計則來自內部管理容器十多年的經驗。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a><a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>它有明確的邊界。Kubernetes 不編譯程式碼，不內建資料庫和訊息佇列，也不指定監控工具。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 這些仍要自己選、自己顧，評估成本時很容易漏算。</p>
+<h2 id="part-2">寫下結果，剩下交給控制迴圈</h2>
+<p>部署腳本通常寫步驟：先停舊的，再開新的。如果執行到一半斷線，下次得先弄清楚做到哪裡。Kubernetes 的設定檔只寫想要的結果，由<a href="#term-controller" class="note-term" aria-describedby="term-controller">控制器</a>反覆比對現況，再動手補上差距。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="少了一份時，控制器怎麼補回來（這個循環會一直重複）" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232.96999999999997 319.6" width="232.96999999999997" height="319.6" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:233px;max-width:275px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="116.48499999999999,50.900000000000006 116.48499999999999,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="116.48499999999999,135.8 116.48499999999999,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="116.48499999999999,220.70000000000002 116.48499999999999,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="A" data-label="讀設定：要三份" data-shape="rectangle">
+  <rect x="43.639999999999986" y="14" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="116.48499999999999" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">讀設定：要三份</text>
+</g>
+<g class="node" data-id="B" data-label="看現況：剩兩份" data-shape="rectangle">
+  <rect x="43.639999999999986" y="98.9" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="116.48499999999999" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">看現況：剩兩份</text>
+</g>
+<g class="node" data-id="C" data-label="動手：補一份" data-shape="rectangle">
+  <rect x="51.04999999999998" y="183.8" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="116.48499999999999" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">動手：補一份</text>
+</g>
+<g class="node" data-id="D" data-label="再看一次：三份，不動作" data-shape="rectangle">
+  <rect x="14" y="268.70000000000005" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="116.48499999999999" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">再看一次：三份，不動作</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>少了一份時，控制器怎麼補回來（這個循環會一直重複）</figcaption></figure><p>這樣設計有一個實際的好處。控制器依「現在看到什麼」行動，不需要記得上次做到哪一步，所以它自己重啟後也能接著工作。Kubernetes 的設計者在回顧文章中，把這種做法列為從前兩代系統學到的重要經驗。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<h3>先認識五個名詞</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>名稱</th>
+<th>負責的事</th>
+<th>在報名網站裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod</td>
+<td>執行一個或一組緊密合作的容器</td>
+<td>一份正在執行的報名服務</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>維持 Pod 數量，管理版本更新</td>
+<td>規定「三份、使用 1.29 版」</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>為一群 Pod 提供固定入口</td>
+<td>不管 Pod 怎麼換，網址都不變</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>實際執行 Pod 的機器</td>
+<td>一台虛擬機或實體主機</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>貼在物件上的標籤</td>
+<td><code>app: web</code>，Service 靠它找到 Pod</td>
+</tr>
+</tbody>
+</table></div><p>最後一個最容易被忽略。Service 沒有保存 Pod 名單，它每次都用標籤去找。<strong>標籤寫錯，流量就送不到，而且不一定會有錯誤訊息。</strong> 後面的實作會重現這個情況。</p>
+<h2 id="part-3">動手做：弄壞它，再看它修好</h2>
+<p>先安裝 Docker、<code>kubectl</code> 和 <a href="https://kind.sigs.k8s.io/docs/user/quick-start/">kind</a>。kind 會在自己的電腦上建立練習用叢集，不需要雲端帳號。把下面內容存成 <code>web.yaml</code>。</p>
+<figure class="snippet"><figcaption><span>YAML</span><span class="filename">web.yaml</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#F7768E">apiVersion</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> apps/v1</span></span>
+<span class="line"><span style="color:#F7768E">kind</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> Deployment</span></span>
+<span class="line"><span style="color:#F7768E">metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  replicas</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 3</span></span>
+<span class="line"><span style="color:#F7768E">  selector</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    matchLabels</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">  template</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      labels</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">        app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">    spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      containers</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">        -</span><span style="color:#F7768E"> name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">          image</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> nginx:1.29</span></span>
+<span class="line"><span style="color:#F7768E">          ports</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">            -</span><span style="color:#F7768E"> containerPort</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">          # 通過檢查才接流量</span></span>
+<span class="line"><span style="color:#F7768E">          readinessProbe</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">            httpGet</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              path</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> /</span></span>
+<span class="line"><span style="color:#F7768E">              port</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#F7768E">          resources</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">            # 安排機器時預留的量</span></span>
+<span class="line"><span style="color:#F7768E">            requests</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              cpu</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 50m</span></span>
+<span class="line"><span style="color:#F7768E">              memory</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 64Mi</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">            # 使用上限</span></span>
+<span class="line"><span style="color:#F7768E">            limits</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              memory</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 128Mi</span></span>
+<span class="line"><span style="color:#A9B1D6">---</span></span>
+<span class="line"><span style="color:#F7768E">apiVersion</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> v1</span></span>
+<span class="line"><span style="color:#F7768E">kind</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> Service</span></span>
+<span class="line"><span style="color:#F7768E">metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  selector</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">  ports</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">    -</span><span style="color:#F7768E"> port</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#F7768E">      targetPort</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span></code></pre></figure><h3>實驗一：刪掉一個 Pod</h3>
+<p>把 <code>&lt;pod-name&gt;</code> 換成查到的任一個名稱。</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">觀察自我修復</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kind</span><span style="color:#9ECE6A"> create</span><span style="color:#9ECE6A"> cluster</span><span style="color:#E0AF68"> --name</span><span style="color:#9ECE6A"> lab</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> apply</span><span style="color:#E0AF68"> -f</span><span style="color:#9ECE6A"> web.yaml</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> delete</span><span style="color:#9ECE6A"> pod</span><span style="color:#89DDFF"> &#x3C;</span><span style="color:#9ECE6A">pod-nam</span><span style="color:#A9B1D6">e</span><span style="color:#89DDFF">></span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span></code></pre></figure><p>第二次查詢時，數量應該回到三個，其中一個名稱不同。被刪掉的 Pod 不會復活，補上來的是新的一份。所以寫在容器裡的檔案會跟著消失，要保留的資料必須放在資料庫或持久儲存空間。</p>
+<h3>實驗二：故意寫錯標籤</h3>
+<p>把 Service 的 <code>app: web</code> 改成 <code>app: webb</code>，重新套用，再查這個 Service 找到哪些 Pod。</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">查看 Service 背後的位址</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> apply</span><span style="color:#E0AF68"> -f</span><span style="color:#9ECE6A"> web.yaml</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> endpointslices</span><span style="color:#E0AF68"> -l</span><span style="color:#9ECE6A"> kubernetes.io/service-name=web</span></span></code></pre></figure><p>三個 Pod 都還正常，設定也套用成功，但 Service 背後沒有任何位址。改回 <code>app: web</code> 後就會恢復。遇到「服務都活著，網站卻連不上」時，這是值得先查的地方。練習完用 <code>kind delete cluster --name lab</code> 清除環境。</p>
+<h2 id="part-4">更新版本時，為什麼不用停機？</h2>
+<p>Deployment 預設逐步替換。兩個設定決定過程中最少和最多有幾份：<code>maxUnavailable</code> 是可以少幾份，<code>maxSurge</code> 是可以多幾份，預設都是 25%。前者換算時無條件捨去，後者無條件進位。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>以三份副本計算，25% 是 0.75 份。可以少 0 份、多 1 份，所以更新期間至少有三份可用，最多四份同時存在。</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">更新、觀察與回復</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> set</span><span style="color:#9ECE6A"> image</span><span style="color:#9ECE6A"> deployment/web</span><span style="color:#9ECE6A"> web=nginx:1.29-alpine</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> rollout</span><span style="color:#9ECE6A"> status</span><span style="color:#9ECE6A"> deployment/web</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> rollout</span><span style="color:#9ECE6A"> undo</span><span style="color:#9ECE6A"> deployment/web</span></span></code></pre></figure><p>新版一直沒通過 <code>readinessProbe</code> 時，舊版會留著繼續服務。這裡有兩個常見的漏洞：</p>
+<ul>
+<li><strong>檢查太寬鬆。</strong> 只確認首頁有回應，資料庫連不上也會被當成正常。</li>
+<li><strong>資料庫沒有一起回復。</strong> <code>rollout undo</code> 只換回程式版本。如果新版已經刪掉某個欄位，舊版回來也無法使用。</li>
+</ul>
+<h2 id="part-5">流量變大時，要加幾份？</h2>
+<p><a href="#term-hpa" class="note-term" aria-describedby="term-hpa">水平擴展</a>會定期讀取指標，再用一條公式算出需要的數量。預設每 15 秒檢查一次，差距在 10% 以內就不動作，避免反覆增減。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">官方公式</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>需要的 Pod 數 = 無條件進位（目前 Pod 數 × 目前指標 ÷ 目標指標）</span></span></code></pre></figure><p>下面用三個 Pod、目標 CPU 使用率 50% 試算。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">hpa.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> ceil</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> desired</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">pods</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> usage</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> target</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> tolerance</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">0.1</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    ratio </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> usage </span><span style="color:#89DDFF">/</span><span style="color:#A9B1D6"> target</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#0DB9D7"> abs</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ratio </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &#x3C;=</span><span style="color:#A9B1D6"> tolerance</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> pods</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#7AA2F7"> ceil</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pods </span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5"> ratio</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> usage </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">20</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 48</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 54</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 60</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 90</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">usage</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">% -> </span><span style="color:#BB9AF7">{</span><span style="color:#7AA2F7">desired</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> usage</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 50</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A"> 個 Pod"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><figure class="snippet"><figcaption><span>純文字</span><span class="filename">執行結果</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>20% -> 2 個 Pod</span></span>
+<span class="line"><span>48% -> 3 個 Pod</span></span>
+<span class="line"><span>54% -> 3 個 Pod</span></span>
+<span class="line"><span>60% -> 4 個 Pod</span></span>
+<span class="line"><span>90% -> 6 個 Pod</span></span></code></pre></figure><p>54% 已經超過目標，數量卻沒變，因為只差 8%。實際系統還有最小與最大數量，減少副本時預設會參考過去 5 分鐘的計算結果，避免剛縮就要再擴。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<h3>使用率的分母是 requests</h3>
+<p>這裡的 90%，指的是用掉 <code>requests</code> 的 90%，不是整台機器的 90%。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a> 預留值填太大，使用率永遠很低，流量來了也不會擴展。填太小，又會過早擴展。</p>
+<p><code>requests</code> 和 <code>limits</code> 很容易混在一起，差別在使用的時機。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>設定</th>
+<th>什麼時候用到</th>
+<th>超過會怎樣</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>決定 Pod 放在哪台機器</td>
+<td>可以超用，但機器忙時沒有保障</td>
+</tr>
+<tr>
+<td>CPU <code>limits</code></td>
+<td>執行期間</td>
+<td>被限速，程式變慢</td>
+</tr>
+<tr>
+<td>記憶體 <code>limits</code></td>
+<td>執行期間</td>
+<td>可能被核心強制終止，不一定立刻發生</td>
+</tr>
+</tbody>
+</table></div><details class="self-check"><summary><span>機器的 CPU 實際上很閒，為什麼新的 Pod 還是排不進去？</span></summary><div>排程看的是所有 Pod 預留量的總和，不是當下用量。預留額度滿了，就算機器很閒也會拒絕再放。</div></details><h2 id="part-6">Kubernetes 自己也會出事</h2>
+<p>自我修復很吸引人，但修復的前提是「期望狀態」正確。DSN 2024 的一篇論文整理 81 起公開的 Kubernetes 故障，最大宗原因是設定錯誤。研究團隊接著在五個節點的測試叢集中，進行 8,782 次實驗，每次弄壞一筆寫入 <a href="#term-etcd" class="note-term" aria-describedby="term-etcd">etcd</a> 的資料。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>弄壞一筆資料後</th>
+<th style="text-align:right">比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>沒有影響</td>
+<td style="text-align:right">67.8%</td>
+</tr>
+<tr>
+<td>副本數過多或過少</td>
+<td style="text-align:right">24.2%</td>
+</tr>
+<tr>
+<td>影響整個系統，例如停滯或中斷</td>
+<td style="text-align:right">約 3.2%</td>
+</tr>
+</tbody>
+</table></div><p>更值得記住的是另外兩項結果。最嚴重的那群實驗中，51% 動到的是標籤、選擇器這類描述物件關係的欄位。而且多數錯誤寫入後，操作的人沒有收到任何錯誤訊息。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> 這和實驗二看到的現象一致。</p>
+<p>這是在小型叢集上刻意注入的錯誤，不能解讀成「正式環境有 3% 的機率全毀」。能帶走的是做法：<strong>改動標籤和選擇器要經過審查，監控實際副本數和可用位址，不能只看指令有沒有成功。</strong></p>
+<h2 id="part-7">效益有多少？先看機制，再看現實</h2>
+<p>Kubernetes 能把多個服務放在同一批機器上，減少閒置。它的前身 Borg 靠准入控制、緊密排放、超額配置與機器共用，達到很高的使用率。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<p>一般企業的數字差很多。Cast AI 測量 2025 年的客戶叢集，平均 CPU 使用率 8%，記憶體 20%，都比前一年低。測量時間是啟用它的最佳化服務之前。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a> 這家公司賣的就是節省成本的工具，樣本也只有它的客戶，所以 8% 不適合當成業界平均。</p>
+<p>兩份資料合起來的意思是，Kubernetes 提供節省資源的機制，但不保證會省錢。每個團隊都把 <code>requests</code> 填得很保守時，機器一樣會閒著，還多了一套系統要維護。</p>
+<p>比較可靠的評估方式，是記錄自己的四個數字：部署一次要多久、多久部署一次、故障後多久恢復、每月花多少維運時間。導入前後各量一次，再決定值不值得。</p>
+<h2 id="part-8">業界情況：82% 的分母是誰？</h2>
+<p>CNCF 在 2026 年 1 月公布的調查，最常被引用的是「82% 在正式環境使用 Kubernetes」。讀完整份報告，會看到這個數字的範圍。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a><a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>常見說法</th>
+<th>完整的意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>82% 使用 Kubernetes</td>
+<td><strong>使用容器的受訪者</strong>中，在正式環境執行的比例，2023 年為 66%</td>
+</tr>
+<tr>
+<td>66% 用它跑生成式 AI</td>
+<td><strong>自行託管 AI 模型的組織</strong>，共 213 份回覆，其中 23% 全面採用、43% 部分採用</td>
+</tr>
+<tr>
+<td>47% 卡在文化問題</td>
+<td>認為開發團隊的文化改變是挑戰，高於訓練不足和資安的 36%</td>
+</tr>
+</tbody>
+</table></div><p>調查共有 628 份完整回覆，受訪者必須先熟悉雲端原生技術才能作答。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a> 因此它能說明「已經在用容器的人怎麼選」，不能說成「82% 的公司都在用」。</p>
+<h2 id="part-9">你的專案需要它嗎？</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>你的情況</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一個網站加一個資料庫，流量穩定</td>
+<td>單機 Docker Compose 或雲端代管容器服務</td>
+</tr>
+<tr>
+<td>服務不多，但流量起伏大</td>
+<td>先試能自動擴展的代管容器服務</td>
+</tr>
+<tr>
+<td>多個服務、多個團隊，每週更新多次</td>
+<td>適合評估 Kubernetes</td>
+</tr>
+<tr>
+<td>必須同時放在自建機房和雲端</td>
+<td>適合評估，但儲存與網路仍要分別處理</td>
+</tr>
+<tr>
+<td>沒有人能負責升級和值班</td>
+<td>先不要自己架，至少選代管版本</td>
+</tr>
+</tbody>
+</table></div><p>這張表是我的整理。關鍵在最後一列：<strong>工具可以自動補回 Pod，補不了沒有人維護的叢集。</strong></p>
+<h3>上線前要知道的版本與安全事項</h3>
+<ul>
+<li>1.38 版在 2026 年 12 月 16 日釋出，目前維護 1.38、1.37、1.36 三個版本線，每條約支援一年多。升級是固定工作，要排進時程。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></li>
+<li>12 月公布的 CVE-2026-124275 可能讓攻擊者在 API 伺服器執行程式碼，已在當月修補。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a> 使用 1.37 或 1.36 的叢集，至少要更新到 12 月 8 日的 1.37.4 或 1.36.8。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></li>
+<li>Secret 預設沒有加密就存進 etcd。需要另外啟用靜態加密，並限制誰能讀取。能在同一個命名空間建立 Pod 的人，也能間接讀到裡面的 Secret。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></li>
+<li>新專案對外開放服務，官方建議使用 Gateway。舊教學常見的 Ingress 還能用，也沒有移除計畫，但不再增加功能。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></li>
+</ul>
+<h2 id="part-10">建議的學習順序</h2>
+<p>每個階段都用「做得到什麼」來確認，比看完幾小時影片更準。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>資源</th>
+<th>做到這件事再往下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 容器</td>
+<td><a href="https://docs.docker.com/get-started/">Docker 官方入門</a></td>
+<td>自己寫 Dockerfile，說得出映像檔和容器的差別</td>
+</tr>
+<tr>
+<td>2. 基本操作</td>
+<td><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Kubernetes Basics</a></td>
+<td>不看教學完成部署、更新和回復</td>
+</tr>
+<tr>
+<td>3. 除錯</td>
+<td><a href="https://kind.sigs.k8s.io/">kind</a> 加上本文兩個實驗</td>
+<td>用 <code>kubectl describe</code> 和 <code>kubectl logs</code> 找出三種故意製造的錯誤</td>
+</tr>
+<tr>
+<td>4. 底層原理</td>
+<td><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way">Kubernetes The Hard Way</a></td>
+<td>畫得出一次 <code>kubectl apply</code> 經過哪些元件</td>
+</tr>
+<tr>
+<td>5. 證照（選修）</td>
+<td><a href="https://github.com/cncf/curriculum">CNCF 公開考綱</a></td>
+<td>入門看 KCNA，開發看 CKAD，管理看 CKA</td>
+</tr>
+</tbody>
+</table></div><p>想理解設計背後的取捨，推薦讀〈Borg, Omega, and Kubernetes〉。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a> 作者寫了哪些決定後來證明是錯的，很適合在階段 2 之後讀。</p>
+<h2 id="part-11">結論｜它修復的是數量，不是判斷</h2>
+<p>Kubernetes 擅長讓現況符合你寫下的期望。Pod 少了會補，流量大了會加，新版沒準備好就先不切換。期望本身寫錯時，它也會忠實地執行錯的那一份。</p>
+<p>所以第一步可以很小：在自己的電腦上跑完兩個實驗，弄懂標籤、健康檢查和預留量。這三項看懂了，再來談要不要把正式服務搬過去。</p>
+<p>報名網站撐住之後，還有寄確認信、通知同事這些雜事，接著看<a href="/blog/n8n-workflow-automation/">怎麼用 n8n 串成一條流程</a>。想先了解請求怎麼走到伺服器，可以讀<a href="/blog/architecture-request-path/">網頁打開了，為什麼還看不到剩餘名額？</a></p>
+<p>查核於 2026 年 12 月 22 日。<code>hpa.py</code> 以 Python 3.13 實測。Kubernetes 設定與指令依官方文件撰寫，未在叢集上實測。Borg 論文只讀摘要，參考文獻 2、6、10 的內容取自全文。</p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>容器 <span lang="en">Container</span></dt><dd id="term-container">把程式和相依套件包在一起執行的單位，與主機共用作業系統核心。</dd><dt>控制器 <span lang="en">Controller</span></dt><dd id="term-controller">反覆比對期望狀態和現況，並動手縮小差距的程式。</dd><dt>水平擴展 <span lang="en">Horizontal Pod Autoscaling</span></dt><dd id="term-hpa">依指標自動增減 Pod 數量，每個 Pod 的規格不變。</dd><dt>etcd <span lang="en">etcd</span></dt><dd id="term-etcd">Kubernetes 用來保存叢集狀態的鍵值資料庫。</dd></dl></details><h2 id="part-12">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/overview/">Kubernetes · Overview</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://cacm.acm.org/?p=78597">Burns 等人 · Borg, Omega, and Kubernetes, Communications of the ACM, 2016</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes · Deployments, Rolling Update</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">Kubernetes · Horizontal Pod Autoscaling</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes · Resource Management for Pods and Containers</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2404.11169v1">Barletta 等人 · Mutiny! How does Kubernetes fail, and what can we do about it?, DSN 2024, Table IV</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://research.google/pubs/pub43438">Verma 等人 · Large-scale cluster management at Google with Borg, EuroSys 2015（摘要）</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://cast.ai/reports/kubernetes-optimization-report/">Cast AI · 2026 State of Kubernetes Optimization Report</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/">CNCF · Annual Cloud Native Survey 新聞稿, 2026-01-20</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.linuxfoundation.org/hubfs/Research%20Reports/CNCF_Annual_Survey_Report_1.15.26.pdf">CNCF · Annual Cloud Native Survey 完整報告, 圖 1、7、8 與研究方法</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml">Kubernetes · 官方版本時程資料</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://buttondown.com/LastWeekInKubernetes/archive/lwkd-week-ending-december-13-2026/">Last Week in Kubernetes Development, 2026-12-13 當週</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/configuration/secret/">Kubernetes · Secrets</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Kubernetes · Ingress</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/n8n-workflow-automation/">報名之後的雜事，能不能自己跑完？n8n 流程自動化入門<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a><a href="/blog/architecture-request-path/">網頁打開了，為什麼還看不到剩餘名額？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/kubernetes-intro/" >報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</a><a href="/blog/n8n-workflow-automation/" >報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</a><a href="/blog/tooljet-internal-tools/" >藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</a><a href="/blog/macro-economics/" >總經入門｜從臺灣 GDP 讀懂通膨、利率與股債匯</a><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場入門：Polymarket 的 62% 怎麼來？</span></a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/blog/macro-economics/"]');if(note)note.dataset.words+=' 總體經濟 GDP CPI 通膨 通貨膨脹 利率 匯率 事件研究 總經 央行 貨幣政策 財政政策 債券 就業 Macroeconomics'</script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
