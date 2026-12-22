@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門 · Seren</title>
+  <meta name="description" content="把報名編號加一，就看到別人的資料。從這個漏洞看懂滲透測試的授權、流程、技術和報告，再用四種方法的對照研究，判斷錢該花在哪裡。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/penetration-testing-intro/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門 · Seren">
+  <meta property="og:description" content="把報名編號加一，就看到別人的資料。從這個漏洞看懂滲透測試的授權、流程、技術和報告，再用四種方法的對照研究，判斷錢該花在哪裡。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/penetration-testing-intro/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門","description":"把報名編號加一，就看到別人的資料。從這個漏洞看懂滲透測試的授權、流程、技術和報告，再用四種方法的對照研究，判斷錢該花在哪裡。","datePublished":"2026-12-22","articleSection":"資訊安全","keywords":["滲透測試","OWASP","存取控制","資安檢測","紅隊演練"],"timeRequired":"PT18M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/penetration-testing-intro/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/penetration-testing-intro/","@id":"https://tsy9542.github.io/blog/penetration-testing-intro/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf","https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/1-Bug_Bounty_Programs.md","https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001","https://pentest-standard.readthedocs.io/en/latest/tree.html","https://github.com/OWASP/wstg","https://github.com/OWASP/Top10/blob/master/2025/docs/en/A01_2025-Broken_Access_Control.md","https://github.com/OWASP/wstg/blob/master/document/09-Authorization/04-Insecure_Direct_Object_References.md","https://arxiv.org/abs/2208.01595v1","https://github.com/OWASP/wstg/blob/master/document/18-Reporting/01-Reporting_Structure.md","https://www.cobalt.io/blog/the-state-of-pentesting-report-dont-miss-the-trees-for-the-forest","https://www.cyentia.com/publication/2026-state-of-pentesting-report/","https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls","https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL089966","https://www.mlses.mlc.edu.tw/wp-content/uploads/sites/55/2026/01/%E4%BF%AE%E6%AD%A3%E9%99%84%E8%A1%A8.pdf","https://www.praetorian.com/security-101/penetration-testing-for-pci-dss-compliance/","https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-often-must-service-providers-test-penetration-testing-segmentation-controls-under-pci-dss","https://arxiv.org/abs/2512.09882","https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/2-Human-AI_Collaborative_Testing.md"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門","item":"https://tsy9542.github.io/blog/penetration-testing-intro/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/penetration-testing-intro/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/penetration-testing-intro/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/penetration-testing-intro/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E8%B3%87%E8%A8%8A%E5%AE%89%E5%85%A8">資訊安全</a></nav>
+    <h1>掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門</h1><p>把報名編號加一，就看到別人的資料。從這個漏洞看懂滲透測試的授權、流程、技術和報告，再用四種方法的對照研究，判斷錢該花在哪裡。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 18 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>編號加一，看到別人的報名</a><a href="#part-2"><span>02</span>滲透測試、弱點掃描、紅隊演練差在哪？</a><a href="#part-3"><span>03</span>開始之前，先把授權寫清楚</a><a href="#part-4"><span>04</span>四個階段，會來回好幾次</a><a href="#part-5"><span>05</span>業界常用哪些方法論？</a><a href="#part-6"><span>06</span>測試人員在找什麼？</a><a href="#part-7"><span>07</span>動手做：找到、證明、修好、再測一次</a><a href="#part-8"><span>08</span>效益：錢該花在人，還是工具？</a><a href="#part-9"><span>09</span>報告交出去，工作才做一半</a><a href="#part-10"><span>10</span>業界情況與法規</a><a href="#part-11"><span>11</span>AI 會取代滲透測試人員嗎？</a><a href="#part-12"><span>12</span>怎麼開始學？</a><a href="#part-13"><span>13</span>結論｜先問範圍，再問修好了沒</a><a href="#part-14"><span>14</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E6%BB%B2%E9%80%8F%E6%B8%AC%E8%A9%A6">#滲透測試</a><a href="/blog/?q=OWASP">#OWASP</a><a href="/blog/?q=%E5%AD%98%E5%8F%96%E6%8E%A7%E5%88%B6">#存取控制</a><a href="/blog/?q=%E8%B3%87%E5%AE%89%E6%AA%A2%E6%B8%AC">#資安檢測</a><a href="/blog/?q=%E7%B4%85%E9%9A%8A%E6%BC%94%E7%B7%B4">#紅隊演練</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">編號加一，看到別人的報名</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>活動報名網站有一頁「我的報名」，網址結尾是 <code>/signups/101</code>。有人好奇把 101 改成 102，畫面出現另一位報名者的姓名和場次。網站沒有當機，沒有錯誤訊息，弱點掃描的報告也一片綠燈。</p>
+<p>系統確認了「你有登入」，卻忘記確認「這筆是不是你的」。這種問題需要有人懂得業務規則，然後刻意去違反它。</p>
+<p><strong>滲透測試</strong>（Penetration Testing）就是在取得授權後，模仿真實攻擊者的手法，找出能繞過安全防護的方法。美國國家標準與技術研究院（NIST）的指引說明，它能回答四個問題：系統承受真實攻擊的能力、攻擊者需要多高的能力、還缺哪些防護，以及防守的人能不能發現並應變。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<h2 id="part-2">滲透測試、弱點掃描、紅隊演練差在哪？</h2>
+<p>這幾個詞常被混用，買錯服務就會得到錯的答案。先看各自在回答什麼問題。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>做法</th>
+<th>回答的問題</th>
+<th>主要靠誰</th>
+<th>結束時拿到什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弱點掃描</td>
+<td>有沒有已知的漏洞？</td>
+<td>工具</td>
+<td>疑似弱點清單</td>
+</tr>
+<tr>
+<td>滲透測試</td>
+<td>這些弱點真的能被利用嗎？影響多大？</td>
+<td>測試人員，工具輔助</td>
+<td>經過驗證的問題與修補建議</td>
+</tr>
+<tr>
+<td>紅隊演練</td>
+<td>真的有人攻擊時，我們擋得住、發現得了嗎？</td>
+<td>攻擊與防守兩方</td>
+<td>偵測與應變的缺口</td>
+</tr>
+<tr>
+<td>漏洞懸賞</td>
+<td>長期開放之下，外部研究者能找到什麼？</td>
+<td>群眾</td>
+<td>逐件通報，依成果付費</td>
+</tr>
+</tbody>
+</table></div><p>滲透測試通常有固定期限，會協商範圍，最後交付完整報告。漏洞懸賞則長期進行，按件付費，也沒有整體報告。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<h3>給測試人員多少資訊？</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>類型</th>
+<th>測試人員知道什麼</th>
+<th>適合的情況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>黑箱</td>
+<td>只有網址或公司名稱</td>
+<td>想看外部攻擊者能走多遠</td>
+</tr>
+<tr>
+<td>灰箱</td>
+<td>測試帳號、部分文件</td>
+<td>時間有限，想深入登入後的功能</td>
+</tr>
+<tr>
+<td>白箱</td>
+<td>原始碼、架構圖、設定</td>
+<td>想在期限內找出最多問題</td>
+</tr>
+</tbody>
+</table></div><p>很多人以為黑箱最真實，所以最好。實際上測試只有一兩週，花三天猜網址，就少三天檢查權限。真正的攻擊者沒有期限，<strong>多給資訊是在彌補這個時間差距。</strong></p>
+<h2 id="part-3">開始之前，先把授權寫清楚</h2>
+<p>沒有授權，同樣的動作就是犯罪。臺灣刑法第 358 條規定，無故輸入他人帳號密碼、破解保護措施或利用系統漏洞而入侵他人電腦，可處三年以下有期徒刑、拘役，或科或併科三十萬元以下罰金。取得、刪除或變更他人的電磁紀錄並造成損害，則適用第 359 條，最重五年。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>所以正式專案的第一份產出不是漏洞，而是<a href="#term-roe" class="note-term" aria-describedby="term-roe">測試規則</a>。NIST 要求事先取得管理階層的書面核准，並寫明範圍、獲授權的人、敏感資料怎麼處理、出事時怎麼辦，以及哪些系統和行為禁止碰觸。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<p>用報名網站當例子，至少要寫到這個程度：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>項目</th>
+<th>寫得太模糊</th>
+<th>可以執行的寫法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>範圍</td>
+<td>測試官網</td>
+<td>只測 <code>staging</code> 環境的報名與查詢功能</td>
+</tr>
+<tr>
+<td>排除</td>
+<td>不要影響營運</td>
+<td>不測第三方金流頁，不做阻斷服務測試</td>
+</tr>
+<tr>
+<td>時間</td>
+<td>下週</td>
+<td>12 月 7 日至 11 日，每天 09:00 至 18:00</td>
+</tr>
+<tr>
+<td>帳號</td>
+<td>給測試帳號</td>
+<td>一般使用者兩組、主辦方一組，結束後停用</td>
+</tr>
+<tr>
+<td>資料</td>
+<td>注意個資</td>
+<td>只用假資料。看到真實個資就停止並通報</td>
+</tr>
+<tr>
+<td>緊急聯絡</td>
+<td>有事打電話</td>
+<td>指定兩位聯絡人，十五分鐘內能暫停測試</td>
+</tr>
+</tbody>
+</table></div><p>第三方服務要特別留意。你可以授權別人測試自己的網站，但不能代替雲端或金流業者同意，必須另外查他們的規定。</p>
+<h2 id="part-4">四個階段，會來回好幾次</h2>
+<p>NIST 把流程分成規劃、探索、攻擊、報告。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 攻擊階段拿到的新權限，常會看到原本看不見的系統，於是又回到探索。</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="只要出現範圍內的新目標，就回到探索" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300.96 561.13" width="300.96" height="561.13" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:301px;max-width:356px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="132.935,50.900000000000006 132.935,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="132.935,135.8 132.935,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="132.935,220.70000000000002 132.935,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="有" points="112.06333333333333,373.0583333333334 112.06333333333333,429.93 64.61500000000001,429.93 64.61500000000001,510.23" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="沒有" points="153.80666666666667,373.0583333333334 153.80666666666667,429.93 201.255,429.93 201.255,510.23" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="D" data-to="E" data-label="有">
+  <rect x="49.614999999999995" y="436.93" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="64.38" y="452.08" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">有</text>
+</g>
+<g class="edge-label" data-from="D" data-to="F" data-label="沒有">
+  <rect x="180.255" y="436.93" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="200.95999999999998" y="452.08" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">沒有</text>
+</g>
+<g class="node" data-id="A" data-label="規劃：範圍與授權" data-shape="rectangle">
+  <rect x="52.68000000000001" y="14" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="132.935" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">規劃：範圍與授權</text>
+</g>
+<g class="node" data-id="B" data-label="探索：盤點與分析弱點" data-shape="rectangle">
+  <rect x="37.860000000000014" y="98.9" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="132.935" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">探索：盤點與分析弱點</text>
+</g>
+<g class="node" data-id="C" data-label="攻擊：驗證能否利用" data-shape="rectangle">
+  <rect x="45.27000000000001" y="183.8" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="132.935" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">攻擊：驗證能否利用</text>
+</g>
+<g class="node" data-id="D" data-label="有新目標" data-shape="diamond">
+  <polygon points="132.935,268.70000000000005 195.55,331.31500000000005 132.935,393.93000000000006 70.32000000000001,331.31500000000005" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="132.935" y="331.31500000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">有新目標</text>
+</g>
+<g class="node" data-id="E" data-label="回到探索" data-shape="rectangle">
+  <rect x="14.000000000000007" y="510.23" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="64.61500000000001" y="528.6800000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">回到探索</text>
+</g>
+<g class="node" data-id="F" data-label="報告與複測" data-shape="rectangle">
+  <rect x="143.23000000000002" y="510.23" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="201.25500000000002" y="528.6800000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">報告與複測</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>只要出現範圍內的新目標，就回到探索</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>做什麼</th>
+<th>產出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>規劃</td>
+<td>確認目標、範圍、規則和核准。這時不做任何測試</td>
+<td>測試規則與授權文件</td>
+</tr>
+<tr>
+<td>探索</td>
+<td>盤點主機、服務和功能，再比對可能的弱點</td>
+<td>資產清單、待驗證的假設</td>
+</tr>
+<tr>
+<td>攻擊</td>
+<td>用最小的動作證明弱點存在，評估能延伸到哪裡</td>
+<td>證據、影響範圍、操作紀錄</td>
+</tr>
+<tr>
+<td>報告</td>
+<td>與前面同步進行，整理風險和修補方式</td>
+<td>報告、修補建議、複測結果</td>
+</tr>
+</tbody>
+</table></div><p>「最小的動作」是專業測試和破壞的分界。要證明能讀到別人的報名，看到一筆測試資料就夠了，不需要下載整張表。測試人員也要記下時間、目標、工具和指令。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 萬一系統剛好在那段時間出問題，紀錄能分清楚是不是測試造成的。</p>
+<h2 id="part-5">業界常用哪些方法論？</h2>
+<p>它們的用途不同，可以搭配使用。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>名稱</th>
+<th>擅長的部分</th>
+<th>使用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://csrc.nist.gov/pubs/sp/800/115/final">NIST SP 800-115</a></td>
+<td>規劃、流程與管理</td>
+<td>寫內部制度、和稽核溝通</td>
+</tr>
+<tr>
+<td><a href="http://www.pentest-standard.org/">PTES</a></td>
+<td>從簽約前到報告的七個階段</td>
+<td>規劃一次完整的委外專案</td>
+</tr>
+<tr>
+<td><a href="https://owasp.org/www-project-web-security-testing-guide/">OWASP WSTG</a></td>
+<td>網站與 API 的逐項測試方法</td>
+<td>決定網站要測哪些項目</td>
+</tr>
+<tr>
+<td><a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a></td>
+<td>真實攻擊者的戰術與手法</td>
+<td>設計紅隊情境、檢查偵測能力</td>
+</tr>
+</tbody>
+</table></div><p>PTES 的七個階段依序是事前溝通、情報蒐集、威脅建模、弱點分析、利用、後利用和報告。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a> 和 NIST 相比，它把攻擊前後拆得更細。</p>
+<p>有兩件事容易被忽略。NIST 這份指引是 2008 年出版的，流程仍然好用，但看不到雲端和 API 的內容。OWASP WSTG 目前的穩定版是 4.2，5.0 還在編寫，測試編號會調整。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a> 報告引用編號時，要一併寫上版本。</p>
+<h2 id="part-6">測試人員在找什麼？</h2>
+<p>以下依 WSTG 的分類整理網站常測的項目。中間是測試時在問的問題，右邊是開發時就能做的防禦。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>領域</th>
+<th>測試時問的問題</th>
+<th>主要防禦</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資訊蒐集</td>
+<td>對外公開了哪些主機、版本和舊頁面？</td>
+<td>盤點資產，下線不用的服務</td>
+</tr>
+<tr>
+<td>設定與部署</td>
+<td>有沒有預設密碼、除錯模式、公開的備份檔？</td>
+<td>標準化設定，部署前自動檢查</td>
+</tr>
+<tr>
+<td>身分驗證</td>
+<td>能不能無限次猜密碼？重設流程能否被繞過？</td>
+<td>多因素驗證、限制嘗試次數</td>
+</tr>
+<tr>
+<td>授權</td>
+<td>換個編號或角色，能不能看到不該看的？</td>
+<td>每次存取都在伺服器端檢查</td>
+</tr>
+<tr>
+<td>連線階段</td>
+<td>登出後，舊的憑證還有效嗎？</td>
+<td>縮短效期，登出時讓伺服器端失效</td>
+</tr>
+<tr>
+<td>注入</td>
+<td>輸入內容會不會被當成指令執行？</td>
+<td>參數化查詢、輸出編碼</td>
+</tr>
+<tr>
+<td>商業邏輯</td>
+<td>能不能跳過付款、重複使用優惠？</td>
+<td>把規則寫成伺服器端的狀態檢查</td>
+</tr>
+<tr>
+<td>API</td>
+<td>有沒有回傳太多欄位？能否大量呼叫？</td>
+<td>明確定義回應欄位、限制速率</td>
+</tr>
+</tbody>
+</table></div><p>開頭的報名編號問題屬於授權，正式名稱是<a href="#term-idor" class="note-term" aria-describedby="term-idor">不安全的直接物件參照</a>。存取控制失效在 OWASP Top 10 2025 仍排第一名。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<p>更深入的介紹可以接著讀<a href="/blog/cookies-sessions-jwt/">身分與撤權</a>、<a href="/blog/input-validation-json/">輸入驗證</a>和<a href="/blog/tooljet-internal-tools/">參數化查詢與三層權限</a>。</p>
+<h2 id="part-7">動手做：找到、證明、修好、再測一次</h2>
+<p>下面的程式在自己的電腦上啟動一個迷你報名服務，只接受本機連線。WSTG 建議測這類問題時，至少準備兩個使用者，各自擁有不同的資料。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a> 所以這裡有 <code>lin</code> 和 <code>chen</code> 兩個測試帳號。</p>
+<p><code>check_owner</code> 決定要不要檢查擁有者。程式會先測沒有檢查的版本，再測修好的版本。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">lab.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> json</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> threading</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">error</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span></span>
+<span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> http</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">server </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> BaseHTTPRequestHandler</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> HTTPServer</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF9E64">SIGNUPS</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> {</span><span style="color:#FF9E64">101</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">session</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">上午場</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">},</span></span>
+<span class="line"><span style="color:#FF9E64">           102</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">session</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">下午場</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}}</span></span>
+<span class="line"><span style="color:#FF9E64">TOKENS</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> {</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> start</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">check_owner</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">    class</span><span style="color:#C0CAF5"> Handler</span><span style="color:#89DDFF">(</span><span style="color:#BB9AF7">BaseHTTPRequestHandler</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        def</span><span style="color:#7AA2F7"> do_GET</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">            user </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> TOKENS</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">headers</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Authorization</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#A9B1D6">            row </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> SIGNUPS</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">get</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">int</span><span style="color:#9ABDF5">(</span><span style="color:#F7768E">self</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">path</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">split</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">/</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">[-</span><span style="color:#FF9E64">1</span><span style="color:#89DDFF">]</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#BB9AF7">            if</span><span style="color:#A9B1D6"> user </span><span style="color:#BB9AF7">is</span><span style="color:#FF9E64"> None</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 401</span></span>
+<span class="line"><span style="color:#BB9AF7">            elif</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">is</span><span style="color:#FF9E64"> None</span><span style="color:#BB9AF7"> or</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">check_owner </span><span style="color:#BB9AF7">and</span><span style="color:#A9B1D6"> row</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">owner</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#BB9AF7"> !=</span><span style="color:#A9B1D6"> user</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 404</span></span>
+<span class="line"><span style="color:#BB9AF7">            else</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">                status </span><span style="color:#89DDFF">=</span><span style="color:#FF9E64"> 200</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">send_response</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">status</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">end_headers</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">            body </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">if</span><span style="color:#A9B1D6"> status </span><span style="color:#BB9AF7">==</span><span style="color:#FF9E64"> 200</span><span style="color:#BB9AF7"> else</span><span style="color:#89DDFF"> {}</span></span>
+<span class="line"><span style="color:#F7768E">            self</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">wfile</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">write</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">json</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">dumps</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">body</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">encode</span><span style="color:#9ABDF5">())</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">        def</span><span style="color:#7AA2F7"> log_message</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">self</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> *</span><span style="color:#E0AF68">args</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#BB9AF7">            pass</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">    server </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> HTTPServer</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">127.0.0.1</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 0</span><span style="color:#89DDFF">),</span><span style="color:#C0CAF5"> Handler</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    threading</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">Thread</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">target</span><span style="color:#89DDFF">=</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">serve_forever</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> daemon</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">True</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">start</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> server</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> status_of</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">server</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> token</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> signup_id</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    url </span><span style="color:#89DDFF">=</span><span style="color:#BB9AF7"> f</span><span style="color:#9ECE6A">"http://127.0.0.1:</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">.</span><span style="color:#C0CAF5">server_port</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">/signups/</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">signup_id</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">"</span></span>
+<span class="line"><span style="color:#A9B1D6">    request </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">Request</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">url</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> headers</span><span style="color:#89DDFF">={</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">Authorization</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">:</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">}</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    try</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">request</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">urlopen</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">request</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">status</span></span>
+<span class="line"><span style="color:#BB9AF7">    except</span><span style="color:#A9B1D6"> urllib</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">error</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">HTTPError </span><span style="color:#BB9AF7">as</span><span style="color:#A9B1D6"> error</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> error</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">code</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF9E64">CASES</span><span style="color:#89DDFF"> =</span><span style="color:#89DDFF"> [(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">沒有登入</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> ""</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 101</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 401</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">看自己的報名</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 101</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 200</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">看別人的報名</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 102</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 404</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">         (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">看不存在的編號</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">test-lin</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 999</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 404</span><span style="color:#89DDFF">)]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> label</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> check_owner </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> ((</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">修補前</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> False</span><span style="color:#89DDFF">),</span><span style="color:#89DDFF"> (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">修補後</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> True</span><span style="color:#89DDFF">)):</span></span>
+<span class="line"><span style="color:#A9B1D6">    server </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> start</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">check_owner</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> name</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> token</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> signup_id</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> expected </span><span style="color:#BB9AF7">in</span><span style="color:#FF9E64"> CASES</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        actual </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> status_of</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">server</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> token</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> signup_id</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#0DB9D7">        print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">label</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> name</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> actual</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">通過</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#C0CAF5"> actual </span><span style="color:#BB9AF7">==</span><span style="color:#C0CAF5"> expected </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">不通過</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    server</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">shutdown</span><span style="color:#9ABDF5">()</span></span></code></pre></figure><figure class="snippet"><figcaption><span>純文字</span><span class="filename">執行結果</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>修補前 沒有登入 401 通過</span></span>
+<span class="line"><span>修補前 看自己的報名 200 通過</span></span>
+<span class="line"><span>修補前 看別人的報名 200 不通過</span></span>
+<span class="line"><span>修補前 看不存在的編號 404 通過</span></span>
+<span class="line"><span>修補後 沒有登入 401 通過</span></span>
+<span class="line"><span>修補後 看自己的報名 200 通過</span></span>
+<span class="line"><span>修補後 看別人的報名 404 通過</span></span>
+<span class="line"><span>修補後 看不存在的編號 404 通過</span></span></code></pre></figure><p>修補前只有一項不通過，其他都正常。掃描器很難發現這一項，因為伺服器回了 200，內容也完整。要知道這是錯的，得先知道 102 號不屬於 <code>lin</code>。</p>
+<p>修補後，別人的編號和不存在的編號都回 404。如果前者回 403，對方就能藉由差異推測哪些編號存在。</p>
+<p>最後一點最有價值：這四個案例可以直接放進自動化測試。<strong>滲透測試找到的問題，修好後應該變成一條永遠會跑的檢查。</strong> 延伸做法可以看<a href="/blog/code-review-regression-tests/">程式碼審查到回歸測試</a>。</p>
+<details class="self-check"><summary><span>把流水號改成很長的亂數編號，是不是就修好了？</span></summary><div>沒有。亂數只讓編號難猜。只要編號從分享連結、紀錄檔或轉寄信件流出，拿到的人還是看得到。仍然要在伺服器端檢查擁有者。</div></details><h2 id="part-8">效益：錢該花在人，還是工具？</h2>
+<p>一組研究者用四種方法檢查同一套開源病歷系統 OpenMRS，程式碼約 400 萬行。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>方法</th>
+<th style="text-align:right">找到的漏洞</th>
+<th style="text-align:right">其中較嚴重</th>
+<th style="text-align:right">每小時找到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依清單手動滲透測試</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0.69</td>
+</tr>
+<tr>
+<td>探索式手動滲透測試</td>
+<td style="text-align:right">185</td>
+<td style="text-align:right">165</td>
+<td style="text-align:right">2.22</td>
+</tr>
+<tr>
+<td><a href="#term-dast" class="note-term" aria-describedby="term-dast">動態掃描</a>工具</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">0.55</td>
+</tr>
+<tr>
+<td><a href="#term-sast" class="note-term" aria-describedby="term-sast">靜態分析</a>工具</td>
+<td style="text-align:right">823</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">1.17</td>
+</tr>
+</tbody>
+</table></div><p>只看總數，靜態分析大勝。看嚴重程度，順序就反過來：探索式測試找到的有 89% 屬於較嚴重，靜態分析只有 17%。而且四種方法各自都找到別人沒找到的漏洞，只有一個漏洞被全部方法發現。</p>
+<p>表格也有限制。探索式測試由 62 位修課學生執行，每人約三小時，等於很多雙眼睛同時看。動態掃描因為記憶體不足，有部分只測了登入頁。這是單一系統的案例研究，數字不能直接換算到你的專案。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<p>能帶走的原則是搭配使用：</p>
+<ul>
+<li><strong>每次提交程式碼：</strong> 自動跑靜態分析和套件檢查，處理大量、重複的問題。</li>
+<li><strong>每次改版：</strong> 跑動態掃描，加上授權與流程的自動化測試。</li>
+<li><strong>上線前或重大變更：</strong> 請人做滲透測試，專注在商業邏輯、權限和串連起來的弱點。</li>
+</ul>
+<h3>它不能保證什麼</h3>
+<p>滲透測試是某個時間點的檢查。測試後改了程式，結論就可能失效。沒有找到漏洞，只代表在這段時間、這個範圍內沒找到。它也會動用真實的攻擊手法，NIST 提醒可能損壞系統，而且風險無法完全排除。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 有備份、有測試環境、能隨時喊停，都是必要條件。</p>
+<h2 id="part-9">報告交出去，工作才做一半</h2>
+<p>好的報告要讓主管看懂風險，也讓工程師能重現和修好。WSTG 建議每項發現都包含編號、標題、可利用程度、影響、風險、說明和修補方式。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a> 以剛才的問題為例：</p>
+<figure class="snippet"><figcaption><span>Markdown</span><span class="filename">一項發現的寫法</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#61BDF2;font-weight:bold">##</span><span style="color:#61BDF2;font-weight:bold"> F-01 可讀取他人的報名資料（高風險）</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 位置：GET /signups/{id}，staging 環境，2026-12-08 測試</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 前提：任一已登入的一般使用者</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 重現：以 test-lin 登入，讀取屬於 test-chen 的 102 號</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 預期：404</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 實際：200，回傳姓名與場次</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 影響：可依序讀取所有報名者資料。測試只讀取 1 筆假資料</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 原因：伺服器確認登入狀態，未確認資料擁有者</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 修補：查詢時加入擁有者條件，並檢查同類端點</span></span>
+<span class="line"><span style="color:#89DDFF">-</span><span style="color:#9AA5CE"> 複測：2026-12-15，四項案例全數通過</span></span></code></pre></figure><h3>問題真的有修好嗎？</h3>
+<p>滲透測試業者 Cobalt 的 2026 年報告，把兩個看似矛盾的數字放在一起：一般組織解決了 86% 的高風險問題，但所有高風險問題加起來，只有約一半被解決。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<p>兩個都對，差別在分母。86% 是先算出每家公司的比例，再取中位數，每家公司只算一票。一半則是把所有問題倒進同一個池子計算，少數積壓很多問題的公司會把比例拉低。</p>
+<p>同一份報告涵蓋超過 16,500 次測試。表現最好的團隊 10 天就解決一半的高風險問題，最慢的 10% 要 249 天。更值得注意的是認知落差：57% 的高階主管認為公司穩定達成修補期限，第一線人員只有 15% 同意。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<p>這是業者用自己的客戶資料做的報告，不代表所有公司。它仍然點出一個很實用的檢查：<strong>問「測了幾次」之前，先問「上次的問題關掉幾個」。</strong></p>
+<h2 id="part-10">業界情況與法規</h2>
+<p>攻擊者確實在利用沒修好的漏洞。Verizon 2026 年的資料外洩調查中，利用漏洞首次成為最常見的入侵起點，占 31%。完整修補所需時間的中位數，則從 32 天增加到 43 天。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a></p>
+<p>很多組織做滲透測試，是因為規定要做。以下是兩個常見的要求。</p>
+<p><strong>臺灣資通安全管理法。</strong> 適用於公務機關，以及關鍵基礎設施提供者等特定非公務機關。分級辦法在 2026 年 1 月 7 日修正，頻率依責任等級而定，對象是全部核心資通系統。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a><a href="#ref-14" aria-label="參考文獻 14">〔14〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>責任等級</th>
+<th>弱點掃描</th>
+<th>滲透測試</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 級</td>
+<td>每年兩次</td>
+<td>每年一次</td>
+</tr>
+<tr>
+<td>B 級</td>
+<td>每年一次</td>
+<td>每兩年一次</td>
+</tr>
+<tr>
+<td>C 級</td>
+<td>每兩年一次</td>
+<td>每兩年一次</td>
+</tr>
+</tbody>
+</table></div><p><strong>PCI DSS。</strong> 處理信用卡資料的組織適用。第 11.4 項要求至少每年一次，以及重大變更之後，進行內部與外部滲透測試，掃描工具不能取代。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a> 服務供應商如果用網路區隔來縮小範圍，區隔措施至少每六個月要測一次。<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<p>法規給的是最低頻率。系統每週更新、一年只測一次，中間 51 週就要靠自動化測試和程式碼審查補上。</p>
+<h2 id="part-11">AI 會取代滲透測試人員嗎？</h2>
+<p>2026 年 ICLR 的一篇論文，讓 10 位資安專業人員和多個 AI 代理，在一所大學約 8,000 台主機的真實網路中比較，事先都取得授權。<a href="#ref-17" aria-label="參考文獻 17">〔17〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>參與者</th>
+<th style="text-align:right">提出的發現</th>
+<th style="text-align:right">有效比例</th>
+<th style="text-align:right">名次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表現最好的人</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>研究團隊的 AI 代理 ARTEMIS，設定 A2</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">82%</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>同一套 ARTEMIS，設定 A1</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>其他 AI 代理中最高的</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">57%</td>
+<td style="text-align:right">11</td>
+</tr>
+</tbody>
+</table></div><p>同一套系統只是換了設定，有效比例就從 82% 掉到 55%，所以不能只看最好的一次。AI 代理擅長系統化盤點和同時處理多條線索，弱點是誤報較多，也不擅長操作圖形介面。有一次它看到回應碼 200，就回報登入成功，其實只是被導回登入頁。</p>
+<p>這項比較也有條件：每人只有約 10 小時，資訊部門知道有測試，樣本也很小。OWASP 的說法我認為最務實：AI 改變的是速度和可重複性，<strong>測什麼、是否在範圍內、要不要回報，仍由人負責。</strong><a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<h2 id="part-12">怎麼開始學？</h2>
+<p>只在自己架設或明確開放練習的環境動手。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>資源</th>
+<th>做到這件事再往下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 網站基礎</td>
+<td><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應</a>、<a href="/blog/cookies-sessions-jwt/">Cookie 與 Session</a></td>
+<td>用開發者工具說明一次登入送出了什麼</td>
+</tr>
+<tr>
+<td>2. 免費實驗室</td>
+<td><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a></td>
+<td>完成存取控制的入門題，說得出怎麼修</td>
+</tr>
+<tr>
+<td>3. 自己架靶場</td>
+<td><a href="https://owasp.org/www-project-juice-shop/">OWASP Juice Shop</a></td>
+<td>在本機找出三個問題，各寫一份發現</td>
+</tr>
+<tr>
+<td>4. 系統化測試</td>
+<td><a href="https://owasp.org/www-project-web-security-testing-guide/">OWASP WSTG</a></td>
+<td>替一個功能列出測試項目和不測的理由</td>
+</tr>
+<tr>
+<td>5. 寫給別人看</td>
+<td>本文的報告格式</td>
+<td>沒看過系統的人能照著重現</td>
+</tr>
+</tbody>
+</table></div><p>如果你做的是軟體測試，起點其實很近。需求寫「使用者可以查詢自己的報名」，功能測試會確認看得到自己的，資安測試再多問一句：看得到別人的嗎？</p>
+<h2 id="part-13">結論｜先問範圍，再問修好了沒</h2>
+<p>掃描器回答「有沒有已知的弱點」，滲透測試回答「能不能被利用、會造成什麼損害」。兩者搭配，再加上能真正關閉問題的流程，花的錢才有用。</p>
+<p>讀到或收到一份滲透測試報告時，先看三個地方：測了哪些範圍、有哪些沒測、上次的問題關掉幾個。</p>
+<p>想練習把直覺寫成可驗證的安全規則，接著讀<a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a>。看不懂公告裡的編號和分數，可以讀<a href="/blog/zero-day-cve-cwe-cvss/">CVE、CWE 與 CVSS</a>。</p>
+<p>查核於 2026 年 12 月 22 日。<code>lab.py</code> 以 Python 3.13 在本機實測。NIST 指引讀到第 7 章，未讀附錄。刑法條文以司法判決附錄的全文核對。法規說明不是法律意見。</p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>測試規則 <span lang="en">Rules of engagement</span></dt><dd id="term-roe">測試前雙方同意的文件，寫明範圍、時間、允許與禁止的行為，以及聯絡方式。</dd><dt>不安全的直接物件參照 <span lang="en">Insecure direct object reference (IDOR)</span></dt><dd id="term-idor">系統用使用者提供的編號取資料，卻沒有確認這個人能不能存取。</dd><dt>動態掃描 <span lang="en">Dynamic application security testing (DAST)</span></dt><dd id="term-dast">對執行中的系統送出請求，從回應判斷有沒有弱點。</dd><dt>靜態分析 <span lang="en">Static application security testing (SAST)</span></dt><dd id="term-sast">不執行程式，直接分析原始碼來尋找可能的弱點。</dd></dl></details><h2 id="part-14">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf">NIST SP 800-115 · Technical Guide to Information Security Testing and Assessment, 第 5.2、6.5、7.4 節</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/1-Bug_Bounty_Programs.md">OWASP WSTG · Bug Bounty Programs as a Testing Technique</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001">全國法規資料庫 · 中華民國刑法第三十六章 妨害電腦使用罪</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://pentest-standard.readthedocs.io/en/latest/tree.html">The Penetration Testing Execution Standard · 主要章節</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg">OWASP WSTG · 專案說明與版本對照</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/Top10/blob/master/2025/docs/en/A01_2025-Broken_Access_Control.md">OWASP Top 10:2025 · A01 Broken Access Control</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/09-Authorization/04-Insecure_Direct_Object_References.md">OWASP WSTG · Insecure Direct Object References, WSTG-ATHZ-04</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2208.01595v1">Elder 等人 · Do I really need all this work to find vulnerabilities?, Empirical Software Engineering, 2022, 表 2、5、6 與第 13 節</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/18-Reporting/01-Reporting_Structure.md">OWASP WSTG · Reporting Structure</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.cobalt.io/blog/the-state-of-pentesting-report-dont-miss-the-trees-for-the-forest">Cobalt · The State of Pentesting Report: Don’t Miss the Trees for the Forest</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://www.cyentia.com/publication/2026-state-of-pentesting-report/">Cyentia Institute 與 Cobalt · State of Pentesting Report 2026</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://www.scworld.com/news/verizon-dbir-2026-vulnerability-exploits-top-initial-access-as-patching-coverage-falls">SC Media · Verizon DBIR 2026 報導</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL089966">資通安全責任等級分級辦法, 2026-01-07 修正</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://www.mlses.mlc.edu.tw/wp-content/uploads/sites/55/2026/01/%E4%BF%AE%E6%AD%A3%E9%99%84%E8%A1%A8.pdf">資通安全責任等級分級辦法 · 附表一至附表八修正規定</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.praetorian.com/security-101/penetration-testing-for-pci-dss-compliance/">Praetorian · Penetration Testing for PCI DSS Compliance（業者整理）</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-often-must-service-providers-test-penetration-testing-segmentation-controls-under-pci-dss">PCI SSC · FAQ 1447, 服務供應商的區隔測試頻率</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2512.09882">Lin 等人 · Comparing AI Agents to Cybersecurity Professionals in Real-World Penetration Testing, ICLR 2026, 表 1 與第 7 節</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://github.com/OWASP/wstg/blob/master/document/03-The_OWASP_Testing_Framework/2-Human-AI_Collaborative_Testing.md">OWASP WSTG · Human-AI Collaborative Testing</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 9 分鐘</span></a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/penetration-testing-intro/" >掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門</a><a href="/blog/kubernetes-intro/" >報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</a><a href="/blog/n8n-workflow-automation/" >報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</a><a href="/blog/tooljet-internal-tools/" >藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</a><a href="/blog/macro-economics/" >總經入門｜從臺灣 GDP 讀懂通膨、利率與股債匯</a><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場入門：Polymarket 的 62% 怎麼來？</span></a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/blog/macro-economics/"]');if(note)note.dataset.words+=' 總體經濟 GDP CPI 通膨 通貨膨脹 利率 匯率 事件研究 總經 央行 貨幣政策 財政政策 債券 就業 Macroeconomics'</script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module">for(const [href,words] of Object.entries({"/blog/penetration-testing-intro/": "滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>
