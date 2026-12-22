@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Who replaces a crashed service when sign-ups open? An introduction to Kubernetes · Seren</title>
+  <meta name="description" content="Follow an event sign-up site to see how Kubernetes replaces containers, rolls out versions and adds replicas. Includes a working manifest, the scaling formula, and evidence from 81 failures and 628 survey responses.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/kubernetes-intro/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Who replaces a crashed service when sign-ups open? An introduction to Kubernetes · Seren">
+  <meta property="og:description" content="Follow an event sign-up site to see how Kubernetes replaces containers, rolls out versions and adds replicas. Includes a working manifest, the scaling formula, and evidence from 81 failures and 628 survey responses.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/kubernetes-intro/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Who replaces a crashed service when sign-ups open? An introduction to Kubernetes","description":"Follow an event sign-up site to see how Kubernetes replaces containers, rolls out versions and adds replicas. Includes a working manifest, the scaling formula, and evidence from 81 failures and 628 survey responses.","datePublished":"2026-12-22","articleSection":"Systems","keywords":["Kubernetes","k8s","Containers","Cloud native","DevOps"],"timeRequired":"PT15M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/kubernetes-intro/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/kubernetes-intro/","@id":"https://tsy9542.github.io/en/blog/kubernetes-intro/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-22","citation":["https://kubernetes.io/docs/concepts/overview/","https://cacm.acm.org/?p=78597","https://kubernetes.io/docs/concepts/workloads/controllers/deployment/","https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/","https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/","https://arxiv.org/abs/2404.11169v1","https://research.google/pubs/pub43438","https://cast.ai/reports/kubernetes-optimization-report/","https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/","https://www.linuxfoundation.org/hubfs/Research%20Reports/CNCF_Annual_Survey_Report_1.15.26.pdf","https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml","https://buttondown.com/LastWeekInKubernetes/archive/lwkd-week-ending-december-13-2026/","https://kubernetes.io/docs/concepts/configuration/secret/","https://kubernetes.io/docs/concepts/services-networking/ingress/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Who replaces a crashed service when sign-ups open? An introduction to Kubernetes","item":"https://tsy9542.github.io/en/blog/kubernetes-intro/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/kubernetes-intro/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/kubernetes-intro/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/kubernetes-intro/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a></nav>
+    <h1>Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</h1><p>Follow an event sign-up site to see how Kubernetes replaces containers, rolls out versions and adds replicas. Includes a working manifest, the scaling formula, and evidence from 81 failures and 628 survey responses.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 15 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/kubernetes-intro/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What can go wrong when sign-ups open?</a><a href="#part-2"><span>02</span>Write the outcome and let a control loop do the rest</a><a href="#part-3"><span>03</span>Hands-on: break it, then watch it recover</a><a href="#part-4"><span>04</span>Why can an update avoid downtime?</a><a href="#part-5"><span>05</span>How many replicas do you need when traffic grows?</a><a href="#part-6"><span>06</span>Kubernetes itself can fail</a><a href="#part-7"><span>07</span>How much does it save? The mechanism and the reality</a><a href="#part-8"><span>08</span>Industry use: 82% of whom?</a><a href="#part-9"><span>09</span>Does your project need it?</a><a href="#part-10"><span>10</span>Suggested learning path</a><a href="#part-11"><span>11</span>Conclusion · It repairs quantity, not judgment</a><a href="#part-12"><span>12</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Kubernetes">#Kubernetes</a><a href="/en/blog/?q=k8s">#k8s</a><a href="/en/blog/?q=Containers">#Containers</a><a href="/en/blog/?q=Cloud%20native">#Cloud native</a><a href="/en/blog/?q=DevOps">#DevOps</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">What can go wrong when sign-ups open?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>An event sign-up site runs well on your laptop. Then sign-ups open at noon and three things happen in a row. A process crashes and nobody restarts it. Traffic exceeds what one machine can handle. A colleague needs to ship a fix immediately.</p>
+<p>People can handle all three, as long as someone keeps watching. Kubernetes hands the job to software. You write down &quot;always keep three copies of the sign-up service&quot;, and it keeps checking. If one is missing it adds one, and it replaces copies gradually during an update. <a href="#ref-1" aria-label="Reference 1">[1]</a></p>
+<p>Kubernetes manages <a href="#term-container" class="note-term" aria-describedby="term-container">containers</a>, units that package a program with the libraries it needs. The name comes from the Greek word for helmsman, and k8s counts the eight letters between K and s. Google open-sourced it in 2014, drawing on more than a decade of running containers internally. <a href="#ref-1" aria-label="Reference 1">[1]</a> <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<p>It has clear limits. Kubernetes does not build your code, include a database or message queue, or choose a monitoring tool. <a href="#ref-1" aria-label="Reference 1">[1]</a> You still select and maintain those, which is easy to forget when estimating cost.</p>
+<h2 id="part-2">Write the outcome and let a control loop do the rest</h2>
+<p>A deployment script usually lists steps: stop the old version, then start the new one. If the connection drops halfway, you first have to work out where it stopped. A Kubernetes manifest records only the desired outcome. A <a href="#term-controller" class="note-term" aria-describedby="term-controller">controller</a> repeatedly compares it with reality and closes the gap.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="How a controller restores a missing copy (this cycle keeps repeating)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258.164 319.6" width="258.164" height="319.6" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:259px;max-width:305px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="129.082,50.900000000000006 129.082,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="129.082,135.8 129.082,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="129.082,220.70000000000002 129.082,268.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="node" data-id="A" data-label="Read config: want three" data-shape="rectangle">
+  <rect x="41.046499999999995" y="14" width="176.07099999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="129.082" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Read config: want three</text>
+</g>
+<g class="node" data-id="B" data-label="Observe: two left" data-shape="rectangle">
+  <rect x="60.68299999999998" y="98.9" width="136.798" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="129.082" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Observe: two left</text>
+</g>
+<g class="node" data-id="C" data-label="Act: add one" data-shape="rectangle">
+  <rect x="72.53899999999999" y="183.8" width="113.086" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="129.082" y="202.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Act: add one</text>
+</g>
+<g class="node" data-id="D" data-label="Observe again: three, do nothing" data-shape="rectangle">
+  <rect x="14" y="268.70000000000005" width="230.16399999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="129.082" y="287.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Observe again: three, do nothing</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>How a controller restores a missing copy (this cycle keeps repeating)</figcaption></figure><p>This has a practical benefit. The controller acts on what it sees now and does not need to remember its last step, so it can resume after its own restart. The designers of Kubernetes describe this as an important lesson from the two systems that came before it. <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<h3>Five terms to know first</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Name</th>
+<th>What it does</th>
+<th>On the sign-up site</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod</td>
+<td>Runs one container or a tightly coupled group</td>
+<td>One running copy of the service</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Maintains the Pod count and manages updates</td>
+<td>&quot;Three copies, version 1.29&quot;</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Gives a group of Pods a stable entry point</td>
+<td>The address stays the same as Pods change</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>The machine that runs Pods</td>
+<td>A virtual or physical server</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>A tag attached to an object</td>
+<td><code>app: web</code>, which the Service uses to find Pods</td>
+</tr>
+</tbody>
+</table></div><p>The last one is easy to overlook. A Service does not keep a list of Pods. It finds them by label every time. <strong>With a wrong label, traffic goes nowhere, and you may not see an error.</strong> The second experiment below reproduces this.</p>
+<h2 id="part-3">Hands-on: break it, then watch it recover</h2>
+<p>Install Docker, <code>kubectl</code> and <a href="https://kind.sigs.k8s.io/docs/user/quick-start/">kind</a>. kind creates a practice cluster on your own computer, with no cloud account needed. Save this as <code>web.yaml</code>.</p>
+<figure class="snippet"><figcaption><span>YAML</span><span class="filename">web.yaml</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#F7768E">apiVersion</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> apps/v1</span></span>
+<span class="line"><span style="color:#F7768E">kind</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> Deployment</span></span>
+<span class="line"><span style="color:#F7768E">metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  replicas</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 3</span></span>
+<span class="line"><span style="color:#F7768E">  selector</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    matchLabels</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">  template</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      labels</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">        app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">    spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">      containers</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">        -</span><span style="color:#F7768E"> name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">          image</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> nginx:1.29</span></span>
+<span class="line"><span style="color:#F7768E">          ports</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">            -</span><span style="color:#F7768E"> containerPort</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">          # receive traffic only after passing</span></span>
+<span class="line"><span style="color:#F7768E">          readinessProbe</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">            httpGet</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              path</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> /</span></span>
+<span class="line"><span style="color:#F7768E">              port</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#F7768E">          resources</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">            # reserved when choosing a machine</span></span>
+<span class="line"><span style="color:#F7768E">            requests</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              cpu</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 50m</span></span>
+<span class="line"><span style="color:#F7768E">              memory</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 64Mi</span></span>
+<span class="line"><span style="color:#565F89;font-style:italic">            # upper bound</span></span>
+<span class="line"><span style="color:#F7768E">            limits</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">              memory</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> 128Mi</span></span>
+<span class="line"><span style="color:#A9B1D6">---</span></span>
+<span class="line"><span style="color:#F7768E">apiVersion</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> v1</span></span>
+<span class="line"><span style="color:#F7768E">kind</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> Service</span></span>
+<span class="line"><span style="color:#F7768E">metadata</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  name</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">spec</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">  selector</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#F7768E">    app</span><span style="color:#89DDFF">:</span><span style="color:#9ECE6A"> web</span></span>
+<span class="line"><span style="color:#F7768E">  ports</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#9ABDF5">    -</span><span style="color:#F7768E"> port</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span>
+<span class="line"><span style="color:#F7768E">      targetPort</span><span style="color:#89DDFF">:</span><span style="color:#FF9E64"> 80</span></span></code></pre></figure><h3>Experiment 1: delete a Pod</h3>
+<p>Replace <code>&lt;pod-name&gt;</code> with any name from the list.</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Watch it recover</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kind</span><span style="color:#9ECE6A"> create</span><span style="color:#9ECE6A"> cluster</span><span style="color:#E0AF68"> --name</span><span style="color:#9ECE6A"> lab</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> apply</span><span style="color:#E0AF68"> -f</span><span style="color:#9ECE6A"> web.yaml</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> delete</span><span style="color:#9ECE6A"> pod</span><span style="color:#89DDFF"> &#x3C;</span><span style="color:#9ECE6A">pod-nam</span><span style="color:#A9B1D6">e</span><span style="color:#89DDFF">></span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span></code></pre></figure><p>The second listing should return to three Pods, one with a different name. The deleted Pod does not come back. A new one takes its place, so files written inside the container are lost. Anything you need to keep belongs in a database or persistent storage.</p>
+<h3>Experiment 2: use the wrong label on purpose</h3>
+<p>Change the Service selector from <code>app: web</code> to <code>app: webb</code>, apply it again, and check which Pods the Service finds.</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Look up the addresses behind the Service</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> apply</span><span style="color:#E0AF68"> -f</span><span style="color:#9ECE6A"> web.yaml</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> pods</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> get</span><span style="color:#9ECE6A"> endpointslices</span><span style="color:#E0AF68"> -l</span><span style="color:#9ECE6A"> kubernetes.io/service-name=web</span></span></code></pre></figure><p>All three Pods are healthy and the manifest applied without complaint, but the Service has no addresses behind it. Change it back to <code>app: web</code> to recover. This is a good first check when every service is running but the site is unreachable. When finished, clean up with <code>kind delete cluster --name lab</code>.</p>
+<h2 id="part-4">Why can an update avoid downtime?</h2>
+<p>A Deployment replaces Pods gradually by default. Two settings bound the process: <code>maxUnavailable</code> is how many may be missing, and <code>maxSurge</code> is how many extra may exist. Both default to 25%. The first rounds down and the second rounds up. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<p>With three replicas, 25% is 0.75. That allows zero missing and one extra, so at least three stay available and at most four exist at once.</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Update, observe and roll back</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> set</span><span style="color:#9ECE6A"> image</span><span style="color:#9ECE6A"> deployment/web</span><span style="color:#9ECE6A"> web=nginx:1.29-alpine</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> rollout</span><span style="color:#9ECE6A"> status</span><span style="color:#9ECE6A"> deployment/web</span></span>
+<span class="line"><span style="color:#C0CAF5">kubectl</span><span style="color:#9ECE6A"> rollout</span><span style="color:#9ECE6A"> undo</span><span style="color:#9ECE6A"> deployment/web</span></span></code></pre></figure><p>If the new version never passes its <code>readinessProbe</code>, the old one stays in service. Two gaps are common:</p>
+<ul>
+<li><strong>The check is too shallow.</strong> If it only confirms that the home page responds, a lost database connection still looks healthy.</li>
+<li><strong>The database does not roll back.</strong> <code>rollout undo</code> restores only the program version. If the new release removed a column, the old one will not work.</li>
+</ul>
+<h2 id="part-5">How many replicas do you need when traffic grows?</h2>
+<p><a href="#term-hpa" class="note-term" aria-describedby="term-hpa">Horizontal scaling</a> reads metrics periodically and calculates the required count. By default it checks every 15 seconds and ignores differences within 10%, which prevents constant changes. <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">The official formula</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>desired Pods = round up (current Pods × current metric ÷ target metric)</span></span></code></pre></figure><p>Here is the calculation for three Pods with a 50% CPU target.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">hpa.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">from</span><span style="color:#A9B1D6"> math </span><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> ceil</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> desired</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">pods</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> usage</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> target</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> tolerance</span><span style="color:#89DDFF">=</span><span style="color:#FF9E64">0.1</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    ratio </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> usage </span><span style="color:#89DDFF">/</span><span style="color:#A9B1D6"> target</span></span>
+<span class="line"><span style="color:#BB9AF7">    if</span><span style="color:#0DB9D7"> abs</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">ratio </span><span style="color:#89DDFF">-</span><span style="color:#FF9E64"> 1</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7"> &#x3C;=</span><span style="color:#A9B1D6"> tolerance</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">        return</span><span style="color:#A9B1D6"> pods</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#7AA2F7"> ceil</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">pods </span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5"> ratio</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> usage </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> (</span><span style="color:#FF9E64">20</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 48</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 54</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 60</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 90</span><span style="color:#89DDFF">):</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#BB9AF7">f</span><span style="color:#9ECE6A">"</span><span style="color:#BB9AF7">{</span><span style="color:#C0CAF5">usage</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A">% -> </span><span style="color:#BB9AF7">{</span><span style="color:#7AA2F7">desired</span><span style="color:#9ABDF5">(</span><span style="color:#FF9E64">3</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> usage</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 50</span><span style="color:#9ABDF5">)</span><span style="color:#BB9AF7">}</span><span style="color:#9ECE6A"> Pods"</span><span style="color:#9ABDF5">)</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Output</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>20% -> 2 Pods</span></span>
+<span class="line"><span>48% -> 3 Pods</span></span>
+<span class="line"><span>54% -> 3 Pods</span></span>
+<span class="line"><span>60% -> 4 Pods</span></span>
+<span class="line"><span>90% -> 6 Pods</span></span></code></pre></figure><p>At 54% usage is above target, but the count stays the same because the difference is only 8%. A real system also has minimum and maximum counts. When scaling down, it considers recommendations from the past five minutes by default, so it does not shrink just before growing again. <a href="#ref-4" aria-label="Reference 4">[4]</a></p>
+<h3>Utilization is measured against requests</h3>
+<p>The 90% here means 90% of <code>requests</code>, not of the whole machine. <a href="#ref-4" aria-label="Reference 4">[4]</a> If the reservation is too large, utilization always looks low and scaling never starts. If it is too small, scaling starts too early.</p>
+<p><code>requests</code> and <code>limits</code> are easy to confuse. They apply at different times. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Setting</th>
+<th>When it applies</th>
+<th>What happens beyond it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>Choosing a machine for the Pod</td>
+<td>Extra use is allowed but not guaranteed on a busy machine</td>
+</tr>
+<tr>
+<td>CPU <code>limits</code></td>
+<td>At runtime</td>
+<td>The container is throttled and slows down</td>
+</tr>
+<tr>
+<td>Memory <code>limits</code></td>
+<td>At runtime</td>
+<td>The kernel may kill it, though not always immediately</td>
+</tr>
+</tbody>
+</table></div><details class="self-check"><summary><span>The machine's CPU is mostly idle. Why can a new Pod still not be scheduled?</span></summary><div>Scheduling looks at the sum of all Pod requests, not current usage. Once the reservations are full, it refuses new Pods even on an idle machine.</div></details><h2 id="part-6">Kubernetes itself can fail</h2>
+<p>Self-healing is appealing, but it assumes the desired state is correct. A DSN 2024 paper reviewed 81 public Kubernetes failures and found misconfiguration to be the largest cause. The team then ran 8,782 experiments on a five-node test cluster, each corrupting one piece of data on its way to <a href="#term-etcd" class="note-term" aria-describedby="term-etcd">etcd</a>. <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>After corrupting one value</th>
+<th style="text-align:right">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No effect</td>
+<td style="text-align:right">67.8%</td>
+</tr>
+<tr>
+<td>Too many or too few replicas</td>
+<td style="text-align:right">24.2%</td>
+</tr>
+<tr>
+<td>System-wide effect such as a stall or outage</td>
+<td style="text-align:right">About 3.2%</td>
+</tr>
+</tbody>
+</table></div><p>Two other results matter more. In the most serious group, 51% of the experiments touched fields that describe relationships between objects, such as labels and selectors. And in most cases where bad data was stored, the user received no error. <a href="#ref-6" aria-label="Reference 6">[6]</a> That matches experiment 2.</p>
+<p>These errors were injected deliberately into a small cluster, so the result does not mean production has a 3% chance of total failure. The useful lesson is about practice: <strong>review changes to labels and selectors, and monitor actual replica counts and available addresses instead of trusting that a command succeeded.</strong></p>
+<h2 id="part-7">How much does it save? The mechanism and the reality</h2>
+<p>Kubernetes can pack several services onto the same machines and reduce idle capacity. Its predecessor Borg reached high utilization through admission control, efficient packing, over-commitment and machine sharing. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<p>Typical companies look very different. Cast AI measured customer clusters across 2025 and found average CPU utilization of 8% and memory utilization of 20%, both lower than a year earlier. Measurements were taken before its optimization service was enabled. <a href="#ref-8" aria-label="Reference 8">[8]</a> The company sells cost-saving tools and sampled only its own customers, so 8% should not be treated as an industry average.</p>
+<p>Together these sources say that Kubernetes provides a mechanism for saving resources without guaranteeing savings. If every team sets generous <code>requests</code>, machines still sit idle, and you now have another system to maintain.</p>
+<p>A more reliable evaluation tracks four numbers of your own: how long a deployment takes, how often you deploy, how long recovery takes, and how many hours operations consume each month. Measure before and after adoption, then decide.</p>
+<h2 id="part-8">Industry use: 82% of whom?</h2>
+<p>The most quoted figure from CNCF's January 2026 survey is that 82% use Kubernetes in production. The full report shows what it covers. <a href="#ref-9" aria-label="Reference 9">[9]</a> <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Common claim</th>
+<th>Full meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>82% use Kubernetes</td>
+<td>Among <strong>respondents who use containers</strong>, the share running it in production, up from 66% in 2023</td>
+</tr>
+<tr>
+<td>66% use it for generative AI</td>
+<td>Among <strong>organizations hosting their own AI models</strong>, 213 responses: 23% full adoption and 43% partial</td>
+</tr>
+<tr>
+<td>47% struggle with culture</td>
+<td>They cite cultural change in development teams, ahead of training and security at 36% each</td>
+</tr>
+</tbody>
+</table></div><p>The survey has 628 completed responses, and respondents had to be familiar with cloud native technology. <a href="#ref-10" aria-label="Reference 10">[10]</a> It shows what people who already use containers choose. It does not show that 82% of companies use Kubernetes.</p>
+<h2 id="part-9">Does your project need it?</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Your situation</th>
+<th>Suggestion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One website, one database, steady traffic</td>
+<td>Docker Compose on one machine or a managed container service</td>
+</tr>
+<tr>
+<td>Few services but large traffic swings</td>
+<td>Try a managed container service that scales automatically</td>
+</tr>
+<tr>
+<td>Many services and teams, several releases a week</td>
+<td>Kubernetes is worth evaluating</td>
+</tr>
+<tr>
+<td>Must run both on-premises and in the cloud</td>
+<td>Worth evaluating, though storage and networking still differ</td>
+</tr>
+<tr>
+<td>Nobody to handle upgrades and on-call</td>
+<td>Do not run it yourself yet, or at least choose a managed version</td>
+</tr>
+</tbody>
+</table></div><p>This table is my own summary. The last row matters most. <strong>A tool can replace a Pod automatically, but it cannot replace the people who maintain the cluster.</strong></p>
+<h3>Versions and security to check before going live</h3>
+<ul>
+<li>Version 1.38 was released on December 16, 2026. The project maintains 1.38, 1.37 and 1.36, each for a little over a year, so upgrades need a regular place in the schedule. <a href="#ref-11" aria-label="Reference 11">[11]</a></li>
+<li>CVE-2026-124275, disclosed in December, may let an attacker run code on the API server. It was fixed that month. <a href="#ref-12" aria-label="Reference 12">[12]</a> Clusters on 1.37 or 1.36 need at least 1.37.4 or 1.36.8 from December 8. <a href="#ref-11" aria-label="Reference 11">[11]</a></li>
+<li>Secrets are stored in etcd without encryption by default. Enable encryption at rest and restrict who can read them. Anyone who can create a Pod in a namespace can indirectly read its Secrets. <a href="#ref-13" aria-label="Reference 13">[13]</a></li>
+<li>For new projects, the documentation recommends Gateway for exposing services. Ingress, common in older tutorials, still works and will not be removed, but it receives no new features. <a href="#ref-14" aria-label="Reference 14">[14]</a></li>
+</ul>
+<h2 id="part-10">Suggested learning path</h2>
+<p>Check each stage by what you can do, not by how many hours of video you have watched.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Stage</th>
+<th>Resource</th>
+<th>Move on when you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Containers</td>
+<td><a href="https://docs.docker.com/get-started/">Docker get started guide</a></td>
+<td>Write a Dockerfile and explain images versus containers</td>
+</tr>
+<tr>
+<td>2. Basic operations</td>
+<td><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Kubernetes Basics</a></td>
+<td>Deploy, update and roll back without the tutorial</td>
+</tr>
+<tr>
+<td>3. Debugging</td>
+<td><a href="https://kind.sigs.k8s.io/">kind</a> and the two experiments above</td>
+<td>Find three deliberate faults with <code>kubectl describe</code> and <code>kubectl logs</code></td>
+</tr>
+<tr>
+<td>4. Internals</td>
+<td><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way">Kubernetes The Hard Way</a></td>
+<td>Draw the components involved in one <code>kubectl apply</code></td>
+</tr>
+<tr>
+<td>5. Certification (optional)</td>
+<td><a href="https://github.com/cncf/curriculum">CNCF exam curricula</a></td>
+<td>Choose KCNA for basics, CKAD for development or CKA for administration</td>
+</tr>
+</tbody>
+</table></div><p>For the reasoning behind the design, read &quot;Borg, Omega, and Kubernetes&quot;. <a href="#ref-2" aria-label="Reference 2">[2]</a> The authors explain which decisions turned out to be mistakes. It reads best after stage 2.</p>
+<h2 id="part-11">Conclusion · It repairs quantity, not judgment</h2>
+<p>Kubernetes is good at making reality match what you wrote. It replaces missing Pods, adds more under load, and holds back a version that is not ready. When the desired state itself is wrong, it carries out the wrong version just as faithfully.</p>
+<p>So the first step can be small. Run both experiments on your own computer and understand labels, health checks and requests. Then decide whether to move real services.</p>
+<p>Once the site stays up, there are still confirmation emails to send and colleagues to notify. Next, see <a href="/en/blog/n8n-workflow-automation/">how n8n connects those chores into one workflow</a>. For how a request reaches a server, read <a href="/en/blog/architecture-request-path/">the request path note</a>.</p>
+<p>Checked on December 22, 2026. <code>hpa.py</code> was run on Python 3.13. The Kubernetes manifest and commands follow the official documentation and were not run on a cluster. Only the abstract of the Borg paper was read. References 2, 6 and 10 were read in full text.</p>
+<details class="term-bank"><summary>Glossary <span>4 terms</span></summary><dl><dt><span lang="en">Container</span></dt><dd id="term-container">A unit that packages a program with its dependencies and shares the host's operating system kernel.</dd><dt><span lang="en">Controller</span></dt><dd id="term-controller">A program that repeatedly compares desired and actual state and acts to close the gap.</dd><dt><span lang="en">Horizontal Pod Autoscaling</span></dt><dd id="term-hpa">Changing the number of Pods based on metrics while each Pod keeps the same size.</dd><dt><span lang="en">etcd</span></dt><dd id="term-etcd">The key-value database where Kubernetes stores cluster state.</dd></dl></details><h2 id="part-12">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/overview/">Kubernetes · Overview</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://cacm.acm.org/?p=78597">Burns et al. · Borg, Omega, and Kubernetes, Communications of the ACM, 2016</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes · Deployments, Rolling Update</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">Kubernetes · Horizontal Pod Autoscaling</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes · Resource Management for Pods and Containers</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2404.11169v1">Barletta et al. · Mutiny! How does Kubernetes fail, and what can we do about it?, DSN 2024, Table IV</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://research.google/pubs/pub43438">Verma et al. · Large-scale cluster management at Google with Borg, EuroSys 2015 (abstract)</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://cast.ai/reports/kubernetes-optimization-report/">Cast AI · 2026 State of Kubernetes Optimization Report</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/">CNCF · Annual Cloud Native Survey announcement, 2026-01-20</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://www.linuxfoundation.org/hubfs/Research%20Reports/CNCF_Annual_Survey_Report_1.15.26.pdf">CNCF · Annual Cloud Native Survey full report, Figures 1, 7, 8 and methodology</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml">Kubernetes · Official release schedule data</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://buttondown.com/LastWeekInKubernetes/archive/lwkd-week-ending-december-13-2026/">Last Week in Kubernetes Development, week ending 2026-12-13</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/configuration/secret/">Kubernetes · Secrets</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Kubernetes · Ingress</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/n8n-workflow-automation/">Can the chores after a sign-up run themselves? An introduction to n8n<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span></a><a href="/en/blog/architecture-request-path/">Why does the poster load before the seat count?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 4 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/en/blog/macro-economics/"]');if(note)note.dataset.words+=' Macroeconomics GDP CPI inflation interest rates exchange rates monetary fiscal policy event study jobs bonds'</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/en/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/en/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>

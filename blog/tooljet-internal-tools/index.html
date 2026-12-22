@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台 · Seren</title>
+  <meta name="description" content="用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。">
+  <link rel="canonical" href="https://tsy9542.github.io/blog/tooljet-internal-tools/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台 · Seren">
+  <meta property="og:description" content="用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。">
+  <meta property="og:url" content="https://tsy9542.github.io/blog/tooljet-internal-tools/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","description":"用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。","datePublished":"2026-12-22","articleSection":"AI 與開發","keywords":["ToolJet","低程式碼","內部工具","後台系統","權限"],"timeRequired":"PT13M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/tooljet-internal-tools/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/tooljet-internal-tools/","@id":"https://tsy9542.github.io/blog/tooljet-internal-tools/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/ToolJet/ToolJet","https://docs.tooljet.com/docs/setup/try-tooljet","https://docs.tooljet.com/docs/setup/system-requirements","https://docs.tooljet.com/docs/getting-started/quickstart-guide","https://docs.tooljet.com/docs/user-management/role-based-access/access-control","https://docs.tooljet.com/docs/data-sources/postgresql","https://docs.tooljet.com/docs/security/constants/","https://arxiv.org/pdf/2103.11429","https://arxiv.org/abs/2107.07482","https://docs.tooljet.com/docs/app-builder/anti-patterns","https://tooljet.com/pricing","https://blog.tooljet.com/retool-alternatives-2026/","https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/","https://tray.ai/blog/tooljet-alternatives/","https://www.ox.security/ox-radar/vendor/tooljet/"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=a18cf7cd54bb"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","item":"https://tsy9542.github.io/blog/tooljet-internal-tools/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/tooljet-internal-tools/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/tooljet-internal-tools/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/tooljet-internal-tools/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</h1><p>用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>只給同事用的畫面，值得從頭寫嗎？</a><a href="#part-2"><span>02</span>按下「核准」之後發生什麼事？</a><a href="#part-3"><span>03</span>動手做：報名名單後台</a><a href="#part-4"><span>04</span>藏起按鈕，為什麼擋不住人？</a><a href="#part-5"><span>05</span>兩個人同時改同一筆，聽誰的？</a><a href="#part-6"><span>06</span>上線前的驗收清單</a><a href="#part-7"><span>07</span>低程式碼真的比較快嗎？</a><a href="#part-8"><span>08</span>該用 ToolJet、n8n，還是自己寫？</a><a href="#part-9"><span>09</span>費用：先數使用者，再看單價</a><a href="#part-10"><span>10</span>業界情況</a><a href="#part-11"><span>11</span>自架前，先看更新紀錄</a><a href="#part-12"><span>12</span>建議的學習順序</a><a href="#part-13"><span>13</span>結論｜先做一個只能看的頁面</a><a href="#part-14"><span>14</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=ToolJet">#ToolJet</a><a href="/blog/?q=%E4%BD%8E%E7%A8%8B%E5%BC%8F%E7%A2%BC">#低程式碼</a><a href="/blog/?q=%E5%85%A7%E9%83%A8%E5%B7%A5%E5%85%B7">#內部工具</a><a href="/blog/?q=%E5%BE%8C%E5%8F%B0%E7%B3%BB%E7%B5%B1">#後台系統</a><a href="/blog/?q=%E6%AC%8A%E9%99%90">#權限</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">只給同事用的畫面，值得從頭寫嗎？</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>活動報名開跑後，主辦方每天都在問：這個人報名成功了嗎？可以幫他改場次嗎？今天有幾個人取消？</p>
+<p>最快的做法是請工程師查資料庫，最累的也是。理想的做法是給同事一個後台，可是登入、表格、搜尋、表單、權限全部從頭寫，常常排不進時程。這種只給組織內部使用的軟體，叫做<a href="#term-internal" class="note-term" aria-describedby="term-internal">內部工具</a>。</p>
+<p>ToolJet 是製作內部工具的低程式碼平台。你把表格和按鈕拖到畫布上，接上資料庫或 API，再設定按下去要做什麼。專案說明列出 80 種以上的元件、90 種以上的資料來源，需要時也能寫 JavaScript 和 Python。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a></p>
+<h2 id="part-2">按下「核准」之後發生什麼事？</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="一次核准經過的路徑" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582.4525 320" width="582.4525" height="320" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:583px;max-width:688px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="diagram-1-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line class="lifeline" data-actor="U" x1="70" y1="70" x2="70" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="A" x1="210" y1="70" x2="210" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="S" x1="369.16499999999996" y1="70" x2="369.16499999999996" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="D" x1="512.4525" y1="70" x2="512.4525" y2="290" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<g class="message" data-from="U" data-to="A" data-label="按下核准" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="90" x2="210" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="140" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">按下核准</text>
+</g>
+<g class="message" data-from="A" data-to="S" data-label="執行查詢" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="130" x2="369.16499999999996" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="289.5825" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">執行查詢</text>
+</g>
+<g class="message" data-from="S" data-to="D" data-label="更新狀態" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="369.16499999999996" y1="170" x2="512.4525" y2="170" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="440.80875" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">更新狀態</text>
+</g>
+<g class="message" data-from="D" data-to="S" data-label="回傳筆數" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="512.4525" y1="210" x2="369.16499999999996" y2="210" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="440.80875" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">回傳筆數</text>
+</g>
+<g class="message" data-from="S" data-to="A" data-label="重新載入表格" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="369.16499999999996" y1="250" x2="210" y2="250" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)" />
+  <text x="289.5825" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">重新載入表格</text>
+</g>
+<g class="actor" data-id="U" data-label="同事" data-type="participant">
+  <rect x="30" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="70" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">同事</text>
+</g>
+<g class="actor" data-id="A" data-label="ToolJet 畫面" data-type="participant">
+  <rect x="154.1225" y="30" width="111.755" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="210" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ToolJet 畫面</text>
+</g>
+<g class="actor" data-id="S" data-label="ToolJet 伺服器" data-type="participant">
+  <rect x="305.87749999999994" y="30" width="126.57499999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="369.16499999999996" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">ToolJet 伺服器</text>
+</g>
+<g class="actor" data-id="D" data-label="資料庫" data-type="participant">
+  <rect x="472.4525" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="512.4525" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">資料庫</text>
+</g>
+</svg></div><figcaption><span>圖 01</span>一次核准經過的路徑</figcaption></figure><div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>部分</th>
+<th>負責的事</th>
+<th>報名後台的例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>元件</td>
+<td>同事看到和操作的畫面</td>
+<td>報名名單表格、核准按鈕</td>
+</tr>
+<tr>
+<td>資料來源</td>
+<td>資料庫或 API 的連線設定</td>
+<td>報名資料庫的主機和帳號</td>
+</tr>
+<tr>
+<td>查詢</td>
+<td>讀取或寫入資料的動作</td>
+<td>列出待審核的報名</td>
+</tr>
+<tr>
+<td>事件</td>
+<td>什麼時候執行哪個查詢</td>
+<td>按下核准後更新，再重新載入</td>
+</tr>
+</tbody>
+</table></div><p>重點在中間那一層。資料庫密碼留在 ToolJet 伺服器，同事的瀏覽器不會直接連到資料庫。ToolJet 因此成為保管鑰匙的人，這也是後面要花篇幅談權限的原因。</p>
+<h2 id="part-3">動手做：報名名單後台</h2>
+<h3>啟動試用環境</h3>
+<p>官方提供內含 PostgreSQL 的試用映像檔。以下改用 8080 連接埠。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">在本機試用</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">docker</span><span style="color:#9ECE6A"> run</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --name</span><span style="color:#9ECE6A"> tooljet</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --restart</span><span style="color:#9ECE6A"> unless-stopped</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -p</span><span style="color:#9ECE6A"> 8080:8080</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -e</span><span style="color:#9ECE6A"> PORT=</span><span style="color:#FF9E64">8080</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  --platform</span><span style="color:#9ECE6A"> linux/amd64</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -v</span><span style="color:#9ECE6A"> tooljet_data:/var/lib/postgresql/13/main</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -v</span><span style="color:#9ECE6A"> temporal_sqlite:/etc/temporal</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#9ECE6A">  tooljet/try:ee-latest</span></span></code></pre></figure><p>開啟 <code>http://localhost:8080</code> 建立帳號。標籤中的 <code>ee</code> 是企業版，試用時看到的功能不一定包含在免費授權內。官方只支援 x86 處理器<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a>，使用 Apple 晶片的 Mac 會走模擬執行，直接用雲端免費版比較省事。</p>
+<h3>六個步驟做出名單</h3>
+<p>操作方式整理自官方的員工名錄教學，這裡換成報名資料。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<ol>
+<li>建立應用，把 <strong>Table</strong> 拖到畫布上。</li>
+<li>在 ToolJet Database 建立 <code>signups</code> 資料表，加入姓名、信箱、場次和狀態。</li>
+<li>新增查詢 <code>getSignups</code>，操作選 List rows，並設定應用載入時執行。</li>
+<li>選取表格，在 Data 欄位填入下面這行。</li>
+<li>新增查詢 <code>addSignup</code>，操作選 Create row，成功後再執行 <code>getSignups</code>。</li>
+<li>設定表格的 Add new rows 事件，讓它執行 <code>addSignup</code>。</li>
+</ol>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">把查詢結果接到表格</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>{{queries.getSignups.data}}</span></span></code></pre></figure><p>兩組大括號代表裡面是要計算的內容。先按 Preview 檢查，再按 Release 發布。到這裡，一個能看能新增的後台就完成了。</p>
+<h2 id="part-4">藏起按鈕，為什麼擋不住人？</h2>
+<p>新來的工讀生不該刪除報名，所以你把刪除按鈕藏起來。畫面乾淨了，但刪除這個動作還在伺服器上。只要有人能直接送出同樣的請求，按鈕在不在都一樣。</p>
+<p>真正的防線要分三層設。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>層次</th>
+<th>要做的事</th>
+<th>擋得住什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>畫面</td>
+<td>隱藏用不到的按鈕</td>
+<td>不小心按錯</td>
+</tr>
+<tr>
+<td>ToolJet 權限</td>
+<td>用群組限制誰能看、能改哪個應用和資料來源 <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></td>
+<td>沒有權限的同事</td>
+</tr>
+<tr>
+<td>資料庫帳號</td>
+<td>查詢頁用唯讀帳號，另開一組帳號寫入</td>
+<td>ToolJet 設定錯誤或出現漏洞</td>
+</tr>
+</tbody>
+</table></div><p>第三層最常被省略，卻是最後一道保險。下面是 PostgreSQL 的寫法。</p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">查詢頁專用的唯讀帳號</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">CREATE</span><span style="color:#89DDFF"> ROLE</span><span style="color:#A9B1D6"> signup_viewer </span><span style="color:#89DDFF">LOGIN</span><span style="color:#89DDFF"> PASSWORD</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">換成自己產生的長密碼</span><span style="color:#89DDFF">'</span><span style="color:#A9B1D6">;</span></span>
+<span class="line"><span style="color:#89DDFF">GRANT</span><span style="color:#A9B1D6"> USAGE </span><span style="color:#89DDFF">ON</span><span style="color:#89DDFF"> SCHEMA</span><span style="color:#A9B1D6"> public </span><span style="color:#89DDFF">TO</span><span style="color:#A9B1D6"> signup_viewer;</span></span>
+<span class="line"><span style="color:#89DDFF">GRANT</span><span style="color:#7DCFFF"> SELECT</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> signups </span><span style="color:#89DDFF">TO</span><span style="color:#A9B1D6"> signup_viewer;</span></span></code></pre></figure><h3>兩個容易踩到的設定</h3>
+<p><strong>把輸入直接拼進 SQL。</strong> 搜尋框的文字如果直接接到查詢字串，使用者就能改變查詢的意思，也就是 <a href="#term-sqli" class="note-term" aria-describedby="term-sqli">SQL 注入</a>。ToolJet 支援參數化查詢，用冒號加名稱當占位符，再到下方的 Parameters 填值。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<figure class="snippet"><figcaption><span>SQL</span><span class="filename">用參數接收搜尋文字</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">SELECT</span><span style="color:#A9B1D6"> id, </span><span style="color:#89DDFF">name</span><span style="color:#A9B1D6">, email, </span><span style="color:#89DDFF">status</span></span>
+<span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> signups</span></span>
+<span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> email </span><span style="color:#BB9AF7">=</span><span style="color:#A9B1D6"> :email;</span></span></code></pre></figure><p><strong>把金鑰放錯地方。</strong> ToolJet 的常數有兩種。全域常數會在瀏覽器端解析，打開開發者工具就可能看到。金鑰和密碼要存成 Secret，只在伺服器端使用。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<h2 id="part-5">兩個人同時改同一筆，聽誰的？</h2>
+<p>同事甲和乙同時打開林小姐的報名。甲按核准，乙沒看到，隔了十秒按退回。後存的蓋掉先存的，甲以為核准了，林小姐卻收到退回通知。</p>
+<p>常見的解法是<a href="#term-lock" class="note-term" aria-describedby="term-lock">樂觀鎖</a>：每筆資料多存一個版本號，更新時附上自己看到的版本。版本對不上，就代表中途有人改過。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">version_check.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sqlite3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">db </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> sqlite3</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">connect</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">:memory:</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT, version INTEGER)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">INSERT INTO orders VALUES (42, '待審核', 7)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">status</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> seen_version</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    changed </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">UPDATE orders SET status = ?, version = version + 1 </span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">WHERE id = 42 AND version = ?</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#C0CAF5">status</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> seen_version</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#9ABDF5">    )</span><span style="color:#89DDFF">.</span><span style="color:#A9B1D6">rowcount</span></span>
+<span class="line"><span style="color:#A9B1D6">    db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">commit</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">已儲存</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#A9B1D6"> changed </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">資料已被別人改過，請重新整理</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">同事甲</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">核准</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 7</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">同事乙</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> save</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">退回</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#FF9E64"> 7</span><span style="color:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#0DB9D7">print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">SELECT status, version FROM orders</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">())</span></span></code></pre></figure><figure class="snippet"><figcaption><span>純文字</span><span class="filename">執行結果</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>同事甲 已儲存</span></span>
+<span class="line"><span>同事乙 資料已被別人改過，請重新整理</span></span>
+<span class="line"><span>('核准', 8)</span></span></code></pre></figure><p>搬到 ToolJet 時，更新的 SQL 同樣加上 <code>AND version = :version</code>，並檢查更新了幾筆。零筆時顯示提醒，不要顯示「儲存成功」。</p>
+<details class="self-check"><summary><span>更新指令執行後沒有出現錯誤，代表資料已經改好了嗎？</span></summary><div>不一定。條件對不上時，資料庫會正常執行並更新零筆，不算錯誤。所以要檢查更新筆數。</div></details><h2 id="part-6">上線前的驗收清單</h2>
+<p>拖拉做出來的工具一樣需要測試。以下每一項都能在半小時內手動完成。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>測什麼</th>
+<th>怎麼做</th>
+<th>應該看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>權限</td>
+<td>用一般使用者帳號登入，開啟管理頁的網址</td>
+<td>無法進入，也讀不到資料</td>
+</tr>
+<tr>
+<td>空資料</td>
+<td>搜尋不存在的信箱</td>
+<td>顯示「查無資料」，不是空白或錯誤</td>
+</tr>
+<tr>
+<td>特殊字元</td>
+<td>搜尋 <code>O'Brien</code></td>
+<td>正常查詢，沒有 SQL 錯誤</td>
+</tr>
+<tr>
+<td>同時修改</td>
+<td>兩個瀏覽器開同一筆，先後儲存</td>
+<td>後存的人收到提醒</td>
+</tr>
+<tr>
+<td>重複點擊</td>
+<td>快速連按兩次核准</td>
+<td>只更新一次、只通知一次</td>
+</tr>
+<tr>
+<td>連線中斷</td>
+<td>暫時停用測試資料庫帳號</td>
+<td>有看得懂的訊息，資料沒有改一半</td>
+</tr>
+</tbody>
+</table></div><p>一項研究分析 Stack Overflow 上九個低程式碼平台的討論，在抽樣的 900 個問題中，只有 14 個和測試有關，提到的困難包括缺少自動化測試的文件。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a> 討論少不代表問題少，也可能是大家根本沒測。</p>
+<h2 id="part-7">低程式碼真的比較快嗎？</h2>
+<p>研究的答案是「開頭比較快，後面看情況」。Luo 等人分析 Stack Overflow 和 Reddit 的 301 篇貼文，在提到好處的 210 個例子中，65 個說開發更快，52 個說容易學習和使用。同一批資料裡，最常見的抱怨卻是學習曲線陡峭，共 21 次，其次是價格的 13 次和難以客製化的 11 次。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></p>
+<p>容易上手和很難學會並不矛盾。拖出第一個表格很簡單，要處理特殊互動、權限和外部服務時，就得理解平台自己的規則。前面提到的 Stack Overflow 研究也看到同樣的現象：約四成問題和客製化有關，存取控制與安全類的問題有 69.9% 沒有被採納的答案。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<p>兩份研究的資料都停在 2021 年以前，也不是針對 ToolJet，所以只能用來預測「會卡在哪一類問題」。</p>
+<p>官方文件則列出會拖慢應用的做法：單一應用建議不超過 2,500 個元件，大量資料要在伺服器端分頁，也不要在頁面載入時執行所有查詢。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<h2 id="part-8">該用 ToolJet、n8n，還是自己寫？</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>需求</th>
+<th>比較適合</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同事要查資料、改狀態</td>
+<td>ToolJet</td>
+<td>重點是給人操作的畫面</td>
+</tr>
+<tr>
+<td>收到報名後自動寄信</td>
+<td><a href="/blog/n8n-workflow-automation/">n8n</a></td>
+<td>重點是背景執行的流程</td>
+</tr>
+<tr>
+<td>按下核准，再通知五個系統</td>
+<td>兩者搭配</td>
+<td>畫面負責決定，流程負責執行</td>
+</tr>
+<tr>
+<td>給一般大眾使用的網站</td>
+<td>自己寫</td>
+<td>需要控制速度、設計和搜尋排名</td>
+</tr>
+<tr>
+<td>規則複雜的核心系統</td>
+<td>自己寫</td>
+<td>需要完整的自動化測試和程式碼審查</td>
+</tr>
+</tbody>
+</table></div><p>AI 能直接產生網頁程式後，還需要這種平台嗎？我認為價值會往後台移動：連線保管、權限、稽核紀錄、部署，這些不會因為畫面產生得快就消失。ToolJet 也往這個方向走，目前提供測試版的 <a href="/blog/mcp-server-first-tool/">MCP</a> 伺服器，讓 Claude Code 等工具直接在平台上建立應用。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 如果只需要一個畫面、一張資料表，自己寫可能更單純。</p>
+<h2 id="part-9">費用：先數使用者，再看單價</h2>
+<p>ToolJet 依<a href="#term-builder" class="note-term" aria-describedby="term-builder">建置者</a>計費，使用者人數則決定你能待在哪個方案。以下是官方價格頁的雲端年繳價。<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">每位建置者每月</th>
+<th style="text-align:right">建置者</th>
+<th style="text-align:right">使用者</th>
+<th style="text-align:right">應用數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td style="text-align:right">$0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Basic</td>
+<td style="text-align:right">$23</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td style="text-align:right">$79</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">不限</td>
+</tr>
+<tr>
+<td>Team</td>
+<td style="text-align:right">$199</td>
+<td style="text-align:right">依人數付費</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">不限</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td style="text-align:right">另議</td>
+<td style="text-align:right">另議</td>
+<td style="text-align:right">不限</td>
+<td style="text-align:right">不限</td>
+</tr>
+</tbody>
+</table></div><p>假設有 3 位建置者。40 位同事使用時選 Pro，每月 3 × 79 = 237 美元。同事增加到 60 人就要換成 Team，每月 3 × 199 = 597 美元。<strong>多了 20 位使用者，費用變成 2.5 倍。</strong> 單一登入、稽核紀錄和 Git 同步也從 Team 才開始提供。</p>
+<p>這個方案今年改過好幾次，許多比較文章引用的額度已經過期，決定前請以官方頁面為準。</p>
+<p>也可以自架。社群版採用 AGPL v3 授權，不收授權費。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a> 主機、備份、升級和值班則由自己負擔。修改原始碼並提供給他人使用前，先請熟悉授權的人確認 AGPL 的義務。</p>
+<h2 id="part-10">業界情況</h2>
+<p>ToolJet 的公開資料比 Kubernetes 和 n8n 少很多。這次沒有找到獨立機構的市占率調查，搜尋到的比較文章多半由 ToolJet 或競爭對手撰寫，結論通常對作者有利。</p>
+<p>能確認的是產品方向。官方在 2026 年初的回顧中，把自己定位成從低程式碼走向 AI 原生的企業平台，並說明計費改以建置者為主。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a> 同類產品中，Appsmith 依使用者計費，Retool 則把建置者和內部使用者分開計算。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> 團隊人數的組成不同，最便宜的答案也不同。</p>
+<h2 id="part-11">自架前，先看更新紀錄</h2>
+<p>這類工具保管資料庫的鑰匙，漏洞的影響會直接傳到資料。OX Security 的清單收錄 42 個 ToolJet 漏洞，其中三個在 2026 年 12 月 14 日公布，都在 4.0.11-lts 修補。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>漏洞</th>
+<th>影響</th>
+<th>需要登入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CVE-2026-151642</td>
+<td>可從查詢回應讀到資料來源的憑證</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>CVE-2026-151643</td>
+<td>可取得 LDAP 連線密碼</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>CVE-2026-151641</td>
+<td>可用資料庫管理員的身分執行 SQL</td>
+<td>建置者帳號</td>
+</tr>
+</tbody>
+</table></div><p><strong>自架版本低於 4.0.11-lts 時，應優先更新，並更換可能外洩的憑證。</strong> 只更新不換密碼，先前被讀走的憑證仍然有效。查核當天，官方儲存庫最新的標籤是 <a href="https://github.com/ToolJet/ToolJet/tags">4.0.16-lts</a>。</p>
+<p>另外三件事值得先做：把服務放在內網或 VPN 後面；自己產生加密金鑰，不沿用範例設定的值；備份 PostgreSQL，並實際還原一次。清單中就有一個漏洞，來自安裝範本附帶了公開的固定金鑰。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<h2 id="part-12">建議的學習順序</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>階段</th>
+<th>資源</th>
+<th>做到這件事再往下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 第一個應用</td>
+<td><a href="https://docs.tooljet.com/docs/getting-started/quickstart-guide">官方 Quickstart</a></td>
+<td>做出能新增資料的表格</td>
+</tr>
+<tr>
+<td>2. SQL 基礎</td>
+<td><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL 官方教學</a></td>
+<td>自己寫出 <code>JOIN</code> 和分頁查詢</td>
+</tr>
+<tr>
+<td>3. 接真實資料</td>
+<td><a href="https://docs.tooljet.com/docs/">資料來源文件</a></td>
+<td>用唯讀帳號連上測試資料庫</td>
+</tr>
+<tr>
+<td>4. 權限與測試</td>
+<td>本文的三層防線和驗收清單</td>
+<td>六項測試全部通過</td>
+</tr>
+<tr>
+<td>5. 比較同類工具</td>
+<td><a href="https://docs.appsmith.com/">Appsmith 文件</a></td>
+<td>用同一個需求做一次，說得出差異</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-13">結論｜先做一個只能看的頁面</h2>
+<p>第一個應用選「只查詢、不修改」。用唯讀帳號連線，就算設定錯了，也不會改壞資料。同事每天都在用之後，再加上修改功能，並補齊版本檢查和權限測試。</p>
+<p>畫面拖得快，省下的時間正好拿來處理這些看不見的部分。</p>
+<p>三篇合起來，就是一套活動報名系統的雛形：<a href="/blog/kubernetes-intro/">Kubernetes</a> 讓網站持續運作，<a href="/blog/n8n-workflow-automation/">n8n</a> 處理報名後的雜事，ToolJet 給主辦方一個操作的地方。</p>
+<p>查核於 2026 年 12 月 22 日。<code>version_check.py</code> 以 Python 3.13、SQLite 3.55 實測。ToolJet 的操作步驟和 PostgreSQL 帳號設定依文件整理，未實際執行。</p>
+<details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>內部工具 <span lang="en">Internal tool</span></dt><dd id="term-internal">只給組織內部人員使用的軟體，例如後台、審核頁和報表。</dd><dt>SQL 注入 <span lang="en">SQL injection</span></dt><dd id="term-sqli">把惡意內容混進查詢字串，藉此改變資料庫指令的攻擊。</dd><dt>樂觀鎖 <span lang="en">Optimistic locking</span></dt><dd id="term-lock">更新時檢查版本是否改變，避免後存的人蓋掉別人的修改。</dd><dt>建置者 <span lang="en">Builder</span></dt><dd id="term-builder">可以建立和修改應用的人，和只操作應用的使用者分開計算。</dd></dl></details><h2 id="part-14">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/ToolJet/ToolJet">ToolJet · GitHub 專案說明</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/setup/try-tooljet">ToolJet Docs · Try ToolJet</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/setup/system-requirements">ToolJet Docs · System Requirements</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/getting-started/quickstart-guide">ToolJet Docs · Quickstart Guide</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/user-management/role-based-access/access-control">ToolJet Docs · Access Control</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/data-sources/postgresql">ToolJet Docs · PostgreSQL, Parameterized Queries</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/security/constants/">ToolJet Docs · Workspace Constants</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2103.11429">Alamin 等人 · An Empirical Study of Developer Discussions on Low-Code Software Development Challenges, MSR 2021, 表 I、II</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2107.07482">Luo 等人 · Characteristics and Challenges of Low-Code Development, ESEM 2021, 表 8、9</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://docs.tooljet.com/docs/app-builder/anti-patterns">ToolJet Docs · Anti-Patterns to Avoid</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://tooljet.com/pricing">ToolJet · Pricing</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://blog.tooljet.com/retool-alternatives-2026/">ToolJet Blog · Retool Alternatives in 2026</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/">ToolJet Blog · ToolJet at the Start of 2026</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://tray.ai/blog/tooljet-alternatives/">Tray.ai · ToolJet alternatives（同業整理）</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://www.ox.security/ox-radar/vendor/tooljet/">OX Security · ToolJet 漏洞清單</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/kubernetes-intro/">報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 15 分鐘</span></a><a href="/blog/n8n-workflow-automation/">報名之後的雜事，能不能自己跑完？n8n 流程自動化入門<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/kubernetes-intro/" >報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</a><a href="/blog/n8n-workflow-automation/" >報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</a><a href="/blog/tooljet-internal-tools/" >藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</a><a href="/blog/macro-economics/" >總經入門｜從臺灣 GDP 讀懂通膨、利率與股債匯</a><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場入門：Polymarket 的 62% 怎麼來？</span></a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/blog/macro-economics/"]');if(note)note.dataset.words+=' 總體經濟 GDP CPI 通膨 通貨膨脹 利率 匯率 事件研究 總經 央行 貨幣政策 財政政策 債券 就業 Macroeconomics'</script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script></body>
+</html>

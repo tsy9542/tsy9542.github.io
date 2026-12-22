@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Can the chores after a sign-up run themselves? An introduction to n8n · Seren</title>
+  <meta name="description" content="Start an n8n workflow with a confirmation email, then handle duplicates, failure alerts and AI classification. Three studies of public templates show which safeguards most people leave out.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/n8n-workflow-automation/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can the chores after a sign-up run themselves? An introduction to n8n · Seren">
+  <meta property="og:description" content="Start an n8n workflow with a confirmation email, then handle duplicates, failure alerts and AI classification. Three studies of public templates show which safeguards most people leave out.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/n8n-workflow-automation/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Can the chores after a sign-up run themselves? An introduction to n8n","description":"Start an n8n workflow with a confirmation email, then handle duplicates, failure alerts and AI classification. Three studies of public templates show which safeguards most people leave out.","datePublished":"2026-12-22","articleSection":"AI & dev","keywords":["n8n","Workflow automation","AI Agent","Webhook","Low-code"],"timeRequired":"PT14M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/n8n-workflow-automation/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/n8n-workflow-automation/","@id":"https://tsy9542.github.io/en/blog/n8n-workflow-automation/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/n8n-io/n8n","https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup","https://docs.n8n.io/changelog/v30-breaking-changes","https://www.neura.market/research-assets/papers/nm-tr-2026-02-nobody-handles-the-error.pdf","https://arxiv.org/pdf/2606.29116","https://docs.n8n.io/build/flow-logic/handle-errors-gracefully","https://arxiv.org/pdf/2605.11229","https://heise.de/-10748098","https://n8n.io/plans","https://docs.n8n.io/deploy/host-n8n/community-edition-features","https://docs.n8n.io/n8n-community-license/license-faq","https://www.highlandeurope.com/n8n-valuation-doubles-to-5-2bn-as-sap-makes-strategic-investment-and-plans-to-embed-the-ai-platform-into-joule-studio/","https://tech.eu/2025/10/09/hyped-ai-business-automation-startup-n8n-raises-180m-valuing-it-at-2bn/","https://www.rapid7.com/blog/post/etr-ni8mare-n8scape-flaws-multiple-critical-vulnerabilities-affecting-n8n/","https://heise.de/-11165900","https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/security-checklist","https://community.n8n.io/t/announcing-n8n-version-3-0/324016"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Can the chores after a sign-up run themselves? An introduction to n8n","item":"https://tsy9542.github.io/en/blog/n8n-workflow-automation/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/n8n-workflow-automation/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/n8n-workflow-automation/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=3989aa31deb5"></script></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/n8n-workflow-automation/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>Can the chores after a sign-up run themselves? An introduction to n8n</h1><p>Start an n8n workflow with a confirmation email, then handle duplicates, failure alerts and AI classification. Three studies of public templates show which safeguards most people leave out.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-22">2026-12-22</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/n8n-workflow-automation/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Five chores for every sign-up</a><a href="#part-2"><span>02</span>How does one record move through a workflow?</a><a href="#part-3"><span>03</span>Build your first workflow</a><a href="#part-4"><span>04</span>If the same sign-up arrives twice, will it send two emails?</a><a href="#part-5"><span>05</span>When it fails, who finds out?</a><a href="#part-6"><span>06</span>Adding AI: let it judge, not act</a><a href="#part-7"><span>07</span>Which work suits it?</a><a href="#part-8"><span>08</span>Cost and licensing</a><a href="#part-9"><span>09</span>Industry use</a><a href="#part-10"><span>10</span>Lock the door before you self-host</a><a href="#part-11"><span>11</span>Suggested learning path</a><a href="#part-12"><span>12</span>Conclusion · Make it fail safely before it goes live</a><a href="#part-13"><span>13</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=n8n">#n8n</a><a href="/en/blog/?q=Workflow%20automation">#Workflow automation</a><a href="/en/blog/?q=AI%20Agent">#AI Agent</a><a href="/en/blog/?q=Webhook">#Webhook</a><a href="/en/blog/?q=Low-code">#Low-code</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Five chores for every sign-up</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>Someone submits an event sign-up form. You paste the data into a spreadsheet, check the email format, send a confirmation, tell colleagues in the group chat, and pass special requests to the venue team. One takes a few minutes. Two hundred take a full day, and number 137 may well miss a step.</p>
+<p>n8n is a workflow automation platform suited to work with clear rules that crosses several services. You connect <a href="#term-node" class="note-term" aria-describedby="term-node">nodes</a> on a canvas, and each step passes its output to the next. The project lists more than 1,500 integrations, and you can add JavaScript, Python or a language model. <a href="#ref-1" aria-label="Reference 1">[1]</a> The name is short for nodemation and is pronounced n-eight-n.</p>
+<p>What sets it apart from a script is that the process is visible. A colleague can open the canvas and see which steps the data passes through and where it stopped.</p>
+<h2 id="part-2">How does one record move through a workflow?</h2>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="The steps a sign-up passes through" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388.009 724.429" width="388.009" height="724.429" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:389px;max-width:458px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-1-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-1-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="158.38625,50.900000000000006 158.38625,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="138.50258333333332,198.31833333333333 138.50258333333332,254.20200000000006 77.953,254.20200000000006 77.953,334.50200000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="178.26991666666663,198.31833333333333 178.26991666666663,254.202 238.8195,254.202 238.8195,334.502" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="215.84833333333333,449.35783333333336 215.84833333333333,508.329 189.39499999999998,508.329 189.39499999999998,588.629" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="261.79066666666665,449.35783333333336 261.79066666666665,508.329 288.244,508.329 288.244,588.629" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="288.244,625.529 288.244,673.529" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-arrowhead)" />
+<g class="edge-label" data-from="B" data-to="F" data-label="no">
+  <rect x="62.953" y="261.20200000000006" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="77.718" y="276.35200000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">no</text>
+</g>
+<g class="edge-label" data-from="B" data-to="C" data-label="yes">
+  <rect x="220.8195" y="261.202" width="35.47" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="238.55450000000002" y="276.352" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">yes</text>
+</g>
+<g class="edge-label" data-from="C" data-to="G" data-label="yes">
+  <rect x="171.39499999999998" y="515.329" width="35.47" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="189.13" y="530.4789999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">yes</text>
+</g>
+<g class="edge-label" data-from="C" data-to="D" data-label="no">
+  <rect x="273.244" y="515.329" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="288.009" y="530.4789999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">no</text>
+</g>
+<g class="node" data-id="A" data-label="Sign-up" data-shape="rectangle">
+  <rect x="114.81075" y="14" width="87.151" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="158.38625" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Sign-up</text>
+</g>
+<g class="node" data-id="B" data-label="Complete" data-shape="diamond">
+  <polygon points="158.38625,98.89999999999999 218.03724999999997,158.551 158.38625,218.202 98.73525,158.551" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="158.38625" y="158.551" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Complete</text>
+</g>
+<g class="node" data-id="F" data-label="Manual review" data-shape="rectangle">
+  <rect x="14" y="334.50200000000007" width="127.90599999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="77.953" y="352.95200000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Manual review</text>
+</g>
+<g class="node" data-id="C" data-label="Seen before" data-shape="diamond">
+  <polygon points="238.8195,334.502 307.733,403.4155 238.8195,472.329 169.906,403.4155" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="238.8195" y="403.4155" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Seen before</text>
+</g>
+<g class="node" data-id="G" data-label="Skip" data-shape="rectangle">
+  <rect x="155.082" y="588.629" width="68.626" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="189.39499999999998" y="607.0790000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Skip</text>
+</g>
+<g class="node" data-id="D" data-label="Save" data-shape="rectangle">
+  <rect x="251.708" y="588.629" width="73.072" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="288.244" y="607.0790000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Save</text>
+</g>
+<g class="node" data-id="E" data-label="Send email" data-shape="rectangle">
+  <rect x="235.7765" y="673.529" width="104.93499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="288.24399999999997" y="691.979" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Send email</text>
+</g>
+</svg></div><figcaption><span>Fig. 01</span>The steps a sign-up passes through</figcaption></figure><p>Nodes pass <a href="#term-json" class="note-term" aria-describedby="term-json">JSON</a> data. A later node reads an earlier field with double braces. For example, this sets the recipient.</p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Read the email field</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>{{ $json.email }}</span></span></code></pre></figure><p>Four terms appear everywhere.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigger node</td>
+<td>Decides when a workflow starts, such as on a <a href="#term-webhook" class="note-term" aria-describedby="term-webhook">webhook</a> or a schedule</td>
+</tr>
+<tr>
+<td>Regular node</td>
+<td>Does one thing, such as querying a database, calling an API or checking a condition</td>
+</tr>
+<tr>
+<td>Credential</td>
+<td>An account or key for an external service, stored separately from workflows</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>One complete run of a workflow, and the billing unit on paid plans</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-3">Build your first workflow</h2>
+<h3>Install</h3>
+<p>Install and start Docker. The official one-line command creates an <code>n8n</code> folder, generates the configuration and starts the service. <a href="#ref-2" aria-label="Reference 2">[2]</a> That pattern runs a script straight from the network, so I suggest downloading and reading it first.</p>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Download, inspect, run</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">curl</span><span style="color:#E0AF68"> -fsSL</span><span style="color:#9ECE6A"> https://get.n8n.io</span><span style="color:#E0AF68"> -o</span><span style="color:#9ECE6A"> get-n8n.sh</span></span>
+<span class="line"><span style="color:#C0CAF5">less</span><span style="color:#9ECE6A"> get-n8n.sh</span></span>
+<span class="line"><span style="color:#C0CAF5">sh</span><span style="color:#9ECE6A"> get-n8n.sh</span></span></code></pre></figure><p>Then open <code>http://localhost:5678</code>. Check the version of any tutorial that uses <code>npx n8n</code> or <code>npm install n8n</code>. From n8n 3.0, self-hosting supports only Docker-based deployment. <a href="#ref-3" aria-label="Reference 3">[3]</a></p>
+<h3>Create the workflow</h3>
+<ol>
+<li>Add a <strong>Webhook</strong> node, choose POST and set the path to <code>signup</code>.</li>
+<li>Connect an <strong>If</strong> node that checks <code>email</code> is not empty.</li>
+<li>On the true branch, connect a spreadsheet or database node to save the record.</li>
+<li>Connect an email node and use your own address as the recipient for now.</li>
+<li>Start a test, copy the test URL shown on the node, and send fake data from a terminal.</li>
+</ol>
+<figure class="snippet"><figcaption><span>Shell</span><span class="filename">Send a test sign-up</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#C0CAF5">curl</span><span style="color:#E0AF68"> -X</span><span style="color:#9ECE6A"> POST</span><span style="color:#9ECE6A"> http://localhost:5678/webhook-test/signup</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -H</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">Content-Type: application/json</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF"> \</span></span>
+<span class="line"><span style="color:#E0AF68">  -d</span><span style="color:#89DDFF"> '</span><span style="color:#9ECE6A">{"event_id":"A101","email":"lin@example.com"}</span><span style="color:#89DDFF">'</span></span></code></pre></figure><p>Open each node and compare its input on the left with its output on the right. When everything matches, activate the workflow and switch to the production URL. That covers the case where everything goes well. The next two sections cover the cases that do not, and those decide whether you can trust the automation.</p>
+<h2 id="part-4">If the same sign-up arrives twice, will it send two emails?</h2>
+<p>On an unstable network, a sender that gets no response will often send again. A workflow that simply obeys will email the person twice. The fix is to give each sign-up a unique ID and register it before processing. If registration fails, the work was already done. This property is called <a href="#term-idem" class="note-term" aria-describedby="term-idem">idempotency</a>.</p>
+<p>The following reproduces it in SQLite. <code>ON CONFLICT DO NOTHING</code> lets the database decide. That is safer than checking first and inserting later, because two simultaneous requests could both see no record.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">dedupe.py</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#7DCFFF">import</span><span style="color:#A9B1D6"> sqlite3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A9B1D6">db </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> sqlite3</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">connect</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">:memory:</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">CREATE TABLE inbox (event_id TEXT PRIMARY KEY, email TEXT NOT NULL)</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> receive</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">event_id</span><span style="color:#89DDFF">,</span><span style="color:#E0AF68"> email</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    row </span><span style="color:#89DDFF">=</span><span style="color:#A9B1D6"> db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">execute</span><span style="color:#9ABDF5">(</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">INSERT INTO inbox VALUES (?, ?) </span><span style="color:#89DDFF">"</span></span>
+<span class="line"><span style="color:#89DDFF">        "</span><span style="color:#9ECE6A">ON CONFLICT (event_id) DO NOTHING RETURNING event_id</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span></span>
+<span class="line"><span style="color:#89DDFF">        (</span><span style="color:#C0CAF5">event_id</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> email</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#9ABDF5">    )</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">fetchone</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#A9B1D6">    db</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">commit</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">send confirmation</span><span style="color:#89DDFF">"</span><span style="color:#BB9AF7"> if</span><span style="color:#A9B1D6"> row </span><span style="color:#BB9AF7">else</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">duplicate, skip</span><span style="color:#89DDFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#BB9AF7">for</span><span style="color:#A9B1D6"> event </span><span style="color:#BB9AF7">in</span><span style="color:#89DDFF"> [(</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A101</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">              (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A102</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">chen@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">),</span></span>
+<span class="line"><span style="color:#89DDFF">              (</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">A101</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">lin@example.com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">)]:</span></span>
+<span class="line"><span style="color:#0DB9D7">    print</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">event</span><span style="color:#9ABDF5">[</span><span style="color:#FF9E64">0</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#7AA2F7"> receive</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">*</span><span style="color:#C0CAF5">event</span><span style="color:#9ABDF5">))</span></span></code></pre></figure><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Output</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>A101 send confirmation</span></span>
+<span class="line"><span>A102 send confirmation</span></span>
+<span class="line"><span>A101 duplicate, skip</span></span></code></pre></figure><p>PostgreSQL supports the same syntax, so it works in n8n's Postgres node. Continue to the email step only when a row comes back.</p>
+<p>One gap remains. If the system crashes after registration but before the email, that email is never sent. An important workflow should also store a status such as &quot;pending&quot; or &quot;sent&quot;, with another workflow that retries pending ones. <a href="/en/blog/architecture-queue/">The queue note</a> explains this in more depth.</p>
+<h2 id="part-5">When it fails, who finds out?</h2>
+<p>Two studies of public n8n templates point to the same weakness.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Study</th>
+<th>What it covers</th>
+<th>Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neura Market report</td>
+<td>5,147 templates that call external services</td>
+<td>81.0% have no error handling at all, and only 7.5% set a retry <a href="#ref-4" aria-label="Reference 4">[4]</a></td>
+</tr>
+<tr>
+<td>2026 preprint</td>
+<td>6,003 templates that use language models</td>
+<td>30.5% have platform-level error handling <a href="#ref-5" aria-label="Reference 5">[5]</a></td>
+</tr>
+</tbody>
+</table></div><p>The figures differ because the samples and definitions differ. The first was funded by a template marketplace and was not peer reviewed. Both cover only public templates and cannot tell whether users added safeguards after importing.</p>
+<p>For users the conclusion is direct: <strong>templates demonstrate the case where everything works, so add failure handling after you import one.</strong> Do at least three things.</p>
+<p><strong>Purpose:</strong> Recover automatically from brief outages, and make sure someone knows about real failures.</p>
+<p><strong>Steps:</strong> Turn on retry in the settings of any node that calls an external service. Create a separate workflow that starts with an <strong>Error Trigger</strong> and sends a notification, then select it as the error workflow in the original workflow's settings. <a href="#ref-6" aria-label="Reference 6">[6]</a> Finally, use a <strong>Stop And Error</strong> node so that well-formed but unreasonable data also triggers an alert.</p>
+<p><strong>Result:</strong> Enter a wrong API address on purpose and you should receive a notification. Repeat this test after every major change.</p>
+<details class="self-check"><summary><span>If a workflow shows a successful execution, is the result correct?</span></summary><div>Not necessarily. Success only means no node reported an error. A wrong recipient or a blank row can also show as successful, so you still need to check samples of the output.</div></details><h2 id="part-6">Adding AI: let it judge, not act</h2>
+<p>The form has a &quot;special requests&quot; field. It might say &quot;vegetarian&quot; or &quot;which gate works for a wheelchair?&quot; Rules for this never end, which makes it a good job for a language model. Among the 6,003 templates above, the most common use was generating text at 31.1%, followed by extracting information at 18.3%. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<p>The risk lies in what happens next. The same study found that only 2.78% of templates placed a human check before AI affected an external system. <a href="#ref-5" aria-label="Reference 5">[5]</a></p>
+<p>Another team tested 9,154 public templates and successfully hijacked 8, about 0.09%. The rate is low but the consequences are serious. They included making an AI run database commands through a chat message, and running commands on the host through a Telegram message. <a href="#ref-7" aria-label="Reference 7">[7]</a> In each case a stranger could enter text while the AI held powerful tools.</p>
+<figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="Chart, scroll horizontally"><svg role="img" aria-label="AI only classifies, while rules and people decide the action" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 307.3185 498.46000000000004" width="307.3185" height="498.46000000000004" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:308px;max-width:363px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
+
+<defs>
+  <marker id="diagram-2-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="diagram-2-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="136.64,50.900000000000006 136.64,98.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="136.64,135.8 136.64,183.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="yes" points="112.06333333333332,306.68333333333334 112.06333333333332,367.26 65.7265,367.26 65.7265,447.56000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="no" points="161.21666666666664,306.68333333333334 161.21666666666664,367.26 207.55349999999999,367.26 207.55349999999999,447.56000000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-arrowhead)" />
+<g class="edge-label" data-from="C" data-to="D" data-label="yes">
+  <rect x="47.7265" y="374.26" width="35.47" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="65.4615" y="389.40999999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">yes</text>
+</g>
+<g class="edge-label" data-from="C" data-to="E" data-label="no">
+  <rect x="192.55349999999999" y="374.26" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="207.31849999999997" y="389.40999999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">no</text>
+</g>
+<g class="node" data-id="A" data-label="Request" data-shape="rectangle">
+  <rect x="91.212" y="14" width="90.856" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="136.64" y="32.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Request</text>
+</g>
+<g class="node" data-id="B" data-label="AI classifies" data-shape="rectangle">
+  <rect x="80.46749999999999" y="98.9" width="112.34500000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="136.64" y="117.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AI classifies</text>
+</g>
+<g class="node" data-id="C" data-label="On allowed list" data-shape="diamond">
+  <polygon points="136.64,183.8 210.37,257.53000000000003 136.64,331.26000000000005 62.90999999999998,257.53000000000003" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="136.64" y="257.53000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">On allowed list</text>
+</g>
+<g class="node" data-id="D" data-label="Notify team" data-shape="rectangle">
+  <rect x="14" y="447.56000000000006" width="103.453" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="65.7265" y="466.01000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Notify team</text>
+</g>
+<g class="node" data-id="E" data-label="Human review" data-shape="rectangle">
+  <rect x="145.45300000000003" y="447.56000000000006" width="124.20099999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="207.5535" y="466.01000000000005" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Human review</text>
+</g>
+</svg></div><figcaption><span>Fig. 02</span>AI only classifies, while rules and people decide the action</figcaption></figure><p>A safer division of work lets the AI return only one of &quot;food&quot;, &quot;accessibility&quot; or &quot;other&quot;. An If node checks the value, and anything else goes to a person. Payments, deletions and outgoing email always need human confirmation first. For the reasoning, see <a href="/en/blog/security-prompt-injection/">why AI should not follow instructions inside an email</a>.</p>
+<h2 id="part-7">Which work suits it?</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Good fit</th>
+<th>Poor fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Syncing data and sending notifications across systems</td>
+<td>Real-time trading measured in milliseconds</td>
+</tr>
+<tr>
+<td>Scheduled reports and email triage</td>
+<td>Complex transformation of large datasets</td>
+</tr>
+<tr>
+<td>AI workflows with human confirmation</td>
+<td>Letting a model decide payments or deletions</td>
+</tr>
+<tr>
+<td>Quickly testing whether a process is worth building</td>
+<td>Core systems with too many branches to read on a canvas</td>
+</tr>
+</tbody>
+</table></div><p>This is my own summary based on how the product works. One question helps: if this workflow is down for a day, can you recover? If not, use code with full tests and review.</p>
+<h3>Work out whether it pays off</h3>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Monthly time saved and payback</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Monthly net saving = minutes saved per run × runs per month − maintenance minutes</span></span>
+<span class="line"><span>Payback in months = build minutes ÷ monthly net saving</span></span></code></pre></figure><p>Suppose each sign-up saves 6 minutes, there are 200 a month, and maintenance takes 120 minutes. The net saving is 6 × 200 − 120 = 1,080 minutes, or 18 hours. If building takes 8 hours, it pays back in about 0.44 months.</p>
+<p>With only 15 sign-ups a month, the same conditions lose 30 minutes every month. <strong>For work that rarely happens, a checklist is often the better investment.</strong></p>
+<p>Vendor success stories are useful context but do not transfer directly. For example, n8n's CEO has said customers such as Vodafone cut costs, but the report gives no calculation. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<h2 id="part-8">Cost and licensing</h2>
+<p>Paid plans count how many times a whole workflow runs, regardless of the number of steps. These are the annual-billing prices on the official page, shown per month. <a href="#ref-9" aria-label="Reference 9">[9]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Plan</th>
+<th style="text-align:right">Per month</th>
+<th style="text-align:right">Executions</th>
+<th>Hosting</th>
+<th>Login and version control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Community</td>
+<td style="text-align:right">Free</td>
+<td style="text-align:right">Limited by your server</td>
+<td>Self-hosted</td>
+<td>No SSO, no Git</td>
+</tr>
+<tr>
+<td>Starter</td>
+<td style="text-align:right">€20</td>
+<td style="text-align:right">2,500</td>
+<td>Cloud</td>
+<td>No SSO, no Git</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td style="text-align:right">€50</td>
+<td style="text-align:right">10,000</td>
+<td>Cloud</td>
+<td>No SSO, no Git</td>
+</tr>
+<tr>
+<td>Business</td>
+<td style="text-align:right">€667</td>
+<td style="text-align:right">40,000</td>
+<td>Self-hosted</td>
+<td>SSO and Git</td>
+</tr>
+</tbody>
+</table></div><p>How often a workflow starts affects cost more than its number of steps. Checking for new sign-ups every 5 minutes means 12 × 24 × 30 = 8,640 runs in 30 days. That one workflow exceeds the Starter allowance, mostly without finding new data. With a webhook, 200 sign-ups count as 200 runs.</p>
+<p>The Community edition is full-featured. What it lacks is collaboration: you cannot share workflows or credentials, and there are no team projects. <a href="#ref-10" aria-label="Reference 10">[10]</a> That hardly matters for one person, but two people maintaining workflows together will notice.</p>
+<h3>Visible source code is not the same as open source</h3>
+<p>n8n uses a <a href="#term-faircode" class="note-term" aria-describedby="term-faircode">fair-code</a> license. Internal business use, personal learning, and charging clients to build workflows are all allowed. Letting clients build their own workflows on an n8n you host requires a separate commercial agreement. <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<h2 id="part-9">Industry use</h2>
+<p>In May 2026, SAP made a strategic investment in n8n at a $5.2 billion valuation, with plans to embed it in Joule Studio. The announcement cites more than 1,400 enterprise customers and 1.7 million monthly active developers and builders. <a href="#ref-12" aria-label="Reference 12">[12]</a></p>
+<p>Interestingly, a report from October 2025 cites more than 3,000 enterprise customers. <a href="#ref-13" aria-label="Reference 13">[13]</a> Neither explains its definition. The method of counting may have changed, so this does not show that customers left. When quoting a company's own figures, include the date and the definition.</p>
+<p>The direction is clearer. Workflow automation and AI agents are merging, and large vendors now build these tools into their products. Knowing how to design a process where AI judges, rules check and people confirm will be a useful skill.</p>
+<h2 id="part-10">Lock the door before you self-host</h2>
+<p>n8n stores keys for your email, databases and cloud services. If it is compromised, so are they.</p>
+<p>CVE-2026-21858, disclosed in January 2026, is an example. It has the maximum <a href="#term-cvss" class="note-term" aria-describedby="term-cvss">CVSS</a> score of 10, needs no login, and affects versions from 1.65.0 up to but not including 1.121.0. It requires a workflow with a form that accepts file uploads. An attacker can read files and in some cases gain administrator access. <a href="#ref-14" aria-label="Reference 14">[14]</a> In February, another fix addressed CVE-2026-25049, which allowed commands to run on the host. <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<p>The official security checklist is long. These items come first. <a href="#ref-16" aria-label="Reference 16">[16]</a></p>
+<ul>
+<li>Keep the editor on an internal network or behind a VPN, not directly on the internet.</li>
+<li>Require authentication on webhooks that receive external data.</li>
+<li>Back up the encryption key and store it away from the server. Without it, the credentials in a backup cannot be decrypted.</li>
+<li>Block risky nodes you do not use, such as those that run system commands or access host files.</li>
+<li>Give each credential only the permissions it needs.</li>
+<li>Separate development from production, and back up before updating.</li>
+</ul>
+<p>The stable 3.x release arrived on November 26, 2026, and an upgraded instance cannot return to 2.x. <a href="#ref-3" aria-label="Reference 3">[3]</a> <a href="#ref-17" aria-label="Reference 17">[17]</a> Run the built-in Migration Report in a test environment before scheduling the real upgrade.</p>
+<h2 id="part-11">Suggested learning path</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Stage</th>
+<th>Resource</th>
+<th>Move on when you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. First workflow</td>
+<td>The introductory tutorial in the <a href="https://docs.n8n.io/">official docs</a></td>
+<td>Receive data by webhook and email yourself</td>
+</tr>
+<tr>
+<td>2. Foundations</td>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN overview of HTTP</a></td>
+<td>Read JSON and status codes, and tell 401 from 500</td>
+</tr>
+<tr>
+<td>3. Structured learning</td>
+<td><a href="https://learn.n8n.io/">n8n Academy</a></td>
+<td>Finish the exercises and quiz in one course</td>
+</tr>
+<tr>
+<td>4. Failure handling</td>
+<td>The sections on duplicates and errors above</td>
+<td>Turn off an external service and see a retry and an alert</td>
+</tr>
+<tr>
+<td>5. Study templates</td>
+<td><a href="https://n8n.io/workflows">Template library</a></td>
+<td>Explain where an imported template sends data and what it lacks</td>
+</tr>
+</tbody>
+</table></div><p>Stage 5 builds judgment best. Read every node before importing, especially HTTP request and code nodes, to see where they send data.</p>
+<h2 id="part-12">Conclusion · Make it fail safely before it goes live</h2>
+<p>Connecting nodes is the easy part. The hard part is ending correctly after duplicates, failures and misjudgments. Studies of public templates suggest most people stop at the first step.</p>
+<p>Start with something you do every week where mistakes are easy to fix. Add a unique ID and an error alert, then break it once on purpose. Run it for two weeks, record the time saved and the failures, and decide whether to expand.</p>
+<p>Once confirmations send themselves, the organizers still need somewhere to look up names and change statuses. Next, see <a href="/en/blog/tooljet-internal-tools/">how to build that back office in ToolJet</a>.</p>
+<p>Checked on December 22, 2026. <code>dedupe.py</code> was run on Python 3.13 with SQLite 3.55. The n8n installation and steps follow the official documentation and were not run. The licensing notes are not legal advice, and the official page has the current prices.</p>
+<details class="term-bank"><summary>Glossary <span>6 terms</span></summary><dl><dt><span lang="en">Node</span></dt><dd id="term-node">One step in a workflow that triggers, processes or sends data.</dd><dt><span lang="en">JSON (JavaScript Object Notation)</span></dt><dd id="term-json">A text format made of field names and values, widely used to exchange data between systems.</dd><dt><span lang="en">Webhook</span></dt><dd id="term-webhook">A way for another service to notify you by calling a URL you provide when something happens.</dd><dt><span lang="en">Idempotency</span></dt><dd id="term-idem">The property that performing an operation once or many times gives the same final result.</dd><dt><span lang="en">Fair-code</span></dt><dd id="term-faircode">A licensing model with public source code that allows most uses but restricts some commercial ones.</dd><dt><span lang="en">CVSS (Common Vulnerability Scoring System)</span></dt><dd id="term-cvss">A standard that rates vulnerability severity from 0 to 10.</dd></dl></details><h2 id="part-13">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/n8n-io/n8n">n8n · GitHub README</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup">n8n Docs · One-line setup</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/changelog/v30-breaking-changes">n8n Docs · v3.0 Breaking changes</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://www.neura.market/research-assets/papers/nm-tr-2026-02-nobody-handles-the-error.pdf">Millson · Nobody Handles the Error, NM-TR-2026-02, Section 4.1 (funded by Neura Market)</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2606.29116">Characterizing Large Language Model Agentic Workflows: A Study on N8n Ecosystem, arXiv 2606.29116, Figure 2 and Tables 3 to 6</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/build/flow-logic/handle-errors-gracefully">n8n Docs · Handle errors gracefully</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2605.11229">Comment and Control: Hijacking Agentic Workflows via Context-Grounded Evolution, arXiv 2605.11229, Section 5.1</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://heise.de/-10748098">heise · n8n reaches 2.5 billion dollar valuation</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://n8n.io/plans">n8n · Plans and pricing</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/community-edition-features">n8n Docs · Compare plans and editions</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/n8n-community-license/license-faq">n8n Docs · Community license FAQ</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://www.highlandeurope.com/n8n-valuation-doubles-to-5-2bn-as-sap-makes-strategic-investment-and-plans-to-embed-the-ai-platform-into-joule-studio/">n8n and SAP announcement, 2026-05-12 (republished by Highland Europe)</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://tech.eu/2025/10/09/hyped-ai-business-automation-startup-n8n-raises-180m-valuing-it-at-2bn/">Tech.eu · n8n raises $180M, 2025-10-09</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://www.rapid7.com/blog/post/etr-ni8mare-n8scape-flaws-multiple-critical-vulnerabilities-affecting-n8n/">Rapid7 · Ni8mare and N8scape flaws</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://heise.de/-11165900">heise · Further critical vulnerabilities patched</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/security-checklist">n8n Docs · Security checklist</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://community.n8n.io/t/announcing-n8n-version-3-0/324016">n8n Community · Announcing n8n version 3.0</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/tooljet-internal-tools/">Does hiding the delete button protect the data? Building an event back office in ToolJet<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span></a><a href="/en/blog/architecture-queue/">One registration, two tickets. What happened?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">const note=document.querySelector('#finder a[href="/en/blog/macro-economics/"]');if(note)note.dataset.words+=' Macroeconomics GDP CPI inflation interest rates exchange rates monetary fiscal policy event study jobs bonds'</script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/": "k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling", "/en/blog/n8n-workflow-automation/": "n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code", "/en/blog/tooljet-internal-tools/": "ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>
