@@ -59,7 +59,7 @@ function populate() {
     el.className='flake'
     field.append(el)
     nodes.push({el,x:random()*width,y:random()*(height+60),side:nodes.length%2,
-      depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,vx:0,vy:0,
+      depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,vx:0,
       spin:random()>.5?1:-1,size:random()})
   }
   for (const p of nodes){
@@ -155,7 +155,7 @@ function render(time){
       const inset=margin*(.5+.32*Math.sin(clock*.00046+p.phase))
       p.x=p.side?width-inset:inset
     }
-    const shift=play?scroll*p.depth*.1:0
+    const shift=play&&scene==='moon'?scroll*p.depth*.1:0
     let x=p.x,y=((p.y-shift)%(height+60)+(height+60))%(height+60)-30
     if(scene==='moon'){
       // The stars have fixed positions. Only their light responds to touch,
@@ -185,13 +185,12 @@ function render(time){
         if(d>0 && d<128){
           const force=(1-d/128)**2*dt*.002
           p.vx+=(dx-dy*.62*p.spin)/d*force
-          p.vy+=(dy+dx*.62*p.spin)/d*force
         }
         const drag=Math.exp(-dt/275)
-        p.vx*=drag;p.vy*=drag
+        p.vx*=drag
         if(panorama)p.x+=(Math.sin(clock*.00062+p.phase)*.021*scale+p.vx)*dt
-        p.y+=dt*((scene==='winter'?.034:.037)*p.depth*scale+p.vy)
-        p.rotation+=dt*p.spin*((scene==='winter'?.00022:.00045)+Math.hypot(p.vx,p.vy)*.018)
+        p.y+=dt*((scene==='winter'?.034:.037)*p.depth*scale)
+        p.rotation+=dt*p.spin*((scene==='winter'?.00022:.00045)+Math.abs(p.vx)*.018)
         if(p.y>height+60){p.y=0;if(panorama)p.x=random()*width}
         if(p.x>width+25)p.x=-25
         if(p.x< -25)p.x=width+25

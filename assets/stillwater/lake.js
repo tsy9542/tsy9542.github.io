@@ -1,16 +1,32 @@
+import {createSeasons} from './season-field.js?v=611c3ab237d9'
 import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
 // Seren · Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
-function setArtwork(m){
- const file='/assets/stillwater/'+(scene==='white'?'white-':'')+(m?'m':'d')+'.webp'
+const seasons=['spring','summer','autumn','winter']
+function setArtwork(){
+ const file=g.seasonal?'/assets/scenes/'+scene+(g.m?'-tall':'-wide')+'.webp':
+   '/assets/stillwater/'+(scene==='white'?'white-':'')+(g.m?'m':'d')+'.webp'
  if(artSource===file)return
  artSource=file
  const view=$('view')
- viewport.classList.remove('art-ready')
- view.onload=()=>viewport.classList.add('art-ready')
+ if(!g.seasonal&&!$('pine').hasAttribute('src'))$('pine').src='/assets/stillwater/pine.webp'
+ // Keep the previous atlas in place while a new season is loading.
+ if(!g.seasonal||!$('seasonArt').style.getPropertyValue('--atlas'))viewport.classList.remove('art-ready')
+ const ready=()=>{
+   if(artSource!==file)return
+   if(g.seasonal)$('seasonArt').style.setProperty('--atlas','url("'+file+'")')
+   else $('seasonArt').style.removeProperty('--atlas')
+   viewport.classList.add('art-ready')
+ }
+ view.onload=ready
+ view.onerror=()=>{
+   if(artSource!==file)return
+   artSource=null
+   if(g.seasonal)viewport.classList.add('art-ready')
+ }
  view.src=file
- if(view.complete&&view.naturalWidth)viewport.classList.add('art-ready')
+ if(view.complete&&view.naturalWidth)ready()
 }
 const api='https://tsy-personal-site.aptmarmot.chatgpt.site/api/lake'
 const motionQuery=matchMedia('(prefers-reduced-motion:reduce)')
@@ -20,10 +36,11 @@ function save(key,value){try{if(value==null)localStorage.removeItem(key);else lo
 let settings={season:'moon',terms:true,accepting:true,showLights:true}
 let syncStarlight
 let scene='moon',lights=[],inView=true,position=null,customScene=read('tsy-season')
+let followMoon=read('sw-silver-phase')==='today'
 let classic=read('sw-classic')==='yes',termPreview=false,sky={},lastSky=''
 const validScenes=['moon','white','spring','summer','autumn','winter','off','auto']
 if(!validScenes.includes(customScene))customScene=read('tsy-winter')==='off'?'off':null
-function composition(W,H){
+function composition(W,H,seasonal){
  const {max,min}=Math
  const m=W<=660||W/H<1.012,aw=m?660:2112,ah=m?960:1160
  const short=!m&&H<=560
@@ -31,15 +48,26 @@ function composition(W,H){
  const X=W/2,Y=H/2
  const cx=m?X:short?W*.71:X+287*s,cy=m?Math.max(Y-178*s,112+125*s):short?Y+5:Math.max(Y-23*s,92+273*s)
  const anchorX=m?X:short?W*.095:X-541*s
+ const footY=H-(m?max(34,41*s):max(36,58*s))
+ if(seasonal){
+   // The old atlas has distinct summit and shoreline coordinates in each crop.
+   const mx=W*(m?.59:.71),my=H*(m?.555:short?.42:.39),hy=H*.774
+   const bx=W*(m?.51:.645),by=hy+(H-hy)*.31
+   return {m,W,H,s,Y,anchorX,footY,seasonal,mx,my,hy,bx,by,sy:H/900}
+ }
  // Keep the moon and boat aligned with the artwork at every aspect ratio.
  const dw=max(aw*s,m?W:1.17*W),dh=max(ah*s,H),l=min(0,max(W-dw,cx-(m?330:1343)*dw/aw)),t=min(0,max(H-dh,cy-(m?315:short?584:557)*dh/ah))
  const sx=dw/aw,sy=dh/ah,hy=t+sy*(m?374:741),mx=l+sx*(m?353:1391),my=t+sy*(m?248:452)
  const bx=mx-(m?43:91)*sx,by=hy+(m?31:61)*sy
  const pw=min((m?119:286)*s,(W-mx)*.73),px=W-pw,py=my-pw*.28
- const footY=H-(m?max(34,41*s):max(36,58*s))
- return {m,W,H,s,Y,anchorX,dw,dh,l,t,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footY}
+ return {m,W,H,s,Y,anchorX,seasonal,dw,dh,l,t,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footY}
 }
 function shore(g,y){
+ if(g.seasonal){
+   const t=Math.max(0,Math.min(1,(y-g.hy)/(g.H-g.hy)))
+   return g.m?{left:g.W*(.433+.14*t),right:g.W*(.774-.065*t)}:
+     {left:g.W*(.455+.17*t),right:g.W*(.81-.035*t)}
+ }
  const {sy,hy,l,m,dw,mx,sx,ah,t}=g
  let u=(y-hy)/(sy*(m?499:1070))
  let frac=(d)=>d<0?1:d<.012?.92:d<.073?.745:d<.164?.61:.055
@@ -131,16 +159,27 @@ function tapWater(x,y){
 }
 function resize(){
  if(g&&g.W===viewport.clientWidth&&g.H===viewport.clientHeight)return
+ lastSky=''
+ timeSky()
+ fitBio()
+}
+function layoutScene(){
+ const seasonal=seasons.includes(scene),W=viewport.clientWidth,H=viewport.clientHeight
+ if(g&&g.W===W&&g.H===H&&g.seasonal===seasonal)return
  resetFX()
- g=composition(viewport.clientWidth,viewport.clientHeight)
- const {W,H,s,m,anchorX,l,t,dw,dh,px:pineX,py,pw,footY,hy}=g
+ g=composition(W,H,seasonal)
+ const {s,m,anchorX,footY,hy}=g
  viewport.classList.toggle('portrait',m)
- const vars={s,anchor:anchorX,footY}
- for(const [key,n] of Object.entries(vars))viewport.style.setProperty('--'+key,px(n))
- Object.assign($('view').style,{width:px(dw),height:px(dh),left:px(l),top:px(t)})
- Object.assign($('pine').style,{width:px(pw),height:px(pw*.7),left:px(pineX),top:px(py)})
+ viewport.classList.toggle('seasonal',seasonal)
+ for(const [key,n] of Object.entries({s,anchor:anchorX,footY}))viewport.style.setProperty('--'+key,px(n))
+ if(!seasonal){
+   Object.assign($('view').style,{width:px(g.dw),height:px(g.dh),left:px(g.l),top:px(g.t)})
+   Object.assign($('pine').style,{width:px(g.pw),height:px(g.pw*.7),left:px(g.px),top:px(g.py)})
+ }
+ const boat=(seasonal?(m?.61:.87):(m?.78:1.5))*s
+ Object.assign($('skiff').style,{left:px(g.bx-27*boat),top:px(g.by-24*boat),width:px(54*boat),height:px(50*boat)})
  Object.assign(fx.style,{width:px(W),height:px(H-hy+5),top:px(hy-4)})
- positionLayers()
+ renderLights()
 }
 function chooseWater(x,y){
  if(!onWater(g,x,y))return
@@ -158,7 +197,6 @@ $('lake').onclick=e=>{
 document.addEventListener('keydown',e=>{
  if(!e.defaultPrevented&&e.key==='Escape'&&!e.repeat&&!document.querySelector('.scene-picker [aria-expanded=true]')&&!document.querySelector('dialog[open]')){
   if(picking){stopPick();compose()}
-
  }
 })
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(viewport)
@@ -184,75 +222,43 @@ function ephemeris(now){
  const quadrant=Math.round(phase*4), near=Math.abs(phase*4-quadrant)<.092
  return {phase,season,term,near:Math.abs(angle-nearest*15)<1.47,termName:(en?termsEn:termsZh)[term],label:labels[(near?quadrant*2:Math.floor(phase*4)*2+1)%8]}
 }
-// Seasonal accents share the waterline. All decorative layers ignore taps.
-const weather=make('div',null,'season-field')
-const bank=make('div',null,'sw-bank')
-for(const layer of [weather,bank])layer.setAttribute('aria-hidden','true')
-$('lake').after(weather,bank)
-let weatherKey='',mills=[],flies=[]
-function paintWeather(){
- const {W,H,m}=g
- const key=[W,H,scene].join('/')
- if(weatherKey===key)return
- weatherKey=key
- const k=Math.min(W/1100,H/710,1.45)
- viewport.style.setProperty('--edge-size',px(640*k/1.45))
- viewport.style.setProperty('--drop',px(H+64))
- weather.replaceChildren();bank.replaceChildren();mills=[];flies=[]
- if(['white','moon','off'].includes(scene)){
-   bank.style.backgroundImage='none'
-   return
- }
- bank.style.backgroundImage='url("/assets/scenes/'+scene+'-edge.webp")'
- const summer=scene==='summer',winter=scene==='winter'
- if(summer)for(const [x,b,size] of [[52,188,27],[157,136,19],[236,85,14]]){
-   const mill=make('i',null,'mill')
-   const blades=make('i')
-   mill.append(blades);bank.append(mill)
-   Object.assign(mill.style,{left:px(x*k),bottom:px(b*k-86),transform:'scale('+k*size/24+')'})
-   blades.style.animationDuration=(size/28*9.65)+'s'
-   mills.push({x:x*k,y:H-b*k,blades})
- }
- const count=summer?Math.max(9,Math.min(38,Math.round(W*H/55000))):
-   Math.max(22,Math.min(m?28:100,Math.round(W*H/16500)))
- const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*H/1030000)))
- let seed=733
- const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- for(let i=0;i<count;i++){
-   const x=W*rand(),depth=.35+.65*rand()
-   const y=summer?H*(m ? .817+.08*depth : .74+.22*depth):H*rand()
-   const size=scale*(winter?5+rand()*5:summer?8+rand()*9:14+rand()*12)
-   const sprite=make('i',null,summer?'sw-firefly':'flake')
-   Object.assign(sprite.style,{width:px(size),height:px(size),left:px(x),top:px(y)})
-   const period=summer?3+rand()*4:(H+64)/((winter?34:37)*depth*scale)
-   sprite.style.setProperty('--time',period.toFixed(3)+'s')
-   sprite.style.setProperty('--delay',(-period*y/H).toFixed(3)+'s')
-   sprite.style.rotate=rand()*360+'deg'
-   sprite.style.setProperty('--spin',rand()>.5?'1turn':'-1turn')
-   sprite.style.setProperty('--alpha',(.32+.52*depth).toFixed(2))
-   if(summer)flies.push({sprite,x,y})
-   weather.append(sprite)
- }
+const weather=createSeasons(viewport)
+const bank=viewport.querySelector('.sw-bank')
+const moon=$('luna')
+function clearGlint(){
+ moon.style.removeProperty('--silver-x')
+ moon.style.removeProperty('--silver-y')
 }
-function wind(x,y){
- for(const mill of mills){
-   const near=Math.hypot(x-mill.x,y-mill.y)<100
-   if(near===mill.near)continue
-   mill.near=near
-   for(const anim of mill.blades.getAnimations?.()||[])anim.updatePlaybackRate?.(near?7:1)
- }
- for(const fly of flies){
-   const pull=.45*Math.max(0,1-Math.hypot(x-fly.x,y-fly.y)/145)
-   const offset=pull?px((x-fly.x)*pull)+' '+px((y-fly.y)*pull):''
-   if(fly.sprite.style.translate!==offset)fly.sprite.style.translate=offset
- }
+function paintMoon(){
+ const {mx,my,sx,sy,m,W,H,seasonal}=g
+ const silver=scene==='moon'&&!followMoon
+ const fixed=scene!=='moon'&&classic
+ const r=seasonal?Math.min(W*(m?.109:.055),H*(m?.056:.083)):
+   silver?Math.min((m?36:72)*Math.min(sx,sy),(g.px-mx)*.81):
+   (m?21.25:46)*Math.min(sx,sy)
+ moon.classList.toggle('silver',silver)
+ Object.assign(moon.style,{left:px(mx-r),top:px(my-r),width:px(2*r),height:px(2*r),transform:fixed?'rotate(23deg)':''})
+ clearGlint()
+ if(silver)return
+ const selected=fixed?.156:sky.phase
+ const c=Math.cos(2*Math.PI*selected),waxing=selected<.5
+ const radius=Math.max(.01,Math.abs(50*c)),sweep=Number(waxing)
+ $('lit').setAttribute('d','M0 -50 A50 50 0 0 '+sweep+' 0 50 A'+radius+' 50 0 0 '+(c>=0?1-sweep:sweep)+' 0 -50Z')
 }
-
+function glint(x,y){
+ if(followMoon)return
+ const size=g.m?128:205*g.s
+ const distance=Math.hypot(x,y)/size
+ if(distance>=1){if(moon.style.getPropertyValue('--silver-x'))clearGlint();return}
+ const strength=Math.min(1,(1-distance)*3)
+ moon.style.setProperty('--silver-x',(35+(x/size*40+15)*strength).toFixed(1)+'%')
+ moon.style.setProperty('--silver-y',(65+(y/size*40-15)*strength).toFixed(1)+'%')
+}
 function timeSky(){
  const now=Date.now()
  sky=ephemeris(now)
  const day=new Date(now+28800000).toISOString()
- const key=[day.slice(0,13),customScene,settings.season,settings.terms,classic,termPreview].join(':')
+ const key=[day.slice(0,13),customScene,settings.season,settings.terms,classic,followMoon,termPreview].join(':')
  if(key===lastSky)return
  lastSky=key
  scene=customScene||settings.season
@@ -263,23 +269,16 @@ function timeSky(){
  viewport.style.setProperty('--term-glow',['#ffdae22b','#9dfff228','#ffbf772b','#e3edff2e'][Math.floor(((sky.term+3)%24)/6)])
  document.documentElement.dataset.season=scene
  viewport.dataset.scene=scene
- setArtwork(g.m)
+ layoutScene()
+ setArtwork()
  paintPicker(customScene==='auto'?'auto':scene)
- $('lake').setAttribute('aria-label',scene==='white'?tr('霧藍遠山映在湖面，白月下有一葉小舟。','A pale moon over misty blue hills and a boat on the lake.'):nightLabel)
- const selected=classic?.156:sky.phase
- const c=Math.cos(2*Math.PI*selected), waxing=selected<.5
- const radius=Math.max(.01,Math.abs(50*c)), sweep=Number(waxing)
- $('lit').setAttribute('d','M0 -50 A50 50 0 0 '+sweep+' 0 50 A'+radius+' 50 0 0 '+(c>=0?1-sweep:sweep)+' 0 -50Z')
- $('luna').style.transform=classic?'rotate(23deg)':''
- paintWeather()
+ const description=g.seasonal?tr('月下的富士山與湖面的小舟。','Mount Fuji and a boat on the moonlit lake.'):
+   scene==='white'?tr('霧藍遠山映在湖面，白月下有一葉小舟。','A pale moon over misty blue hills and a boat on the lake.'):
+   scene==='moon'&&!followMoon?tr('銀色彎月與四芒星映照遠山和湖上的小舟。','A silver crescent and star above the mountains and a boat on the lake.'):nightLabel
+ $('lake').setAttribute('aria-label',description)
+ paintMoon()
+ weather.layout(g.seasonal?scene:'',g.W,g.H)
  updateActivity()
-}
-function positionLayers(){
- const {mx,my,bx,by,m,s,sx,sy}=g
- const moon=(m?21.25:46)*Math.min(sx,sy),boat=(m?.78:1.5)*s
- Object.assign($('luna').style,{left:px(mx-moon),top:px(my-moon),width:px(2*moon),height:px(2*moon)})
- Object.assign($('skiff').style,{left:px(bx-27*boat),top:px(by-24*boat),width:px(54*boat),height:px(50*boat)})
- lastSky='';timeSky();renderLights();fitBio()
 }
 let audio=null,gain=null,timbre=null,swell=null,chimes=null,kind='off',volume=.32
 function chime(){
@@ -297,6 +296,7 @@ function updateActivity(){
  syncStarlight?.()
  const visible=inView&&!document.hidden
  viewport.classList.toggle('alive',visible&&!reduce.matches)
+ weather.play(visible&&!reduce.matches)
  if(scene==='white')$('pine').style.transform=''
  $('touch').hidden=reduce.matches&&!picking
  if(!visible||reduce.matches){resetFX();$('pine').style.transform=''}
@@ -356,8 +356,16 @@ function selectBox(parent,label,items,value,fn){
 function preferences(){
  showPanel(tr('月色與聲音','Scenery & sound'))
  const illumination=Math.round(50-50*Math.cos(sky.phase*2*Math.PI))
- panel.append(make('p',[tr('臺北','Taipei'),new Date(Date.now()+28800000).toISOString().slice(11,16),sky.label,illumination+'%',sky.near?sky.termName:''].filter(Boolean).join('  ·  ')))
- selectBox(panel,tr('月相','Moon'),{today:tr('跟隨今日月相','Today’s phase'),classic:tr('固定弦月','Classic crescent')},classic?'classic':'today',v=>{classic=v==='classic';save('sw-classic',classic?'yes':null);timeSky()})
+ panel.append(make('p',[tr('臺北','Taipei'),new Date(Date.now()+28800000).toISOString().slice(11,16),tr('今日','Today')+' '+sky.label,illumination+'%',sky.near?sky.termName:''].filter(Boolean).join('  ·  ')))
+ const silverScene=scene==='moon'
+ const today=tr('跟隨今日月相','Today’s phase')
+ const styles=silverScene?{classic:tr('經典銀月','Silver crescent'),today}:
+   {today,classic:tr('固定弦月','Classic crescent')}
+ selectBox(panel,tr('月相','Moon'),styles,(silverScene?!followMoon:classic)?'classic':'today',v=>{
+   if(silverScene){followMoon=v==='today';save('sw-silver-phase',followMoon?'today':null)}
+   else{classic=v==='classic';save('sw-classic',classic?'yes':null)}
+   timeSky()
+ })
  if(motionQuery.matches)panel.append(make('small',tr('系統已開啟減少動態效果。','Reduced motion is active.')))
  selectBox(panel,tr('全景環境音','Panorama sound'),{off:tr('關閉','Off'),lake:tr('湖水','Water'),pine:tr('松風','Wind in the pines'),bell:tr('湖水與風鈴','Water & chimes')},kind,sound)
  const label=make('label',tr('音量','Volume')),input=make('input')
@@ -382,11 +390,13 @@ window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
  const value=read('tsy-season')
  customScene=validScenes.includes(value)?value:null
+ followMoon=read('sw-silver-phase')==='today'
+ classic=read('sw-classic')==='yes'
  termPreview=false;timeSky()
 })
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
- if(reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
+ if(g.seasonal||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
  moveFrame=requestAnimationFrame(()=>{
    moveFrame=0
    $('pine').style.transform='translate('+px(-3+ev.clientX/g.W*3)+','+px((ev.clientY/g.H-.5)*5)+')'
@@ -400,6 +410,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
 }).observe(viewport)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)timeSky();updateActivity()})
 window.addEventListener('tsy-motion',updateActivity)
+window.addEventListener('online',()=>{if(!artSource)setArtwork()})
 window.addEventListener('pagehide',()=>{inView=false;updateActivity()})
 window.addEventListener('pageshow',()=>{inView=viewport.getBoundingClientRect().bottom>0;updateActivity()})
 setInterval(()=>{if(!document.hidden&&inView)timeSky()},30000)
@@ -413,14 +424,14 @@ function renderLights(){
  layer.hidden=!settings.showLights
  if(layer.hidden)return
  const occupied=[],{hy,W,H,m,bx,by}=g
- const bottom=m?Math.min(H-87,g.Y-6*g.s):H-87
+ const bottom=g.seasonal?(m?g.footY-49:H-Math.max(28,H*.09)):m?Math.min(H-87,g.Y-6*g.s):H-87
  // A requested position is a preference. Snap to the nearest clear patch of water.
  for(const item of lights.slice(0,m&&W<480?4:m?5:9)){
    let best=Infinity,spot
    for(let y=hy+24;y<=bottom;y+=10){
      const {left,right}=shore(g,y)
      for(let x=Math.max(26,left+9);x<Math.min(W-26,right-9);x+=12){
-       if((!m&&x<W*.51)||(Math.abs(x-bx)<54&&Math.abs(y-by)<35)||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
+       if((!m&&x<W*.51)||(Math.abs(x-bx)<(g.seasonal?37:54)&&Math.abs(y-by)<35)||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
        // Map each stored depth into the smaller usable water area in portrait.
        const preferredY=m?hy+24+(bottom-hy-24)*item.y:y
        const dy=m?y-preferredY:y-hy-(H-hy)*item.y
@@ -617,7 +628,7 @@ function installStarlight(){
  // Keep the original moonlight distribution, depths and individual phases.
  function populate(box){
    const {W,H,m,mx,my,s,hy}=g
-   const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
+   const key=[W,H,g.seasonal,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
    if(measured===key)return
    measured=key
    let seed=30117
@@ -633,7 +644,7 @@ function installStarlight(){
      const depth=.35+.65*random(),phase=random(),v=random()
      const spark=v>.88,size=(spark?6+(v-.88)*44:1.1+v*1.85)*scale
      if(y>skyLine)continue
-     if(Math.hypot(x-mx,y-my)<Math.max(36,s*(m?43:78)))continue
+     if(Math.hypot(x-mx,y-my)<Math.max(40,s*(m?44:84)))continue
      if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
      const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
      const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
@@ -694,19 +705,21 @@ function installStarlight(){
    const depth=clamp((y-geometry.top)/g.H)
    const shift=Math.min(g.H,1050)*depth
    const skyShift=shift*.035
+   const moonShift=Math.min(g.s*(g.m?10:22),skyShift)
    if(previousY!==y){
      previousY=y
      starField.style.transform='translateY('+px(skyShift)+')'
      // Keep the background bitmap, waterline and hit targets stationary.
-     $('luna').style.translate='0 '+px(Math.min(g.s*(g.m?10:22),shift*.035))
+     moon.style.translate='0 '+px(moonShift)
+     $('seasonArt').style.setProperty('--sky-y',px(shift*.048))
      $('pine').style.translate='0 '+px(-shift*.046)
      bank.style.transform='scale('+(1+shift*.00016)+')'
      trace(y)
    }
    if(pointer){
      const x=pointer.x-geometry.left,localY=pointer.y+y-geometry.top
-     if(scene==='moon')highlight(x,localY,skyShift)
-     if(scene==='summer')wind(x,localY)
+     if(scene==='moon'){highlight(x,localY,skyShift);glint(x-g.mx,localY-g.my-moonShift)}
+     if(g.seasonal)weather.point(x,localY)
    }
  }
  function queue(){if(!frame)frame=requestAnimationFrame(draw)}
@@ -717,11 +730,11 @@ function installStarlight(){
  }
  function leave(){
    if(!pointer)return
-   pointer=null;highlight(-1000,-1000,0);wind(-1000,-1000)
+   pointer=null;highlight(-1000,-1000,0);weather.point();clearGlint()
  }
  function sync(){
    const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden&&scene!=='white'&&scene!=='off'
-   if(enabled===active)return
+   if(enabled===active){layout();return}
    active=enabled
    if(active){
      viewport.addEventListener('pointermove',hover,{passive:true})
@@ -732,6 +745,7 @@ function installStarlight(){
      window.removeEventListener('scroll',queue)
      leave()
      bank.style.transform=''
+     $('seasonArt').style.removeProperty('--sky-y')
      comet.setAttribute('opacity','0')
      starField.style.transform=''
      $('pine').style.translate=$('luna').style.translate=''

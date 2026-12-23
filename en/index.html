@@ -47,12 +47,15 @@
     lakeArt.rel='preload';lakeArt.as='image';lakeArt.fetchPriority='high'
     const paper=document.documentElement.hasAttribute('data-moon-white')
     const portrait=matchMedia('(max-width:660px),(max-aspect-ratio: 253/250)').matches
-    lakeArt.href='/assets/stillwater/'+(paper?'white-':'')+(portrait?'m':'d')+'.webp'
+    let theme
+    try{theme=localStorage.getItem('tsy-season')}catch{}
+    lakeArt.href=['spring','summer','autumn','winter'].includes(theme)?
+      '/assets/scenes/'+theme+(portrait?'-tall':'-wide')+'.webp':'/assets/stillwater/'+(paper?'white-':'')+(portrait?'m':'d')+'.webp'
     document.head.append(lakeArt)
     })()
   </script>
-  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=984afb3f029f">
-  <script type="module" src="/assets/stillwater/lake.js?v=c3ecd9e75fdb"></script>
+  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=34c7a4ff6865">
+  <script type="module" src="/assets/stillwater/lake.js?v=2dcd35e526a0"></script>
   <noscript><style>#stage #dock,.season-controls{display:none!important}</style></noscript>
 </head>
 <body class="view-home"><script>
@@ -99,14 +102,18 @@ window.tsyMotion = (() => {
 </defs>
 </svg>
 <div id="lake" class="layer" role="img" aria-label="Moonlight on a quiet mountain lake, a single lantern on a boat.">
-<img fetchpriority="high" id="view" alt="" draggable="false"><svg id="luna" viewBox="-51 -51 102 102" aria-hidden="true"><circle r="50" fill="#556a85" opacity=".64"/><path fill="#fffdf0" id="lit"/></svg>
+<img fetchpriority="high" id="view" alt="" draggable="false">
+<div class="layer scene-paint" id="seasonArt"><div class="sky"></div><div class="shore"></div><div class="water"></div></div>
+<div id="luna" aria-hidden="true"><svg viewBox="-51 -51 102 102" aria-hidden="true"><circle r="50" fill="#556a85" opacity=".64"/><path fill="#fffdf0" id="lit"/></svg></div>
 <svg id="skiff" viewBox="-27 -24 54 50" aria-hidden="true"><defs><radialGradient id="flame"><stop stop-color="#ffe6ae"/><stop offset="1" stop-color="#e29837" stop-opacity="0"/></radialGradient></defs>
 <g fill="#13293e"><path d="M-20 -5Q-4 -1 20 -5L13 0H-14Z"/><path stroke="#13293e" d="M-3 -3V-12M-5 -11h4M5 -7L12 0M4 -7L14 3"/></g>
 <circle cx="-3" cy="-10" r="11" fill="url(#flame)"/><circle cx="-3" cy="-10" r="2.4" fill="#ffe7a9"/><ellipse cx="-3" cy="7" rx="5" ry="13" fill="url(#flame)" opacity=".77"/>
 <path stroke="#ffe1a9" opacity=".74" stroke-width=".66" d="M-7 2h8m-12 2h8m-6 2h12m-9 2h9m-15 2h7m0 2h6m-9 2h8m-6 2h6m-5 2h8"/><path stroke="#e5f4ff" opacity=".46" stroke-width=".6" d="M-41 0H-16M-34 2H-20M14 1H31"/></svg>
-<div class="layer" id="seasonArt"></div><img id="pine" alt="" src="/assets/stillwater/pine.webp" draggable="false">
+<img id="pine" alt="" draggable="false">
 <div id="filter" class="layer"></div>
 </div>
+<div class="sw-bank" aria-hidden="true"></div>
+<div class="season-field" aria-hidden="true"></div>
 <div class="layer sw-dusk" aria-hidden="true"></div>
 <canvas aria-hidden="true" id="ripples" hidden></canvas>
 <div id="lights" hidden></div>

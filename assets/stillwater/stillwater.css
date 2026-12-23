@@ -62,53 +62,95 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
 #stage .floating:after{top:29px;width:12px;height:19px;clip-path:polygon(0 0,100% 0,100% 12%,26% 12%,26% 23%,86% 23%,83% 31%,9% 31%,9% 40%,76% 40%,80% 51%,27% 51%,27% 68%,66% 68%,70% 73%,30% 73%,35% 91%,0 100%);opacity:.65}
 #stage #lights{position:absolute;inset:0;pointer-events:none}
 #stage #lights button{pointer-events:auto}
-/* Restore the original seasonal palette, shore, and three grass pinwheels. */
+/* The silver cutout, glint and four-point star from the original home page.
+   Use the lake's moon position without attaching a navigation orbit. */
+#stage #luna>svg{display:block;width:100%;height:100%}
+#stage #luna.silver>svg{display:none}
+#stage #luna.silver{
+  border-radius:50%;background:radial-gradient(circle at 65% 32%,#1f2d47 24%,#2b3b53eb 55%,#60759194 83%,#d0def229);
+  box-shadow:0 0 56px #bdd3ff22,inset 0 0 0 1px #dfe8ff29;
+  filter:drop-shadow(-5px 4px 12px #d5e2fa44);
+}
+#stage #luna.silver::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(ellipse at var(--silver-x,35%) var(--silver-y,65%),#ffffffd9,transparent 30%),
+    radial-gradient(ellipse 68% 84% at 80% 18%,transparent 56%,#f6fbff88 64%,#788ba466 77%,#eef6ffd9 88%,transparent 99%),
+    linear-gradient(122deg,#7186a5 5%,#fafcff 23%,#b9c9e2 37%,#ffffff 54%,#a5b6d4 65%,#f7fbff 78%,#899bb6 96%);
+  background-size:100% 100%,125% 125%,155% 155%;
+  background-position:center,var(--silver-x,50%) var(--silver-y,50%),var(--silver-x,50%) var(--silver-y,50%);
+  box-shadow:inset 1px -2px 3px #637b9f9c,inset 0 1px 1px white;
+  -webkit-mask:radial-gradient(circle at 70% 33%,transparent 45%,black 45.7%);
+  mask:radial-gradient(circle at 70% 33%,transparent 45%,black 45.7%);
+}
+#stage #luna.silver::after{
+  content:"";position:absolute;width:14%;height:19%;top:25%;right:23%;background:#eff4ff;
+  clip-path:polygon(50% 0,56% 34%,65% 43%,100% 50%,65% 57%,56% 66%,50% 100%,44% 66%,35% 57%,0 50%,35% 43%,44% 34%);
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #stage.alive #luna.silver::before{transition:background-position .32s ease-out}
+}
+
+/* Restore the seasonal atlas. Its first 90 units are sky, the last 35
+   are the shoreline. Keep the summit aligned with the lake reflection. */
 #stage:not([data-scene=moon]) .sw-sky{display:none}
-#stage .season-field{position:absolute;z-index:auto;pointer-events:none;overflow:hidden}
+#stage:not(.seasonal) :is(#seasonArt,.sw-bank,.season-field),
+#stage.seasonal :is(#view,#pine){display:none}
+#stage.seasonal #lake{background:linear-gradient(#101c30 4%,#223653 50%,#7b92b4 78%,#233b52)}
+#stage[data-scene=spring] #lake{background:linear-gradient(#201f39,#494365 47%,#c395aa 76%,#725e7b)}
+#stage[data-scene=summer] #lake{background:linear-gradient(#0b2035,#174259 50%,#70acab 78%,#184655)}
+#stage[data-scene=autumn] #lake{background:linear-gradient(#1d1e34,#4c3849 46%,#d89664 77%,#74554b)}
+#stage.seasonal #filter{background:url(/assets/scenes/paper.webp) repeat}
+#stage #seasonArt .sky,#stage #seasonArt .shore,#stage #seasonArt .water{background-image:var(--atlas)}
+#stage #seasonArt .sky{height:81%;transform:translateY(var(--sky-y,0px))}
+#stage #seasonArt .shore{bottom:10%;height:31.5%;clip-path:inset(0 0 39.6% 0)}
+#stage #seasonArt .water{bottom:0;height:22.6%;background-size:100% 892.857143%;background-position:bottom}
+#stage .season-field{position:absolute;z-index:auto;pointer-events:none;overflow:hidden;contain:paint}
 #stage .sw-bank{position:absolute;bottom:0;left:0;pointer-events:none;width:var(--edge-size);height:var(--edge-size);background-size:contain;transform-origin:left bottom}
 #stage .sw-bank .mill{position:absolute;width:1px;height:86px;background:#bfddff;transform-origin:top left}
 #stage .sw-bank .mill i{display:block}
-#stage .season-field .flake{opacity:var(--alpha)}
-#stage .sw-firefly{background:radial-gradient(circle,#ffffcb,#e4ff86a0 15%,transparent 70%);transition:translate .26s ease-out}
-#stage .season-field,#stage .sw-bank{
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 83%,transparent 99%);
+#stage .season-field .flake,#stage .sw-firefly{position:absolute;left:0;top:0;transform-origin:center}
+#stage .sw-firefly{background:radial-gradient(circle,#ffffcb,#e4ff86a0 15%,transparent 70%)}
+#stage.seasonal #luna{filter:drop-shadow(0 0 22px #fff5db2b)}
+#stage[data-scene=spring]{--petal:#fff0f2}
+#stage[data-scene=summer]{--petal:#dcf4ef}
+#stage[data-scene=autumn]{--petal:#ffda93}
+#stage[data-scene=winter]{--petal:#f7e8cc}
+#stage.seasonal #lit{fill:var(--petal)}
+#stage.seasonal :is(h1 svg,.city){color:var(--petal)}
+#stage.seasonal:not(.portrait) .identity{top:42%}
+#stage.seasonal.portrait .identity{top:max(98px,14%);left:max(5%,calc(50% - 254px));text-align:left}
+#stage.seasonal.portrait .identity>*{transform:none}
+#stage.seasonal.portrait h1{top:0}
+#stage.seasonal.portrait .city{top:calc(101 * var(--s))}
+#stage.seasonal.portrait .bio{top:calc(130 * var(--s));line-height:1.75}
+#stage.seasonal.portrait .cta{top:calc(188 * var(--s) + 12px)}
+#stage.seasonal .identity,#stage.seasonal #dock{text-shadow:0 1px 5px #141a32,0 0 9px #141a3280}
+#stage.seasonal:not(.portrait) .season-field{
+  mask-image:radial-gradient(ellipse 30% 29% at 24% 41%,#0003 46%,#000 100%);
 }
-#stage:not(.portrait) .season-field{
-  mask-image:linear-gradient(90deg,#000 2%,#0003 14%,#0003 35%,#000 53%),linear-gradient(transparent 1%,#000 12%,#000 85%,transparent 99%);
-  mask-composite:intersect;
+#stage.seasonal.portrait .season-field{
+  mask-image:linear-gradient(transparent,#0004 18%,#0004 36%,#000 53%);
 }
-#stage .sw-bank{mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%)}
-#stage:not(.portrait) .sw-bank{mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%),linear-gradient(90deg,#000 5%,#0007 36%,#0000 90%);mask-composite:intersect}
-#stage[data-scene=summer] .sw-bank{mask-image:linear-gradient(#000 67%,transparent 90%)}
-#stage[data-scene=spring] #lit{fill:#fff0f2}
-#stage[data-scene=summer] #lit{fill:#dcf4ef}
-#stage[data-scene=autumn] #lit{fill:#ffda93}
-#stage[data-scene=spring] #seasonArt{background:linear-gradient(#7e467980,#f5cad338 53%,#b8779680)}
-#stage[data-scene=summer] #seasonArt{background:linear-gradient(#08434d55,#85d9cb3b 52%,#12646b75)}
-#stage[data-scene=autumn] #seasonArt{background:linear-gradient(#512e5077,#ffbf7457 54%,#9f633d8c)}
-#stage[data-scene=winter] #seasonArt{background:linear-gradient(#c7d7ee1f,transparent,#e9f5ff17)}
-#stage #seasonArt{opacity:.72}
-@media(prefers-reduced-motion:no-preference){
-  #stage.alive .sw-firefly{animation:sw-fly var(--time) ease-in-out var(--delay) alternate infinite}
-  #stage.alive .mill i{animation:sw-wind linear infinite}
-  #stage.alive .season-field .flake{top:-32px;animation:sw-fall var(--time) linear var(--delay) infinite}
-}
-@keyframes sw-wind{to{transform:rotate(1turn)}}
-@keyframes sw-fly{0%{opacity:.1;transform:translate(-14px,-24px)}52%{opacity:.92}100%{opacity:.14;transform:translate(14px,24px)}}
-@keyframes sw-fall{
-  from{transform:translate(0,0) rotate(0)}
-  25%{transform:translate(23px,calc(var(--drop) * .25)) rotate(calc(var(--spin)*.25)) scaleX(.5)}
-  50%{transform:translate(-16px,calc(var(--drop) * .5)) rotate(calc(var(--spin)*.5))}
-  75%{transform:translate(22px,calc(var(--drop) * .75)) rotate(calc(var(--spin)*.75)) scaleX(.56)}
-  to{transform:translate(0,var(--drop)) rotate(var(--spin))}
-}
-#stage:not(.portrait):is([data-scene=spring],[data-scene=autumn]) .sw-bank{
-  mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%),linear-gradient(90deg,#000 4%,#0006 27%,transparent 45%);
-}
-#stage.portrait .sw-bank{bottom:36px}
-#stage.portrait .season-field{mask-image:linear-gradient(transparent 6%,#000 16%,#000 41%,#0004 53%,#0003 82%,transparent 96%)}
-#stage.portrait[data-scene=summer] .season-field{mask-image:linear-gradient(transparent 77%,#000 87%,transparent 98%)}
+#stage[data-scene=summer] .season-field{mask-image:none}
 #stage[data-term] #seasonArt:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 69% 42%,var(--term-glow),transparent 62%)}
+/* Leave the tree silhouettes clear and reserve a separate row for the dock. */
+#stage.seasonal.portrait #dock{left:50%;transform:translate(-50%,-50%)}
+#stage.seasonal:not(.portrait) #dock{left:max(calc(var(--anchor) - 8px),calc(var(--edge-size) * .57))}
+#stage.seasonal:not(.portrait) .cta{top:max(calc(176 * var(--s)),calc(53 * var(--s) + 92px))}
+#stage.seasonal .sw-bank{mask-image:linear-gradient(black 60%,#000c 77%,transparent 99%)}
+#stage[data-scene=summer] .sw-bank{mask-image:linear-gradient(black 81%,transparent 99%)}
+#stage.seasonal .identity a{color:#f8fbff;text-shadow:0 1px 5px #0f172c}
+#stage.seasonal:not(.portrait) #filter{
+  background:radial-gradient(ellipse 38% 35% at 19% 50%,#13172b4a 20%,transparent 92%),url(/assets/scenes/paper.webp) repeat;
+}
+@media(min-width:661px) and (max-width:960px){
+  #stage.seasonal:not(.portrait) #dock{left:9%}
+  #stage.seasonal:not(.portrait) .sw-bank{mask-image:linear-gradient(black 48%,#0005 76%,transparent 97%)}
+}
+@media(min-height:561px) and (max-width:960px){
+  #stage:not(.seasonal):not(.portrait) .cta{top:max(calc(215 * var(--s)),calc(53 * var(--s) + 93px))}
+}
 @media(prefers-reduced-motion:no-preference){
 #stage.alive #skiff{animation:drift 26s ease-in-out alternate infinite}
 }
@@ -238,7 +280,7 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   #stage.alive :is(.sw-sky,#luna,#pine){will-change:transform}
-  #stage.alive:is([data-scene=spring],[data-scene=summer],[data-scene=autumn],[data-scene=winter]) #seasonArt{contain:paint;will-change:transform}
+  #stage.alive.seasonal #seasonArt .sky{will-change:transform}
   #stage.alive .sw-star,#stage.alive .sw-star::after{transition:transform .4s ease-out,opacity .4s ease-out}
   #stage.alive .sw-star.sw-over,#stage.alive .sw-star.sw-over::after{transition-duration:.12s}
 }
