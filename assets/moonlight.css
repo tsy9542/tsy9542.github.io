@@ -1,0 +1,280 @@
+/* Shared light, type and interaction details for both locales. */
+:root {
+  --settle:cubic-bezier(.2,.78,.22,1);
+  --frost:linear-gradient(116deg,#f3f7ff 0%,#c0d1e9 85%,#dce7f3);
+}
+@media screen {
+  .site-header {isolation:isolate}
+  .site-header::before,.site-header::after {
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+    background:linear-gradient(180deg,#0c1422ed,#101828c9);
+  }
+  .site-header::after{background:none}
+  .view-home .site-header::before {background:linear-gradient(#0911208a,#0c132139)}
+  .site-header .header-inner {position:relative}
+  .site-header .header-inner a,.site-header button,.silver-switch,.silver-peek,.contact-actions a,
+  .filter-bar button,.topics button,.hero-actions a,.project-actions a,.reading-tools button,
+  .copy-address,.project-pages button,.season-controls button,.finance-tabs button,.calendar-toolbar button {
+    touch-action:manipulation
+  }
+  :is(.silver-peek,.silver-switch,.site-header a,.site-header button,.silver-track button):focus-visible {
+    outline:2px solid #c1dcff;outline-offset:3px
+  }
+}
+@media screen and (min-width:901px) and (min-height:570px) {
+  html {scroll-padding-top:100px}
+  body .site-header {position:sticky;top:0;z-index:7}
+  body.view-home .site-header {position:fixed;inset:0 0 auto;z-index:7}
+  .site-header::before,.view-home .site-header::before {background:linear-gradient(#0c1422ea,#0e1524db)}
+  html body.security-view{--sx-top:104px}
+  .reader:not(.sx-grid) .outline {top:104px;max-height:calc(100dvh - 134px)}
+  .reader #reading {z-index:8}
+  .site-header:has(.season-trigger[aria-expanded=true]){z-index:10}
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+    body .site-header {-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .site-header::before {
+      -webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);
+      mask-image:linear-gradient(#000 42%,#000d 100%);
+    }
+    .site-header::after {
+      bottom:-12px;
+      -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+      mask-image:linear-gradient(transparent 20%,#000 82%,transparent);
+    }
+  }
+}
+@media screen and (max-width:900px) {
+  .site-header::before {background:linear-gradient(#101725f0,#101725bd)}
+  .view-home .site-header::before {background:linear-gradient(#0c132180,#10172512)}
+  .hero-actions a,.contact-actions a,.project-actions a,.reading-tools button,
+  button.copy-address,.site-contact button.visit-info,[data-snippet],.season-controls button {
+    min-height:44px;min-width:44px
+  }
+  .hero-content .hero-actions a,.contact-actions a,.project-actions a{display:inline-flex;align-items:center}
+  .view-home .hero-actions a.text-link{padding-bottom:0}
+  .site-header .season-controls .season-panel {background:#152033}
+  .site-header .season-controls .season-options button{max-width:100%}
+  .site-header .season-controls .motion-options button{line-height:1.3}
+}
+@media (hover:none),(pointer:coarse) {
+  .hero-orbit.orbit-navigation a .orbit-label {
+    opacity:1;visibility:visible;transform:translateX(-50%);padding:2px 7px;
+    border:1px solid #c6dcff38;color:#f2f6ff;background:#142039ed;
+    font-size:12px;line-height:1.45;letter-spacing:.025em;pointer-events:auto;
+  }
+  .project-card:hover{transform:none}
+}
+/* One moving highlight. It never participates in flex or grid sizing. */
+.silver-track {
+  position:relative;isolation:isolate;--track-color:var(--frost);--curve:20px
+}
+.silver-track[data-silver]::before {
+  content:"";position:absolute;top:0;left:0;pointer-events:none;z-index:-1;
+  width:var(--track-w);height:var(--track-h);border-radius:var(--curve);
+  transform:translate(var(--track-x),var(--track-y));
+  background:var(--track-color);box-shadow:inset 0 1px #fff4,0 2px 7px #070c1518;
+}
+[data-motion=on] .silver-track[data-silver]::before {
+  transition:transform .27s var(--settle),width .27s var(--settle),height .27s var(--settle)
+}
+.site-header nav.silver-track {
+  --track-color:linear-gradient(145deg,#e0eeff26,#d2e1ff0d);
+}
+.site-header nav.silver-track[data-silver]::before {
+  box-shadow:inset 0 0 0 1px #dee8ff21,inset 0 1px #f3f8ff1c;
+}
+.site-header nav.silver-track a[aria-current]::after{display:none}
+.site-header nav.silver-track a[aria-current]{color:#fff}
+.filter-bar.silver-track button,.topics.silver-track button {transition:color .14s}
+.silver-track[data-silver]:is(.filter-bar,.topics,.season-options,.motion-options,.nagi-tabs,.segmented) > button[aria-pressed=true] {
+  background:transparent!important;color:#142136!important;border-color:transparent;box-shadow:none
+}
+.silver-track:is(.motion-options,.topics,.segmented){--curve:9px}
+.silver-track.season-options{--curve:50%}
+.silver-track.finance-tabs {--track-color:linear-gradient(0deg,#adcfff1c,#a7c7ff08);--curve:10px 10px 0 0}
+.silver-track.finance-tabs::before {box-shadow:inset 0 -2px var(--blue)}
+.view-finance .finance-tabs.silver-track[data-silver] button[aria-selected=true] {
+  border-color:transparent;background:none;color:var(--blue)
+}
+.outline nav.silver-track {--track-color:linear-gradient(90deg,#b2d4ff16,transparent);--curve:0}
+.outline nav.silver-track::before{box-shadow:inset 2px 0 #a5c8fa}
+.outline nav.silver-track a[aria-current] {border-color:transparent;background:transparent}
+@media(forced-colors:active) {
+  .silver-track[data-silver] > :is([aria-selected=true],[aria-current],[aria-pressed=true]){outline:1px solid Highlight}
+}
+
+/* The crescent uses the site's original cutout. Curved bands of silver
+   change their angle relative to a moving highlight without a WebGL loop. */
+html[data-season=moon] .hero-side .orbit-center::before {
+  background:
+    radial-gradient(ellipse at var(--silver-x,35%) var(--silver-y,65%),#ffffffd9,transparent 30%),
+    radial-gradient(ellipse 68% 84% at 80% 18%,transparent 56%,#f6fbff88 64%,#788ba466 77%,#eef6ffd9 88%,transparent 99%),
+    linear-gradient(122deg,#7186a5 5%,#fafcff 23%,#b9c9e2 37%,#ffffff 54%,#a5b6d4 65%,#f7fbff 78%,#899bb6 96%);
+  background-size:100% 100%,125% 125%,155% 155%;
+  background-position:center,var(--silver-x,50%) var(--silver-y,50%),var(--silver-x,50%) var(--silver-y,50%);
+  box-shadow:inset 1px -2px 3px #637b9f9c,inset 0 1px 1px white;
+}
+html[data-motion=on][data-season=moon] .orbit-center::before{transition:background-position .32s ease-out}
+html[data-motion=on][data-season=moon] .orbit-center.silver-flash::before{animation:glint .78s var(--settle)}
+@keyframes glint{0%{background-position:0% 50%}55%{background-position:100% 30%;filter:brightness(1.14)}}
+@keyframes resolve {from{opacity:.32;filter:blur(5px);translate:0 5px}to{opacity:1;filter:blur(0);translate:0 0}}
+html.intro-active[data-motion=on] .hero-content > .hero-signature {animation:resolve .54s .52s var(--settle) backwards}
+html.intro-active[data-motion=on] .hero-content > .intro-line {animation:resolve .45s .72s var(--settle) backwards}
+html.intro-active[data-motion=on] .hero-content > .hero-lead {animation:resolve .42s .8s var(--settle) backwards}
+html.intro-active[data-motion=on] .hero-content > .hero-actions {animation:resolve .36s .87s var(--settle) backwards}
+
+.silver-pull{display:inline-flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
+html[data-motion=on] .silver-pull{transition:translate .2s var(--settle)}
+@keyframes nudge {50%{translate:3px -3px}}
+@keyframes lift {50%{translate:0 -4px}}
+@keyframes lens {50%{rotate:-13deg;scale:1.12}}
+@keyframes address {45%{scale:1 .73;translate:0 1px}70%{scale:1 1.09;translate:0 -2px}}
+@keyframes unfold {from{opacity:.2;translate:0 -5px;scale:.99}}
+@keyframes twinkle {45%{scale:1.2;rotate:42deg}}
+@keyframes pulse {50%{scale:1.12;filter:brightness(1.15)}}
+html[data-motion=on] :is(.season-panel:not([hidden]),#finder[open]>div,#silver-preview:not([hidden])) {animation:unfold .24s var(--settle)}
+html[data-motion=on] :is(.hero-actions .button,.contact-actions a,.launch,.season-trigger,.silver-switch,.copy-address,.reading-tools button,.silver-peek):active {scale:.966}
+html[data-motion=on] :is(.hero-actions .button,.contact-actions a,.launch,.season-trigger,.silver-switch,.copy-address,.reading-tools button,.silver-peek) {transition:scale .14s,background-color .2s,color .2s}
+html[data-motion=on] :is(.project-card,.book-spread) h3 a {
+  background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .34s var(--settle)
+}
+html[data-motion=on] :is(.project-card,.book-spread):is(:hover,:focus-within) h3 a{background-size:100% 1px;text-decoration:none}
+html[data-motion=on] :is(.section-link,.entry .turn,.book-actions a span,.launch span,.ticker em){transition:translate .24s var(--settle)}
+html[data-motion=on] :is(.entry:hover .turn,.section-link:hover,.book-actions a:hover span,.launch:hover span,.ticker:hover em){translate:3px -1px}
+@media (hover:hover) and (pointer:fine) {
+  html[data-motion=on] :is(#search-open,.lang-switch,.season-trigger,.season-options button):is(:hover,:focus-visible) svg {animation:lens .35s}
+  html[data-motion=on] :is(.contact-jump,.contact-write):is(:hover,:focus-visible) svg {animation:address .38s}
+  html[data-motion=on] .contact-actions a:not(.contact-write):is(:hover,:focus-visible) svg {animation:nudge .35s}
+  html[data-motion=on] .contact-top:is(:hover,:focus-visible) svg {animation:lift .36s}
+  html[data-motion=on] :is(.wordmark,.contact-mark):hover .wordmark-dot {animation:twinkle .47s}
+  html[data-motion=on] .entry:hover .stamp svg {animation:pulse .38s}
+}
+.silver-copied svg{display:none!important}
+button.silver-copied::before{content:"";width:13px;height:7px;display:inline-block;border:solid #a3ead8;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+html[data-motion=on] button.silver-copied::before{animation:pulse .25s}
+
+/* Artwork keeps its original dimensions. The overlay is loaded on demand. */
+[data-work] > :is(.book-art,.project-art) {isolation:isolate}
+[data-work] .silver-screen {
+  display:block;position:absolute;inset:0;z-index:4;width:100%;height:100%;margin:0;
+  object-fit:cover;object-position:50% var(--crop,34%);pointer-events:none;user-select:none;
+  background:#1a2536;clip-path:inset(0 100% 0 0);visibility:hidden
+}
+[data-work=kyushu]{--crop:77%}
+[data-work=night-market]{--crop:27%}
+[data-work=ai-interview]{--crop:52%}
+[data-work=nagi]{--crop:31%}
+[data-work=crewinvest]{--crop:4%}
+.book-spread[data-work] .silver-screen {object-fit:contain;background:var(--stock);padding:clamp(6px,1vw,16px);box-sizing:border-box}
+[data-work] .silver-reveal .silver-screen{clip-path:inset(0);visibility:visible}
+html[data-motion=on] [data-work] .silver-screen {transition:clip-path .46s var(--settle),visibility 0s .46s}
+html[data-motion=on] [data-work] .silver-reveal .silver-screen {transition-delay:0s}
+[data-work] button.silver-switch {
+  position:absolute;z-index:5;right:6px;top:6px;display:flex;gap:6px;align-items:center;justify-content:center;
+  min-width:44px;height:44px;padding:0 12px;isolation:isolate;cursor:pointer;background:none;
+  color:#f4f8ff;border:0;font:500 12px/1.2 system-ui,sans-serif;letter-spacing:.03em;border-radius:24px;
+}
+[data-work] button.silver-switch::before {
+  content:"";position:absolute;inset:6px 1px;z-index:-1;border-radius:18px;background:#111c30e8;
+  border:1px solid #edf3ff59;box-shadow:0 2px 9px #10192921
+}
+[data-work] button.silver-switch svg {width:17px;height:17px;display:block;position:static;transform:none}
+[data-work] button.silver-switch span {position:static;display:block;color:inherit;background:none;border:none;transform:none;padding:0}
+[data-work] button.silver-switch:focus-visible{outline:3px solid #3977c8;outline-offset:-3px}
+@keyframes turn-record {to{rotate:1turn}}
+@keyframes signal {0%,100%{scale:1 .6}50%{scale:1 1.22}}
+@keyframes lantern {25%{rotate:-12deg}75%{rotate:8deg}}
+@keyframes cross-water {50%{translate:5px -2px;rotate:-4deg}}
+@keyframes locator {40%{translate:0 -4px}75%{translate:0 1px}}
+@keyframes trace {from{stroke-dasharray:0 96}to{stroke-dasharray:96 0}}
+@keyframes grow {from{scale:.35;opacity:.4}}
+@keyframes ripple {50%{scale:1.24 .94}}
+@keyframes sweep {50%{translate:2px -2px;rotate:10deg}}
+@keyframes rise {from{scale:1 .1}}
+[data-work=otoha]{--gesture:turn-record}
+[data-work=yoin-graph]{--gesture:grow}
+[data-work=aji-graph]{--gesture:locator}
+[data-work=nagi]{--gesture:ripple}
+[data-work=chunbi]{--gesture:sweep}
+[data-work=kyushu]{--gesture:trace}
+[data-work=yunxiao-xiamen]{--gesture:cross-water}
+[data-work=night-market]{--gesture:lantern}
+[data-work=crewinvest]{--gesture:rise}
+[data-work=ai-interview]{--gesture:signal}
+html[data-motion=on] [data-work]:is(:hover,:focus-within) .silver-switch svg,
+html[data-motion=on] [data-work] .silver-reveal .silver-switch svg {animation:var(--gesture) .6s var(--settle)}
+html[data-motion=on] [data-work] > :is(.book-art,.project-art) > :is(.folio-print,svg,img:not(.silver-screen),.project-art) {transition:scale .6s var(--settle)}
+html[data-motion=on] [data-work] > :is(.book-art,.project-art):is(:hover,:focus-within) > :is(.folio-print,svg,img:not(.silver-screen),.project-art) {scale:1.025}
+html[data-motion=on] [data-work]:is(:hover,:focus-within) .art-lyrics>svg>path:nth-child(odd),
+html[data-motion=on] [data-work]:is(:hover,:focus-within) .interview-bubbles i {transform-origin:center;transform-box:fill-box;animation:signal .6s ease}
+html[data-motion=on] [data-work]:is(:hover,:focus-within) .art-yoin>svg path {animation:trace .72s ease}
+html[data-motion=on] [data-work]:is(:hover,:focus-within) .art-yoin>span:first-of-type {animation:pulse .52s ease}
+html[data-motion=on] [data-work=night-market]:is(:hover,:focus-within) .art-night>svg g:has(>rect[rx="7"]) {transform-origin:center top;transform-box:fill-box;animation:lantern .75s ease}
+html[data-motion=on] [data-work=crewinvest]:is(:hover,:focus-within) .art-invest>svg rect {transform-origin:left;transform-box:fill-box;animation:grow .48s var(--settle)}
+html[data-motion=on] [data-work=yunxiao-xiamen]:is(:hover,:focus-within) .art-coast>svg>g:last-child {animation:cross-water .8s ease}
+html[data-motion=on] [data-work=nagi]:is(:hover,:focus-within) > .project-art>svg ellipse {transform-origin:center;transform-box:fill-box;animation:ripple .8s ease}
+
+#silver-preview {
+  position:fixed;z-index:20;padding:16px 18px;width:min(326px,calc(100vw - 24px));box-sizing:border-box;
+  background:linear-gradient(145deg,#22314a,#141e30);color:#f2f5fb;border:1px solid #afc7e859;
+  border-radius:15px;box-shadow:0 12px 42px #060b1880;line-height:1.55;overflow-wrap:anywhere
+}
+#silver-preview small{display:block;font:500 11px/1.6 system-ui;letter-spacing:.055em;color:#adcaef}
+#silver-preview strong,#silver-preview p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#silver-preview strong{margin-top:5px;font-size:16px}
+#silver-preview p{font-size:14px;color:#c3cfe1;margin:6px 0 0;-webkit-line-clamp:3}
+#silver-preview img {width:100%;height:102px;object-fit:cover;display:block;border-radius:8px;margin-bottom:12px}
+button.silver-peek {display:none}
+@media (any-pointer:coarse) {
+  .reader button.silver-peek {display:inline-grid;place-items:center;width:44px;height:44px;vertical-align:middle;
+    background:none;color:#aacefc;border:none;border-radius:20px;margin-left:4px}
+  .reader button.silver-peek[aria-expanded=true]{background:#c5dcff1f}
+}
+@media(max-height:480px){#silver-preview img{display:none}#silver-preview p{-webkit-line-clamp:1}}
+@keyframes quote-in {from{opacity:.55;translate:0 .36em}to{opacity:1;translate:0 0}}
+@keyframes price-in {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+html[data-motion=on] .view-finance .silver-tick:not(polyline) {font-variant-numeric:tabular-nums;animation:quote-in .38s var(--settle)}
+html[data-motion=on] .view-finance polyline.silver-tick {stroke-dasharray:1;animation:price-in .65s var(--settle)}
+@media print {
+  .silver-switch,.silver-screen,.silver-peek,#silver-preview,.silver-track::before {display:none!important}
+}
+/* A separate line keeps the guide link out of the market summary. */
+.view-finance .calendar-heading .desk-guide {display:inline-flex;align-items:center;margin:9px 0 4px;line-height:1.5;box-sizing:border-box}
+.view-projects .page-intro {padding-block:clamp(38px,5vw,72px) clamp(28px,3vw,40px)}
+.view-projects .page-intro > p:last-child {margin-bottom:0;font-size:16px;line-height:1.8}
+@media screen and (max-width:660px) {
+  .view-projects .page-intro {padding-block:30px 24px}
+  .view-projects .page-section {padding-top:22px}
+  .view-projects .filter-bar {margin-bottom:20px}
+  .view-projects .page-intro h1 {margin:10px 0;font-size:36px}
+  .view-projects .page-intro .section-kicker {margin-bottom:6px}
+  .view-projects .page-intro > p:last-child {font-size:15px}
+  .view-finance .calendar-heading .desk-guide {min-height:44px}
+  html.intro-active[data-motion=on] .view-home .hero-content > :is(.hero-signature,.intro-line,.hero-lead,.hero-actions){animation-name:resolve-small}
+  @keyframes resolve-small {from{opacity:.35;translate:0 3px}to{opacity:1;translate:0 0}}
+}
+.silver-frame {position:relative}
+/* Draw movement into the original prints, leaving the labels stationary. */
+@keyframes groove {from{rotate:-140deg}to{rotate:0deg}}
+@keyframes route-map {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ring {0%{scale:.15;opacity:0}30%{opacity:1}100%{scale:1.3;opacity:0}}
+@keyframes press-seal {0%{scale:1.16;rotate:-3deg}50%{scale:.98}100%{scale:1}}
+@keyframes wing {40%{translate:5px 0}}
+html[data-motion=on] [data-work=otoha]:is(:hover,:focus-within) .print-shadow > g:first-child path:first-of-type {
+  transform-box:fill-box;transform-origin:center;animation:groove .88s var(--settle)
+}
+html[data-motion=on] [data-work=otoha]:is(:hover,:focus-within) .art-lyrics>svg circle:nth-last-child(2) {
+  stroke:#ffe5ab;stroke-width:3px;stroke-dasharray:34 51;transform-origin:center;transform-box:fill-box;animation:turn-record .88s var(--settle)
+}
+html[data-motion=on] [data-work=chunbi]:is(:hover,:focus-within) :is(.art-chunbi>img:first-child,.print-shadow) {transform-origin:center;animation:press-seal .46s var(--settle)}
+html[data-motion=on] [data-work=aji-graph]:is(:hover,:focus-within) .art-aji::before {
+  content:"";position:absolute;left:67%;top:44%;z-index:2;width:32px;height:32px;
+  border-radius:50%;border:2px solid #c55239;box-shadow:0 0 0 6px #c5523924;opacity:0;animation:ring .76s ease-out;pointer-events:none
+}
+html[data-motion=on] [data-work=nagi]:is(:hover,:focus-within) :is(.folio-print,.project-art>svg) path:first-of-type {animation:wing .55s var(--settle)}
+html[data-motion=on] [data-work=night-market]:is(:hover,:focus-within) .folio-print g:has(>rect[rx="7"]) {transform-origin:center top;transform-box:fill-box;animation:lantern .75s ease}
+html[data-motion=on] [data-work=yunxiao-xiamen]:is(:hover,:focus-within) .folio-print g[transform="translate(224 68)"] {animation:cross-water .85s ease}
+html[data-motion=on] [data-work=crewinvest]:is(:hover,:focus-within) .folio-print rect[rx="3"] {transform-origin:left;transform-box:fill-box;animation:grow .48s var(--settle)}
+html[data-motion=on] [data-work=ai-interview]:is(:hover,:focus-within) .folio-print .print-shadow {animation:lift .55s var(--settle)}
+.silver-route {opacity:0;pointer-events:none}
+html[data-motion=on] [data-work=kyushu]:is(:hover,:focus-within) .silver-route {opacity:1;stroke-dasharray:1;animation:route-map .65s var(--settle)}

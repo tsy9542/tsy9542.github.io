@@ -38,28 +38,7 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  })
 }
 
-// Touch has no hover: reveal first, follow on the next tap. Native links remain
-// available to keyboards, assistive technology and browsers without JavaScript.
-const orbitNav = document.querySelector('.orbit-navigation');
-if (orbitNav) {
-  let pointerType = '';
-  const clearSelection = () => orbitNav.querySelectorAll('.is-revealed').forEach(link => link.classList.remove('is-revealed'));
-  orbitNav.addEventListener('pointerdown', event => { pointerType = event.pointerType; });
-  orbitNav.addEventListener('click', event => {
-    const link = event.target.closest('.orbit-entry');
-    if (!link || event.detail === 0) return;
-    const type = event.pointerType || pointerType;
-    if ((type === 'touch' || type === 'pen') && !link.classList.contains('is-revealed')) {
-      event.preventDefault();
-      clearSelection();
-      link.classList.add('is-revealed');
-    }
-  });
-  document.addEventListener('pointerdown', event => { if (!orbitNav.contains(event.target)) clearSelection(); }, {passive:true});
-  orbitNav.addEventListener('focusout', event => { if (!orbitNav.contains(event.relatedTarget)) clearSelection(); });
-  orbitNav.addEventListener('keydown', event => { if (event.key === 'Escape') clearSelection(); });
-}
-
+// Touch labels are always visible. Keep single-tap navigation native.
 // A single spread per project. Only the two sides of the turning sheet move.
 function setupProjectBook(section) {
   const book = section.querySelector('.project-book')
@@ -182,7 +161,7 @@ function setupProjectBook(section) {
   // Drag the illustration with a mouse. Leave text selection and links native.
   let drag = null
   book.addEventListener('pointerdown',e=>{
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest('.book-art')) return
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button') || !e.target.closest('.book-art')) return
     drag = {pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY}
     book.setPointerCapture(e.pointerId)
   })

@@ -34,3 +34,58 @@
     })
   })
 })()
+
+// Both locales share this early entry point, including newly published notes.
+;(() => {
+  const css = document.createElement('link')
+  css.rel = 'stylesheet'
+  css.href = '/assets/moonlight.css?v=1'
+  document.head.append(css)
+  const script = document.createElement('script')
+  script.type = 'module'
+  script.src = '/assets/moonlight.js?v=1'
+  document.head.append(script)
+
+  // Register before first render. Only name the pair taking part in this trip.
+  function share(event, other) {
+    const transition = event.viewTransition
+    if (!transition) return
+    const root = document.documentElement
+    if (root.dataset.motion !== 'on' || !other || document.prerendering) {
+      transition.ready.catch(() => {})
+      transition.skipTransition()
+      return
+    }
+    const path = url => new URL(url).pathname.replace(/^\/en\//, '/')
+    const here = path(location.href)
+    const there = path(other)
+    const named = []
+    function mark(el, name) {
+      if (!el || !el.getClientRects().length) return
+      el.style.viewTransitionName = name
+      named.push(el)
+    }
+    if (here === there) {
+      mark(document.querySelector('main h1'), 'seren-title')
+    } else if (/^\/(projects|blog)\/[^/]+\/$/.test(here) && !here.endsWith('/questions/')) {
+      mark(document.querySelector('.project-detail h1,.note-head h1'), 'seren-title')
+      mark(document.querySelector('.project-detail .project-art,.project-detail .ng-path'), 'seren-cover')
+    } else {
+      // Prefer a visible link when a note appears in several reading lists.
+      const candidates = document.querySelectorAll('.book-spread:not([inert]) h3 a,.project-card h3 a,.entry,.article-item,.sec-item > a')
+      const link = Array.from(candidates).find(a => {
+        if (path(a.href) !== there) return false
+        const r = a.getBoundingClientRect()
+        return r.bottom > 0 && r.top < innerHeight
+      })
+      if (link) {
+        mark(link.closest('h3') || link.querySelector('h2,h3'), 'seren-title')
+        mark(link.closest('.book-spread,.project-card')?.querySelector('.book-art,.project-art'), 'seren-cover')
+      }
+    }
+    const reset = () => named.forEach(el => el.style.removeProperty('view-transition-name'))
+    transition.finished.then(reset, reset)
+  }
+  addEventListener('pageswap', e => share(e, e.activation?.entry?.url))
+  addEventListener('pagereveal', e => share(e, window.navigation?.activation?.from?.url))
+})()

@@ -84,3 +84,19 @@ html[lang=en] .hero-content .hero-lead {line-height:1.55;max-width:36ch}
  .site-header .header-inner nav a:first-child {display:inline-flex}
  .site-header .header-inner nav {gap:10px}
 }
+
+/* The cross-document opt-in must be present before first paint. */
+@view-transition {navigation:auto}
+html[data-motion=on] .site-header {view-transition-name:seren-header}
+::view-transition-group(*) {animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.78,.22,1)}
+::view-transition-group(root) {animation-duration:.24s}
+::view-transition-image-pair(seren-cover){isolation:isolate;overflow:clip;border-radius:10px}
+::view-transition-old(seren-cover),::view-transition-new(seren-cover){height:100%;object-fit:cover}
+@media (max-width:660px) {
+  ::view-transition-group(*) {animation-duration:.25s}
+  ::view-transition-group(root){animation-duration:.16s}
+
+}
+@media(prefers-reduced-motion:reduce) {
+  @view-transition {navigation:none}
+}
