@@ -1,28 +1,23 @@
 const motionPreference = window.tsyMotion;
-// Keep all content visible at rest. Re-arm only when a block fully leaves the viewport.
+// Reveal once. Scrolling up, restoring history and changing motion settings must not replay sections.
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
- const played=new WeakSet()
  const running=new Set()
- const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.section-heading,.home-projects .project-book,.experience-row,.article-item,.close-grid')
+ const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.home-projects .section-heading,.journey .section-heading,.home-projects .project-book,.experience-row,.close-grid')
  const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting,intersectionRatio} of entries){
-   if(!isIntersecting){
-    played.delete(target)
-    target.classList.remove('title-revealed')
-    continue
-   }
-   if(intersectionRatio<.075 || played.has(target) || motionPreference.reduced)continue
-   played.add(target)
+   if(!isIntersecting || intersectionRatio<.075)continue
+   observer.unobserve(target)
    target.classList.add('title-revealed')
+   if (motionPreference.reduced) continue
    const lines=target.querySelectorAll('.about-title-line')
    const parts=lines.length?lines:[target]
    parts.forEach((part,i)=>{
     const title=lines.length||part.matches('.section-heading')
-    const stagger=i*145
+    const stagger=i*75
     const animation=part.animate([
-     {opacity:.24,transform:title?'translateY(32px) rotate(-1.5deg)':'translateY(22px)'},
+     {opacity:.6,transform:'translateY(8px)'},
      {opacity:1,transform:'translateY(0)'}
-    ],{duration:title?850:660,delay:stagger,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
+    ],{duration:title?420:320,delay:stagger,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
     running.add(animation)
     animation.onfinish=animation.oncancel=()=>running.delete(animation)
    })
@@ -32,8 +27,6 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  window.addEventListener('tsy-motion',()=>{
   if(motionPreference.reduced) {
    for(const animation of running)animation.cancel()
-  } else {
-   for(const el of targets){played.delete(el);observer.unobserve(el);observer.observe(el)}
   }
  })
 }

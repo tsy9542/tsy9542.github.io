@@ -39,53 +39,70 @@
 ;(() => {
   const css = document.createElement('link')
   css.rel = 'stylesheet'
-  css.href = '/assets/moonlight.css?v=1'
+  css.href = '/assets/moonlight.css?v=2'
+  // An unstyled preview must never expand cards during a slow stylesheet load.
+  css.id = 'seren-motion-css'
   document.head.append(css)
   const script = document.createElement('script')
   script.type = 'module'
-  script.src = '/assets/moonlight.js?v=1'
+  script.src = '/assets/moonlight.js?v=2'
   document.head.append(script)
 
-  // Register before first render. Only name the pair taking part in this trip.
-  function share(event, other) {
+  // Only the portfolio index, home and project detail pages opt in. In
+  // particular the notebook never opts in, even on history navigation.
+  const path = url => new URL(url).pathname.replace(/^\/en\//, '/')
+  const here = path(location.href)
+  const index = p => p === '/' || p === '/projects/'
+  const project = p => /^\/projects\/[^/]+\/$/.test(p)
+  if (!index(here) && !project(here)) return
+  const optIn = document.createElement('style')
+  optIn.textContent = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'
+  document.head.append(optIn)
+
+  function share(event, other, navigationType) {
     const transition = event.viewTransition
     if (!transition) return
-    const root = document.documentElement
-    if (root.dataset.motion !== 'on' || !other || document.prerendering) {
+    const there = other && path(other)
+    const stop = () => {
       transition.ready.catch(() => {})
       transition.skipTransition()
-      return
     }
-    const path = url => new URL(url).pathname.replace(/^\/en\//, '/')
-    const here = path(location.href)
-    const there = path(other)
+    // Returning through a header link is ordinary navigation. Only a
+    // history traversal should carry a cover back to its original card.
+    const [from, to] = event.type === 'pageswap' ? [here, there] : [there, here]
+    const openCard = index(from) && project(to)
+    const backToCard = navigationType === 'traverse' && project(from) && index(to)
+    if (document.documentElement.dataset.motion !== 'on' || !there ||
+        document.prerendering || !(openCard || backToCard)) {
+      return stop()
+    }
     const named = []
     function mark(el, name) {
-      if (!el || !el.getClientRects().length) return
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return
       el.style.viewTransitionName = name
       named.push(el)
     }
-    if (here === there) {
-      mark(document.querySelector('main h1'), 'seren-title')
-    } else if (/^\/(projects|blog)\/[^/]+\/$/.test(here) && !here.endsWith('/questions/')) {
-      mark(document.querySelector('.project-detail h1,.note-head h1'), 'seren-title')
+    if (project(here)) {
+      mark(document.querySelector('.project-detail h1'), 'seren-title')
       mark(document.querySelector('.project-detail .project-art,.project-detail .ng-path'), 'seren-cover')
     } else {
-      // Prefer a visible link when a note appears in several reading lists.
-      const candidates = document.querySelectorAll('.book-spread:not([inert]) h3 a,.project-card h3 a,.entry,.article-item,.sec-item > a')
-      const link = Array.from(candidates).find(a => {
-        if (path(a.href) !== there) return false
-        const r = a.getBoundingClientRect()
-        return r.bottom > 0 && r.top < innerHeight
+      const cards = document.querySelectorAll('.book-spread:not([inert]),.project-card:not([hidden])')
+      const card = Array.from(cards).find(c => {
+        const link = c.querySelector('h3 a')
+        return link && path(link.href) === there
       })
-      if (link) {
-        mark(link.closest('h3') || link.querySelector('h2,h3'), 'seren-title')
-        mark(link.closest('.book-spread,.project-card')?.querySelector('.book-art,.project-art'), 'seren-cover')
-      }
+      mark(card?.querySelector('h3'), 'seren-title')
+      mark(card?.querySelector('.book-art,.project-art'), 'seren-cover')
     }
+    if (!named.length) return stop()
     const reset = () => named.forEach(el => el.style.removeProperty('view-transition-name'))
     transition.finished.then(reset, reset)
   }
-  addEventListener('pageswap', e => share(e, e.activation?.entry?.url))
-  addEventListener('pagereveal', e => share(e, window.navigation?.activation?.from?.url))
+  addEventListener('pageswap', e => share(e, e.activation?.entry?.url, e.activation?.navigationType))
+  addEventListener('pagereveal', e => {
+    const activation = window.navigation?.activation
+    share(e, activation?.from?.url, activation?.navigationType)
+  })
 })()

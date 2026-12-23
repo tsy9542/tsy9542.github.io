@@ -1,5 +1,6 @@
 // Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
+const readingPage = document.body.classList.contains('view-blog')
 const scenes = {spring:'Spring · Blossoms',summer:'Summer · Pinwheels',autumn:'Fall · Ginkgo',winter:'Winter · Snow',moon:'Moonlight Silver',off:'Off'};
 let scene=document.documentElement.dataset.season;
 const controls=document.createElement('div');controls.className='season-controls';
@@ -46,7 +47,7 @@ function updateControl(){
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',scene==='moon'?'#101725':'#141f2b');
   trigger.innerHTML=icon(scene);
   controls.querySelector('#season-name').textContent=scenes[scene];
-  controls.querySelector('#play-status').textContent=motion.reduced
+  controls.querySelector('#play-status').textContent=readingPage?'Notes stay still':motion.reduced
     ?motion.mode==='auto'?'Reduced motion':'Paused'
     :scene==='off'?'Scene off':'Playing';
   controls.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===motion.mode)));
@@ -150,8 +151,9 @@ function measure(){
 function queueMeasure(){
   if(!resizeFrame&&!document.hidden) resizeFrame=requestAnimationFrame(measure)
 }
+// A still margin keeps articles readable without a continuous frame loop.
 function visible(){return !document.hidden && (!panorama || scroll<height)}
-function active(){return visible() && !motion.reduced && scene!=='off'}
+function active(){return !readingPage && visible() && !motion.reduced && scene!=='off'}
 function schedule(){
   if(!frame && visible() && scene!=='off')frame=requestAnimationFrame(render)
 }
@@ -283,11 +285,13 @@ function stir(e){
     setTimeout(()=>wave.remove(),1500)
   }
 }
-for(const event of ['pointermove','pointerdown']) addEventListener(event,stir,{passive:true})
 function release(){pointer={x:-1000,y:-1000}}
-for(const event of ['pointerup','pointercancel']) addEventListener(event,e=>{if(e.pointerType!=='mouse')release()})
-document.addEventListener('pointerleave',release)
-addEventListener('scroll',onScroll,{passive:true})
+if (!readingPage) {
+  for(const event of ['pointermove','pointerdown']) addEventListener(event,stir,{passive:true})
+  for(const event of ['pointerup','pointercancel']) addEventListener(event,e=>{if(e.pointerType!=='mouse')release()})
+  document.addEventListener('pointerleave',release)
+  addEventListener('scroll',onScroll,{passive:true})
+}
 addEventListener('resize',queueMeasure,{passive:true})
 if(panorama){
   const observer=new ResizeObserver(queueMeasure)

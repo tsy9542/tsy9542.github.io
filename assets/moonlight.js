@@ -3,51 +3,41 @@ const root = document.documentElement
 const one = (selector, parent = document) => parent.querySelector(selector)
 const all = (selector, parent = document) => [...parent.querySelectorAll(selector)]
 const fine = matchMedia('(hover:hover) and (pointer:fine)')
-const active = () => root.dataset.motion === 'on'
+const reading = /^\/(?:en\/)?blog(?:\/|$)/.test(location.pathname)
+const active = () => !reading && root.dataset.motion === 'on'
 const en = root.lang === 'en'
 const label = (zh, english) => en ? english : zh
 
 function setupTracks() {
   // The selection is painted by a pseudo-element. Grid item indices, aria
   // attributes and focus order are owned entirely by the original controls.
-  for (const group of all('.site-header nav,.filter-bar,.topics,.finance-tabs,.calendar-toolbar .segmented,.motion-options,.season-options,.contents nav,.nagi-tabs')) {
-    const nav = group.matches('.site-header nav')
-    let hover, frame, previous
+  for (const group of all('.filter-bar,.finance-tabs,.calendar-toolbar .segmented,.motion-options,.season-options,.nagi-tabs')) {
+    let frame, previous, selected
     group.classList.add('silver-track')
     const paint = () => {
       frame = 0
-      const target = hover || one(':scope > :is([aria-pressed=true],[aria-selected=true],[aria-current],.active)', group)
+      const target = one(':scope > :is([aria-pressed=true],[aria-selected=true],[aria-current],.active)', group)
       if (!target || !target.offsetWidth) {
         previous = null
         group.removeAttribute('data-silver')
         return
       }
       const box = group.getBoundingClientRect(), r = target.getBoundingClientRect()
-      const pad = nav ? Math.min(12, Math.max(0, parseFloat(getComputedStyle(group).columnGap) / 2 || 0)) : 0
-      const h = nav ? Math.min(34, r.height + 12) : r.height
       const metrics = {
-        x:r.left-box.left-group.clientLeft+group.scrollLeft-pad,
-        y:r.top-box.top-group.clientTop+group.scrollTop+(r.height-h)/2,
-        w:r.width+2*pad, h
+        x:r.left-box.left-group.clientLeft+group.scrollLeft,
+        y:r.top-box.top-group.clientTop+group.scrollTop,
+        w:r.width, h:r.height
       }
-      if (previous && Object.keys(metrics).every(k => metrics[k] === previous[k])) return
+      // Resizes and wrapped rows should snap. Only glide along a single row.
+      if (previous && target === selected && Object.keys(metrics).every(k => metrics[k] === previous[k])) return
+      const glide = selected && target !== selected && previous && Math.abs(previous.y-metrics.y) < 1
+      selected = target
+      group.toggleAttribute('data-glide',Boolean(glide))
       previous = metrics
       for (const [k,v] of Object.entries(metrics)) group.style.setProperty('--track-'+k,v+'px')
       group.setAttribute('data-silver','')
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint) }
-    if (nav) {
-      group.addEventListener('pointerover', e => {
-        if (e.pointerType !== 'mouse') return
-        hover = e.target.closest('a')
-        schedule()
-      })
-      group.addEventListener('focusin', e => { hover = e.target.closest('a'); schedule() })
-      const reset = () => { hover = null; schedule() }
-      group.addEventListener('pointerleave',reset)
-      group.addEventListener('focusout',reset)
-      addEventListener('pageshow',reset)
-    }
     new MutationObserver(schedule).observe(group,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','aria-current']})
     const resize = new ResizeObserver(schedule)
     resize.observe(group)
@@ -149,17 +139,27 @@ function setupCovers() {
     let timer, loaded = false, pinned = false, pointing = false, dismissed = false
     const update = () => {
       clearTimeout(timer)
+      timer = null
       const requested = pinned || (pointing && !dismissed)
       const visible = requested && loaded
       art.classList.toggle('silver-reveal',visible)
       image.alt = visible ? title+label(' 操作畫面',' interface') : ''
-      const text = visible ? label('插畫','Art') : label('預覽','Preview')
+      const pending = requested && !loaded
+      button.setAttribute('aria-busy',String(pending))
+      const text = pending ? '…' : visible ? label('插畫','Art') : label('預覽','Preview')
       one('span',button).textContent = text
-      button.setAttribute('aria-label',text+' · '+title)
+      button.setAttribute('aria-label',(pending ? label('取消載入預覽','Cancel preview') : text)+' · '+title)
       if (requested && !loaded && !image.src) image.src = imageURL(key)
     }
     image.onload = () => { loaded = true; update() }
-    image.onerror = () => { image.remove(); button.remove() }
+    image.onerror = () => {
+      pinned = pointing = loaded = false
+      dismissed = true
+      image.removeAttribute('src')
+      update()
+      one('span',button).textContent = label('重試','Retry')
+      button.setAttribute('aria-label',label('預覽載入失敗，重試','Preview unavailable. Retry')+' · '+title)
+    }
     art.append(image)
     // The New Year print is itself a live-site link. Keep controls siblings.
     if (art.parentElement.matches('a')) {
@@ -171,19 +171,34 @@ function setupCovers() {
     const zone = button.parentElement
     zone.addEventListener('pointerenter', e => {
       if (e.pointerType !== 'mouse' || !fine.matches || !active() || navigator.connection?.saveData) return
-      timer = setTimeout(()=>{ pointing = true; update() },380)
+      if (pinned) return
+      timer = setTimeout(()=>{
+        if (zone.matches(':hover') && !button.matches(':hover') && !block.closest('[inert],[hidden]')) {
+          pointing = true
+          update()
+        }
+      },480)
     })
     const leave = () => { pointing = dismissed = false; update() }
     zone.addEventListener('pointerleave',leave)
     zone.addEventListener('pointercancel',leave)
     button.addEventListener('click',() => {
-      pinned = !art.classList.contains('silver-reveal') && !pinned
+      pinned = !pinned && !(pointing && !dismissed)
       dismissed = !pinned
       update()
     })
-    button.addEventListener('keydown',e => {
-      if (e.key === 'Escape') { pinned = false; dismissed = true; update() }
-    })
+    const close = () => {
+      if (pinned || pointing || timer) {
+        pinned = pointing = false
+        dismissed = true
+        update()
+      }
+    }
+    document.addEventListener('keydown',e => { if (e.key === 'Escape') close() })
+    addEventListener('pagehide',close)
+    if (!block.matches('.project-detail')) new MutationObserver(()=>{
+      if (block.hidden || block.inert) close()
+    }).observe(block,{attributes:true,attributeFilter:['hidden','inert']})
     addEventListener('tsy-motion',leave)
     update()
   }
@@ -207,6 +222,7 @@ function setupPreviews() {
   document.body.append(tip)
   let owner, timer
   const cancel = () => clearTimeout(timer)
+  const keyboard = () => owner?.matches('a:focus-visible')
   function hide() {
     cancel()
     if (owner?.getAttribute('aria-describedby') === tip.id) owner.removeAttribute('aria-describedby')
@@ -221,6 +237,7 @@ function setupPreviews() {
   }
   function show(anchor, control) {
     hide()
+    if (control.closest('[inert],[hidden]')) return
     owner = control
     const url = new URL(anchor.href)
     const local = url.origin === location.origin ? index.get(url.pathname) : null
@@ -247,20 +264,25 @@ function setupPreviews() {
     if (repo && repo !== title) part('p',title)
     if (detail && detail !== '/' && detail !== title) part('p',detail.length > 155 ? detail.slice(0,155)+'…' : detail)
     tip.hidden = false
-    const r = control.getBoundingClientRect()
-    const w = tip.offsetWidth, h = tip.offsetHeight
-    const top = r.top > h + 18 ? r.top - h - 9 : r.bottom + 9
-    tip.style.left = Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px'
-    tip.style.top = Math.max(10,Math.min(innerHeight-h-10,top))+'px'
     if (!control.hasAttribute('aria-describedby')) control.setAttribute('aria-describedby',tip.id)
     if (control.matches('button')) control.setAttribute('aria-expanded','true')
+    place()
   }
-  const leave = () => { cancel(); timer = setTimeout(hide,170) }
+  function place(r = owner.getBoundingClientRect()) {
+    const w = tip.offsetWidth, h = tip.offsetHeight
+    const edge = innerWidth > 900 && innerHeight >= 570 ? 90 : 10
+    const above = r.top - edge
+    const below = innerHeight - r.bottom - 10
+    const top = above >= h + 9 || above > below ? r.top - h - 9 : r.bottom + 9
+    tip.style.left = Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px'
+    tip.style.top = Math.max(edge,Math.min(innerHeight-h-10,top))+'px'
+  }
+  const leave = () => { cancel(); if (!keyboard()) timer = setTimeout(hide,170) }
   for (const a of links) {
     a.addEventListener('pointerenter',e => {
-      if (e.pointerType !== 'mouse' || !fine.matches) return
+      if (e.pointerType !== 'mouse' || !fine.matches || keyboard()) return
       cancel()
-      timer = setTimeout(()=>show(a,a),240)
+      timer = setTimeout(()=>{ if (a.matches(':hover')) show(a,a) },460)
     })
     a.addEventListener('pointerleave',e => { if (e.pointerType === 'mouse') leave() })
     a.addEventListener('focus',()=>{ if (a.matches(':focus-visible')) show(a,a) })
@@ -285,7 +307,15 @@ function setupPreviews() {
   document.addEventListener('pointerdown',e=>{ if (!owner?.contains(e.target) && !tip.contains(e.target)) hide() })
   addEventListener('pagehide',hide)
   addEventListener('resize',hide)
-  addEventListener('scroll',()=>{ if (owner) hide() },{passive:true})
+  // Tabbing to an off-screen citation also scrolls the page. Keep its
+  // description beside the focused link until it leaves the viewport.
+  addEventListener('scroll',()=>{
+    if (!owner) return
+    if (!keyboard()) return hide()
+    const r = owner.getBoundingClientRect()
+    if (r.bottom < 0 || r.top >= innerHeight) hide()
+    else place(r)
+  },{passive:true})
 }
 
 function setupCopy() {
@@ -319,7 +349,12 @@ function setupMarkets() {
       if (last.size > 320) last.clear()
       last.set(key,value)
       if (line) el.setAttribute('pathLength','1')
-      el.classList.remove('silver-tick')
+      if (el.classList.contains('silver-tick')) {
+        // Updates can arrive before the previous visual cue expires.
+        for (const animation of el.getAnimations()) {
+          if (['quote-in','price-in'].includes(animation.animationName)) animation.currentTime = 0
+        }
+      }
       clearTimeout(timers.get(el))
       el.classList.add('silver-tick')
       timers.set(el,setTimeout(()=>el.classList.remove('silver-tick'),760))
@@ -334,6 +369,10 @@ function setupMarkets() {
     watch(region)
     new MutationObserver(records=>{
       for (const {target,addedNodes,removedNodes} of records) {
+        if (target.nodeType === 3) {
+          if (target.parentElement?.matches(selector)) seen.observe(target.parentElement)
+          continue
+        }
         if (target.matches(selector)) seen.observe(target)
         for (const child of addedNodes) watch(child)
         for (const child of removedNodes) {
@@ -342,21 +381,29 @@ function setupMarkets() {
           for (const item of all(selector,child)) seen.unobserve(item)
         }
       }
-    }).observe(region,{childList:true,subtree:true})
+    }).observe(region,{childList:true,characterData:true,subtree:true})
   }
 }
 
 function init() {
-  setupCovers()
-  setupLight()
-  setupPreviews()
+  if (!reading) {
+    setupCovers()
+    setupLight()
+    if ('ResizeObserver' in window) setupTracks()
+    if ('IntersectionObserver' in window) setupMarkets()
+  } else setupPreviews()
   setupCopy()
-  if ('ResizeObserver' in window) setupTracks()
-  if ('IntersectionObserver' in window) setupMarkets()
 }
-if (document.readyState !== 'complete' && !one('.season-controls')) {
-  let started = false
-  function start() { if (!started) { started = true; init() } }
-  addEventListener('DOMContentLoaded',start,{once:true})
-  addEventListener('load',start,{once:true})
-} else init()
+
+async function ready() {
+  if (document.readyState === 'loading' || (!one('.season-controls') && document.readyState !== 'complete')) {
+    await new Promise(resolve => {
+      addEventListener('DOMContentLoaded',resolve,{once:true})
+      addEventListener('load',resolve,{once:true})
+    })
+  }
+  const style = one('#seren-motion-css')
+  if (!style || style.sheet) init()
+  else style.addEventListener('load',init,{once:true})
+}
+ready()

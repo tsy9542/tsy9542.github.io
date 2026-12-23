@@ -1,47 +1,7 @@
 /* Shared light, type and interaction details for both locales. */
 :root {
   --settle:cubic-bezier(.2,.78,.22,1);
-  --frost:linear-gradient(116deg,#f3f7ff 0%,#c0d1e9 85%,#dce7f3);
-}
-@media screen {
-  .site-header {isolation:isolate}
-  .site-header::before,.site-header::after {
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
-    background:linear-gradient(180deg,#0c1422ed,#101828c9);
-  }
-  .site-header::after{background:none}
-  .view-home .site-header::before {background:linear-gradient(#0911208a,#0c132139)}
-  .site-header .header-inner {position:relative}
-  .site-header .header-inner a,.site-header button,.silver-switch,.silver-peek,.contact-actions a,
-  .filter-bar button,.topics button,.hero-actions a,.project-actions a,.reading-tools button,
-  .copy-address,.project-pages button,.season-controls button,.finance-tabs button,.calendar-toolbar button {
-    touch-action:manipulation
-  }
-  :is(.silver-peek,.silver-switch,.site-header a,.site-header button,.silver-track button):focus-visible {
-    outline:2px solid #c1dcff;outline-offset:3px
-  }
-}
-@media screen and (min-width:901px) and (min-height:570px) {
-  html {scroll-padding-top:100px}
-  body .site-header {position:sticky;top:0;z-index:7}
-  body.view-home .site-header {position:fixed;inset:0 0 auto;z-index:7}
-  .site-header::before,.view-home .site-header::before {background:linear-gradient(#0c1422ea,#0e1524db)}
-  html body.security-view{--sx-top:104px}
-  .reader:not(.sx-grid) .outline {top:104px;max-height:calc(100dvh - 134px)}
-  .reader #reading {z-index:8}
-  .site-header:has(.season-trigger[aria-expanded=true]){z-index:10}
-  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
-    body .site-header {-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-    .site-header::before {
-      -webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);
-      mask-image:linear-gradient(#000 42%,#000d 100%);
-    }
-    .site-header::after {
-      bottom:-12px;
-      -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-      mask-image:linear-gradient(transparent 20%,#000 82%,transparent);
-    }
-  }
+  --frost:linear-gradient(120deg,#d3e6ff2b,#a4bde51c);
 }
 @media screen and (max-width:900px) {
   .site-header::before {background:linear-gradient(#101725f0,#101725bd)}
@@ -74,31 +34,32 @@
   transform:translate(var(--track-x),var(--track-y));
   background:var(--track-color);box-shadow:inset 0 1px #fff4,0 2px 7px #070c1518;
 }
-[data-motion=on] .silver-track[data-silver]::before {
-  transition:transform .27s var(--settle),width .27s var(--settle),height .27s var(--settle)
+[data-motion=on] .silver-track[data-silver][data-glide]::before {
+  transition:transform .18s var(--settle),width .18s var(--settle)
 }
-.site-header nav.silver-track {
-  --track-color:linear-gradient(145deg,#e0eeff26,#d2e1ff0d);
+.filter-bar.silver-track button {transition:color .14s}
+.silver-track[data-silver]:is(.filter-bar,.season-options,.motion-options,.nagi-tabs,.segmented) > button[aria-pressed=true] {
+  background:transparent!important;color:#f5f9ff!important;border-color:#b8d7ff63;box-shadow:none
 }
-.site-header nav.silver-track[data-silver]::before {
-  box-shadow:inset 0 0 0 1px #dee8ff21,inset 0 1px #f3f8ff1c;
-}
-.site-header nav.silver-track a[aria-current]::after{display:none}
-.site-header nav.silver-track a[aria-current]{color:#fff}
-.filter-bar.silver-track button,.topics.silver-track button {transition:color .14s}
-.silver-track[data-silver]:is(.filter-bar,.topics,.season-options,.motion-options,.nagi-tabs,.segmented) > button[aria-pressed=true] {
-  background:transparent!important;color:#142136!important;border-color:transparent;box-shadow:none
-}
-.silver-track:is(.motion-options,.topics,.segmented){--curve:9px}
+.silver-track:is(.motion-options,.segmented){--curve:9px}
 .silver-track.season-options{--curve:50%}
+.silver-track.season-options[data-silver]::before,.silver-track.motion-options[data-silver]::before {box-shadow:inset 0 0 0 1px #aecdf16e}
+.silver-track.filter-bar button,.silver-track.nagi-tabs button {font-weight:500}
+[data-motion=on] .project-card:is(:hover,:focus-within){transform:none;box-shadow:0 12px 26px #060d1b32;border-color:#a6c4ed73}
+[data-work] .silver-switch {font-variant-numeric:tabular-nums}
+[data-work] .silver-switch span {min-width:2.1em}
+html[lang=en] [data-work] .silver-switch span {min-width:4.4em}
+[data-work] .silver-switch[aria-busy=true]::before {background:#293754}
+html[data-motion=on] [data-work] .silver-switch[aria-busy=true] svg {animation:none}
+@media (hover:none),(pointer:coarse) {
+  html[data-motion=on] [data-work] .silver-screen {transition-duration:.28s,0s!important}
+  html[data-motion=on] [data-work] > :is(.book-art,.project-art):is(:hover,:focus-within) > :is(.folio-print,svg,img:not(.silver-screen),.project-art) {scale:1}
+}
 .silver-track.finance-tabs {--track-color:linear-gradient(0deg,#adcfff1c,#a7c7ff08);--curve:10px 10px 0 0}
 .silver-track.finance-tabs::before {box-shadow:inset 0 -2px var(--blue)}
 .view-finance .finance-tabs.silver-track[data-silver] button[aria-selected=true] {
   border-color:transparent;background:none;color:var(--blue)
 }
-.outline nav.silver-track {--track-color:linear-gradient(90deg,#b2d4ff16,transparent);--curve:0}
-.outline nav.silver-track::before{box-shadow:inset 2px 0 #a5c8fa}
-.outline nav.silver-track a[aria-current] {border-color:transparent;background:transparent}
 @media(forced-colors:active) {
   .silver-track[data-silver] > :is([aria-selected=true],[aria-current],[aria-pressed=true]){outline:1px solid Highlight}
 }
@@ -132,26 +93,25 @@ html[data-motion=on] .silver-pull{transition:translate .2s var(--settle)}
 @keyframes unfold {from{opacity:.2;translate:0 -5px;scale:.99}}
 @keyframes twinkle {45%{scale:1.2;rotate:42deg}}
 @keyframes pulse {50%{scale:1.12;filter:brightness(1.15)}}
-html[data-motion=on] :is(.season-panel:not([hidden]),#finder[open]>div,#silver-preview:not([hidden])) {animation:unfold .24s var(--settle)}
+html[data-motion=on] body:not(.view-blog) :is(.season-panel:not([hidden]),#finder[open]>div) {animation:unfold .24s var(--settle)}
 html[data-motion=on] :is(.hero-actions .button,.contact-actions a,.launch,.season-trigger,.silver-switch,.copy-address,.reading-tools button,.silver-peek):active {scale:.966}
 html[data-motion=on] :is(.hero-actions .button,.contact-actions a,.launch,.season-trigger,.silver-switch,.copy-address,.reading-tools button,.silver-peek) {transition:scale .14s,background-color .2s,color .2s}
 html[data-motion=on] :is(.project-card,.book-spread) h3 a {
   background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .34s var(--settle)
 }
 html[data-motion=on] :is(.project-card,.book-spread):is(:hover,:focus-within) h3 a{background-size:100% 1px;text-decoration:none}
-html[data-motion=on] :is(.section-link,.entry .turn,.book-actions a span,.launch span,.ticker em){transition:translate .24s var(--settle)}
-html[data-motion=on] :is(.entry:hover .turn,.section-link:hover,.book-actions a:hover span,.launch:hover span,.ticker:hover em){translate:3px -1px}
+html[data-motion=on] :is(.book-actions a span,.launch > span:not(.silver-pull),.ticker em){transition:translate .24s var(--settle)}
+html[data-motion=on] :is(.book-actions a:hover span,.launch:hover > span:not(.silver-pull),.ticker:hover em){translate:3px -1px}
 @media (hover:hover) and (pointer:fine) {
-  html[data-motion=on] :is(#search-open,.lang-switch,.season-trigger,.season-options button):is(:hover,:focus-visible) svg {animation:lens .35s}
-  html[data-motion=on] :is(.contact-jump,.contact-write):is(:hover,:focus-visible) svg {animation:address .38s}
+  html[data-motion=on] body:not(.view-blog) :is(.season-trigger,.season-options button):is(:hover,:focus-visible) svg {animation:lens .35s}
+  html[data-motion=on] .contact-write:is(:hover,:focus-visible) svg {animation:address .38s}
   html[data-motion=on] .contact-actions a:not(.contact-write):is(:hover,:focus-visible) svg {animation:nudge .35s}
   html[data-motion=on] .contact-top:is(:hover,:focus-visible) svg {animation:lift .36s}
   html[data-motion=on] :is(.wordmark,.contact-mark):hover .wordmark-dot {animation:twinkle .47s}
-  html[data-motion=on] .entry:hover .stamp svg {animation:pulse .38s}
 }
 .silver-copied svg{display:none!important}
 button.silver-copied::before{content:"";width:13px;height:7px;display:inline-block;border:solid #a3ead8;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
-html[data-motion=on] button.silver-copied::before{animation:pulse .25s}
+html[data-motion=on] body:not(.view-blog) button.silver-copied::before{animation:pulse .25s}
 
 /* Artwork keeps its original dimensions. The overlay is loaded on demand. */
 [data-work] > :is(.book-art,.project-art) {isolation:isolate}
@@ -238,18 +198,7 @@ html[data-motion=on] .view-finance polyline.silver-tick {stroke-dasharray:1;anim
 @media print {
   .silver-switch,.silver-screen,.silver-peek,#silver-preview,.silver-track::before {display:none!important}
 }
-/* A separate line keeps the guide link out of the market summary. */
-.view-finance .calendar-heading .desk-guide {display:inline-flex;align-items:center;margin:9px 0 4px;line-height:1.5;box-sizing:border-box}
-.view-projects .page-intro {padding-block:clamp(38px,5vw,72px) clamp(28px,3vw,40px)}
-.view-projects .page-intro > p:last-child {margin-bottom:0;font-size:16px;line-height:1.8}
 @media screen and (max-width:660px) {
-  .view-projects .page-intro {padding-block:30px 24px}
-  .view-projects .page-section {padding-top:22px}
-  .view-projects .filter-bar {margin-bottom:20px}
-  .view-projects .page-intro h1 {margin:10px 0;font-size:36px}
-  .view-projects .page-intro .section-kicker {margin-bottom:6px}
-  .view-projects .page-intro > p:last-child {font-size:15px}
-  .view-finance .calendar-heading .desk-guide {min-height:44px}
   html.intro-active[data-motion=on] .view-home .hero-content > :is(.hero-signature,.intro-line,.hero-lead,.hero-actions){animation-name:resolve-small}
   @keyframes resolve-small {from{opacity:.35;translate:0 3px}to{opacity:1;translate:0 0}}
 }
@@ -278,3 +227,44 @@ html[data-motion=on] [data-work=crewinvest]:is(:hover,:focus-within) .folio-prin
 html[data-motion=on] [data-work=ai-interview]:is(:hover,:focus-within) .folio-print .print-shadow {animation:lift .55s var(--settle)}
 .silver-route {opacity:0;pointer-events:none}
 html[data-motion=on] [data-work=kyushu]:is(:hover,:focus-within) .silver-route {opacity:1;stroke-dasharray:1;animation:route-map .65s var(--settle)}
+
+/* The notebook is a reading surface. Its controls mark state in place.
+   Leave diagrams, demos, syntax highlighting and the progress meter alone. */
+@media screen {
+  .view-blog .season-field {opacity:.24}
+  .view-blog .topics button {
+    font-weight:500;letter-spacing:0;border:1px solid transparent;
+    color:#c6d1e1;line-height:1.45;transition:none
+  }
+  .view-blog .topics button[aria-pressed=true] {
+    background:#23334a;border-color:#4e6584;color:#f2f6fc;font-weight:500
+  }
+  .view-blog .topics small {font-variant-numeric:tabular-nums}
+  .view-blog .entry .turn {
+    font:0/1 sans-serif;width:17px;height:17px;background:currentColor;
+    clip-path:polygon(23% 14%,86% 14%,86% 77%,77% 77%,77% 30%,16% 91%,9% 84%,70% 23%,23% 23%)
+  }
+  .view-blog .entry:focus-visible h2 {color:var(--note)}
+  .view-blog .entry:is(:hover,:focus-visible) .turn {color:var(--note)}
+  .view-blog .outline nav a {transition:none}
+  .view-blog .outline a[aria-current] {background:#9ac1f010;color:#d2e4fd;border-color:#9ac1f0}
+  .view-blog .sx-grid .sec-item>a:is(:hover,:focus-visible)>svg {transform:none}
+  .view-blog .term-pop,.view-blog #silver-preview {animation:none;transition:none}
+  .view-blog #silver-preview {background:#172335;box-shadow:0 8px 28px #050a1345;border-radius:10px}
+  .view-blog .reader .article-content :is(p,li):has(> a + button.silver-peek) {
+    overflow-wrap:anywhere
+  }
+  html[data-motion] body.view-blog :is(.entry,.stamp,.turn,.entry svg,.section-link,.site-header a,
+    .site-header button,.site-header svg,.wordmark-dot,.reading-tools button,.silver-peek,
+    .season-panel,.season-trigger svg,.season-options svg,.contact-actions svg,.contact-top svg,#finder>div) {
+    animation:none;transition:none;translate:none;scale:none
+  }
+}
+@media screen and (any-pointer:coarse) {
+  .view-blog .reader .article-content :is(p,li):has(> a + button.silver-peek) {
+    position:relative;padding-right:48px;min-height:44px
+  }
+  .view-blog .reader button.silver-peek {
+    position:absolute;right:0;top:0;margin:0;border-radius:8px;color:#a5bbd7
+  }
+}
