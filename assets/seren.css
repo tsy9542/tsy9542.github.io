@@ -296,8 +296,6 @@ html[data-moon-white] .scene-picker :is(.motion-options,.season-options) button:
 }
 @media(min-width:661px){
  .view-home .scene-picker{z-index:7}
- .view-home #stage :is(#skyInfo,#actions){margin-right:0}
- .view-home #stage #skyInfo,.view-home #stage.full #actions{right:max(81px,6%)}
 }
 
 /* Paper, ink and muted blue are shared by both locales. Keep code, diagrams

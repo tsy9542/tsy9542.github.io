@@ -1,33 +1,7 @@
 import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
-// Seren · Moon Window / Still Water. No framework or render loop at rest.
+// Seren · Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
-// Reflect only the visible portion of the picture. The clipped strip shares
-// the lake's bitmap and the boat's SVG, with no canvas or animation loop.
-const sill=make('div',null,'sw-sill')
-const mirror=make('div',null,'sw-mirror')
-const reflected=make('div',null,'sw-inverse')
-sill.setAttribute('aria-hidden','true')
-reflected.innerHTML='<svg width="100%" height="100%" aria-hidden="true"><use href="#skiff"/></svg>'
-mirror.append(reflected)
-sill.append(mirror)
-$('border').after(sill)
-function alignMirror(){
- const {cy,cx,r,H,m,dw,dh,l,t}=g
- const line=cy+.975*r
- const boat=$('skiff').style
- const depth=Math.min(m ? .6*r : .91*r,H-line)
- Object.assign(sill.style,{top:px(line),height:px(depth)})
- Object.assign(reflected.style,{
-   left:px(cx-r),top:px(cy-r-line),width:px(2*r),height:px(2*r),
-   backgroundPosition:px(l-cx+r)+' '+px(t-cy+r),backgroundSize:px(dw)+' '+px(dh)
- })
- Object.assign(reflected.firstChild.style,{
-    left:px(parseFloat(boat.left)-cx+r),top:px(parseFloat(boat.top)-cy+r),
-    width:boat.width,height:boat.height
- })
-}
-
 function setArtwork(m){
  const file='/assets/stillwater/'+(scene==='white'?'white-':'')+(m?'m':'d')+'.webp'
  if(artSource===file)return
@@ -35,7 +9,6 @@ function setArtwork(m){
  const view=$('view')
  viewport.classList.remove('art-ready')
  view.onload=()=>viewport.classList.add('art-ready')
- reflected.style.backgroundImage='url("'+file+'")'
  view.src=file
  if(view.complete&&view.naturalWidth)viewport.classList.add('art-ready')
 }
@@ -51,27 +24,20 @@ let classic=read('sw-classic')==='yes',termPreview=false,sky={},lastSky=''
 const validScenes=['moon','white','spring','summer','autumn','winter','off','auto']
 if(!validScenes.includes(customScene))customScene=read('tsy-winter')==='off'?'off':null
 function composition(W,H){
- const {max,min,hypot}=Math
+ const {max,min}=Math
  const m=W<=660||W/H<1.012,aw=m?660:2112,ah=m?960:1160
  const short=!m&&H<=560
  const s=m?min(W/390,H/800,1.56):min(W/1440,short?(H-120)/680:H/850)
  const X=W/2,Y=H/2
- const cx=m?X:short?W*.71:X+287*s,cy=m?Math.max(Y-178*s,112+125*s):short?Y+5:Math.max(Y-23*s,92+273*s),r=m?Math.min(129*s,Y-cy-40*s):Math.min(282*s,cy-94)
- const edge=hypot(max(cx,W-cx),max(cy,H-cy))+3
- const anchorX=m?X:short?W*.095:X-541*s,actionY=m?cy+r+32*s:cy+r*1.054+44*max(.8,s)
- // Extend the scene on wide, very tall or narrow screens while keeping the window centered.
+ const cx=m?X:short?W*.71:X+287*s,cy=m?Math.max(Y-178*s,112+125*s):short?Y+5:Math.max(Y-23*s,92+273*s)
+ const anchorX=m?X:short?W*.095:X-541*s
+ // Keep the moon and boat aligned with the artwork at every aspect ratio.
  const dw=max(aw*s,m?W:1.17*W),dh=max(ah*s,H),l=min(0,max(W-dw,cx-(m?330:1343)*dw/aw)),t=min(0,max(H-dh,cy-(m?315:short?584:557)*dh/ah))
  const sx=dw/aw,sy=dh/ah,hy=t+sy*(m?374:741),mx=l+sx*(m?353:1391),my=t+sy*(m?248:452)
  const bx=mx-(m?43:91)*sx,by=hy+(m?31:61)*sy
  const pw=min((m?119:286)*s,(W-mx)*.73),px=W-pw,py=my-pw*.28
- const footY=H-(m?max(34,41*s):max(36,58*s)),footX=m?X:W-max(173,184*s)
- return {m,W,H,s,X,Y,cx,cy,r,edge,anchorX,actionY,dw,dh,l,t,aw,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footX,footY}
-}
-function revealBox(g,u){
- const {r,cx,cy,edge}=g
- const t=u*u*(3-2*u)
- const radius=r+(edge-r)*t
- return {radius,x:cx+.018*r*(1-u),y:cy-.016*r*(1-u),rim:radius+.047*r*(1-u),fade:Math.max(0,1-u*2.56),shade:Math.min(1,t*4.8),pine:Math.min(1,t*2.6),jewel:-.427+.165*t}
+ const footY=H-(m?max(34,41*s):max(36,58*s))
+ return {m,W,H,s,Y,anchorX,dw,dh,l,t,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footY}
 }
 function shore(g,y){
  const {sy,hy,l,m,dw,mx,sx,ah,t}=g
@@ -128,37 +94,16 @@ function reflect(p,g,x,y,age){
  }
  p.restore()
 }
-function gleam(p,g,phase){
- if(phase<=0||phase>=1)return
- const {sin,PI,abs,exp}=Math
- const {mx,hy,H,m,s,bx,by}=g
- const weight=sin(phase*PI)**1.18
- const R=(m?15:29)*s
- let x=bx-2*s,y=by-(m?8:15)*s
- const G=p.createRadialGradient(x,y,0,x,y,R)
- G.addColorStop(0,'rgba(255,224,172,'+weight*.79+')');G.addColorStop(.48,'rgba(255,205,131,'+weight*.176+')');G.addColorStop(1,'#ffcf9d00')
- p.fillStyle=G;p.fillRect(x-R,y-R,R*2,R*2)
- let seed=521
- function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
- for(let i=0;i<330;i++){
-   let d=rnd()**1.2,dx=(rnd()+rnd()-1)*s*(m?38:88)*(.27+d),L=s*rnd()*(m?10:20)*(.37+d)
-   let light=weight*exp(-105*(d-phase*.91)**2)*(.28+rnd()*.7)
-   if(light<.02)continue
-   p.fillStyle='rgba(254,251,237,'+light+')'
-   p.fillRect(mx+dx-L/2,hy+d*(H-hy)*.69,L,.42+rnd()*.83)
- }
-}
-
 const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'||motionQuery.matches}};
-let g,progress=0,full=false,picking=false,anim=0,layout=0,artSource=null,feedback=0,glint=null,waves=[],ctx=null
+let g,picking=false,layout=0,artSource=null,feedback=0,waves=[],ctx=null
 const px=n=>n+'px',fx=$('ripples')
 function resetFX(){
  cancelAnimationFrame(feedback)
- feedback=0;glint=null;waves.length=0
+ feedback=0;waves.length=0
  if(ctx){ctx.clearRect(0,g.hy-4,g.W,g.H-g.hy+5);fx.hidden=true}
 }
 function animateFX(){
- if(reduce.matches||document.hidden||!inView||!full||feedback)return
+ if(reduce.matches||document.hidden||!inView||feedback)return
  fx.hidden=false
  if(!ctx)ctx=fx.getContext('2d')
  if(!ctx)return
@@ -169,20 +114,14 @@ function animateFX(){
  function draw(now){
    feedback=0
    ctx.clearRect(0,g.hy-4,g.W,g.H-g.hy+5)
-   if(glint!==null){
-     let t=(now-glint)/1590
-     if(t>=1)glint=null
-     else gleam(ctx,g,t)
-   }
    waves=waves.filter(b=>now-b.t<1850)
    for(let b of waves)reflect(ctx,g,b.x,b.y,(now-b.t)/1000)
-   if(waves.length||glint!==null)feedback=requestAnimationFrame(draw)
+   if(waves.length)feedback=requestAnimationFrame(draw)
    else fx.hidden=true
  }
  feedback=requestAnimationFrame(draw)
 }
 function tapWater(x,y){
- if(!full||!onWater(g,x,y))return
  if(reduce.matches){$('notice').textContent=tr('已開啟減少動態效果，湖面維持靜止。','Lake motion is off.');return}
  const now=performance.now()
  if(waves.length&&now-waves[waves.length-1].t<105)return
@@ -190,77 +129,21 @@ function tapWater(x,y){
  waves.push({x,y,t:now})
  animateFX()
 }
-function circle(id,x,y,r){
- const el=$(id)
- el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('r',r)
-}
-function paint(){
- const q=revealBox(g,progress)
- const style=$('lake').style
- style.clipPath=progress===1?'none':'circle('+px(q.radius)+' at '+px(g.cx)+' '+px(g.cy)+')'
- style.webkitClipPath=style.clipPath
- $('filter').style.opacity=q.shade
- $('pine').style.opacity=q.pine
- $('border').style.opacity=q.fade
- $('arc').style.opacity=q.fade
- sill.style.opacity=q.fade
- $('actions').style.opacity=full?Math.min(1,Math.max(0,(progress-.48)*2.9)):Math.max(0,1-progress*3)
- $('actions').style.pointerEvents=+$('actions').style.opacity<.5?'none':'auto'
- if(q.fade>0){
-  circle('circle',g.cx,g.cy,q.radius+1.43*g.s)
-  circle('inset',g.cx,g.cy,q.radius)
-  circle('orbit',q.x,q.y,q.rim)
-  $('jewel').setAttribute('transform','translate('+(q.x+Math.cos(q.jewel)*q.rim)+' '+(q.y+Math.sin(q.jewel)*q.rim)+') scale('+g.r*.0044+')')
- }
-}
 function resize(){
  if(g&&g.W===viewport.clientWidth&&g.H===viewport.clientHeight)return
  resetFX()
  g=composition(viewport.clientWidth,viewport.clientHeight)
- const {W,H,s,X,Y,cx,cy,r,m,anchorX,actionY,l,t,dw,dh,px:pineX,py,pw,footX,footY,hy}=g
+ const {W,H,s,m,anchorX,l,t,dw,dh,px:pineX,py,pw,footY,hy}=g
  viewport.classList.toggle('portrait',m)
- const vars={s,cx,cy,r,anchor:anchorX,action:actionY,footX,footY,logo:m?Math.max(28,Math.min(W*.088,42)):Math.max(42,95*s),nav:m?Math.max(28,36*s):Math.max(28,61*s)}
+ const vars={s,anchor:anchorX,footY}
  for(const [key,n] of Object.entries(vars))viewport.style.setProperty('--'+key,px(n))
  Object.assign($('view').style,{width:px(dw),height:px(dh),left:px(l),top:px(t)})
  Object.assign($('pine').style,{width:px(pw),height:px(pw*.7),left:px(pineX),top:px(py)})
- Object.assign($('look').style,{width:px(2*r),height:px(2*r),left:px(cx-r),top:px(cy-r)})
  Object.assign(fx.style,{width:px(W),height:px(H-hy+5),top:px(hy-4)})
- positionLayers();alignMirror();paint()
+ positionLayers()
 }
-function settle(){
- cancelAnimationFrame(anim);anim=0;progress=full?1:0;paint()
-}
-function toggle(){
- if(picking)stopPick()
- cancelAnimationFrame(anim);anim=0;full=!full;resetFX()
- viewport.classList.toggle('full',full);updateActivity()
- if(!full&&termPreview){termPreview=false;timeSky()}
- renderLights()
- $('toggle').setAttribute('aria-expanded',String(full))
- $('caption').textContent=full?tr('收窗','Close window'):tr('開窗','Open window')
- $('touch').hidden=!full||reduce.matches
- $('look').hidden=full
- $('notice').textContent=full?tr('已展開月窗。','Window open.'):tr('已收回月窗。','Window closed.')
- $('filter').style.transition='none'
- if(reduce.matches||document.hidden){settle();return}
- const from=progress,to=full?1:0,ms=(full?1250:1040)*Math.abs(to-from)
- if(ms<16){settle();return}
- let first=null
- function move(t){
-   first??=t
-   const dt=Math.min(1,(t-first)/ms)
-   progress=from+(to-from)*dt
-   if(full&&progress>.64&&glint===null){
-    glint=t;animateFX()
-   }
-   if(dt===1){settle();return}
-   paint();anim=requestAnimationFrame(move)
- }
- paint();anim=requestAnimationFrame(move)
-}
-$('look').onclick=$('toggle').onclick=toggle
 function chooseWater(x,y){
- if(!full||!onWater(g,x,y))return
+ if(!onWater(g,x,y))return
  tapWater(x,y)
  if(picking){
    position={x:x/g.W,y:(y-g.hy)/(g.H-g.hy)}
@@ -275,14 +158,11 @@ $('lake').onclick=e=>{
 document.addEventListener('keydown',e=>{
  if(!e.defaultPrevented&&e.key==='Escape'&&!e.repeat&&!document.querySelector('.scene-picker [aria-expanded=true]')&&!document.querySelector('dialog[open]')){
   if(picking){stopPick();compose()}
-  else if(full){toggle();$('toggle').focus({preventScroll:true})}
+
  }
 })
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(viewport)
 else window.addEventListener('resize',()=>{cancelAnimationFrame(layout);layout=requestAnimationFrame(resize)},{passive:true})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){resetFX();settle()}})
-window.addEventListener('tsy-motion',()=>{resetFX();$('touch').hidden=!full||reduce.matches&&!picking;settle()})
-
 // Low-order solar and lunar longitude series for the illustration only.
 // Use local noon in Taipei for the seasonal highlight, actual time for the crescent.
 const termsZh='春分 清明 穀雨 立夏 小滿 芒種 夏至 小暑 大暑 立秋 處暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒 立春 雨水 驚蟄'.split(' ')
@@ -304,41 +184,12 @@ function ephemeris(now){
  const quadrant=Math.round(phase*4), near=Math.abs(phase*4-quadrant)<.092
  return {phase,season,term,near:Math.abs(angle-nearest*15)<1.47,termName:(en?termsEn:termsZh)[term],label:labels[(near?quadrant*2:Math.floor(phase*4)*2+1)%8]}
 }
-// The pre-window landscape atlas contains two separate crops of each season.
-// The moon window clips the lake above this backdrop. The near bank and
-// weather sit behind the text and never receive taps.
-const panorama=make('div',null,'scenery')
+// Seasonal accents share the waterline. All decorative layers ignore taps.
 const weather=make('div',null,'season-field')
 const bank=make('div',null,'sw-bank')
-for(const layer of [panorama,weather,bank])layer.setAttribute('aria-hidden','true')
-$('lake').before(panorama)
+for(const layer of [weather,bank])layer.setAttribute('aria-hidden','true')
 $('lake').after(weather,bank)
-let backdropKey='',weatherKey='',mills=[],flies=[]
-async function backdrop(theme,tall){
- const profile=tall?'tall':'wide',key=theme+'-'+profile
- if(key===backdropKey)return
- backdropKey=key
- if(theme==='white'){panorama.replaceChildren();return}
- const base='/assets/scenes/'+(['moon','off'].includes(theme)?'winter':theme)+'-'
- const img=new Image()
- img.src=base+profile+'.webp'
- try{await img.decode()}catch{if(backdropKey===key)backdropKey='';return}
- if(backdropKey!==key)return
- const art=make('div',null,'scene-paint')
- for(const part of ['sky','shore']){
-   const layer=make('div',null,part)
-   layer.style.backgroundImage='url("'+img.src+'")'
-   art.append(layer)
- }
- const old=panorama.lastElementChild
- panorama.replaceChildren(art)
- if(old&&old.animate&&!reduce.matches){
-   old.style.zIndex='1'
-   panorama.prepend(old)
-   const fade=old.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'})
-   fade.onfinish=fade.oncancel=()=>old.remove()
- }
-}
+let weatherKey='',mills=[],flies=[]
 function paintWeather(){
  const {W,H,m}=g
  const key=[W,H,scene].join('/')
@@ -347,7 +198,6 @@ function paintWeather(){
  const k=Math.min(W/1100,H/710,1.45)
  viewport.style.setProperty('--edge-size',px(640*k/1.45))
  viewport.style.setProperty('--drop',px(H+64))
- backdrop(scene,m)
  weather.replaceChildren();bank.replaceChildren();mills=[];flies=[]
  if(['white','moon','off'].includes(scene)){
    bank.style.backgroundImage='none'
@@ -402,8 +252,6 @@ function timeSky(){
  const now=Date.now()
  sky=ephemeris(now)
  const day=new Date(now+28800000).toISOString()
- $('taipei').textContent='TPE  '+day.slice(11,16)
- $('taipei').dateTime=new Date(now).toISOString()
  const key=[day.slice(0,13),customScene,settings.season,settings.terms,classic,termPreview].join(':')
  if(key===lastSky)return
  lastSky=key
@@ -423,7 +271,6 @@ function timeSky(){
  const radius=Math.max(.01,Math.abs(50*c)), sweep=Number(waxing)
  $('lit').setAttribute('d','M0 -50 A50 50 0 0 '+sweep+' 0 50 A'+radius+' 50 0 0 '+(c>=0?1-sweep:sweep)+' 0 -50Z')
  $('luna').style.transform=classic?'rotate(23deg)':''
- $('phaseText').textContent=special?sky.termName:classic?tr('弦月','Crescent'):sky.label
  paintWeather()
  updateActivity()
 }
@@ -436,7 +283,7 @@ function positionLayers(){
 }
 let audio=null,gain=null,timbre=null,swell=null,chimes=null,kind='off',volume=.32
 function chime(){
- if(!audio||audio.state!=='running'||kind!=='bell'||!inView||document.hidden||!full)return
+ if(!audio||audio.state!=='running'||kind!=='bell'||!inView||document.hidden)return
  const start=audio.currentTime
  for(const [tone,level] of [[659,.052],[988,.025],[1320,.013]]){
    const wave=audio.createOscillator(),env=audio.createGain()
@@ -451,15 +298,16 @@ function updateActivity(){
  const visible=inView&&!document.hidden
  viewport.classList.toggle('alive',visible&&!reduce.matches)
  if(scene==='white')$('pine').style.transform=''
- if(!visible||reduce.matches){resetFX();settle();$('pine').style.transform=''}
+ $('touch').hidden=reduce.matches&&!picking
+ if(!visible||reduce.matches){resetFX();$('pine').style.transform=''}
  clearInterval(chimes);chimes=null
  if(audio){
-  if(visible&&full&&kind!=='off'){
+  if(visible&&kind!=='off'){
     audio.resume().catch(()=>{})
     if(kind==='bell')chimes=setInterval(chime,17000)
   }else audio.suspend().catch(()=>{})
  }
- $('soundOff').hidden=kind==='off'||!full
+ $('soundOff').hidden=kind==='off'
 }
 async function sound(next){
  kind=next
@@ -468,7 +316,6 @@ async function sound(next){
    audio=null;gain=null;updateActivity();return
  }
  try{
-  if(!full)toggle()
   if(!audio){
     audio=new (window.AudioContext||window.webkitAudioContext)()
     gain=audio.createGain();gain.gain.value=volume;gain.connect(audio.destination)
@@ -509,18 +356,17 @@ function selectBox(parent,label,items,value,fn){
 function preferences(){
  showPanel(tr('月色與聲音','Scenery & sound'))
  const illumination=Math.round(50-50*Math.cos(sky.phase*2*Math.PI))
- panel.append(make('p',[tr('臺北','Taipei'),$('taipei').textContent.slice(4),sky.label,illumination+'%',sky.near?sky.termName:''].filter(Boolean).join('  ·  ')))
+ panel.append(make('p',[tr('臺北','Taipei'),new Date(Date.now()+28800000).toISOString().slice(11,16),sky.label,illumination+'%',sky.near?sky.termName:''].filter(Boolean).join('  ·  ')))
  selectBox(panel,tr('月相','Moon'),{today:tr('跟隨今日月相','Today’s phase'),classic:tr('固定弦月','Classic crescent')},classic?'classic':'today',v=>{classic=v==='classic';save('sw-classic',classic?'yes':null);timeSky()})
  if(motionQuery.matches)panel.append(make('small',tr('系統已開啟減少動態效果。','Reduced motion is active.')))
  selectBox(panel,tr('全景環境音','Panorama sound'),{off:tr('關閉','Off'),lake:tr('湖水','Water'),pine:tr('松風','Wind in the pines'),bell:tr('湖水與風鈴','Water & chimes')},kind,sound)
  const label=make('label',tr('音量','Volume')),input=make('input')
  input.type='range';input.min=0;input.max=100;input.value=volume*100
  input.oninput=()=>{volume=+input.value/100;if(gain)gain.gain.setTargetAtTime(volume,audio.currentTime,.04)}
- label.append(input);const msg=make('small',tr('使用聲音時會展開全景，離開湖面即暫停。','Sound opens the panorama and pauses when the lake is out of view.'));msg.id='soundMsg'
+ label.append(input);const msg=make('small',tr('離開湖面時，環境音會自動暫停。','Sound pauses when the lake is out of view.'));msg.id='soundMsg'
  panel.append(label,msg)
  if(settings.terms)panel.append(button(termPreview?tr('結束節氣預覽','End preview'):tr('預覽鄰近節氣 · ','Preview · ')+sky.termName,()=>{
    termPreview=!termPreview;lastSky='';timeSky();panel.close()
-   if(!full)toggle()
  },'primary'))
  if(customScene)panel.append(button(tr('恢復網站預設景色','Use site default'),()=>{chooseScene(null);panel.close()},'reset-scene'))
  panel.append(button(tr('完成','Done'),()=>panel.close(),'primary'))
@@ -532,7 +378,6 @@ function chooseScene(next){
  timeSky()
 }
 const paintPicker=scenePicker(chooseScene,preferences)
-$('skyInfo').onclick=preferences
 window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
  const value=read('tsy-season')
@@ -541,7 +386,7 @@ window.addEventListener('pageshow',e=>{
 })
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
- if(!full||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
+ if(reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
  moveFrame=requestAnimationFrame(()=>{
    moveFrame=0
    $('pine').style.transform='translate('+px(-3+ev.clientX/g.W*3)+','+px((ev.clientY/g.H-.5)*5)+')'
@@ -565,7 +410,7 @@ function renderLights(){
  const layer=$('lights')
  layer.replaceChildren()
  // On narrow screens keep the lamps between the horizon and the wordmark.
- layer.hidden=!full||!settings.showLights
+ layer.hidden=!settings.showLights
  if(layer.hidden)return
  const occupied=[],{hy,W,H,m,bx,by}=g
  const bottom=m?Math.min(H-87,g.Y-6*g.s):H-87
@@ -643,8 +488,6 @@ function compose(){
  selectBox(form,tr('燈色','Light'),en?{amber:'Amber',silver:'Moonlight',rose:'Rose'}:{amber:'琥珀',silver:'月白',rose:'櫻色'},draft.color,v=>{draft.color=v;draft.ticket=crypto.randomUUID()})
  const tools=make('div',null,'tools'),pick=button(position?tr('重新選位','Move light'):tr('選擇湖面位置','Choose a spot'),()=>{
    panel.close()
-   if(!full)toggle()
-   settle()
    picking=true;viewport.classList.add('place-light')
    $('placement').hidden=$('touch').hidden=false
    $('touch').textContent=tr('放在湖心','Place at lake centre')
@@ -681,7 +524,7 @@ function stopPick(){
  if(!picking)return
  picking=false;viewport.classList.remove('place-light')
  $('placement').hidden=true
- $('touch').hidden=!full||reduce.matches
+ $('touch').hidden=reduce.matches
  $('touch').textContent=tr('輕觸湖面','Touch the lake')
 }
 $('cancelSpot').onclick=()=>{stopPick();compose()}
@@ -690,7 +533,7 @@ $('readOpen').onclick=()=>{stopPick();book()}
 const bio=viewport.querySelector('.bio')
 function fitBio(){
  bio.style.fontSize=''
- const width=g.m?g.W*.91:g.cx-g.r-g.anchorX-36
+ const width=g.m?g.W*.91:g.W/2-g.anchorX-30
  if(bio.scrollWidth>width)bio.style.fontSize=px(parseFloat(getComputedStyle(bio).fontSize)*width/bio.scrollWidth)
 }
 function applyContent(){
@@ -738,11 +581,10 @@ else document.addEventListener('DOMContentLoaded',loadLake,{once:true})
 // no smooth-scroll engine, repeated layout reads or idle animation loop.
 function installStarlight(){
  const label=document.querySelector('#about .section-kicker')
- const outer=make('div',null,'layer sw-sky'),inner=make('div',null,'layer sw-sky')
- for(const layer of [outer,inner])layer.setAttribute('aria-hidden','true')
- $('lake').before(outer)
- // The sky belongs to the landscape. Pine needles, moon and boat occlude it.
- $('luna').before(inner)
+ // Keep all twinkling stars behind the moon and pine silhouette.
+ const starField=make('div',null,'layer sw-sky')
+ starField.setAttribute('aria-hidden','true')
+ $('luna').before(starField)
  // The fixed star reserves exactly the same space as the CSS ornament.
  // Its coordinates remain measurable while the small companion travels.
  label.insertAdjacentHTML('beforeend',`
@@ -773,29 +615,25 @@ function installStarlight(){
  const clamp=v=>Math.max(0,Math.min(1,v))
 
  // Keep the original moonlight distribution, depths and individual phases.
- // Duplicate only the sky visible on both sides of the moving circular rim.
  function populate(box){
-   const {W,H,m,mx,my,s,hy,cx,cy,r}=g
+   const {W,H,m,mx,my,s,hy}=g
    const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
    if(measured===key)return
    measured=key
    let seed=30117
    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
    const avoid=[...viewport.querySelectorAll('.identity>*')].map(node=>node.getBoundingClientRect())
-   stars=[];outer.replaceChildren();inner.replaceChildren()
+   stars=[];starField.replaceChildren()
    const count=Math.min(finePointer.matches?145:44,Math.max(m?44:34,Math.round(W*H/10600)))
    const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*H/1030000)))
    const skyLine=my+(hy-my)*.30
-   inner.style.height=px(Math.ceil(skyLine+18))
-   outer.style.height=px(Math.ceil(H*.68+18))
+   starField.style.height=px(Math.ceil(skyLine+18))
    for(let i=0;i<count;i++){
      const x=random()*W,y=m ? 81+random()*(H*.52-81) : random()*H*.68
      const depth=.35+.65*random(),phase=random(),v=random()
      const spark=v>.88,size=(spark?6+(v-.88)*44:1.1+v*1.85)*scale
-     const rim=Math.hypot(x-cx,y-cy)-r
-     if(y>skyLine&&rim<0)continue
+     if(y>skyLine)continue
      if(Math.hypot(x-mx,y-my)<Math.max(36,s*(m?43:78)))continue
-     if(Math.abs(x-cx)<105&&Math.abs(y-g.actionY)<30)continue
      if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
      const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
      const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
@@ -805,15 +643,8 @@ function installStarlight(){
      node.style.setProperty('--period',halfCycle.toFixed(3)+'s')
      node.style.setProperty('--phase',(-2*phase*halfCycle).toFixed(3)+'s')
      if(over)node.style.setProperty('--response','.17')
-     const nodes=[node]
-     if(y<=skyLine){
-       inner.append(node)
-       if(rim>=-12){
-         const twin=node.cloneNode()
-         outer.append(twin);nodes.push(twin)
-       }
-     }else outer.append(node)
-     stars.push({nodes,x,y,level:0})
+     starField.append(node)
+     stars.push({node,x,y,level:0})
    }
  }
  function measure(){
@@ -851,10 +682,8 @@ function installStarlight(){
      const level=Math.round(100*glow)
      if(level===p.level)continue
      p.level=level
-     for(const node of p.nodes){
-       node.style.setProperty('--proximity',level/100)
-       node.classList.toggle('sw-over',level>0)
-     }
+     p.node.style.setProperty('--proximity',level/100)
+     p.node.classList.toggle('sw-over',level>0)
    }
  }
  function draw(){
@@ -867,12 +696,10 @@ function installStarlight(){
    const skyShift=shift*.035
    if(previousY!==y){
      previousY=y
-     inner.style.transform=outer.style.transform='translateY('+px(skyShift)+')'
+     starField.style.transform='translateY('+px(skyShift)+')'
      // Keep the background bitmap, waterline and hit targets stationary.
-     $('luna').style.translate='0 '+px(Math.min(g.r*.078,shift*.035))
+     $('luna').style.translate='0 '+px(Math.min(g.s*(g.m?10:22),shift*.035))
      $('pine').style.translate='0 '+px(-shift*.046)
-     panorama.style.setProperty('--sky-y',px(shift*.095))
-     panorama.style.setProperty('--lake-y',px(shift*.032))
      bank.style.transform='scale('+(1+shift*.00016)+')'
      trace(y)
    }
@@ -904,11 +731,9 @@ function installStarlight(){
      viewport.removeEventListener('pointermove',hover)
      window.removeEventListener('scroll',queue)
      leave()
-     panorama.style.removeProperty('--sky-y')
-     panorama.style.removeProperty('--lake-y')
      bank.style.transform=''
      comet.setAttribute('opacity','0')
-     inner.style.transform=outer.style.transform=''
+     starField.style.transform=''
      $('pine').style.translate=$('luna').style.translate=''
    }
  }

@@ -10,15 +10,7 @@
 #stage svg{flex:none;overflow:visible}
 #stage button[hidden],#stage [hidden]{display:none!important}
 #stage .layer{position:absolute;inset:0;pointer-events:none}
-#stage #lake{clip-path:circle(0 at center)}
 #stage #view{position:absolute;max-width:none;pointer-events:none;user-select:none}
-#stage #filter{background:linear-gradient(to bottom,#06142955,transparent 18%,transparent 76%,#07182b99 87%,#07182b61);opacity:0}
-#stage.portrait #filter{background:linear-gradient(to bottom,#06142957,transparent 13%,transparent 38%,#07182bc2 47%,#07182b96 65%,#07182b64)}
-#stage #arc{position:absolute;overflow:visible}
-#stage #circle,#stage #orbit{fill:none;stroke:#c1d6ebbb;stroke-width:.88}
-#stage #circle{stroke:#dbe0eb77;stroke-width:.6}
-#stage #look{position:absolute;border-radius:50%;padding:0;z-index:2;outline-offset:5px}
-#stage #look:focus-visible{outline:2px solid #fff}
 #stage .identity{position:absolute;top:50%;left:var(--anchor);text-shadow:0 1px 8px #10203930;white-space:nowrap}
 #stage .identity>*{position:absolute;margin:0}
 #stage h1{font-family:brand,Georgia,serif;font-weight:400;font-size:calc(166 * var(--s));line-height:1;letter-spacing:-.037em;transform:translate(-.035em,-.81em);top:calc(-54 * var(--s));color:#f5f8fc}
@@ -34,56 +26,36 @@
 #stage.portrait .city{font-size:clamp(11px,calc(11.7 * var(--s)),16px);top:calc(135 * var(--s));transform:translate(-50%,-50%)}
 #stage.portrait .bio{font-size:clamp(15px,calc(16 * var(--s)),23px);letter-spacing:.04em;top:calc(167 * var(--s));transform:translateX(-50%)}
 #stage.portrait .cta{font-size:clamp(14px,calc(14.3 * var(--s)),18px);gap:calc(32 * var(--s));top:calc(292 * var(--s));transform:translate(-50%,-50%)}
-#stage #actions{display:flex;align-items:center;position:absolute;left:var(--cx);top:var(--action);transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(13px,calc(14.7 * var(--s)),19px);text-shadow:0 1px 6px #0d223be0}
-#stage.portrait #actions{font-size:clamp(13px,calc(13 * var(--s)),17px)}
-#stage #actions button{gap:14px;padding:0 1.5em;font-size:inherit;letter-spacing:.13em;text-shadow:inherit}
 #stage .sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
-@media(hover:hover){#stage a:hover,#stage button:hover{color:white;text-shadow:0 0 9px #dfefff9e}#stage .cta a:hover:after{background:#fff}#stage #look:hover{box-shadow:inset 0 0 0 1px #f2f8ff66}}
-#stage{--spot:at var(--cx) var(--cy);background:radial-gradient(circle var(--r) var(--spot),#000a16ab 70%,#0000 122%),radial-gradient(circle calc(var(--r)*2.42) var(--spot),#8099b6a3 0%,#627b9d67 34%,#617d9b24 63%,transparent 100%),linear-gradient(132deg,#081320,#101f31 45%,#091727)}
+@media(hover:hover){#stage a:hover,#stage button:hover{color:white;text-shadow:0 0 9px #dfefff9e}#stage .cta a:hover:after{background:#fff}}
 #stage #lake{user-select:none;-webkit-user-select:none}
-#stage #filter{background:linear-gradient(0deg,#07182b89,transparent 22%,transparent 82%,#06142955)}
 #stage.portrait #filter{background:linear-gradient(#06142967,transparent 13%,transparent 40%,#07182b93 57%,#07182ba1 71%,#07182b77)}
 #stage #pine,#stage #ripples{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #stage #ripples{left:0;z-index:0}
-#stage #circle{fill:none;stroke:url(#silver);stroke-width:clamp(2px,calc(3.4 * var(--s)),6px)}
-#stage.portrait #circle{stroke-width:clamp(1.8px,calc(2.64 * var(--s)),4px)}
-#stage #orbit{fill:none;stroke:#c3d5e79d;stroke-width:.72}
-#stage #jewel{filter:drop-shadow(0 0 6px #fffff2)}
-#stage #actions{font-size:clamp(13.5px,calc(15 * var(--s)),19px)}
-#stage #actions button{padding:0 1.2em;gap:1.24em;letter-spacing:.18em}
-#stage:not(.full) #toggle:before,#stage:not(.full) #toggle:after{content:'';height:1px;width:2.4em;background:#c3d4e445}
-#stage.full #actions{left:auto;right:6%;transform:translateY(-50%);top:var(--footY)}
-#stage.full #lake{pointer-events:auto;touch-action:manipulation}
+#stage #lake{pointer-events:auto;touch-action:manipulation}
 #stage #touch{position:absolute;top:var(--footY);left:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
 #stage #touch:focus-visible{opacity:1;top:calc(var(--footY) - 54px);background:#102039ed}
 #stage #placement{position:absolute;display:flex;align-items:center;gap:12px;top:var(--footY);left:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;color:#edf4ff;text-shadow:0 1px 6px #091629}
 #stage #cancelSpot{text-decoration:underline;text-underline-offset:5px}
-#stage.place-light #actions{visibility:hidden}
 #stage.place-light .identity{pointer-events:none}
 #stage.place-light .cta a{pointer-events:auto}
 @media (max-width:345px){#stage.portrait .cta{top:calc(285 * var(--s))}}
 #stage,#stage #lake{overflow:hidden;overflow:clip}
-#stage #look{cursor:pointer;touch-action:manipulation}
-#stage #actions button:focus-visible{opacity:1}
-#stage #actions:focus-within:has(:focus-visible){opacity:1!important}
 
 /* Still Water lives inside the homepage. Header and document scrolling stay native. */
 body.view-home .site-header{position:absolute;z-index:5;top:0;left:0;width:100%;background:transparent;border-color:#abceeb1c;color:#eef5ff}
 body.view-home .site-header .wordmark,body.view-home .site-header nav a,body.view-home .site-header .header-cta{color:#d6e3f1}
 body.view-home .site-header nav a[aria-current]{color:#fff}
-#stage{--s:min(.06944vw,.11765svh);--anchor:13%;--r:220px;--cx:70%;--cy:48%;color:#f3f7ff;line-height:1.5;touch-action:pan-y pinch-zoom}
+#stage{--s:min(.06944vw,.11765svh);--anchor:13%;color:#f3f7ff;line-height:1.5;touch-action:pan-y pinch-zoom}
 #stage .identity{inset-inline-end:auto;width:auto;height:auto;padding:0}
 #stage .bio{color:#e2ebf7;font-weight:400;max-width:none}
 #stage .city{font-family:system-ui,sans-serif;font-weight:400}
 #stage #luna,#stage #skiff{position:absolute}
-#stage #dock,#stage #skyInfo,#stage #soundOff{position:absolute;top:var(--footY);transform:translateY(-50%);display:flex;align-items:center;color:#d6e4f4;white-space:nowrap;font-size:clamp(14px,calc(15 * var(--s)),18px);text-shadow:0 1px 7px #02122c}
+#stage #dock,#stage #soundOff{position:absolute;top:var(--footY);transform:translateY(-50%);display:flex;align-items:center;color:#d6e4f4;white-space:nowrap;font-size:clamp(14px,calc(15 * var(--s)),18px);text-shadow:0 1px 7px #02122c}
 #stage #dock{left:max(24px,calc(var(--anchor) - 8px));gap:8px}
 #stage #dock button{gap:.6em;text-shadow:inherit}
-#stage #skyInfo{right:6%;font-family:system-ui,sans-serif;gap:14px;font-size:13px}
-#stage #taipei{font-variant-numeric:tabular-nums;letter-spacing:.11em}
-#stage.full #skyInfo{display:none}
 #stage #soundOff{top:116px;right:24px;border-radius:50%;background:#09152385}
-#stage.full:not(.portrait) #filter{background:linear-gradient(0deg,#03122597,transparent 24%,transparent 84%,#06142977),linear-gradient(90deg,#04172c68,transparent 52%)}
+#stage:not(.portrait) #filter{background:linear-gradient(0deg,#03122597,transparent 24%,transparent 84%,#06142977),linear-gradient(90deg,#04172c68,transparent 52%)}
 #stage .floating{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;isolation:isolate}
 #stage .floating:before,#stage .floating:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:var(--glow)}
 #stage .floating:before{width:11px;height:12px;border-radius:2px 2px 4px 4px;box-shadow:0 0 6px var(--glow),0 0 18px var(--glow),inset 0 -3px 3px #aa6f4199;border-bottom:2px solid #382a25}
@@ -91,17 +63,7 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
 #stage #lights{position:absolute;inset:0;pointer-events:none}
 #stage #lights button{pointer-events:auto}
 /* Restore the original seasonal palette, shore, and three grass pinwheels. */
-#stage[data-scene=moon]{background:linear-gradient(#080e1d,#172238 54%,#7787a5 84%,#122237)}
-#stage[data-scene=spring]{background:linear-gradient(#201f39,#494365 52%,#c395aa 84%,#725e7b)}
-#stage[data-scene=summer]{background:linear-gradient(#0b2035,#174259 55%,#70acab 86%,#184655)}
-#stage[data-scene=autumn]{background:linear-gradient(#1d1e34,#4c3849 51%,#d89664 85%,#74554b)}
-#stage[data-scene=winter],#stage[data-scene=off]{background:linear-gradient(#101c30 4%,#223653 55%,#7b92b4 87%,#233b52)}
 #stage:not([data-scene=moon]) .sw-sky{display:none}
-#stage .scenery{z-index:0}
-#stage .scenery::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(#0e1b3111,#0c193225 54%,#0b182622 80%,#07193288)}
-#stage .scenery::after{z-index:3;opacity:.64}
-#stage[data-scene=white] .scenery{display:none}
-#stage.portrait .scenery::before{background:linear-gradient(transparent 35%,#07122469 52%,#0c1929d1 80%,#0d2035aa)}
 #stage .season-field{position:absolute;z-index:auto;pointer-events:none;overflow:hidden}
 #stage .sw-bank{position:absolute;bottom:0;left:0;pointer-events:none;width:var(--edge-size);height:var(--edge-size);background-size:contain;transform-origin:left bottom}
 #stage .sw-bank .mill{position:absolute;width:1px;height:86px;background:#bfddff;transform-origin:top left}
@@ -115,22 +77,17 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
   mask-image:linear-gradient(90deg,#000 2%,#0003 14%,#0003 35%,#000 53%),linear-gradient(transparent 1%,#000 12%,#000 85%,transparent 99%);
   mask-composite:intersect;
 }
-#stage.portrait .season-field{mask-image:linear-gradient(transparent 7%,#000 17%,#000 40%,#0003 51%,#0003 86%,transparent 99%)}
 #stage .sw-bank{mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%)}
 #stage:not(.portrait) .sw-bank{mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%),linear-gradient(90deg,#000 5%,#0007 36%,#0000 90%);mask-composite:intersect}
 #stage[data-scene=summer] .sw-bank{mask-image:linear-gradient(#000 67%,transparent 90%)}
-#stage[data-scene=spring] :is(#lit,#jewel){fill:#fff0f2}
-#stage[data-scene=summer] :is(#lit,#jewel){fill:#dcf4ef}
-#stage[data-scene=autumn] :is(#lit,#jewel){fill:#ffda93}
+#stage[data-scene=spring] #lit{fill:#fff0f2}
+#stage[data-scene=summer] #lit{fill:#dcf4ef}
+#stage[data-scene=autumn] #lit{fill:#ffda93}
 #stage[data-scene=spring] #seasonArt{background:linear-gradient(#7e467980,#f5cad338 53%,#b8779680)}
 #stage[data-scene=summer] #seasonArt{background:linear-gradient(#08434d55,#85d9cb3b 52%,#12646b75)}
 #stage[data-scene=autumn] #seasonArt{background:linear-gradient(#512e5077,#ffbf7457 54%,#9f633d8c)}
 #stage[data-scene=winter] #seasonArt{background:linear-gradient(#c7d7ee1f,transparent,#e9f5ff17)}
-#stage.full #seasonArt{opacity:.72}
-#stage:not(.full) #actions{text-shadow:0 1px 4px #000,0 1px 11px #121f32}
-#stage:not(.full) #toggle:before,#stage:not(.full) #toggle:after{background:#eef4ff80}
-#stage:not(.full):not(.portrait) .cta a{ text-shadow:0 1px 4px #0d1d34,0 1px 10px #10233e99}
-#stage.portrait:not(.full) .identity{text-shadow:0 1px 4px #0d1d34}
+#stage #seasonArt{opacity:.72}
 @media(prefers-reduced-motion:no-preference){
   #stage.alive .sw-firefly{animation:sw-fly var(--time) ease-in-out var(--delay) alternate infinite}
   #stage.alive .mill i{animation:sw-wind linear infinite}
@@ -145,48 +102,33 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
   75%{transform:translate(22px,calc(var(--drop) * .75)) rotate(calc(var(--spin)*.75)) scaleX(.56)}
   to{transform:translate(0,var(--drop)) rotate(var(--spin))}
 }
-/* Leave breathing room for the caption and the two primary links. */
-#stage[data-scene=moon] .scenery::before{
- background:linear-gradient(to bottom,#070b19b8 0%,#0a0e1f8c 43%,#171f3938 64%,#b8c9e016 83%,#0d18284a 100%),
-   linear-gradient(102deg,#0e15291c 23%,transparent 53%,#acbde615 71%,transparent 86%);
-}
-#stage.portrait[data-scene=moon] .scenery::before{background:linear-gradient(#070b197a,transparent 42%,#10192c80 59%,#0c182acf 82%,#0d2035a1)}
-#stage .scenery::after{
- background:radial-gradient(ellipse 30% 15% at var(--cx) var(--action),#0a152ba8,transparent),
-   radial-gradient(ellipse 36% 39% at 20% 67%,#061128ba,transparent),url(/assets/scenes/paper.webp) repeat;
-}
 #stage:not(.portrait):is([data-scene=spring],[data-scene=autumn]) .sw-bank{
   mask-image:linear-gradient(transparent,#000 32%,#000 67%,transparent 90%),linear-gradient(90deg,#000 4%,#0006 27%,transparent 45%);
 }
 #stage.portrait .sw-bank{bottom:36px}
 #stage.portrait .season-field{mask-image:linear-gradient(transparent 6%,#000 16%,#000 41%,#0004 53%,#0003 82%,transparent 96%)}
 #stage.portrait[data-scene=summer] .season-field{mask-image:linear-gradient(transparent 77%,#000 87%,transparent 98%)}
-#stage.portrait #actions{color:#f6f8fe}
-#stage:not(.full) #actions{color:white}
 #stage[data-term] #seasonArt:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 69% 42%,var(--term-glow),transparent 62%)}
 @media(prefers-reduced-motion:no-preference){
-#stage.alive.full #skiff{animation:drift 26s ease-in-out alternate infinite}
+#stage.alive #skiff{animation:drift 26s ease-in-out alternate infinite}
 }
 @keyframes drift{to{transform:translateX(-40%)}}
 #stage.portrait #dock{left:5%;gap:0}
-#stage.portrait #skyInfo{right:5%;gap:8px;font-size:12px}
-#stage.portrait #dock button,#stage.portrait #actions button{font-size:14px;letter-spacing:.05em;padding:0 9px}
-#stage.portrait.full #actions{left:auto;right:5%;transform:translateY(-50%)}
+
+#stage.portrait #dock button{font-size:14px;letter-spacing:.05em;padding:0 9px}
 #stage.portrait #soundOff{right:12px;top:128px}
 #stage.portrait .cta{top:calc(282 * var(--s))}
 #stage.portrait .bio{font-size:clamp(15px,calc(16.2 * var(--s)),22px)}
 html[lang=en] #stage .bio{font-family:Georgia,serif;font-size:clamp(16px,calc(23 * var(--s)),30px);letter-spacing:.01em}
 html[lang=en] #stage.portrait .bio{font-size:clamp(15px,calc(17 * var(--s)),24px)}
-html[lang=en] #stage.portrait #actions button,html[lang=en] #stage #dock button{letter-spacing:0}
+html[lang=en] #stage #dock button{letter-spacing:0}
 @media(max-width:759px){#stage{min-height:650px;--anchor:50%;--s:1px}#stage:not([data-scene]) .identity{transform:translateX(-42vw)}}
 @media(max-width:530px){
- html[lang=en] #stage #phaseText{display:none}
- html[lang=en] #stage.portrait #actions button,html[lang=en] #stage.portrait #dock button{font-size:13px;padding-inline:7px}
+ html[lang=en] #stage.portrait #dock button{font-size:13px;padding-inline:7px}
  #stage.portrait #dock{left:3%}
- #stage.portrait.full #actions{right:3%}
  #stage.portrait .bio{font-size:min(4.18vw,calc(18 * var(--s)))}
 }
-@media(max-width:374px){#stage.portrait #phaseText{display:none}html[lang=en] #stage.portrait #actions button,html[lang=en] #stage.portrait #dock button{padding-inline:5px;font-size:12.5px}}
+@media(max-width:374px){html[lang=en] #stage.portrait #dock button{padding-inline:5px;font-size:12.5px}}
 #bulletin,.sw-pick{padding-block:24px;color:#c9d9ed;white-space:pre-wrap;overflow-wrap:anywhere}
 .sw-pick{display:block;font-size:18px}
 html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
@@ -214,11 +156,8 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
  #stage{min-height:375px}
  #stage:not(.portrait) .cta{top:clamp(102px,calc(50svh - 85px),116px)}
  #stage:not(.portrait) .bio{line-height:1.65;font-size:15px}
- #stage:not(.portrait) #dock button,#stage:not(.portrait) #actions button{font-size:14px;padding:0 8px}
+ #stage:not(.portrait) #dock button{font-size:14px;padding:0 8px}
  #stage #soundOff{top:92px}
-}
-@media(min-width:661px) and (max-height:740px){
- #stage:not(.portrait) #skyInfo{display:none}
 }
 @media(min-width:661px) and (max-width:950px){
  #stage:not(.portrait) .cta{gap:20px}
@@ -238,11 +177,8 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(max-width:660px) and (orientation:landscape){
  #stage{min-height:650px}
 }
-@media screen and (min-width:760px) and (min-height:741px) and (max-aspect-ratio: 5/4){
- #stage:not(.portrait) #skyInfo{display:none}
-}
 
-/* The horizon, window and profile use a continuous background, even when still. */
+/* Keep the horizon and profile on a continuous background. */
 #stage .sw-dusk {
   top:auto;height:clamp(66px,15%,190px);
   background:linear-gradient(to bottom,transparent,var(--paper));
@@ -265,7 +201,6 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
 /* Moonlight silver. Each star pulses independently behind the ink silhouette. */
 #stage #lake{isolation:isolate}
 #stage .sw-sky{user-select:none;pointer-events:none;contain:paint}
-#stage[data-scene=off] .sw-sky{display:none}
 #stage .sw-star {
   --proximity:0;position:absolute;pointer-events:none;
 }
@@ -321,22 +256,14 @@ html:is([data-motion=off],[data-season=off]) .view-home .about-title-line:last-c
 html[data-moon-white] #stage {
   color:#1c3445;background:radial-gradient(ellipse 85% 85% at 28% 40%,#fcfbf6,#f2efe6);
 }
-html[data-moon-white] #stage::before{
-  content:"";position:absolute;inset:0;background:url(/assets/scenes/paper.webp) repeat;opacity:.74;pointer-events:none;
-}
 html[data-moon-white] #stage :is(.sw-sky,#seasonArt){display:none}
 html[data-moon-white] #stage #lake{background:#d6dcdb}
-html[data-moon-white] #stage #arc{display:none}
-html[data-moon-white] #stage #circle{stroke:#f9f7ef;stroke-width:6px}
-html[data-moon-white] #stage #orbit{stroke:#b59761;stroke-width:.8px}
-html[data-moon-white] #stage #jewel{fill:#94733f;filter:none}
 html[data-moon-white] #stage #luna circle{fill:#adbbc0;opacity:.28}
 html[data-moon-white] #stage #lit{fill:#fffef8}
-html[data-moon-white] #stage:not(.full) .identity,html[data-moon-white] #stage.full .identity,
-html[data-moon-white] #stage[data-scene] :is(h1,.city,.bio,.cta a,#dock,#skyInfo,#actions,#placement){color:#172e3d;text-shadow:none}
+html[data-moon-white] #stage .identity,
+html[data-moon-white] #stage[data-scene] :is(h1,.city,.bio,.cta a,#dock,#placement){color:#172e3d;text-shadow:none}
 html[data-moon-white] #stage h1 svg{color:#a48249}
-html[data-moon-white] #stage .cta a::after,
-html[data-moon-white] #stage:not(.full) #toggle::before,html[data-moon-white] #stage:not(.full) #toggle::after{background:#7163468c}
+html[data-moon-white] #stage .cta a::after{background:#7163468c}
 html[data-moon-white] #stage :is(a,button):hover{color:#71552e;text-shadow:none}
 html[data-moon-white] #stage :focus-visible{outline-color:#3a596c}
 html[data-moon-white] #stage :is(#soundOff,#touch:focus-visible){background:#fdfaf0db}
@@ -356,27 +283,3 @@ html[data-moon-white] #swPanel :is(button,select,input,textarea){color:#203646;b
 html[data-moon-white] #swPanel button.primary{background:#243e51;color:#fcfbf6}
 html[data-moon-white] #swPanel button.close{background:none}
 #swPanel .reset-scene{width:100%;margin-top:12px}
-/* A faint horizontal surface picks up the lower arc of the window. */
-#stage .sw-sill{
-  position:absolute;left:0;right:0;pointer-events:none;overflow:hidden;
-  background:linear-gradient(90deg,transparent calc(var(--cx) - 1.56 * var(--r)),#081326dc var(--cx),transparent calc(var(--cx) + 1.5 * var(--r)));
-  mask-image:linear-gradient(#000 0%,#000d 30%,transparent 99%);
-}
-#stage .sw-sill:before{
-  position:absolute;content:"";height:1px;top:0;left:calc(var(--cx) - 1.46 * var(--r));width:calc(2.92 * var(--r));
-  background:linear-gradient(90deg,transparent,#c3d6ee78,transparent);
-}
-#stage .sw-mirror{position:absolute;inset:0;transform-origin:center top;transform:scaleY(-1);opacity:.56}
-#stage .sw-inverse{position:absolute;border-radius:50%;overflow:hidden;outline:1px solid #dfebff9c}
-#stage .sw-inverse svg{position:absolute}
-#stage .sw-inverse::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#101f4075 89%,transparent)}
-#stage[data-scene=spring] .sw-inverse::after{background:#7436524f}
-#stage[data-scene=summer] .sw-inverse::after{background:#1647495e}
-#stage[data-scene=autumn] .sw-inverse::after{background:#622f175e}
-#stage.portrait .sw-mirror{opacity:.42}
-html[data-moon-white] #stage .sw-sill{background:linear-gradient(90deg,transparent calc(var(--cx) - 1.57 * var(--r)),#dcdcd6c4 var(--cx),transparent calc(var(--cx) + 1.57 * var(--r)))}
-html[data-moon-white] #stage .sw-sill:before{background:linear-gradient(90deg,transparent,#a78b5988,transparent)}
-html[data-moon-white] #stage .sw-inverse{outline-color:#987a467d}
-html[data-moon-white] #stage .sw-inverse::after{background:#f8f7f26b}
-html[data-moon-white] #stage .sw-mirror{opacity:.51}
-#stage:not(.full) #actions{z-index:1}
