@@ -1,5 +1,5 @@
 /* Shared mobile layout. Loaded after page and language styles. */
-@media screen and (max-width: 900px) {
+@media screen and (max-width:900px), screen and (pointer:coarse) and (max-width:1024px) {
   .site-header nav a, .site-header .wordmark, .site-header .header-cta:not([hidden]),
   .filter-bar button, .notebook .topics button, .reading-tools button,
   .outline nav a, .outline summary, .local-search, .book-actions a,
@@ -35,10 +35,13 @@
   .book-actions {flex-wrap:wrap;row-gap:3px}
   .book-actions a {display:inline-flex;align-items:center}
   /* Keep the search controls reachable as results scroll. */
-  html:has(#finder[open],#traffic-settings[open]) {overflow:hidden}
+  html:has(#finder[open],#traffic-settings[open],#finance-dialog[open]) {
+    overflow:hidden;overscroll-behavior-y:contain
+  }
   #finder {
+    position:fixed;inset:0 0 auto;margin:12px auto;
     width:min(600px,calc(100% - 24px));max-width:none;
-    max-height:calc(100dvh - 32px);overscroll-behavior:contain;
+    max-height:calc(100dvh - 24px);overscroll-behavior:contain;
     scroll-padding-top:80px;overflow-y:auto;
   }
   #finder>div {padding:0 14px 14px}
@@ -47,6 +50,10 @@
     background:var(--ink,#101725);border-bottom:1px solid #52617a;
   }
   #finder .query :is(input,button) {min-height:44px}
+  #finder .query input {min-width:0;flex:1}
+  #finder .query input:focus-visible {outline:2px solid #afc9eb;outline-offset:1px}
+  #finance-dialog {max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+  #finance-dialog .dialog-top button {min-width:44px;min-height:44px;flex:none}
   #finder .query button {flex:none;justify-content:center;min-width:48px}
   #finder a {overflow-wrap:anywhere;line-height:1.5}
   #finder output {padding-block:12px}
@@ -119,7 +126,6 @@
   .notebook nav.starts a .path-count {letter-spacing:0}
   .notebook nav.starts a>span::after {white-space:nowrap}
   .notebook nav.starts a {overflow-wrap:break-word}
-  #finder[open] {position:fixed;inset:0 0 auto;margin:12px auto;max-height:calc(100dvh - 24px)}
   #finder .query input {width:0;padding-inline:9px}
   .project-pager:not([hidden]) {gap:4px}
 }
@@ -145,4 +151,75 @@
   .notebook nav.starts a>span {display:block}
   .notebook nav.starts a {display:block}
   .hero-actions {flex-wrap:wrap}
+}
+
+/* Keep compact controls reachable in portrait and on wide phones in landscape.
+   Only standalone actions get extra room. Inline citations follow the text. */
+@media screen and (max-width:900px), screen and (pointer:coarse) and (max-width:1024px) {
+  .hero-content .hero-actions a,.view-home .section-heading .section-link,
+  .project-card .card-bottom a,.notebook .local-search input,.notebook-head .question-index,
+  .note-head .reading-tools button,.view-blog main :is(button,summary,select),
+  .view-finance main :is(button,summary,select),.view-finance .lab-tools input,
+  .view-finance .study-tools .study-search,.view-finance .calendar-filters input,
+  .season-controls .season-panel button,.contact-rail .visit-info {
+    min-height:44px
+  }
+  .view-home .hero-content .hero-actions a,.view-home .section-heading .section-link,
+  .notebook-head .question-index {display:inline-flex;align-items:center}
+  .view-blog main button,html body.view-finance .calendar-navigation button,
+  html body.view-finance .lab-pages button,.contact-rail .visit-info {min-width:44px}
+  .view-blog main summary,.view-finance main summary {line-height:1.55;padding-block:11px}
+  .view-blog .reader .snippet figcaption {flex-wrap:wrap;row-gap:5px}
+  html body.view-finance .calendar-toolbar .segmented button {min-width:44px}
+  .view-finance .study-tools .study-search {height:46px}
+  .view-finance #study-query {min-height:44px}
+  .view-finance .stock-line .star-stock {width:44px;min-height:44px}
+  .view-finance .stock-line {grid-template-columns:44px minmax(150px,2fr) 1fr .85fr 1fr .8fr 1fr 1fr}
+  .view-finance .field-notes {row-gap:4px}
+  .view-finance .finance-tabs button {min-height:46px}
+  .view-finance .study-tools button {height:auto}
+  .season-controls .season-panel {max-height:calc(100dvh - 88px);overflow-y:auto}
+}
+@media screen and (max-width:950px) {
+  .view-finance .stock-line {grid-template-columns:44px minmax(150px,2fr) 1fr .85fr 1fr .8fr 1fr}
+}
+@media screen and (max-width:700px) {
+  .view-finance .stock-line {grid-template-columns:44px minmax(78px,1.6fr) minmax(69px,1fr) minmax(54px,.85fr)}
+}
+@media screen and (max-width:340px) {
+  .view-finance .date-line {margin-inline:-10px}
+  #panel-signals .lab-tools #sort-dir {min-width:44px;justify-self:end}
+  .view-finance .date-line button {min-width:0}
+}
+@media screen and (max-width:660px) {
+  .site-header .season-controls .season-panel {max-height:calc(100dvh - 70px)}
+  .view-projects .filter-bar:has(.filter:last-child:nth-child(odd)) .filter:first-child {grid-column:1/-1}
+}
+/* On a short display, give search results the room left by the keyboard. */
+@media screen and (max-height:540px) and (pointer:coarse) {
+  #finder .query {padding-block:6px}
+  #finder {scroll-padding-top:60px}
+  #finder output {padding-block:7px}
+}
+
+/* Keep the native pinch gesture. Reduce per-frame work on a touch display. */
+@media (hover:none) and (pointer:coarse) {
+  .panorama .lake-light i:nth-child(even) {display:none}
+  .panorama .hero-side,.scene-paint :is(.sky,.shore,.near) {will-change:auto}
+  .hero-orbit .orbit-entry:hover .orbit-planet {transform:none;outline:none}
+  .project-book {touch-action:manipulation;touch-action:pan-y pinch-zoom}
+  :is(#finder,#finance-dialog,.season-panel,.outline,.term-pop,.table-scroll,.diagram-scroll,
+      .lab-scroll,.desk-scroll,.snippet pre) {touch-action:manipulation}
+  .project-book .book-spread[data-departing] {pointer-events:none}
+  .project-book .book-spread[data-sliding] {overflow:clip}
+  html[data-motion=on][data-season=moon] .view-home .season-field .flake:nth-child(5n) {
+    animation:silver-glow 3.5s ease-in-out infinite alternate
+  }
+  html[data-motion=on][data-season=moon] .view-home .season-field .flake:nth-child(10n) {
+    animation-delay:-2s
+  }
+  @keyframes silver-glow {to{opacity:.16}}
+  .panorama.scene-away :is(.lake-light i,.orbit-planet,.season-field .flake) {
+    animation-play-state:paused!important
+  }
 }

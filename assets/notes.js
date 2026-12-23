@@ -2,14 +2,15 @@ const one=s=>document.querySelector(s)
 const many=s=>[...document.querySelectorAll(s)]
 if(one('#entries')){
   const rows=many('.entry'), buttons=many('[data-topic-filter]'), field=one('#note-query')
-  const corpus=new Map(many('#finder a').map(a=>[a.href,(a.innerText+' '+a.dataset.words).toLowerCase()]))
+  const corpus=new Map(many('#finder a').map(a=>[a.href,a.textContent+' '+a.dataset.words]))
+  const text=new Map(rows.map(row=>[row,(row.textContent+' '+(corpus.get(row.href)||'')).toLowerCase()]))
   let topic=''
   function refresh(write=false){
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.topicFilter===topic))
     const q=field.value.trim(), terms=q.toLowerCase().split(/\s+/)
     let count=0
     for(const row of rows){
-      const content=row.textContent.toLowerCase()+' '+(corpus.get(row.href)||'')
+      const content=text.get(row)
       row.hidden=Boolean((topic&&row.dataset.topic!==topic)||!terms.every(term=>content.includes(term)))
       if(!row.hidden)count++
     }
@@ -34,21 +35,40 @@ if(one('#entries')){
 }
 if(one('.reader')){
   const sections=many('.article-content h2'), links=many('.contents nav a'), panel=one('.contents')
-  const compact=matchMedia('(max-width: 900px)')
+  const compact=matchMedia('(max-width: 900px), (max-width: 1024px) and (pointer:coarse) and (max-height:540px)')
   function layout(){panel.open=!compact.matches}
   layout();compact.addEventListener('change',layout)
   for(const a of links)a.onclick=()=>{if(compact.matches)panel.open=false}
-  let scheduled=false
+  // The collapsed mobile outline has no scroll work. Resync on opening.
+  let frame=0, current=null
   function update(){
-    if(scheduled)return
-    scheduled=true
-    requestAnimationFrame(()=>{
-      const index=Math.max(0,sections.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.28))
-      links.forEach((a,i)=>i===index?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
-      scheduled=false
+    if (frame || !panel.open) return
+    frame=requestAnimationFrame(()=>{
+      frame=0
+      if (!panel.open) return
+      let low=0, high=sections.length, line=innerHeight*.28
+      while (low<high) {
+        const mid=(low+high)>>>1
+        if (sections[mid].getBoundingClientRect().top<line) low=mid+1
+        else high=mid
+      }
+      const next=links[Math.max(0,low-1)]
+      if (current===next) return
+      current?.removeAttribute('aria-current')
+      next?.setAttribute('aria-current','location')
+      current=next
     })
   }
-  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update()
+  function syncOutline(){
+    if (panel.open) {
+      addEventListener('scroll',update,{passive:true})
+      update()
+    } else removeEventListener('scroll',update)
+  }
+  panel.addEventListener('toggle',syncOutline)
+  addEventListener('resize',update)
+  addEventListener('pageshow',syncOutline)
+  syncOutline()
   for(const button of many('[data-snippet]')){
     let timer
     button.onclick=async()=>{

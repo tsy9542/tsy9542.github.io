@@ -1,6 +1,9 @@
 // Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
 const readingPage = document.body.classList.contains('view-blog')
+// Touch screens use a stationary sky. A handful of stars glow with CSS.
+const touchScene = matchMedia('(hover:none) and (pointer:coarse)')
+let inView = true
 const scenes = {spring:'春・櫻花',summer:'夏・小風車',autumn:'秋・銀杏',winter:'冬・雪景',moon:'月光銀',off:'關閉背景'};
 let scene=document.documentElement.dataset.season;
 const controls=document.createElement('div');controls.className='season-controls';
@@ -86,7 +89,7 @@ water.className = 'lake-light'
 const mills = []
 if (panorama) {
   field.append(water)
-  for (let j=0; j<20; j++) {
+  for (let j=0; j<(touchScene.matches ? 8 : 20); j++) {
     const line=document.createElement('i')
     const t=(j*.381966)%1
     line.style.cssText=`left:${Math.sin(j*9.7)*(.018+.043*t)*100}%;top:${t*100}%;width:${4+t*15}px;animation-delay:-${j*.39}s`
@@ -105,10 +108,10 @@ const random = Math.random
 const clamp = (min,n,max)=>Math.min(max,Math.max(min,n))
 function populate() {
   const count=scene==='off'?0:scene==='moon'
-    ? (panorama ? clamp(34,Math.round(width*height/10600),145) : 14)
+    ? (panorama ? clamp(20,Math.round(width*height/10600),touchScene.matches ? 28 : 145) : 14)
     : panorama
     ? scene==='summer' ? clamp(9,Math.round(width*height/55000),38)
-                      : clamp(22,Math.round(width*height/16500),124)
+                      : clamp(18,Math.round(width*height/16500),touchScene.matches ? 24 : 124)
     : scene==='summer'?6:2*clamp(3,Math.round(height/120),16)
   while(nodes.length>count) nodes.pop().el.remove()
   while(nodes.length<count){
@@ -137,7 +140,7 @@ function measure(){
     for(const p of nodes){p.x*=w/width;p.y*=(h+60)/(height+60)}
   }
   width=w; height=h
-  scroll=Math.max(0,scrollY)
+  scroll=touchScene.matches ? 0 : Math.max(0,scrollY)
   scale=panorama?clamp(.93,Math.sqrt(w*h/1030000),1.52):1
   if(panorama){
     peak=Number(getComputedStyle(panorama).getPropertyValue('--peak-x'))||.71
@@ -152,8 +155,11 @@ function queueMeasure(){
   if(!resizeFrame&&!document.hidden) resizeFrame=requestAnimationFrame(measure)
 }
 // A still margin keeps articles readable without a continuous frame loop.
-function visible(){return !document.hidden && (!panorama || scroll<height)}
-function active(){return !readingPage && visible() && !motion.reduced && scene!=='off'}
+function visible(){return !document.hidden && (!panorama || (touchScene.matches ? inView : scroll<height))}
+function active(){
+  return !readingPage && visible() && !motion.reduced && scene!=='off'
+    && !(touchScene.matches && scene==='moon')
+}
 function schedule(){
   if(!frame && visible() && scene!=='off')frame=requestAnimationFrame(render)
 }
@@ -167,21 +173,26 @@ function resume(){
   queueMeasure()
 }
 function onScroll(){
-  scroll=Math.max(0,scrollY)
+  scroll=touchScene.matches ? 0 : Math.max(0,scrollY)
   if(panorama){
     const offset=motion.reduced||scene==='off'?0:Math.min(scroll,height)
     orbit.style.setProperty('--parallax-y',(offset*.045).toFixed(1)+'px')
     water.style.transform=`translateY(${offset*.032}px)`
   }
-  if(!visible())suspend()
-  else schedule()
+  if (!visible()) return suspend()
+  // Position a still sky in the same task that creates its stars. Otherwise
+  // the first paint can briefly stack every dot in the upper-left corner.
+  if (readingPage || (touchScene.matches && scene==='moon')) {
+    cancelAnimationFrame(frame)
+    render(0)
+  } else schedule()
 }
 function render(time){
   frame=0
   if (!visible() || scene==='off')return
   const play=active()
   // Cap updates on high-refresh monitors while keeping time-based movement.
-  if (play && last && time-last<1000/40-1) {schedule();return}
+  if (play && last && time-last<1000/(touchScene.matches?30:40)-1) {schedule();return}
   const dt=play?clamp(0,last?time-last:16,65):0
   last=play?time:0
   clock+=dt
@@ -286,14 +297,30 @@ function stir(e){
   }
 }
 function release(){pointer={x:-1000,y:-1000}}
+function bindMotion(){
+  const method=touchScene.matches?'removeEventListener':'addEventListener'
+  for(const event of ['pointermove','pointerdown']) window[method](event,stir,{passive:true})
+  window[method]('scroll',onScroll,{passive:true})
+  resume()
+}
 if (!readingPage) {
-  for(const event of ['pointermove','pointerdown']) addEventListener(event,stir,{passive:true})
+  bindMotion()
+  touchScene.addEventListener('change',bindMotion)
   for(const event of ['pointerup','pointercancel']) addEventListener(event,e=>{if(e.pointerType!=='mouse')release()})
   document.addEventListener('pointerleave',release)
-  addEventListener('scroll',onScroll,{passive:true})
 }
 addEventListener('resize',queueMeasure,{passive:true})
 if(panorama){
+  // Stop decorative layers as soon as the masthead leaves the screen.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries=>{
+      const next=entries[entries.length-1].isIntersecting
+      if (next===inView) return
+      inView=next
+      panorama.classList.toggle('scene-away',!next)
+      if (touchScene.matches) next ? resume() : suspend()
+    }).observe(panorama)
+  }
   const observer=new ResizeObserver(queueMeasure)
   observer.observe(panorama)
   if(copy)observer.observe(copy)

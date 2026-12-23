@@ -5,6 +5,7 @@ if (panorama) {
   const root = document.documentElement
   const motion = window.tsyMotion
   const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)')
+  const touchScene = matchMedia('(hover:none) and (pointer:coarse)')
   const host = document.createElement('div')
   host.className = 'scenery'
   host.setAttribute('aria-hidden', 'true')
@@ -15,7 +16,7 @@ if (panorama) {
   function parallax() {
     pending = 0
     reflection?.draw()
-    const y = motion.reduced || root.dataset.season === 'off'
+    const y = touchScene.matches || motion.reduced || root.dataset.season === 'off'
       ? 0 : Math.min(Math.max(scrollY, 0), height)
     host.style.setProperty('--sky-y', y * .095 + 'px')
     host.style.setProperty('--lake-y', y * .032 + 'px')
@@ -86,7 +87,14 @@ if (panorama) {
   document.fonts.ready.then(measure)
   new MutationObserver(measure).observe(root, {attributes:true,attributeFilter:['data-season']})
   tall.addEventListener('change',measure)
-  window.addEventListener('scroll',move,{passive:true})
+  function bindScroll(){
+    if (touchScene.matches || motion.reduced) window.removeEventListener('scroll',move)
+    else window.addEventListener('scroll',move,{passive:true})
+    move()
+  }
+  touchScene.addEventListener('change',bindScroll)
+  window.addEventListener('tsy-motion',bindScroll)
+  bindScroll()
   for (const event of ['pageshow','online','focus','tsy-motion']) window.addEventListener(event,measure)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)measure()})
   measure()
@@ -132,7 +140,7 @@ if (panorama) {
       previous = null
     }
     function draw() {
-      const t = motion.reduced || root.dataset.season === 'off' ? 1
+      const t = touchScene.matches || motion.reduced || root.dataset.season === 'off' ? 1
         : Math.min(1, Math.max(0, (scrollY - start) / distance))
       if (previous === t) return
       previous = t

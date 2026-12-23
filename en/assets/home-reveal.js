@@ -1,4 +1,5 @@
 const motionPreference = window.tsyMotion;
+const touchBook = matchMedia('(hover:none) and (pointer:coarse)')
 // Reveal once. Scrolling up, restoring history and changing motion settings must not replay sections.
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  const running=new Set()
@@ -8,7 +9,7 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
    if(!isIntersecting || intersectionRatio<.075)continue
    observer.unobserve(target)
    target.classList.add('title-revealed')
-   if (motionPreference.reduced) continue
+   if (motionPreference.reduced || touchBook.matches) continue
    const lines=target.querySelectorAll('.about-title-line')
    const parts=lines.length?lines:[target]
    parts.forEach((part,i)=>{
@@ -52,20 +53,20 @@ function setupProjectBook(section) {
 
   function turn(old, current, direction) {
     if (!book.animate || motionPreference.reduced) return
-    if (small.matches) {
-      // On narrow screens a page slides across the previous one, within the cover.
+    if (small.matches || touchBook.matches) {
+      // Keep reading and hit targets in place. Crossfade only the two visible
+      // spreads instead of clipping a tall sheet on every animation frame.
       old.dataset.departing = ''
-      const full = {clipPath:'inset(0 0 0 0 round 6px)'}
-      const folded = {clipPath:'inset(0 100% 0 0 round 6px)'}
-      const sheet = direction > 0 ? old : current
-      sheet.dataset.sliding = ''
-      const slide = sheet.animate(direction > 0 ? [full,folded] : [folded,full],
-        {duration:330,easing:'cubic-bezier(.3,.07,.15,1)',fill:'both'})
+      current.dataset.sliding = ''
+      const slide = current.animate([
+        {opacity:0,transform:'translateX('+direction*6+'px)'},
+        {opacity:1,transform:'translateX(0)'}
+      ],{duration:210,easing:'cubic-bezier(.2,.72,.22,1)'})
       finishTurn = () => {
         slide.onfinish = slide.oncancel = null
         slide.cancel()
         delete old.dataset.departing
-        delete sheet.dataset.sliding
+        delete current.dataset.sliding
         finishTurn = () => {}
       }
       slide.onfinish = slide.oncancel = finishTurn
@@ -167,23 +168,38 @@ function setupProjectBook(section) {
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)*1.6) show(page + (dx < 0 ? 1 : -1))
   })
 
+  // Reject a vertical start for the entire gesture, even if the finger
+  // later curves sideways. The browser owns edge swipes and all zooming.
   let start = null
+  const clearSwipe = () => { start = null }
+  const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01
   book.addEventListener('touchstart',e=>{
-    const touch = e.touches[0]
-    // Leave screen-edge navigation, links and multi-touch gestures to the browser.
-    start = e.touches.length === 1 && !e.target.closest('a,button,input,select,textarea')
-      && touch.clientX > 24 && touch.clientX < innerWidth - 24 ? touch : null
+    clearSwipe()
+    if (e.touches.length !== 1 || zoomed() || e.target.closest('a,button,input,select,textarea,summary')) return
+    const {clientX:x,clientY:y,identifier} = e.touches[0]
+    if (x <= 30 || x >= innerWidth - 30) return
+    start = {x,y,identifier,top:scrollY}
   },{passive:true})
-  book.addEventListener('touchcancel',()=>{start=null},{passive:true})
+  book.addEventListener('touchmove',e=>{
+    if (!start) return
+    if (e.touches.length !== 1 || zoomed()) return clearSwipe()
+    const finger=e.touches[0]
+    const dx=Math.abs(finger.clientX-start.x),dy=Math.abs(finger.clientY-start.y)
+    if ((dy>10 && dy>=dx) || Math.abs(scrollY-start.top)>5) clearSwipe()
+  },{passive:true})
+  book.addEventListener('touchcancel',clearSwipe,{passive:true})
   book.addEventListener('touchend',e=>{
-    if (!start || e.touches.length) return
-    const dx = e.changedTouches[0].clientX - start.clientX
-    const dy = e.changedTouches[0].clientY - start.clientY
-    start = null
-    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)*1.6) return
-    if (e.cancelable) e.preventDefault()
+    const origin=start
+    clearSwipe()
+    if (!origin || e.touches.length || zoomed() || Math.abs(scrollY-origin.top)>5) return
+    const finger=e.changedTouches[0]
+    if (!finger || finger.identifier !== origin.identifier) return
+    const dx=finger.clientX-origin.x,dy=finger.clientY-origin.y
+    if (Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.8) return
     show(page + (dx < 0 ? 1 : -1))
-  },{passive:false})
+  },{passive:true})
+  window.addEventListener('pagehide',clearSwipe)
+  window.addEventListener('orientationchange',()=>{clearSwipe();finishTurn()})
   small.addEventListener('change',()=>{finishTurn();updateNumbers()})
   narrow.addEventListener('change',updateNumbers)
   tiny.addEventListener('change',updateNumbers)
