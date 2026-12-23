@@ -8,6 +8,7 @@ const finePointer=matchMedia('(hover:hover) and (pointer:fine)')
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function save(key,value){try{if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}
 let settings={season:'moon',terms:true,accepting:true,showLights:true}
+let syncStarlight
 let scene='moon',lights=[],inView=true,position=null,customScene=read('tsy-season')
 let classic=read('sw-classic')==='yes',termPreview=false,sky={},lastSky=''
 const validScenes=['moon','spring','summer','autumn','winter','off','auto']
@@ -347,6 +348,7 @@ function chime(){
  }
 }
 function updateActivity(){
+ syncStarlight?.()
  const visible=inView&&!document.hidden
  viewport.classList.toggle('alive',visible&&!reduce.matches)
  if(!visible||reduce.matches){resetFX();settle();$('pine').style.transform=''}
@@ -618,3 +620,186 @@ document.fonts.ready.then(fitBio)
 // The deferred project pager must exist before applying the featured spread.
 if(document.readyState==='complete')loadLake()
 else document.addEventListener('DOMContentLoaded',loadLake,{once:true})
+
+
+// Starlight and the silver thread into the profile. Keep all input passive:
+// no smooth-scroll engine, repeated layout reads or idle animation loop.
+function installStarlight(){
+ const label=document.querySelector('#about .section-kicker')
+ const outer=make('div',null,'layer sw-sky'),inner=make('div',null,'layer sw-sky')
+ for(const layer of [outer,inner])layer.setAttribute('aria-hidden','true')
+ $('lake').before(outer)
+ $('lake').after(inner)
+ // The fixed star reserves exactly the same space as the CSS ornament.
+ // Its coordinates remain measurable while the small companion travels.
+ label.insertAdjacentHTML('beforeend',`
+   <svg class="profile-reflection" viewBox="-5.5 -6.5 11 13" aria-hidden="true" focusable="false">
+     <defs>
+       <linearGradient id="sw-wake" gradientUnits="userSpaceOnUse" x1="0" x2="0">
+         <stop stop-color="currentColor" stop-opacity="0"/>
+         <stop offset=".64" stop-color="currentColor" stop-opacity=".2"/>
+         <stop offset=".998" stop-color="#edf6ff" stop-opacity=".78"/>
+         <stop offset="1" stop-color="#edf6ff" stop-opacity="0"/>
+       </linearGradient>
+       <radialGradient id="sw-glow"><stop stop-color="#eef5ff" stop-opacity=".58"/>
+         <stop offset=".32" stop-color="#d1e8ff" stop-opacity=".17"/>
+         <stop offset="1" stop-color="#b3d9ff" stop-opacity="0"/></radialGradient>
+     </defs>
+     <use href="#spark" fill="currentColor" transform="scale(.65)"/>
+     <g class="sw-comet" opacity="0">
+       <path class="trail" fill="none" stroke="url(#sw-wake)" stroke-width=".9"/>
+       <g class="sw-travel"><circle r="16" fill="url(#sw-glow)"/><use href="#spark" transform="scale(.74)"/></g>
+     </g>
+   </svg>`)
+ label.classList.add('has-reflection')
+ const mark=label.querySelector('.profile-reflection'),comet=mark.querySelector('.sw-comet')
+ const head=mark.querySelector('.sw-travel'),wake=mark.querySelector('linearGradient')
+ const path=mark.querySelector('.trail')
+ let stars=[],frame=0,active=false,pointer=null,geometry=null,previousY=null
+ let measured=null,drawn=null,requested=false
+ const clamp=v=>Math.max(0,Math.min(1,v))
+
+ // A stratified layout leaves quiet space around text and the moon. Keep
+ // locations stable across pointer moves, scroll, theme changes and reopen.
+ function populate(box){
+   const {W,H,m,mx,my,s,hy,cx,cy,r}=g
+   const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
+   if(measured===key)return
+   measured=key
+   let seed=30117
+   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   const avoid=[...viewport.querySelectorAll('.identity>*')].map(node=>node.getBoundingClientRect())
+   stars=[];outer.replaceChildren();inner.replaceChildren()
+   const compact=!finePointer.matches
+   const bounds=Math.min(m?H*.54:H*.78,H-110)
+   const columns=Math.max(4,Math.min(23,Math.round(W/(compact?72:86))))
+   const rows=Math.max(3,Math.min(12,Math.round(bounds/(compact?85:80))))
+   const minY=W<=660?102:85
+   const skyLine=my+(hy-my)*.33
+   inner.style.height=px(Math.ceil(skyLine+18))
+   outer.style.height=px(Math.ceil(bounds+18))
+   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+     const x=(col+.12+random()*.76)*W/columns
+     const y=minY+(row+.09+random()*.82)*(bounds-minY)/rows
+     const size=1+random()**3*1.45,brightness=.19+random()*.51
+     const cross=random()>.87
+     if(avoid.some(b=>x>b.left-box.left-17&&x<b.right-box.left+22&&y>b.top-box.top-36&&y<b.bottom-box.top+20))continue
+     if(Math.abs(Math.hypot(x-cx,y-cy)-r)<13)continue
+     if(Math.abs(x-cx)<105&&Math.abs(y-g.actionY)<30)continue
+     // Above the horizon, the sky is continuous. Lower stars sit
+     // behind the lake, so the expanding window occludes them naturally.
+     const sky=y<skyLine
+     if(sky&&Math.hypot(x-mx,y-my)<Math.max(38,s*(m?44:86)))continue
+     if(!sky&&Math.hypot(x-cx,y-cy)<r)continue
+     const node=make('i',null,'sw-star'+(cross?' sw-cross':''))
+     Object.assign(node.style,{left:px(x),top:px(y),width:px(size),height:px(size)})
+     node.style.setProperty('--light',brightness.toFixed(2))
+     if(cross&&(compact||stars.length%3===0)){
+       node.classList.add('sw-pulse')
+       node.style.setProperty('--period',(4+random()*4).toFixed(2)+'s')
+       node.style.setProperty('--phase',(-random()*6).toFixed(2)+'s')
+     }
+     const layer=sky?inner:outer
+     layer.append(node)
+     stars.push({node,x,y,sky,state:0})
+   }
+ }
+ function measure(){
+   if(!g)return
+   const box=viewport.getBoundingClientRect(),dest=mark.getBoundingClientRect()
+   // An optional announcement should stay readable; start below it.
+   const announcement=!$('bulletin').hidden
+   const x=dest.left+dest.width/2,y=dest.top+dest.height/2
+   const dx=announcement?Math.min(146,box.right-x-28):box.left+g.mx-x
+   const dy=box.bottom-y-Math.min(98,g.H*.098)
+   const startY=announcement?Math.min(-24,$('about').getBoundingClientRect().top-y+12):dy
+   const start=Math.max(0,box.bottom+scrollY-innerHeight*.94+(announcement?$('bulletin').offsetHeight:0))
+   geometry={top:box.top+scrollY,left:box.left,dx,dy:startY,start,distance:Math.max(160,Math.min(395,innerHeight*.4))}
+   populate(box)
+   path.setAttribute('d','M'+dx+' '+startY+' C'+dx+' '+startY*2/3+' 0 '+startY/3+' 0 0')
+   previousY=drawn=null
+ }
+ function trace(y){
+   const {dx,dy,start,distance}=geometry
+   const t=clamp((y-start)/distance)
+   if(t===drawn)return
+   drawn=t
+   // The cubic's vertical control points make the gradient linear in t.
+   const u=1-t,x=dx*u*u*(1+2*t),v=dy*u
+   comet.setAttribute('opacity',Math.min(1,t*8,u*9).toFixed(3))
+   if(t===0||t===1)return
+   head.setAttribute('transform','translate('+x+' '+v+') scale('+(1+.43*u)+')')
+   wake.setAttribute('y1',v+dy*.32)
+   wake.setAttribute('y2',v)
+ }
+ function highlight(x,y,skyShift,dustShift){
+   for(const p of stars){
+     const d=(x-p.x)**2+(y-p.y-(p.sky?skyShift:dustShift))**2
+     const state=d<74**2?2:d<125**2?1:0
+     if(p.state===state)continue
+     p.state=state
+     p.node.classList.toggle('sw-over',state===2)
+     p.node.classList.toggle('sw-near',state===1)
+   }
+ }
+ function draw(){
+   frame=0
+   if(requested){requested=false;measure()}
+   if(!active||!geometry)return
+   const y=scrollY
+   const depth=clamp((y-geometry.top)/g.H)
+   const shift=Math.min(g.H,1050)*depth
+   const skyShift=shift*.078,dustShift=shift*.035
+   if(previousY!==y){
+     previousY=y
+     inner.style.transform='translateY('+px(skyShift)+')'
+     outer.style.transform='translateY('+px(dustShift)+')'
+     // Keep the background bitmap, waterline and hit targets stationary.
+     $('luna').style.translate='0 '+px(Math.min(g.r*.078,shift*.035))
+     $('pine').style.translate='0 '+px(-shift*.046)
+     trace(y)
+   }
+   if(pointer)highlight(pointer.x-geometry.left,pointer.y+y-geometry.top,skyShift,dustShift)
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(draw)}
+ function layout(){requested=true;queue()}
+ function hover(e){
+   if(e.pointerType!=='mouse'||!active)return
+   pointer={x:e.clientX,y:e.clientY};queue()
+ }
+ function leave(){
+   if(!pointer)return
+   pointer=null;highlight(-1000,-1000,0,0)
+ }
+ function sync(){
+   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden
+   if(enabled===active)return
+   active=enabled
+   if(active){
+     viewport.addEventListener('pointermove',hover,{passive:true})
+     window.addEventListener('scroll',queue,{passive:true})
+     layout()
+   }else{
+     viewport.removeEventListener('pointermove',hover)
+     window.removeEventListener('scroll',queue)
+     leave()
+     comet.setAttribute('opacity','0')
+     inner.style.transform=outer.style.transform=''
+     $('pine').style.translate=$('luna').style.translate=''
+   }
+ }
+ viewport.addEventListener('pointerleave',leave)
+ viewport.addEventListener('pointercancel',leave)
+ window.addEventListener('blur',leave)
+ window.addEventListener('pageshow',layout)
+ finePointer.addEventListener('change',()=>{sync();layout()})
+ if('ResizeObserver' in window){
+   const observer=new ResizeObserver(layout)
+   for(const node of [viewport,$('about'),$('bulletin'),label,viewport.querySelector('.bio')])observer.observe(node)
+ }else window.addEventListener('resize',layout,{passive:true})
+ document.fonts.ready.then(layout)
+ sync();layout()
+ return sync
+}
+
+syncStarlight=installStarlight()

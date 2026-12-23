@@ -203,3 +203,84 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
 @media screen and (min-width:760px) and (min-height:741px) and (max-aspect-ratio: 5/4){
  #stage:not(.portrait) #skyInfo{display:none}
 }
+
+/* The horizon, window and profile use a continuous background, even when still. */
+#stage .sw-dusk {
+  top:auto;height:clamp(66px,15%,190px);
+  background:linear-gradient(to bottom,transparent,var(--paper));
+  background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--paper) 24%,transparent) 35%,
+    color-mix(in srgb,var(--paper) 86%,transparent) 84%,var(--paper) 100%);
+}
+#stage.quiet .sw-dusk{height:clamp(48px,9%,112px)}
+.view-home #bulletin:not([hidden]) {
+  width:100%;max-width:none;background:var(--paper);
+  padding-inline:max(18px,calc((100% - 1120px) / 2));
+}
+.view-home #about {
+  background:linear-gradient(to bottom,var(--paper) 0%,var(--paper) 70%,var(--ink) 100%);
+  border-block:0;
+}
+.view-home .section-close {
+  background:linear-gradient(to bottom,var(--ink),var(--paper) 44%);
+  border-top:0;
+}
+
+/* Use the four-point mark already used in the wordmark and the window frame. */
+#stage .sw-sky {user-select:none;pointer-events:none;contain:paint}
+#stage .sw-star {
+  position:absolute;background:#e1ecff;border-radius:100%;box-shadow:0 0 4px #b6d4ff88;
+  opacity:var(--light);pointer-events:none;
+}
+#stage .sw-star::before {
+  content:"";position:absolute;inset:-4px -3px;clip-path:var(--seren-star);
+  background:#f2f7ff;opacity:0;
+}
+#stage .sw-star.sw-cross::before {opacity:.87}
+#stage .sw-star.sw-cross {box-shadow:0 0 6px 1px #d8eaff78}
+#stage[data-scene=off] .sw-sky {display:none}
+#stage .sw-star.sw-over {opacity:1;transform:scale(1.38);box-shadow:0 0 8px 2px #b4d5ffbd}
+#stage .sw-star.sw-over::before {opacity:.96}
+#stage .sw-star.sw-near {opacity:.82;transform:scale(1.22);box-shadow:0 0 6px 1px #d0e5ff95}
+#stage .sw-star.sw-near::before {opacity:.58;inset:-2.5px -1.7px}
+.view-home .profile-reflection {isolation:isolate;pointer-events:none}
+.view-home .profile-reflection .sw-travel {fill:#f7fbff}
+.view-home .profile-reflection .sw-comet {pointer-events:none}
+@keyframes sw-breathe {0%,100%{opacity:.28}43%{opacity:.94}63%{opacity:.64}}
+@keyframes sw-line {from{transform:scaleX(.15);opacity:.18}to{transform:scaleX(1);opacity:.6}}
+@keyframes sw-arrive {0%{opacity:.24;transform:scale(.56)}58%{opacity:1;transform:scale(1.32)}100%{opacity:1;transform:scale(1)}}
+@keyframes sw-surface {from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference) {
+  #stage.alive .sw-star.sw-pulse::before {
+    animation:sw-breathe var(--period) ease-in-out var(--phase) infinite;
+  }
+  #stage.alive .sw-star.sw-over::before {animation:none}
+
+  html[data-motion=on]:not([data-season=off]) .view-home .title-revealed .section-kicker::before{
+    transform-origin:left center;animation:sw-line .65s cubic-bezier(.2,.66,.25,1) backwards;
+  }
+  html[data-motion=on]:not([data-season=off]) .view-home .title-revealed .section-kicker::after{
+    animation:sw-arrive .56s .31s ease-out backwards;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #stage.alive :is(.sw-sky,#luna,#pine){will-change:transform}
+  #stage.alive:is([data-scene=spring],[data-scene=summer],[data-scene=autumn],[data-scene=winter]) #seasonArt{contain:paint;will-change:transform}
+  #stage.alive .sw-star,#stage.alive .sw-star::before {
+    transition:opacity .76s ease-out,transform .68s ease-out,box-shadow .72s ease-out;
+  }
+  #stage.alive .sw-star:is(.sw-over,.sw-near),#stage.alive .sw-star:is(.sw-over,.sw-near)::before {
+    transition-duration:.15s;
+  }
+}
+@media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  html[data-motion=on]:not([data-season=off]) .view-home .title-revealed .profile-reflection {
+    animation:sw-arrive .6s .24s ease-out backwards;
+  }
+  html[data-motion=on]:not([data-season=off]) .view-home :is(.title-revealed .about-title-line,.about-copy>p.title-revealed,.experience-row.title-revealed) {
+    animation:sw-surface .38s cubic-bezier(.19,.72,.18,1) backwards;
+  }
+}
+html:is([data-motion=off],[data-season=off]) .view-home .about-title-line:last-child::after{transition:none}
+@media print {
+  .sw-sky,.sw-dusk,.sw-comet{display:none}
+}
