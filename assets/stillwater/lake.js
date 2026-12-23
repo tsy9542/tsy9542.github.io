@@ -5,17 +5,19 @@ const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
 const seasons=['spring','summer','autumn','winter']
 function setArtwork(){
- const file=g.seasonal?'/assets/scenes/'+scene+(g.m?'-tall':'-wide')+'.webp':
+ // The silver night uses the winter skyline, not the winter effects.
+ const atlas=scene==='moon'?'winter':scene
+ const file=g.fuji?'/assets/scenes/'+atlas+(g.m?'-tall':'-wide')+'.webp':
    '/assets/stillwater/'+(scene==='white'?'white-':'')+(g.m?'m':'d')+'.webp'
  if(artSource===file)return
  artSource=file
  const view=$('view')
- if(!g.seasonal&&!$('pine').hasAttribute('src'))$('pine').src='/assets/stillwater/pine.webp'
+ if(!g.fuji&&!$('pine').hasAttribute('src'))$('pine').src='/assets/stillwater/pine.webp'
  // Keep the previous atlas in place while a new season is loading.
- if(!g.seasonal||!$('seasonArt').style.getPropertyValue('--atlas'))viewport.classList.remove('art-ready')
+ if(!g.fuji||!$('seasonArt').style.getPropertyValue('--atlas'))viewport.classList.remove('art-ready')
  const ready=()=>{
    if(artSource!==file)return
-   if(g.seasonal)$('seasonArt').style.setProperty('--atlas','url("'+file+'")')
+   if(g.fuji)$('seasonArt').style.setProperty('--atlas','url("'+file+'")')
    else $('seasonArt').style.removeProperty('--atlas')
    viewport.classList.add('art-ready')
  }
@@ -23,7 +25,7 @@ function setArtwork(){
  view.onerror=()=>{
    if(artSource!==file)return
    artSource=null
-   if(g.seasonal)viewport.classList.add('art-ready')
+   if(g.fuji)viewport.classList.add('art-ready')
  }
  view.src=file
  if(view.complete&&view.naturalWidth)ready()
@@ -40,7 +42,7 @@ let followMoon=read('sw-silver-phase')==='today'
 let classic=read('sw-classic')==='yes',termPreview=false,sky={},lastSky=''
 const validScenes=['moon','white','spring','summer','autumn','winter','off','auto']
 if(!validScenes.includes(customScene))customScene=read('tsy-winter')==='off'?'off':null
-function composition(W,H,seasonal){
+function composition(W,H,fuji,silverSky){
  const {max,min}=Math
  const m=W<=660||W/H<1.012,aw=m?660:2112,ah=m?960:1160
  const short=!m&&H<=560
@@ -49,21 +51,23 @@ function composition(W,H,seasonal){
  const cx=m?X:short?W*.71:X+287*s,cy=m?Math.max(Y-178*s,112+125*s):short?Y+5:Math.max(Y-23*s,92+273*s)
  const anchorX=m?X:short?W*.095:X-541*s
  const footY=H-(m?max(34,41*s):max(36,58*s))
- if(seasonal){
+ if(fuji){
    // The old atlas has distinct summit and shoreline coordinates in each crop.
-   const mx=W*(m?.59:.71),my=H*(m?.555:short?.42:.39),hy=H*.774
+   const peak=W*(m?.59:.71),hy=H*.774
+   const mx=silverSky&&m?W/2:peak
+   const my=H*(silverSky?(m?.596:short?.45:.41):(m?.555:short?.42:.39))
    const bx=W*(m?.51:.645),by=hy+(H-hy)*.31
-   return {m,W,H,s,Y,anchorX,footY,seasonal,mx,my,hy,bx,by,sy:H/900}
+   return {m,W,H,s,Y,anchorX,footY,fuji,silverSky,peak,mx,my,hy,bx,by,sy:H/900}
  }
  // Keep the moon and boat aligned with the artwork at every aspect ratio.
  const dw=max(aw*s,m?W:1.17*W),dh=max(ah*s,H),l=min(0,max(W-dw,cx-(m?330:1343)*dw/aw)),t=min(0,max(H-dh,cy-(m?315:short?584:557)*dh/ah))
  const sx=dw/aw,sy=dh/ah,hy=t+sy*(m?374:741),mx=l+sx*(m?353:1391),my=t+sy*(m?248:452)
  const bx=mx-(m?43:91)*sx,by=hy+(m?31:61)*sy
  const pw=min((m?119:286)*s,(W-mx)*.73),px=W-pw,py=my-pw*.28
- return {m,W,H,s,Y,anchorX,seasonal,dw,dh,l,t,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footY}
+ return {m,W,H,s,Y,anchorX,fuji,silverSky,dw,dh,l,t,ah,sx,sy,bx,by,hy,mx,my,pw,px,py,footY}
 }
 function shore(g,y){
- if(g.seasonal){
+ if(g.fuji){
    const t=Math.max(0,Math.min(1,(y-g.hy)/(g.H-g.hy)))
    return g.m?{left:g.W*(.433+.14*t),right:g.W*(.774-.065*t)}:
      {left:g.W*(.455+.17*t),right:g.W*(.81-.035*t)}
@@ -164,19 +168,23 @@ function resize(){
  fitBio()
 }
 function layoutScene(){
- const seasonal=seasons.includes(scene),W=viewport.clientWidth,H=viewport.clientHeight
- if(g&&g.W===W&&g.H===H&&g.seasonal===seasonal)return
+ const silverSky=scene==='moon',fuji=silverSky||seasons.includes(scene),W=viewport.clientWidth,H=viewport.clientHeight
+ if(g&&g.W===W&&g.H===H&&g.fuji===fuji&&g.silverSky===silverSky)return
  resetFX()
- g=composition(W,H,seasonal)
+ g=composition(W,H,fuji,silverSky)
  const {s,m,anchorX,footY,hy}=g
  viewport.classList.toggle('portrait',m)
- viewport.classList.toggle('seasonal',seasonal)
+ viewport.classList.toggle('fuji',fuji)
+ if(silverSky){
+   viewport.style.setProperty('--waterline',px(hy))
+   viewport.style.setProperty('--peak',px(g.peak))
+ }
  for(const [key,n] of Object.entries({s,anchor:anchorX,footY}))viewport.style.setProperty('--'+key,px(n))
- if(!seasonal){
+ if(!fuji){
    Object.assign($('view').style,{width:px(g.dw),height:px(g.dh),left:px(g.l),top:px(g.t)})
    Object.assign($('pine').style,{width:px(g.pw),height:px(g.pw*.7),left:px(g.px),top:px(g.py)})
  }
- const boat=(seasonal?(m?.61:.87):(m?.78:1.5))*s
+ const boat=(fuji?(m?.61:.87):(m?.78:1.5))*s
  Object.assign($('skiff').style,{left:px(g.bx-27*boat),top:px(g.by-24*boat),width:px(54*boat),height:px(50*boat)})
  Object.assign(fx.style,{width:px(W),height:px(H-hy+5),top:px(hy-4)})
  renderLights()
@@ -189,7 +197,7 @@ function chooseWater(x,y){
    stopPick();compose()
  }
 }
-$('touch').onclick=()=>chooseWater(g.mx,g.hy+(g.H-g.hy)*.42)
+$('touch').onclick=()=>chooseWater(g.peak??g.mx,g.hy+(g.H-g.hy)*.42)
 $('lake').onclick=e=>{
  const box=viewport.getBoundingClientRect()
  chooseWater(e.clientX-box.left,e.clientY-box.top)
@@ -230,11 +238,10 @@ function clearGlint(){
  moon.style.removeProperty('--silver-y')
 }
 function paintMoon(){
- const {mx,my,sx,sy,m,W,H,seasonal}=g
+ const {mx,my,sx,sy,m,W,H,fuji}=g
  const silver=scene==='moon'&&!followMoon
  const fixed=scene!=='moon'&&classic
- const r=seasonal?Math.min(W*(m?.109:.055),H*(m?.056:.083)):
-   silver?Math.min((m?36:72)*Math.min(sx,sy),(g.px-mx)*.81):
+ const r=fuji?Math.min(W*(m?.109:.055),H*(m?.056:.083)):
    (m?21.25:46)*Math.min(sx,sy)
  moon.classList.toggle('silver',silver)
  Object.assign(moon.style,{left:px(mx-r),top:px(my-r),width:px(2*r),height:px(2*r),transform:fixed?'rotate(23deg)':''})
@@ -272,12 +279,12 @@ function timeSky(){
  layoutScene()
  setArtwork()
  paintPicker(customScene==='auto'?'auto':scene)
- const description=g.seasonal?tr('月下的富士山與湖面的小舟。','Mount Fuji and a boat on the moonlit lake.'):
-   scene==='white'?tr('霧藍遠山映在湖面，白月下有一葉小舟。','A pale moon over misty blue hills and a boat on the lake.'):
-   scene==='moon'&&!followMoon?tr('銀色彎月與四芒星映照遠山和湖上的小舟。','A silver crescent and star above the mountains and a boat on the lake.'):nightLabel
+ const description=scene==='moon'&&!followMoon?tr('銀色彎月與四芒星高懸，富士山倒映在小舟旁的湖面上。','A silver crescent and star over Mount Fuji, reflected beside a boat on the lake.'):
+   g.fuji?tr('月下的富士山與湖面的小舟。','Mount Fuji and a boat on the moonlit lake.'):
+   scene==='white'?tr('霧藍遠山映在湖面，白月下有一葉小舟。','A pale moon over misty blue hills and a boat on the lake.'):nightLabel
  $('lake').setAttribute('aria-label',description)
  paintMoon()
- weather.layout(g.seasonal?scene:'',g.W,g.H)
+ weather.layout(seasons.includes(scene)?scene:'',g.W,g.H)
  updateActivity()
 }
 let audio=null,gain=null,timbre=null,swell=null,chimes=null,kind='off',volume=.32
@@ -396,7 +403,7 @@ window.addEventListener('pageshow',e=>{
 })
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
- if(g.seasonal||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
+ if(g.fuji||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
  moveFrame=requestAnimationFrame(()=>{
    moveFrame=0
    $('pine').style.transform='translate('+px(-3+ev.clientX/g.W*3)+','+px((ev.clientY/g.H-.5)*5)+')'
@@ -420,20 +427,21 @@ const nameOf=i=>i.name||tr('匿名訪客','Anonymous')
 function renderLights(){
  const layer=$('lights')
  layer.replaceChildren()
- // On narrow screens keep the lamps between the horizon and the wordmark.
+ // Keep lanterns inside the visible water and clear of the controls.
  layer.hidden=!settings.showLights
  if(layer.hidden)return
  const occupied=[],{hy,W,H,m,bx,by}=g
- const bottom=g.seasonal?(m?g.footY-49:H-Math.max(28,H*.09)):m?Math.min(H-87,g.Y-6*g.s):H-87
+ const start=hy+(g.silverSky?Math.max(24,H*.045):24)
+ const bottom=g.fuji?(m?g.footY-49:H-Math.max(28,H*.09)):m?Math.min(H-87,g.Y-6*g.s):H-87
  // A requested position is a preference. Snap to the nearest clear patch of water.
  for(const item of lights.slice(0,m&&W<480?4:m?5:9)){
    let best=Infinity,spot
-   for(let y=hy+24;y<=bottom;y+=10){
+   for(let y=start;y<=bottom;y+=10){
      const {left,right}=shore(g,y)
      for(let x=Math.max(26,left+9);x<Math.min(W-26,right-9);x+=12){
-       if((!m&&x<W*.51)||(Math.abs(x-bx)<(g.seasonal?37:54)&&Math.abs(y-by)<35)||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
+       if((!m&&x<W*.51)||(Math.abs(x-bx)<(g.fuji?37:54)&&Math.abs(y-by)<35)||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
        // Map each stored depth into the smaller usable water area in portrait.
-       const preferredY=m?hy+24+(bottom-hy-24)*item.y:y
+       const preferredY=m?start+(bottom-start)*item.y:y
        const dy=m?y-preferredY:y-hy-(H-hy)*item.y
        const alignment=occupied.some(b=>Math.abs(y-b.y)<18&&Math.abs(x-b.x)<105)
        const dist=(x-W*item.x)**2+dy**2+(alignment?900:0)
@@ -592,7 +600,17 @@ else document.addEventListener('DOMContentLoaded',loadLake,{once:true})
 // no smooth-scroll engine, repeated layout reads or idle animation loop.
 function installStarlight(){
  const label=document.querySelector('#about .section-kicker')
- // Keep all twinkling stars behind the moon and pine silhouette.
+ // The reflection follows the summit of each crop, independent of the moon.
+ const glimmer=make('div',null,'lake-light')
+ glimmer.setAttribute('aria-hidden','true')
+ for(let i=0;i<20;i++){
+   const line=make('i'),t=(i*.381966)%1
+   Object.assign(line.style,{left:Math.sin(i*9.7)*(.018+.043*t)*100+'%',top:t*100+'%',
+     width:px(4+t*15),animationDelay:-i*.39+'s'})
+   glimmer.append(line)
+ }
+ $('skiff').before(glimmer)
+ // Stars stay behind the crescent and above the ridgeline.
  const starField=make('div',null,'layer sw-sky')
  starField.setAttribute('aria-hidden','true')
  $('luna').before(starField)
@@ -627,24 +645,30 @@ function installStarlight(){
 
  // Keep the original moonlight distribution, depths and individual phases.
  function populate(box){
-   const {W,H,m,mx,my,s,hy}=g
-   const key=[W,H,g.seasonal,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
+   const {W,H,m,mx,my,silverSky}=g
+   if(!silverSky)return
+   const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
    if(measured===key)return
    measured=key
    let seed=30117
    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
    const avoid=[...viewport.querySelectorAll('.identity>*')].map(node=>node.getBoundingClientRect())
    stars=[];starField.replaceChildren()
-   const count=Math.min(finePointer.matches?145:44,Math.max(m?44:34,Math.round(W*H/10600)))
-   const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*H/1030000)))
-   const skyLine=my+(hy-my)*.30
-   starField.style.height=px(Math.ceil(skyLine+18))
-   for(let i=0;i<count;i++){
-     const x=random()*W,y=m ? 81+random()*(H*.52-81) : random()*H*.68
+   // The original panorama filled 90% of the desktop viewport. Its sky was
+   // the upper 68% of that space. Leave the mountain and signature clear.
+   const artH=H*.90
+   const count=Math.min(finePointer.matches?145:72,Math.max(34,Math.round(W*artH/10600)))
+   const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*artH/1030000)))
+   const skyLine=artH*.68
+   const moonRadius=moon.offsetWidth/2
+   starField.style.height=px(Math.ceil(skyLine+10))
+   for(let i=0;i<count*3&&stars.length<count;i++){
+     const x=random()*W,y=random()*skyLine
      const depth=.35+.65*random(),phase=random(),v=random()
      const spark=v>.88,size=(spark?6+(v-.88)*44:1.1+v*1.85)*scale
-     if(y>skyLine)continue
-     if(Math.hypot(x-mx,y-my)<Math.max(40,s*(m?44:84)))continue
+     if(Math.hypot(x-mx,y-my)<moonRadius+size/2+4)continue
+     if(!m&&y+size/2>artH*.67&&Math.abs(x-g.peak)<W*.045)continue
+     if(m&&y+size/2>artH*.59&&(x<W*.22||x>W*.87))continue
      if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
      const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
      const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
@@ -664,7 +688,7 @@ function installStarlight(){
    // An optional announcement should stay readable; start below it.
    const announcement=!$('bulletin').hidden
    const x=dest.left+dest.width/2,y=dest.top+dest.height/2
-   const dx=announcement?Math.min(146,box.right-x-28):box.left+g.mx-x
+   const dx=announcement?Math.min(146,box.right-x-28):box.left+(g.peak??g.mx)-x
    const dy=box.bottom-y-Math.min(98,g.H*.098)
    const startY=announcement?Math.min(-24,$('about').getBoundingClientRect().top-y+12):dy
    const start=Math.max(0,box.bottom+scrollY-innerHeight*.94+(announcement?$('bulletin').offsetHeight:0))
@@ -705,13 +729,13 @@ function installStarlight(){
    const depth=clamp((y-geometry.top)/g.H)
    const shift=Math.min(g.H,1050)*depth
    const skyShift=shift*.035
-   const moonShift=Math.min(g.s*(g.m?10:22),skyShift)
+   const moonShift=scene==='moon'?shift*.045:Math.min(g.s*(g.m?10:22),skyShift)
    if(previousY!==y){
      previousY=y
      starField.style.transform='translateY('+px(skyShift)+')'
      // Keep the background bitmap, waterline and hit targets stationary.
      moon.style.translate='0 '+px(moonShift)
-     $('seasonArt').style.setProperty('--sky-y',px(shift*.048))
+     $('seasonArt').style.setProperty('--sky-y',px(shift*(scene==='moon'?.095:.048)))
      $('pine').style.translate='0 '+px(-shift*.046)
      bank.style.transform='scale('+(1+shift*.00016)+')'
      trace(y)
@@ -719,7 +743,7 @@ function installStarlight(){
    if(pointer){
      const x=pointer.x-geometry.left,localY=pointer.y+y-geometry.top
      if(scene==='moon'){highlight(x,localY,skyShift);glint(x-g.mx,localY-g.my-moonShift)}
-     if(g.seasonal)weather.point(x,localY)
+     if(seasons.includes(scene))weather.point(x,localY)
    }
  }
  function queue(){if(!frame)frame=requestAnimationFrame(draw)}

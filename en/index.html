@@ -48,14 +48,20 @@
     const paper=document.documentElement.hasAttribute('data-moon-white')
     const portrait=matchMedia('(max-width:660px),(max-aspect-ratio: 253/250)').matches
     let theme
-    try{theme=localStorage.getItem('tsy-season')}catch{}
-    lakeArt.href=['spring','summer','autumn','winter'].includes(theme)?
-      '/assets/scenes/'+theme+(portrait?'-tall':'-wide')+'.webp':'/assets/stillwater/'+(paper?'white-':'')+(portrait?'m':'d')+'.webp'
+    try{
+      theme=localStorage.getItem('tsy-season')
+      if(!theme&&localStorage.getItem('tsy-winter')==='off')theme='off'
+    }catch{}
+    if(theme==='auto')return
+    const atlas=['spring','summer','autumn','winter'].includes(theme)?theme:'winter'
+    lakeArt.href=paper||theme==='off'?
+      '/assets/stillwater/'+(paper?'white-':'')+(portrait?'m':'d')+'.webp':
+      '/assets/scenes/'+atlas+(portrait?'-tall':'-wide')+'.webp'
     document.head.append(lakeArt)
     })()
   </script>
-  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=34c7a4ff6865">
-  <script type="module" src="/assets/stillwater/lake.js?v=2dcd35e526a0"></script>
+  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=80cae6313d93">
+  <script type="module" src="/assets/stillwater/lake.js?v=2c0636e30491"></script>
   <noscript><style>#stage #dock,.season-controls{display:none!important}</style></noscript>
 </head>
 <body class="view-home"><script>

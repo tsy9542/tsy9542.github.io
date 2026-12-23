@@ -94,13 +94,13 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
 /* Restore the seasonal atlas. Its first 90 units are sky, the last 35
    are the shoreline. Keep the summit aligned with the lake reflection. */
 #stage:not([data-scene=moon]) .sw-sky{display:none}
-#stage:not(.seasonal) :is(#seasonArt,.sw-bank,.season-field),
-#stage.seasonal :is(#view,#pine){display:none}
-#stage.seasonal #lake{background:linear-gradient(#101c30 4%,#223653 50%,#7b92b4 78%,#233b52)}
+#stage:not(.fuji) :is(#seasonArt,.sw-bank,.season-field),
+#stage.fuji :is(#view,#pine){display:none}
+#stage.fuji #lake{background:linear-gradient(#101c30 4%,#223653 50%,#7b92b4 78%,#233b52)}
 #stage[data-scene=spring] #lake{background:linear-gradient(#201f39,#494365 47%,#c395aa 76%,#725e7b)}
 #stage[data-scene=summer] #lake{background:linear-gradient(#0b2035,#174259 50%,#70acab 78%,#184655)}
 #stage[data-scene=autumn] #lake{background:linear-gradient(#1d1e34,#4c3849 46%,#d89664 77%,#74554b)}
-#stage.seasonal #filter{background:url(/assets/scenes/paper.webp) repeat}
+#stage.fuji #filter{background:url(/assets/scenes/paper.webp) repeat}
 #stage #seasonArt .sky,#stage #seasonArt .shore,#stage #seasonArt .water{background-image:var(--atlas)}
 #stage #seasonArt .sky{height:81%;transform:translateY(var(--sky-y,0px))}
 #stage #seasonArt .shore{bottom:10%;height:31.5%;clip-path:inset(0 0 39.6% 0)}
@@ -111,45 +111,45 @@ body.view-home .site-header nav a[aria-current]{color:#fff}
 #stage .sw-bank .mill i{display:block}
 #stage .season-field .flake,#stage .sw-firefly{position:absolute;left:0;top:0;transform-origin:center}
 #stage .sw-firefly{background:radial-gradient(circle,#ffffcb,#e4ff86a0 15%,transparent 70%)}
-#stage.seasonal #luna{filter:drop-shadow(0 0 22px #fff5db2b)}
+#stage.fuji #luna{filter:drop-shadow(0 0 22px #fff5db2b)}
 #stage[data-scene=spring]{--petal:#fff0f2}
 #stage[data-scene=summer]{--petal:#dcf4ef}
 #stage[data-scene=autumn]{--petal:#ffda93}
 #stage[data-scene=winter]{--petal:#f7e8cc}
-#stage.seasonal #lit{fill:var(--petal)}
-#stage.seasonal :is(h1 svg,.city){color:var(--petal)}
-#stage.seasonal:not(.portrait) .identity{top:42%}
-#stage.seasonal.portrait .identity{top:max(98px,14%);left:max(5%,calc(50% - 254px));text-align:left}
-#stage.seasonal.portrait .identity>*{transform:none}
-#stage.seasonal.portrait h1{top:0}
-#stage.seasonal.portrait .city{top:calc(101 * var(--s))}
-#stage.seasonal.portrait .bio{top:calc(130 * var(--s));line-height:1.75}
-#stage.seasonal.portrait .cta{top:calc(188 * var(--s) + 12px)}
-#stage.seasonal .identity,#stage.seasonal #dock{text-shadow:0 1px 5px #141a32,0 0 9px #141a3280}
-#stage.seasonal:not(.portrait) .season-field{
+#stage.fuji #lit{fill:var(--petal,#eef4ff)}
+#stage.fuji :is(h1 svg,.city){color:var(--petal)}
+#stage.fuji:not(.portrait) .identity{top:42%}
+#stage.fuji.portrait .identity{top:max(98px,14%);left:max(5%,calc(50% - 254px));text-align:left}
+#stage.fuji.portrait .identity>*{transform:none}
+#stage.fuji.portrait h1{top:0}
+#stage.fuji.portrait .city{top:calc(101 * var(--s))}
+#stage.fuji.portrait .bio{top:calc(130 * var(--s));line-height:1.75}
+#stage.fuji.portrait .cta{top:calc(188 * var(--s) + 12px)}
+#stage.fuji .identity,#stage.fuji #dock{text-shadow:0 1px 5px #141a32,0 0 9px #141a3280}
+#stage.fuji:not(.portrait) .season-field{
   mask-image:radial-gradient(ellipse 30% 29% at 24% 41%,#0003 46%,#000 100%);
 }
-#stage.seasonal.portrait .season-field{
+#stage.fuji.portrait .season-field{
   mask-image:linear-gradient(transparent,#0004 18%,#0004 36%,#000 53%);
 }
 #stage[data-scene=summer] .season-field{mask-image:none}
 #stage[data-term] #seasonArt:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 69% 42%,var(--term-glow),transparent 62%)}
 /* Leave the tree silhouettes clear and reserve a separate row for the dock. */
-#stage.seasonal.portrait #dock{left:50%;transform:translate(-50%,-50%)}
-#stage.seasonal:not(.portrait) #dock{left:max(calc(var(--anchor) - 8px),calc(var(--edge-size) * .57))}
-#stage.seasonal:not(.portrait) .cta{top:max(calc(176 * var(--s)),calc(53 * var(--s) + 92px))}
-#stage.seasonal .sw-bank{mask-image:linear-gradient(black 60%,#000c 77%,transparent 99%)}
+#stage.fuji.portrait #dock{left:50%;transform:translate(-50%,-50%)}
+#stage.fuji:not(.portrait) #dock{left:max(calc(var(--anchor) - 8px),calc(var(--edge-size) * .57))}
+#stage.fuji:not(.portrait) .cta{top:max(calc(176 * var(--s)),calc(53 * var(--s) + 92px))}
+#stage.fuji .sw-bank{mask-image:linear-gradient(black 60%,#000c 77%,transparent 99%)}
 #stage[data-scene=summer] .sw-bank{mask-image:linear-gradient(black 81%,transparent 99%)}
-#stage.seasonal .identity a{color:#f8fbff;text-shadow:0 1px 5px #0f172c}
-#stage.seasonal:not(.portrait) #filter{
+#stage.fuji .identity a{color:#f8fbff;text-shadow:0 1px 5px #0f172c}
+#stage.fuji:not(.portrait) #filter{
   background:radial-gradient(ellipse 38% 35% at 19% 50%,#13172b4a 20%,transparent 92%),url(/assets/scenes/paper.webp) repeat;
 }
 @media(min-width:661px) and (max-width:960px){
-  #stage.seasonal:not(.portrait) #dock{left:9%}
-  #stage.seasonal:not(.portrait) .sw-bank{mask-image:linear-gradient(black 48%,#0005 76%,transparent 97%)}
+  #stage.fuji:not(.portrait) #dock{left:9%}
+  #stage.fuji:not(.portrait) .sw-bank{mask-image:linear-gradient(black 48%,#0005 76%,transparent 97%)}
 }
 @media(min-height:561px) and (max-width:960px){
-  #stage:not(.seasonal):not(.portrait) .cta{top:max(calc(215 * var(--s)),calc(53 * var(--s) + 93px))}
+  #stage:not(.fuji):not(.portrait) .cta{top:max(calc(215 * var(--s)),calc(53 * var(--s) + 93px))}
 }
 @media(prefers-reduced-motion:no-preference){
 #stage.alive #skiff{animation:drift 26s ease-in-out alternate infinite}
@@ -240,7 +240,50 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
   border-top:0;
 }
 
-/* Moonlight silver. Each star pulses independently behind the ink silhouette. */
+/* Moonlight Silver shares the Fuji atlas with winter, without its snow
+   or foreground trees. Keep the old silver wash below the interactive sky. */
+#stage[data-scene=moon] #lake{background:linear-gradient(#080e1d,#172238 54%,#7787a5 84%,#122237)}
+#stage[data-scene=moon] :is(.season-field,.sw-bank,#filter){display:none}
+#stage[data-scene=moon] #seasonArt{isolation:isolate}
+#stage[data-scene=moon] .sw-dusk{height:21%}
+/* Overlap the two crops at fractional viewport heights. */
+#stage[data-scene=moon] #seasonArt .sky{height:calc(81% + 3px)}
+#stage[data-scene=moon] #seasonArt .shore{clip-path:inset(0 0 35% 0)}
+#stage[data-scene=moon] #seasonArt .water{
+  -webkit-mask-image:linear-gradient(transparent,#000 5%);
+  mask-image:linear-gradient(transparent,#000 5%);
+  filter:grayscale(.88) contrast(1.08) brightness(1.12);mix-blend-mode:luminosity;
+}
+#stage[data-scene=moon] #seasonArt::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to bottom,#070b19b8 0%,#0a0e1f8c 38.7%,#171f3938 57.6%,#b8c9e016 74.7%,#0d18284a 100%),
+    linear-gradient(102deg,#0e15291c 23%,transparent 53%,#acbde615 71%,transparent 86%);
+}
+#stage[data-scene=moon] #seasonArt::after{
+  content:"";position:absolute;inset:0;z-index:2;opacity:.7;
+  background:url(/assets/scenes/paper.webp) repeat;
+}
+#stage[data-scene=moon] #luna.silver{
+  background:radial-gradient(circle at 65% 32%,#18263c36 34%,#cad7f114 78%,#d0def229);
+  filter:drop-shadow(-5px 4px 12px #d5e2fa44);
+}
+#stage[data-scene=moon] #luna{
+  box-shadow:0 0 56px #bdd3ff22,inset 0 0 0 1px #dfe8ff29;
+  border-radius:50%;
+}
+#stage[data-scene=moon] :is(h1 svg,.city){color:#d2ddef}
+#stage[data-scene=moon]:not(.portrait) #dock{left:max(24px,calc(var(--anchor) - 8px))}
+#stage[data-scene=moon] .identity,#stage[data-scene=moon] .identity a{text-shadow:none}
+#stage .lake-light{
+  top:var(--waterline);height:calc(100% - var(--waterline));left:var(--peak);
+  pointer-events:none;
+}
+#stage:not([data-scene=moon]) .lake-light,#stage:not(.art-ready) .lake-light{display:none}
+#stage .lake-light i{position:absolute;display:block;animation-play-state:paused}
+#stage.alive .lake-light i{animation-play-state:running}
+@media (pointer:coarse){#stage .lake-light i:nth-child(even){display:none}}
+
+/* Moonlight silver. Each star pulses independently above the ridgeline. */
 #stage #lake{isolation:isolate}
 #stage .sw-sky{user-select:none;pointer-events:none;contain:paint}
 #stage .sw-star {
@@ -280,7 +323,7 @@ html:has(#swPanel[open]){overflow:hidden;scrollbar-gutter:stable}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   #stage.alive :is(.sw-sky,#luna,#pine){will-change:transform}
-  #stage.alive.seasonal #seasonArt .sky{will-change:transform}
+  #stage.alive.fuji #seasonArt .sky{will-change:transform}
   #stage.alive .sw-star,#stage.alive .sw-star::after{transition:transform .4s ease-out,opacity .4s ease-out}
   #stage.alive .sw-star.sw-over,#stage.alive .sw-star.sw-over::after{transition-duration:.12s}
 }
