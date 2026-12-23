@@ -1,34 +1,39 @@
 const motionPreference = window.tsyMotion;
 const touchBook = matchMedia('(hover:none) and (pointer:coarse)')
-// Reveal once. Scrolling up, restoring history and changing motion settings must not replay sections.
+// Re-enter from below only after the block has left the screen completely.
+// Leave space for the title's initial offset so it cannot re-arm itself.
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  const running=new Set()
  const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.home-projects .section-heading,.journey .section-heading,.home-projects .project-book,.experience-row,.close-grid')
+ const reset=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting && entry.boundingClientRect.top>=entry.rootBounds?.bottom)
+    entry.target.classList.remove('title-revealed')
+  }
+ },{rootMargin:'0px 0px 48px 0px'})
  const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting,intersectionRatio} of entries){
-   if(!isIntersecting || intersectionRatio<.075)continue
-   observer.unobserve(target)
+   if(!isIntersecting || intersectionRatio<.075 || target.classList.contains('title-revealed'))continue
    target.classList.add('title-revealed')
-   if (motionPreference.reduced || touchBook.matches) continue
+   const book=target.matches('.project-book')
+   if(motionPreference.reduced || (book && touchBook.matches))continue
    const lines=target.querySelectorAll('.about-title-line')
-   const parts=lines.length?lines:[target]
+   const heading=target.matches('.section-heading')
+   const title=lines.length>0 || heading
+   const parts=lines.length?lines:[heading?target.firstElementChild:target]
    parts.forEach((part,i)=>{
-    const title=lines.length||part.matches('.section-heading')
-    const stagger=i*75
     const animation=part.animate([
-     {opacity:.6,transform:'translateY(8px)'},
+     {opacity:book ? .6 : .24,transform:title?'translateY(32px) rotate(-1.5deg)':book?'translateY(8px)':'translateY(22px)'},
      {opacity:1,transform:'translateY(0)'}
-    ],{duration:title?420:320,delay:stagger,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
+    ],{duration:title?850:book?320:660,delay:i*145,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
     running.add(animation)
     animation.onfinish=animation.oncancel=()=>running.delete(animation)
    })
   }
  },{threshold:[0,.075],rootMargin:'0px 0px -6% 0px'})
- targets.forEach(el=>observer.observe(el))
+ targets.forEach(el=>{observer.observe(el);reset.observe(el)})
  window.addEventListener('tsy-motion',()=>{
-  if(motionPreference.reduced) {
-   for(const animation of running)animation.cancel()
-  }
+  if(motionPreference.reduced)for(const animation of running)animation.cancel()
  })
 }
 

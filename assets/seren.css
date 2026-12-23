@@ -266,3 +266,88 @@ html[lang=en] h1 .heading-star{vertical-align:.35em;margin-inline-start:.15em}
 @media(max-width:800px),(max-aspect-ratio:4/5){
   .shoji{--pane:33.333333%;--moon-x:75%;--moon-size:min(5.9vw,5.1vh)}
 }
+
+/* One compact picker for the home, projects and notebook pages. */
+.scene-picker{line-height:1.3}
+.scene-picker .season-panel{color:#e2eaf6;background:#142137}
+.scene-picker .palette-options,.scene-picker .season-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.scene-picker .palette-options{margin:0 0 9px}
+.scene-picker .season-panel button{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation;letter-spacing:0;line-height:1.2}
+.scene-picker .palette-options button,.scene-picker .scene-details{background:none;border:1px solid #91a6bf55;color:inherit;font-size:14px;border-radius:11px;gap:7px;padding:0 4px}
+.scene-picker .palette-options button[data-season=white]{background:#f8f6ef;color:#263d4c}
+.scene-picker .palette-options button[data-season=moon]{background:#172238;color:#e3edf9}
+.scene-picker .palette-options button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #b59a68}
+.scene-picker .scene-details{margin:10px auto 0;width:100%;justify-content:space-between;padding-inline:12px;border-width:1px 0 0;border-radius:0;padding-top:6px}
+.scene-picker .scene-details::after{content:'›';font-size:19px}
+.scene-picker .scene-details:hover,.scene-picker .palette-options button:hover{border-color:#bd9b60}
+.scene-picker .season-panel .season-options{display:flex;gap:0;justify-content:space-between;padding:0 0 10px;margin-bottom:11px}
+.scene-picker .season-panel .season-options button{font-size:11px;gap:4px;flex-direction:column;border-radius:12px;height:52px;color:#dbe9f9}
+.scene-picker .season-panel .season-options button[aria-pressed=true]{color:#152338;background:#dce6f5}
+.scene-picker .season-panel button:focus-visible{outline:2px solid #b49767;outline-offset:0}
+.scene-picker #play-status,.scene-picker #season-name{font-size:13px}
+html[data-moon-white] .scene-picker :is(.season-trigger,.season-panel){background:#fcfbf6;color:#243946;border-color:#c1c8c8;box-shadow:0 8px 26px #263d5121}
+html[data-moon-white] .scene-picker .season-panel :is(.scene-heading,.scene-heading span,.motion-options button,.season-options button){color:#354c5d}
+html[data-moon-white] .scene-picker .motion-options{background:#e9eae6}
+html[data-moon-white] .scene-picker .season-panel .motion-options button[aria-pressed=true]{background:#253e51;color:#fff}
+html[data-moon-white] .scene-picker :is(.motion-options,.season-options) button:hover{background:#ccd7de}
+@media(max-width:325px){
+ .scene-picker .season-panel .season-options{display:grid;grid-template-columns:repeat(3,1fr);justify-items:stretch}
+ .scene-picker .season-panel .season-options button{width:100%}
+}
+@media(min-width:661px){
+ .view-home .scene-picker{z-index:7}
+ .view-home #stage :is(#skyInfo,#actions){margin-right:0}
+ .view-home #stage #skyInfo,.view-home #stage.full #actions{right:max(81px,6%)}
+}
+
+/* Paper, ink and muted blue are shared by both locales. Keep code, diagrams
+   and dark data graphics on their own surfaces. */
+html[data-moon-white]{
+  color-scheme:light;--ink:#f8f7f1;--surface:#f1f1ed;--line:#cdd4d5;--muted:#4a6171;--text:#1e3444;--blue:#365875;
+  --porcelain:#233f54;--planet-ink:#42596e;--sand:#806b43;background:var(--ink);color:var(--text);
+}
+html[data-moon-white] body{
+  --accent:#365771;--paper:#f3f0e7;--rule:#c9d1d3;--dim:#51687a;--note:#355f80;
+  color:var(--text);background:var(--ink);
+}
+html[data-moon-white] .site-header,html[data-moon-white] .site-header::before{background:#f9f8f2ec;border-color:#c4c9c846;backdrop-filter:none}
+html[data-moon-white] .view-home .site-header::before{background:linear-gradient(#faf9f4ba,transparent)}
+html[data-moon-white] body .site-header :is(a,.wordmark,nav a,.header-cta,.contact-jump,.lang-switch,#search-open,#swOptions){color:#243b49}
+html[data-moon-white] body .site-header :is(a:hover,nav a[aria-current],#search-open:hover){color:#765c32}
+html[data-moon-white] .site-header .wordmark-dot{background:#9e824d}
+html[data-moon-white] .site-header .season-controls #swOptions{background:none;box-shadow:none}
+html[data-moon-white] .view-home .section,
+html[data-moon-white] .view-home .section :is(h2,h3,.about-copy>p,.about-facts strong,.close-links a,.close-links span){color:var(--text)}
+html[data-moon-white] .view-home :is(.section-tint h2 span:last-child,.article-item p,.experience-row p,.about-facts span,#bulletin,.sw-pick){color:var(--muted)}
+html[data-moon-white] body .site-contact{background:linear-gradient(#eeeee8,#e2e7e6);border-color:var(--line);color:var(--text)}
+html[data-moon-white] body .site-contact :is(h2,a,.contact-mark,button,.contact-address,.contact-intro,.contact-rail,.contact-text,.visits,.copy-result,.contact-year){color:#2c4658}
+html[data-moon-white] body .site-contact :is(.contact-write,.contact-rss,.copy-address:hover,.visit-info){background:#f9f9f480;border-color:#b5c0c4;color:#324959}
+html[data-moon-white] body .site-contact .visit-help{background:#fffef8;color:#354f63}
+html[data-moon-white] body .site-contact .contact-rail{border-color:var(--line)}
+html[data-moon-white] .view-home .project-pager :is(button,.project-status){color:var(--blue)}
+html[data-moon-white] .project-pager button:is([aria-current],:hover){color:#fff;background:#355971}
+html[data-moon-white] .view-home .profile-reflection .sw-travel{fill:#977b4a}
+html[data-moon-white] .view-home .profile-reflection .trail{stroke:#aa905888}
+html[data-moon-white] .view-home .section-link{color:var(--blue)}
+html[data-moon-white] :is(.project-card-body p,.page-intro>p:last-child,.article-summary,.notebook-head p,.entry p,.note-head p,.note-meta,.outline nav a,.outline nav span,.note-keywords,.reader .article-content,.more-notes a){color:#354e60}
+html[data-moon-white] .reader .article-content :is(h2,h3,h4,strong),html[data-moon-white] .view-blog :is(.entry h2,.note-head h1,.notebook-head h1){color:#1b3243}
+html[data-moon-white] :is(.reader .article-content a,.entry-meta b,.entry .turn,.stamp,.local-search input,.topics button,.note-head nav a,.note-meta a,.note-meta button,.notebook-head .question-index){color:#2a5473}
+html[data-moon-white] .view-blog :is(.local-search,.topics button:hover,.note-meta button:hover,.reader blockquote,.reader table,.reader th,.reader tbody tr:hover,.reader :not(pre)>code){background:#e8edee;color:#243e54;border-color:#c1ccd1}
+html[data-moon-white] .view-blog :is(.topics button[aria-pressed=true],.replay button[aria-pressed=true]){background:#315873;color:#fff}
+html[data-moon-white] .local-search input::placeholder{color:#4e6371}
+html[data-moon-white] .view-blog :is(.snippet,.diagram,.replay){--muted:#bbc7d9;--blue:#bdd9ff;--dim:#c2d0e0;--text:#f0f3fa}
+html[data-moon-white] .site-header :focus-visible{outline-color:#446076}
+html[data-moon-white] .silver-track:not(.finance-tabs){--track-color:#d7dfe2;--curve:10px}
+html[data-moon-white] body .silver-track[data-silver] > button[aria-pressed=true]{color:#20394b!important}
+html[data-moon-white] .view-home .project-pages button[aria-current]{color:#fff}
+html[data-moon-white] body .site-contact #visit-total{color:#223d50}
+html[data-moon-white] body :is(.tag,.tag .note-term,.project-detail .note-term,.project-actions .launch,.project-card .card-bottom .live-site,.project-detail .article-content,.project-detail .article-content h2,.project-detail .article-content p,.otoha-flow strong,.otoha-observation strong){color:#254765}
+html[data-moon-white] .view-projects :is(.tag,.project-actions .launch,.term-bank dd,.term-bank dt,.project-card .live-site){background:#e4eaeb;border-color:#c3cfd2;color:#264559}
+html[data-moon-white] .view-projects .term-bank dd a{color:#254c69}
+html[data-moon-white] .view-projects .term-bank dt span{color:#4b6476}
+html[data-moon-white] .view-blog .stamp{background:#e2e9eb;border-color:#b6c6cd}
+html[data-moon-white] .view-blog .entry .turn{color:#466077;background:transparent}
+html[data-moon-white] .view-blog .reader :is(details summary,table caption,.mx .pair b,.mx output){color:#2c536f}
+html[data-moon-white] .view-finance :is(.calendar-navigation button,.calendar-toolbar .segmented,.calendar-toolbar .segmented button,.coverage-details,.coverage-details summary,.calendar-source-links,.calendar-source-links a){color:#2b495d;background:#ebefee;border-color:#c5cfd2}
+html[data-moon-white] .view-finance :is(.release-name b,.research-box summary,.research-box p,.research-box a){color:#2d4d65}
+html[data-moon-white] .view-finance .calendar-toolbar .segmented button[aria-pressed=true]{background:#cbd9e1}

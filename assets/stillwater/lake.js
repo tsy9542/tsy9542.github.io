@@ -1,7 +1,44 @@
+import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
 // Seren · Moon Window / Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
-const art=['/assets/stillwater/d.webp','/assets/stillwater/m.webp']
+// Reflect only the visible portion of the picture. The clipped strip shares
+// the lake's bitmap and the boat's SVG, with no canvas or animation loop.
+const sill=make('div',null,'sw-sill')
+const mirror=make('div',null,'sw-mirror')
+const reflected=make('div',null,'sw-inverse')
+sill.setAttribute('aria-hidden','true')
+reflected.innerHTML='<svg width="100%" height="100%" aria-hidden="true"><use href="#skiff"/></svg>'
+mirror.append(reflected)
+sill.append(mirror)
+$('border').after(sill)
+function alignMirror(){
+ const {cy,cx,r,H,m,dw,dh,l,t}=g
+ const line=cy+.975*r
+ const boat=$('skiff').style
+ const depth=Math.min(m ? .6*r : .91*r,H-line)
+ Object.assign(sill.style,{top:px(line),height:px(depth)})
+ Object.assign(reflected.style,{
+   left:px(cx-r),top:px(cy-r-line),width:px(2*r),height:px(2*r),
+   backgroundPosition:px(l-cx+r)+' '+px(t-cy+r),backgroundSize:px(dw)+' '+px(dh)
+ })
+ Object.assign(reflected.firstChild.style,{
+    left:px(parseFloat(boat.left)-cx+r),top:px(parseFloat(boat.top)-cy+r),
+    width:boat.width,height:boat.height
+ })
+}
+
+function setArtwork(m){
+ const file='/assets/stillwater/'+(scene==='white'?'white-':'')+(m?'m':'d')+'.webp'
+ if(artSource===file)return
+ artSource=file
+ const view=$('view')
+ viewport.classList.remove('art-ready')
+ view.onload=()=>viewport.classList.add('art-ready')
+ reflected.style.backgroundImage='url("'+file+'")'
+ view.src=file
+ if(view.complete&&view.naturalWidth)viewport.classList.add('art-ready')
+}
 const api='https://tsy-personal-site.aptmarmot.chatgpt.site/api/lake'
 const motionQuery=matchMedia('(prefers-reduced-motion:reduce)')
 const finePointer=matchMedia('(hover:hover) and (pointer:fine)')
@@ -11,7 +48,7 @@ let settings={season:'moon',terms:true,accepting:true,showLights:true}
 let syncStarlight
 let scene='moon',lights=[],inView=true,position=null,customScene=read('tsy-season')
 let classic=read('sw-classic')==='yes',termPreview=false,sky={},lastSky=''
-const validScenes=['moon','spring','summer','autumn','winter','off','auto']
+const validScenes=['moon','white','spring','summer','autumn','winter','off','auto']
 if(!validScenes.includes(customScene))customScene=read('tsy-winter')==='off'?'off':null
 function composition(W,H){
  const {max,min,hypot}=Math
@@ -113,7 +150,7 @@ function gleam(p,g,phase){
 }
 
 const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'||motionQuery.matches}};
-let g,progress=0,full=false,quiet=false,anim=0,layout=0,srcIndex=-1,feedback=0,glint=null,waves=[],ctx=null,seen=false
+let g,progress=0,full=false,picking=false,anim=0,layout=0,artSource=null,feedback=0,glint=null,waves=[],ctx=null
 const px=n=>n+'px',fx=$('ripples')
 function resetFX(){
  cancelAnimationFrame(feedback)
@@ -145,13 +182,12 @@ function animateFX(){
  feedback=requestAnimationFrame(draw)
 }
 function tapWater(x,y){
- if(!quiet||!onWater(g,x,y))return
+ if(!full||!onWater(g,x,y))return
  if(reduce.matches){$('notice').textContent=tr('已開啟減少動態效果，湖面維持靜止。','Lake motion is off.');return}
  const now=performance.now()
  if(waves.length&&now-waves[waves.length-1].t<105)return
  if(waves.length>=2)waves.shift()
  waves.push({x,y,t:now})
- $('whisper').classList.remove('hint')
  animateFX()
 }
 function circle(id,x,y,r){
@@ -163,10 +199,11 @@ function paint(){
  const style=$('lake').style
  style.clipPath=progress===1?'none':'circle('+px(q.radius)+' at '+px(g.cx)+' '+px(g.cy)+')'
  style.webkitClipPath=style.clipPath
- $('filter').style.opacity=quiet?0:q.shade
- $('pine').style.opacity=q.pine*.92
+ $('filter').style.opacity=q.shade
+ $('pine').style.opacity=q.pine
  $('border').style.opacity=q.fade
  $('arc').style.opacity=q.fade
+ sill.style.opacity=q.fade
  $('actions').style.opacity=full?Math.min(1,Math.max(0,(progress-.48)*2.9)):Math.max(0,1-progress*3)
  $('actions').style.pointerEvents=+$('actions').style.opacity<.5?'none':'auto'
  if(q.fade>0){
@@ -181,13 +218,6 @@ function resize(){
  resetFX()
  g=composition(viewport.clientWidth,viewport.clientHeight)
  const {W,H,s,X,Y,cx,cy,r,m,anchorX,actionY,l,t,dw,dh,px:pineX,py,pw,footX,footY,hy}=g
- if(srcIndex!==+m){
-   srcIndex=+m
-   viewport.classList.remove('art-ready')
-   $('view').onload=()=>viewport.classList.add('art-ready')
-   $('view').src=art[srcIndex]
-   if($('view').complete&&$('view').naturalWidth)viewport.classList.add('art-ready')
- }
  viewport.classList.toggle('portrait',m)
  const vars={s,cx,cy,r,anchor:anchorX,action:actionY,footX,footY,logo:m?Math.max(28,Math.min(W*.088,42)):Math.max(42,95*s),nav:m?Math.max(28,36*s):Math.max(28,61*s)}
  for(const [key,n] of Object.entries(vars))viewport.style.setProperty('--'+key,px(n))
@@ -195,23 +225,22 @@ function resize(){
  Object.assign($('pine').style,{width:px(pw),height:px(pw*.7),left:px(pineX),top:px(py)})
  Object.assign($('look').style,{width:px(2*r),height:px(2*r),left:px(cx-r),top:px(cy-r)})
  Object.assign(fx.style,{width:px(W),height:px(H-hy+5),top:px(hy-4)})
- $('whisper').textContent=m?tr('輕觸湖面','Touch the water'):tr('點一下湖面','Click the water')
- positionLayers();paint()
+ positionLayers();alignMirror();paint()
 }
 function settle(){
  cancelAnimationFrame(anim);anim=0;progress=full?1:0;paint()
 }
 function toggle(){
- if(quiet)return
+ if(picking)stopPick()
  cancelAnimationFrame(anim);anim=0;full=!full;resetFX()
  viewport.classList.toggle('full',full);updateActivity()
  if(!full&&termPreview){termPreview=false;timeSky()}
  renderLights()
  $('toggle').setAttribute('aria-expanded',String(full))
- $('caption').textContent=full?tr('收窗','Close'):tr('開窗','Open window')
- $('pure').hidden=!full
+ $('caption').textContent=full?tr('收窗','Close window'):tr('開窗','Open window')
+ $('touch').hidden=!full||reduce.matches
  $('look').hidden=full
- $('notice').textContent=full?tr('已展開全景，可選擇賞景。','Panorama open. Select View lake to hide the text.'):tr('已收回月窗。','Window closed.')
+ $('notice').textContent=full?tr('已展開月窗。','Window open.'):tr('已收回月窗。','Window closed.')
  $('filter').style.transition='none'
  if(reduce.matches||document.hidden){settle();return}
  const from=progress,to=full?1:0,ms=(full?1250:1040)*Math.abs(to-from)
@@ -229,45 +258,30 @@ function toggle(){
  }
  paint();anim=requestAnimationFrame(move)
 }
-function scenery(value){
- if(!full)return
- if(!value&&picking)stopPick()
- quiet=value
- resetFX()
- viewport.classList.toggle('quiet',quiet)
- document.querySelector('.site-header').inert=quiet;renderLights();updateActivity()
- $('return').hidden=!quiet
- $('ui').inert=quiet
- $('notice').textContent=quiet?tr('賞景模式。按返回即可還原。','Viewing the lake. Select Back to return.'):tr('已顯示導覽與自介。','Navigation restored.')
- $('touch').hidden=!quiet||reduce.matches
- $('whisper').classList.toggle('hint',quiet&&!seen&&!reduce.matches)
- if(quiet)seen=true
- $('filter').style.transition=reduce.matches?'none':'opacity .4s ease'
- settle()
- $(quiet?'return':'pure').focus({preventScroll:true})
-}
 $('look').onclick=$('toggle').onclick=toggle
-$('pure').onclick=()=>scenery(true)
-$('return').onclick=()=>scenery(false)
-$('touch').onclick=()=>tapWater(g.mx,g.hy+(g.H-g.hy)*.42)
-$('lake').onclick=e=>{
- if(!quiet)return
- const box=viewport.getBoundingClientRect()
- const x=e.clientX-box.left,y=e.clientY-box.top
- if(y<g.hy-1){scenery(false);return}
- if(onWater(g,x,y))position={x:x/g.W,y:(y-g.hy)/(g.H-g.hy)}
+function chooseWater(x,y){
+ if(!full||!onWater(g,x,y))return
  tapWater(x,y)
+ if(picking){
+   position={x:x/g.W,y:(y-g.hy)/(g.H-g.hy)}
+   stopPick();compose()
+ }
+}
+$('touch').onclick=()=>chooseWater(g.mx,g.hy+(g.H-g.hy)*.42)
+$('lake').onclick=e=>{
+ const box=viewport.getBoundingClientRect()
+ chooseWater(e.clientX-box.left,e.clientY-box.top)
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!e.repeat&&!document.querySelector('dialog[open]')){
-  if(quiet)scenery(false)
+ if(!e.defaultPrevented&&e.key==='Escape'&&!e.repeat&&!document.querySelector('.scene-picker [aria-expanded=true]')&&!document.querySelector('dialog[open]')){
+  if(picking){stopPick();compose()}
   else if(full){toggle();$('toggle').focus({preventScroll:true})}
  }
 })
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(viewport)
 else window.addEventListener('resize',()=>{cancelAnimationFrame(layout);layout=requestAnimationFrame(resize)},{passive:true})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){resetFX();settle()}})
-window.addEventListener('tsy-motion',()=>{resetFX();$('touch').hidden=!quiet||reduce.matches;settle()})
+window.addEventListener('tsy-motion',()=>{resetFX();$('touch').hidden=!full||reduce.matches&&!picking;settle()})
 
 // Low-order solar and lunar longitude series for the illustration only.
 // Use local noon in Taipei for the seasonal highlight, actual time for the crescent.
@@ -290,6 +304,100 @@ function ephemeris(now){
  const quadrant=Math.round(phase*4), near=Math.abs(phase*4-quadrant)<.092
  return {phase,season,term,near:Math.abs(angle-nearest*15)<1.47,termName:(en?termsEn:termsZh)[term],label:labels[(near?quadrant*2:Math.floor(phase*4)*2+1)%8]}
 }
+// The pre-window landscape atlas contains two separate crops of each season.
+// The moon window clips the lake above this backdrop. The near bank and
+// weather sit behind the text and never receive taps.
+const panorama=make('div',null,'scenery')
+const weather=make('div',null,'season-field')
+const bank=make('div',null,'sw-bank')
+for(const layer of [panorama,weather,bank])layer.setAttribute('aria-hidden','true')
+$('lake').before(panorama)
+$('lake').after(weather,bank)
+let backdropKey='',weatherKey='',mills=[],flies=[]
+async function backdrop(theme,tall){
+ const profile=tall?'tall':'wide',key=theme+'-'+profile
+ if(key===backdropKey)return
+ backdropKey=key
+ if(theme==='white'){panorama.replaceChildren();return}
+ const base='/assets/scenes/'+(['moon','off'].includes(theme)?'winter':theme)+'-'
+ const img=new Image()
+ img.src=base+profile+'.webp'
+ try{await img.decode()}catch{if(backdropKey===key)backdropKey='';return}
+ if(backdropKey!==key)return
+ const art=make('div',null,'scene-paint')
+ for(const part of ['sky','shore']){
+   const layer=make('div',null,part)
+   layer.style.backgroundImage='url("'+img.src+'")'
+   art.append(layer)
+ }
+ const old=panorama.lastElementChild
+ panorama.replaceChildren(art)
+ if(old&&old.animate&&!reduce.matches){
+   old.style.zIndex='1'
+   panorama.prepend(old)
+   const fade=old.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'})
+   fade.onfinish=fade.oncancel=()=>old.remove()
+ }
+}
+function paintWeather(){
+ const {W,H,m}=g
+ const key=[W,H,scene].join('/')
+ if(weatherKey===key)return
+ weatherKey=key
+ const k=Math.min(W/1100,H/710,1.45)
+ viewport.style.setProperty('--edge-size',px(640*k/1.45))
+ viewport.style.setProperty('--drop',px(H+64))
+ backdrop(scene,m)
+ weather.replaceChildren();bank.replaceChildren();mills=[];flies=[]
+ if(['white','moon','off'].includes(scene)){
+   bank.style.backgroundImage='none'
+   return
+ }
+ bank.style.backgroundImage='url("/assets/scenes/'+scene+'-edge.webp")'
+ const summer=scene==='summer',winter=scene==='winter'
+ if(summer)for(const [x,b,size] of [[52,188,27],[157,136,19],[236,85,14]]){
+   const mill=make('i',null,'mill')
+   const blades=make('i')
+   mill.append(blades);bank.append(mill)
+   Object.assign(mill.style,{left:px(x*k),bottom:px(b*k-86),transform:'scale('+k*size/24+')'})
+   blades.style.animationDuration=(size/28*9.65)+'s'
+   mills.push({x:x*k,y:H-b*k,blades})
+ }
+ const count=summer?Math.max(9,Math.min(38,Math.round(W*H/55000))):
+   Math.max(22,Math.min(m?28:100,Math.round(W*H/16500)))
+ const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*H/1030000)))
+ let seed=733
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ for(let i=0;i<count;i++){
+   const x=W*rand(),depth=.35+.65*rand()
+   const y=summer?H*(m ? .817+.08*depth : .74+.22*depth):H*rand()
+   const size=scale*(winter?5+rand()*5:summer?8+rand()*9:14+rand()*12)
+   const sprite=make('i',null,summer?'sw-firefly':'flake')
+   Object.assign(sprite.style,{width:px(size),height:px(size),left:px(x),top:px(y)})
+   const period=summer?3+rand()*4:(H+64)/((winter?34:37)*depth*scale)
+   sprite.style.setProperty('--time',period.toFixed(3)+'s')
+   sprite.style.setProperty('--delay',(-period*y/H).toFixed(3)+'s')
+   sprite.style.rotate=rand()*360+'deg'
+   sprite.style.setProperty('--spin',rand()>.5?'1turn':'-1turn')
+   sprite.style.setProperty('--alpha',(.32+.52*depth).toFixed(2))
+   if(summer)flies.push({sprite,x,y})
+   weather.append(sprite)
+ }
+}
+function wind(x,y){
+ for(const mill of mills){
+   const near=Math.hypot(x-mill.x,y-mill.y)<100
+   if(near===mill.near)continue
+   mill.near=near
+   for(const anim of mill.blades.getAnimations?.()||[])anim.updatePlaybackRate?.(near?7:1)
+ }
+ for(const fly of flies){
+   const pull=.45*Math.max(0,1-Math.hypot(x-fly.x,y-fly.y)/145)
+   const offset=pull?px((x-fly.x)*pull)+' '+px((y-fly.y)*pull):''
+   if(fly.sprite.style.translate!==offset)fly.sprite.style.translate=offset
+ }
+}
+
 function timeSky(){
  const now=Date.now()
  sky=ephemeris(now)
@@ -302,30 +410,21 @@ function timeSky(){
  scene=customScene||settings.season
  if(scene==='auto')scene=sky.season
  const special=settings.terms&&(termPreview||sky.near&&(customScene==='auto'||(!customScene&&['moon','auto'].includes(settings.season))))
- if(special)scene=['spring','summer','autumn','winter'][Math.floor(((sky.term+3)%24)/6)]
+ if(special&&(termPreview||scene!=='moon'))scene=['spring','summer','autumn','winter'][Math.floor(((sky.term+3)%24)/6)]
  viewport.toggleAttribute('data-term',special)
  viewport.style.setProperty('--term-glow',['#ffdae22b','#9dfff228','#ffbf772b','#e3edff2e'][Math.floor(((sky.term+3)%24)/6)])
  document.documentElement.dataset.season=scene
  viewport.dataset.scene=scene
+ setArtwork(g.m)
+ paintPicker(customScene==='auto'?'auto':scene)
+ $('lake').setAttribute('aria-label',scene==='white'?tr('霧藍遠山映在湖面，白月下有一葉小舟。','A pale moon over misty blue hills and a boat on the lake.'):nightLabel)
  const selected=classic?.156:sky.phase
  const c=Math.cos(2*Math.PI*selected), waxing=selected<.5
  const radius=Math.max(.01,Math.abs(50*c)), sweep=Number(waxing)
  $('lit').setAttribute('d','M0 -50 A50 50 0 0 '+sweep+' 0 50 A'+radius+' 50 0 0 '+(c>=0?1-sweep:sweep)+' 0 -50Z')
  $('luna').style.transform=classic?'rotate(23deg)':''
- $('phaseText').textContent=special?sky.termName:classic?tr('月光銀','Moonlight'):sky.label
- const field=$('seasonArt')
- field.replaceChildren()
- if(!['moon','off'].includes(scene)){
-   const n=g.m?9:16
-   for(let i=0;i<n;i++){
-     const item=document.createElement('i')
-     const size=(scene==='summer'||scene==='winter'?2:6)+i%4
-     Object.assign(item.style,{width:px(size),height:px(size),left:px(g.cx+Math.sin(i*15.2)*g.r*.94),top:px(scene==='summer'?g.hy+Math.sin(i*35)*g.r*.2:g.cy+Math.cos(i*7.7)*g.r*.66)})
-     item.style.setProperty('--delay',-i*2.76+'s')
-     item.style.setProperty('--dur',(scene==='summer'?2:8)+i%6+'s')
-     field.append(item)
-   }
- }
+ $('phaseText').textContent=special?sky.termName:classic?tr('弦月','Crescent'):sky.label
+ paintWeather()
  updateActivity()
 }
 function positionLayers(){
@@ -351,6 +450,7 @@ function updateActivity(){
  syncStarlight?.()
  const visible=inView&&!document.hidden
  viewport.classList.toggle('alive',visible&&!reduce.matches)
+ if(scene==='white')$('pine').style.transform=''
  if(!visible||reduce.matches){resetFX();settle();$('pine').style.transform=''}
  clearInterval(chimes);chimes=null
  if(audio){
@@ -388,6 +488,7 @@ async function sound(next){
  }catch{sound('off');if($('soundMsg'))$('soundMsg').textContent=tr('裝置無法播放，請稍後重試。','Audio unavailable. Try again.')}
 }
 $('soundOff').onclick=()=>sound('off')
+const nightLabel=$('lake').getAttribute('aria-label')
 const panel=$('swPanel')
 function showPanel(title){
  panel.replaceChildren()
@@ -409,9 +510,7 @@ function preferences(){
  showPanel(tr('月色與聲音','Scenery & sound'))
  const illumination=Math.round(50-50*Math.cos(sky.phase*2*Math.PI))
  panel.append(make('p',[tr('臺北','Taipei'),$('taipei').textContent.slice(4),sky.label,illumination+'%',sky.near?sky.termName:''].filter(Boolean).join('  ·  ')))
- selectBox(panel,tr('窗外景色','Scenery'),en?{'':'Site default',moon:'Moonlight silver',auto:'Taipei seasons',spring:'Cherry blossoms',summer:'Fireflies',autumn:'Maple leaves',winter:'Snow',off:'Still image'}:{'':'依網站設定',moon:'月光銀',auto:'跟隨臺北四季',spring:'春・櫻吹雪',summer:'夏・螢火',autumn:'秋・楓葉',winter:'冬・新雪',off:'靜態景色'},customScene||'',v=>{customScene=v||null;termPreview=false;save('tsy-season',customScene);timeSky()})
  selectBox(panel,tr('月相','Moon'),{today:tr('跟隨今日月相','Today’s phase'),classic:tr('固定弦月','Classic crescent')},classic?'classic':'today',v=>{classic=v==='classic';save('sw-classic',classic?'yes':null);timeSky()})
- selectBox(panel,tr('動畫','Motion'),{auto:tr('跟隨系統','Automatic'),on:tr('開啟','On'),off:tr('暫停','Off')},window.tsyMotion.mode,v=>window.tsyMotion.select(v))
  if(motionQuery.matches)panel.append(make('small',tr('系統已開啟減少動態效果。','Reduced motion is active.')))
  selectBox(panel,tr('全景環境音','Panorama sound'),{off:tr('關閉','Off'),lake:tr('湖水','Water'),pine:tr('松風','Wind in the pines'),bell:tr('湖水與風鈴','Water & chimes')},kind,sound)
  const label=make('label',tr('音量','Volume')),input=make('input')
@@ -423,12 +522,26 @@ function preferences(){
    termPreview=!termPreview;lastSky='';timeSky();panel.close()
    if(!full)toggle()
  },'primary'))
+ if(customScene)panel.append(button(tr('恢復網站預設景色','Use site default'),()=>{chooseScene(null);panel.close()},'reset-scene'))
  panel.append(button(tr('完成','Done'),()=>panel.close(),'primary'))
 }
-$('swOptions').onclick=$('skyInfo').onclick=preferences
+function chooseScene(next){
+ customScene=next
+ termPreview=false
+ save('tsy-season',next)
+ timeSky()
+}
+const paintPicker=scenePicker(chooseScene,preferences)
+$('skyInfo').onclick=preferences
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return
+ const value=read('tsy-season')
+ customScene=validScenes.includes(value)?value:null
+ termPreview=false;timeSky()
+})
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
- if(!full||reduce.matches||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
+ if(!full||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
  moveFrame=requestAnimationFrame(()=>{
    moveFrame=0
    $('pine').style.transform='translate('+px(-3+ev.clientX/g.W*3)+','+px((ev.clientY/g.H-.5)*5)+')'
@@ -436,7 +549,7 @@ viewport.addEventListener('pointermove',ev=>{
 },{passive:true})
 if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
  inView=entries.at(-1).isIntersecting
- if(!inView&&quiet)scenery(false)
+ if(!inView&&picking)stopPick()
  if(inView)timeSky()
  updateActivity()
 }).observe(viewport)
@@ -451,19 +564,23 @@ const nameOf=i=>i.name||tr('匿名訪客','Anonymous')
 function renderLights(){
  const layer=$('lights')
  layer.replaceChildren()
- // Reserve the narrow portrait waterline for the boat and the introduction.
- layer.hidden=!full||!settings.showLights||(!quiet&&g.m)
+ // On narrow screens keep the lamps between the horizon and the wordmark.
+ layer.hidden=!full||!settings.showLights
  if(layer.hidden)return
  const occupied=[],{hy,W,H,m,bx,by}=g
- const bottom=H-87
+ const bottom=m?Math.min(H-87,g.Y-6*g.s):H-87
  // A requested position is a preference. Snap to the nearest clear patch of water.
- for(const item of lights.slice(0,m?5:9)){
+ for(const item of lights.slice(0,m&&W<480?4:m?5:9)){
    let best=Infinity,spot
    for(let y=hy+24;y<=bottom;y+=10){
      const {left,right}=shore(g,y)
      for(let x=Math.max(26,left+9);x<Math.min(W-26,right-9);x+=12){
-       if(!quiet&&x<W*.51||Math.abs(x-bx)<54&&Math.abs(y-by)<35||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
-       const dist=(x-W*item.x)**2+(y-hy-(H-hy)*item.y)**2
+       if((!m&&x<W*.51)||(Math.abs(x-bx)<54&&Math.abs(y-by)<35)||occupied.some(b=>Math.abs(x-b.x)<48&&Math.abs(y-b.y)<50))continue
+       // Map each stored depth into the smaller usable water area in portrait.
+       const preferredY=m?hy+24+(bottom-hy-24)*item.y:y
+       const dy=m?y-preferredY:y-hy-(H-hy)*item.y
+       const alignment=occupied.some(b=>Math.abs(y-b.y)<18&&Math.abs(x-b.x)<105)
+       const dist=(x-W*item.x)**2+dy**2+(alignment?900:0)
        if(dist<best){best=dist;spot={x,y}}
      }
    }
@@ -528,10 +645,10 @@ function compose(){
    panel.close()
    if(!full)toggle()
    settle()
-   scenery(true)
    picking=true;viewport.classList.add('place-light')
-   $('whisper').textContent=tr('輕觸水面放燈','Touch the water to place your light')
-   $('whisper').classList.remove('hint');$('whisper').style.opacity='1'
+   $('placement').hidden=$('touch').hidden=false
+   $('touch').textContent=tr('放在湖心','Place at lake centre')
+   $('cancelSpot').focus({preventScroll:true})
  })
  const send=make('button',tr('送出審核','Submit for review'),'primary');send.type='submit'
  const msg=make('output');msg.setAttribute('role','status')
@@ -560,19 +677,14 @@ function compose(){
    }finally{posting=false;send.disabled=false;pick.disabled=false;for(const ctrl of form.querySelectorAll('input,select,textarea'))ctrl.disabled=false}
  }
 }
-let picking=false
 function stopPick(){
- picking=false;viewport.classList.remove('place-light');$('whisper').style.opacity=''
- $('whisper').textContent=tr('輕觸湖面','Touch the water')
-}
-$('lake').addEventListener('click',e=>{
  if(!picking)return
- e.stopImmediatePropagation()
- const box=viewport.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top
- if(!onWater(g,x,y))return
- position={x:x/g.W,y:(y-g.hy)/(g.H-g.hy)}
- stopPick();tapWater(x,y);compose()
-},true)
+ picking=false;viewport.classList.remove('place-light')
+ $('placement').hidden=true
+ $('touch').hidden=!full||reduce.matches
+ $('touch').textContent=tr('輕觸湖面','Touch the lake')
+}
+$('cancelSpot').onclick=()=>{stopPick();compose()}
 $('lightOpen').onclick=()=>{stopPick();compose()}
 $('readOpen').onclick=()=>{stopPick();book()}
 const bio=viewport.querySelector('.bio')
@@ -629,7 +741,8 @@ function installStarlight(){
  const outer=make('div',null,'layer sw-sky'),inner=make('div',null,'layer sw-sky')
  for(const layer of [outer,inner])layer.setAttribute('aria-hidden','true')
  $('lake').before(outer)
- $('lake').after(inner)
+ // The sky belongs to the landscape. Pine needles, moon and boat occlude it.
+ $('luna').before(inner)
  // The fixed star reserves exactly the same space as the CSS ornament.
  // Its coordinates remain measurable while the small companion travels.
  label.insertAdjacentHTML('beforeend',`
@@ -659,8 +772,8 @@ function installStarlight(){
  let measured=null,drawn=null,requested=false
  const clamp=v=>Math.max(0,Math.min(1,v))
 
- // A stratified layout leaves quiet space around text and the moon. Keep
- // locations stable across pointer moves, scroll, theme changes and reopen.
+ // Keep the original moonlight distribution, depths and individual phases.
+ // Duplicate only the sky visible on both sides of the moving circular rim.
  function populate(box){
    const {W,H,m,mx,my,s,hy,cx,cy,r}=g
    const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
@@ -670,38 +783,37 @@ function installStarlight(){
    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
    const avoid=[...viewport.querySelectorAll('.identity>*')].map(node=>node.getBoundingClientRect())
    stars=[];outer.replaceChildren();inner.replaceChildren()
-   const compact=!finePointer.matches
-   const bounds=Math.min(m?H*.54:H*.78,H-110)
-   const columns=Math.max(4,Math.min(23,Math.round(W/(compact?72:86))))
-   const rows=Math.max(3,Math.min(12,Math.round(bounds/(compact?85:80))))
-   const minY=W<=660?102:85
-   const skyLine=my+(hy-my)*.33
+   const count=Math.min(finePointer.matches?145:44,Math.max(m?44:34,Math.round(W*H/10600)))
+   const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*H/1030000)))
+   const skyLine=my+(hy-my)*.30
    inner.style.height=px(Math.ceil(skyLine+18))
-   outer.style.height=px(Math.ceil(bounds+18))
-   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
-     const x=(col+.12+random()*.76)*W/columns
-     const y=minY+(row+.09+random()*.82)*(bounds-minY)/rows
-     const size=1+random()**3*1.45,brightness=.19+random()*.51
-     const cross=random()>.87
-     if(avoid.some(b=>x>b.left-box.left-17&&x<b.right-box.left+22&&y>b.top-box.top-36&&y<b.bottom-box.top+20))continue
-     if(Math.abs(Math.hypot(x-cx,y-cy)-r)<13)continue
+   outer.style.height=px(Math.ceil(H*.68+18))
+   for(let i=0;i<count;i++){
+     const x=random()*W,y=m ? 81+random()*(H*.52-81) : random()*H*.68
+     const depth=.35+.65*random(),phase=random(),v=random()
+     const spark=v>.88,size=(spark?6+(v-.88)*44:1.1+v*1.85)*scale
+     const rim=Math.hypot(x-cx,y-cy)-r
+     if(y>skyLine&&rim<0)continue
+     if(Math.hypot(x-mx,y-my)<Math.max(36,s*(m?43:78)))continue
      if(Math.abs(x-cx)<105&&Math.abs(y-g.actionY)<30)continue
-     // Above the horizon, the sky is continuous. Lower stars sit
-     // behind the lake, so the expanding window occludes them naturally.
-     const sky=y<skyLine
-     if(sky&&Math.hypot(x-mx,y-my)<Math.max(38,s*(m?44:86)))continue
-     if(!sky&&Math.hypot(x-cx,y-cy)<r)continue
-     const node=make('i',null,'sw-star'+(cross?' sw-cross':''))
-     Object.assign(node.style,{left:px(x),top:px(y),width:px(size),height:px(size)})
-     node.style.setProperty('--light',brightness.toFixed(2))
-     if(cross&&(compact||stars.length%3===0)){
-       node.classList.add('sw-pulse')
-       node.style.setProperty('--period',(4+random()*4).toFixed(2)+'s')
-       node.style.setProperty('--phase',(-random()*6).toFixed(2)+'s')
-     }
-     const layer=sky?inner:outer
-     layer.append(node)
-     stars.push({node,x,y,sky,state:0})
+     if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
+     const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
+     const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
+     const node=make('i',null,'sw-star'+(spark?' sw-cross':''))
+     Object.assign(node.style,{left:px(x-size/2),top:px(y-size/2),width:px(size),height:px(size)})
+     node.style.setProperty('--depth',strength.toFixed(3))
+     node.style.setProperty('--period',halfCycle.toFixed(3)+'s')
+     node.style.setProperty('--phase',(-2*phase*halfCycle).toFixed(3)+'s')
+     if(over)node.style.setProperty('--response','.17')
+     const nodes=[node]
+     if(y<=skyLine){
+       inner.append(node)
+       if(rim>=-12){
+         const twin=node.cloneNode()
+         outer.append(twin);nodes.push(twin)
+       }
+     }else outer.append(node)
+     stars.push({nodes,x,y,level:0})
    }
  }
  function measure(){
@@ -732,14 +844,17 @@ function installStarlight(){
    wake.setAttribute('y1',v+dy*.32)
    wake.setAttribute('y2',v)
  }
- function highlight(x,y,skyShift,dustShift){
+ function highlight(x,y,shift){
    for(const p of stars){
-     const d=(x-p.x)**2+(y-p.y-(p.sky?skyShift:dustShift))**2
-     const state=d<74**2?2:d<125**2?1:0
-     if(p.state===state)continue
-     p.state=state
-     p.node.classList.toggle('sw-over',state===2)
-     p.node.classList.toggle('sw-near',state===1)
+     const dx=x-p.x,dy=y-p.y-shift
+     const glow=Math.max(0,1-Math.hypot(dx,dy)/120)
+     const level=Math.round(100*glow)
+     if(level===p.level)continue
+     p.level=level
+     for(const node of p.nodes){
+       node.style.setProperty('--proximity',level/100)
+       node.classList.toggle('sw-over',level>0)
+     }
    }
  }
  function draw(){
@@ -749,17 +864,23 @@ function installStarlight(){
    const y=scrollY
    const depth=clamp((y-geometry.top)/g.H)
    const shift=Math.min(g.H,1050)*depth
-   const skyShift=shift*.078,dustShift=shift*.035
+   const skyShift=shift*.035
    if(previousY!==y){
      previousY=y
-     inner.style.transform='translateY('+px(skyShift)+')'
-     outer.style.transform='translateY('+px(dustShift)+')'
+     inner.style.transform=outer.style.transform='translateY('+px(skyShift)+')'
      // Keep the background bitmap, waterline and hit targets stationary.
      $('luna').style.translate='0 '+px(Math.min(g.r*.078,shift*.035))
      $('pine').style.translate='0 '+px(-shift*.046)
+     panorama.style.setProperty('--sky-y',px(shift*.095))
+     panorama.style.setProperty('--lake-y',px(shift*.032))
+     bank.style.transform='scale('+(1+shift*.00016)+')'
      trace(y)
    }
-   if(pointer)highlight(pointer.x-geometry.left,pointer.y+y-geometry.top,skyShift,dustShift)
+   if(pointer){
+     const x=pointer.x-geometry.left,localY=pointer.y+y-geometry.top
+     if(scene==='moon')highlight(x,localY,skyShift)
+     if(scene==='summer')wind(x,localY)
+   }
  }
  function queue(){if(!frame)frame=requestAnimationFrame(draw)}
  function layout(){requested=true;queue()}
@@ -769,10 +890,10 @@ function installStarlight(){
  }
  function leave(){
    if(!pointer)return
-   pointer=null;highlight(-1000,-1000,0,0)
+   pointer=null;highlight(-1000,-1000,0);wind(-1000,-1000)
  }
  function sync(){
-   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden
+   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden&&scene!=='white'&&scene!=='off'
    if(enabled===active)return
    active=enabled
    if(active){
@@ -783,6 +904,9 @@ function installStarlight(){
      viewport.removeEventListener('pointermove',hover)
      window.removeEventListener('scroll',queue)
      leave()
+     panorama.style.removeProperty('--sky-y')
+     panorama.style.removeProperty('--lake-y')
+     bank.style.transform=''
      comet.setAttribute('opacity','0')
      inner.style.transform=outer.style.transform=''
      $('pine').style.translate=$('luna').style.translate=''

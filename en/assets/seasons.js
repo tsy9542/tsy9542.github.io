@@ -1,76 +1,16 @@
+import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
 // Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
 const readingPage = document.body.classList.contains('view-blog')
 // Touch screens use a stationary sky. A handful of stars glow with CSS.
 const touchScene = matchMedia('(hover:none) and (pointer:coarse)')
 let inView = true
-const scenes = {spring:'Spring · Blossoms',summer:'Summer · Pinwheels',autumn:'Fall · Ginkgo',winter:'Winter · Snow',moon:'Moonlight Silver',off:'Off'};
-let scene=document.documentElement.dataset.season;
-const controls=document.createElement('div');controls.className='season-controls';
-const icons={
- spring:Array.from({length:5},(_,i)=>`<path transform="rotate(${72*i} 12 12)" d="M12 12Q5 4 10 2L12 4 14 2Q19 4 12 12Z"/>`).join(''),
- summer:'<path d="M12 12V2L5 5 12 12H2L5 19 12 12V22L19 19 12 12H22L19 5Z"/>',
- autumn:'<path d="M12 17Q7 11 2 10Q3 3 10 3L12 8 14 3Q21 3 22 10Q17 11 12 17L14 22M12 17 7 7M12 17 17 7"/>',
- winter:[0,60,120].map(a=>`<path transform="rotate(${a} 12 12)" d="M12 2V22M9 4L12 7 15 4M9 20L12 17 15 20"/>`).join(''),
- moon:'<path d="M20.9 14.1A9.1 9.1 0 0 1 9.7 2.9 9.25 9.25 0 1 0 20.9 14.1Z" fill="currentColor" fill-opacity=".18"/><path d="M17 3v5m-2.5-2.5h5"/>',
- off:'<circle cx="12" cy="12" r="9"/><path d="M6 6L18 18"/>'
-}
-const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">${icons[k]}</svg>`
-controls.innerHTML=`
-  <button class="season-trigger" type="button" aria-expanded="false" aria-controls="season-panel"></button>
-  <section class="season-panel" id="season-panel" aria-label="Scenery and motion" hidden>
-    <div class="scene-heading"><strong>Scenery</strong><span id="season-name"></span></div>
-    <div class="season-options" role="group" aria-label="Scene">
-      ${Object.entries(scenes).map(([key,label])=>`<button type="button" data-season="${key}" aria-label="${label}" title="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}
-    </div>
-    <div class="scene-heading"><strong>Motion</strong><span id="play-status" role="status"></span></div>
-    <div class="motion-options" role="group" aria-label="Playback">
-      <button type="button" data-mode="auto">System</button>
-      <button type="button" data-mode="on">On</button>
-      <button type="button" data-mode="off">Pause</button>
-    </div>
-    ${motion.home?'<button type="button" class="replay-intro"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>Replay intro</button>':''}
-  </section>`;
-document.body.append(controls);
-const trigger=controls.querySelector('.season-trigger'),panel=controls.querySelector('.season-panel');
-function closePanel(){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}
-// Keep the scene picker out of the reading and navigation area on phones.
-const compactHeader = matchMedia('(max-width: 660px)')
-const contactLink = document.querySelector('.header-inner .contact-jump')
-function placePicker(){
-  if (!contactLink) return
-  closePanel()
-  if (compactHeader.matches) contactLink.before(controls)
-  else document.body.append(controls)
-}
-placePicker()
-compactHeader.addEventListener('change',placePicker)
+let scene=document.documentElement.hasAttribute('data-moon-white')?'white':document.documentElement.dataset.season
+const paintPicker=scenePicker(setScene)
 function updateControl(){
-  document.documentElement.dataset.season=scene;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',scene==='moon'?'#101725':'#141f2b');
-  trigger.innerHTML=icon(scene);
-  controls.querySelector('#season-name').textContent=scenes[scene];
-  controls.querySelector('#play-status').textContent=readingPage?'Notes stay still':motion.reduced
-    ?motion.mode==='auto'?'Reduced motion':'Paused'
-    :scene==='off'?'Scene off':'Playing';
-  controls.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===motion.mode)));
-  if(motion.home)controls.querySelector('.replay-intro').disabled=motion.reduced;
-  trigger.setAttribute('aria-label',`Scene: ${scenes[scene]}, Change scene`);
-  controls.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.season===scene)));
+  document.documentElement.dataset.season=scene
+  paintPicker(scene)
 }
-controls.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
-  // Explicitly restarting a hidden scene should visibly bring it back.
-  if(button.dataset.mode==='on' && scene==='off')setScene('moon');
-  motion.select(button.dataset.mode);
-}));
-controls.querySelector('.replay-intro')?.addEventListener('click',()=>{
-  closePanel();trigger.focus({preventScroll:true});
-  motion.play();
-});
-trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden))});
-controls.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();trigger.focus()}});
-document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))closePanel()},{passive:true});
-document.addEventListener('focusin',e=>{if(!controls.contains(e.target))closePanel()});
 // Only small individual sprites move. No transparent fullscreen canvas and no
 // devicePixelRatio-sized buffers when a window crosses between displays.
 const panorama = document.querySelector('.panorama')
@@ -107,7 +47,7 @@ if (panorama) {
 const random = Math.random
 const clamp = (min,n,max)=>Math.min(max,Math.max(min,n))
 function populate() {
-  const count=scene==='off'?0:scene==='moon'
+  const count=(scene==='off'||scene==='white')?0:scene==='moon'
     ? (panorama ? clamp(20,Math.round(width*height/10600),touchScene.matches ? 28 : 145) : 14)
     : panorama
     ? scene==='summer' ? clamp(9,Math.round(width*height/55000),38)
@@ -157,11 +97,11 @@ function queueMeasure(){
 // A still margin keeps articles readable without a continuous frame loop.
 function visible(){return !document.hidden && (!panorama || (touchScene.matches ? inView : scroll<height))}
 function active(){
-  return !readingPage && visible() && !motion.reduced && scene!=='off'
+  return !readingPage && visible() && !motion.reduced && scene!=='off'&&scene!=='white'
     && !(touchScene.matches && scene==='moon')
 }
 function schedule(){
-  if(!frame && visible() && scene!=='off')frame=requestAnimationFrame(render)
+  if(!frame && visible() && scene!=='off'&&scene!=='white')frame=requestAnimationFrame(render)
 }
 function suspend(){
   cancelAnimationFrame(frame);frame=0;last=0
@@ -175,7 +115,7 @@ function resume(){
 function onScroll(){
   scroll=touchScene.matches ? 0 : Math.max(0,scrollY)
   if(panorama){
-    const offset=motion.reduced||scene==='off'?0:Math.min(scroll,height)
+    const offset=motion.reduced||(scene==='off'||scene==='white')?0:Math.min(scroll,height)
     orbit.style.setProperty('--parallax-y',(offset*.045).toFixed(1)+'px')
     water.style.transform=`translateY(${offset*.032}px)`
   }
@@ -189,7 +129,7 @@ function onScroll(){
 }
 function render(time){
   frame=0
-  if (!visible() || scene==='off')return
+  if (!visible() || (scene==='off'||scene==='white'))return
   const play=active()
   // Cap updates on high-refresh monitors while keeping time-based movement.
   if (play && last && time-last<1000/(touchScene.matches?30:40)-1) {schedule();return}
@@ -266,19 +206,16 @@ function render(time){
   }
   if(play)schedule()
 }
-function setScene(next){
+function setScene(next,persist=true){
+  if(persist)try{localStorage.setItem('tsy-season',next)}catch{}
   if(scene===next)return
   scene=next
-  try{localStorage.setItem('tsy-season',scene)}catch{}
+  suspend()
   updateControl()
   for(const p of nodes)p.el.remove()
   nodes.length=0
   resume()
 }
-controls.querySelectorAll('[data-season]').forEach(button=>button.addEventListener('click',()=>{
-  setScene(button.dataset.season)
-  closePanel();trigger.focus({preventScroll:true})
-}))
 let lastRipple=-Infinity
 function stir(e){
   if(!active())return
@@ -326,7 +263,13 @@ if(panorama){
   if(copy)observer.observe(copy)
 }
 addEventListener('pagehide',suspend)
-addEventListener('pageshow',resume)
+addEventListener('pageshow',e=>{
+  if(e.persisted)try{
+    const saved=localStorage.getItem('tsy-season')
+    setScene(['moon','white','spring','summer','autumn','winter','off'].includes(saved)?saved:'moon',false)
+  }catch{}
+  resume()
+})
 addEventListener('focus',resume)
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
 addEventListener('tsy-motion',()=>{updateControl();resume()})

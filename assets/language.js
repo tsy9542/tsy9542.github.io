@@ -1,3 +1,5 @@
+// Apply the saved paper palette before any bilingual page paints.
+try{document.documentElement.toggleAttribute('data-moon-white',localStorage.getItem('tsy-season')==='white')}catch{}
 // The target is a real page even without JS. Keep the current filter, finance tab and content anchors.
 (() => {
   const en = document.documentElement.lang === 'en'
