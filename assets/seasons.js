@@ -59,7 +59,7 @@ function populate() {
     el.className='flake'
     field.append(el)
     nodes.push({el,x:random()*width,y:random()*(height+60),side:nodes.length%2,
-      depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,vx:0,
+      depth:.35+random()*.65,phase:random()*Math.PI*2,rotation:0,vx:0,melt:0,
       spin:random()>.5?1:-1,size:random()})
   }
   for (const p of nodes){
@@ -132,7 +132,7 @@ function render(time){
   if (!visible() || (scene==='off'||scene==='white'))return
   const play=active()
   // Cap updates on high-refresh monitors while keeping time-based movement.
-  if (play && last && time-last<1000/(touchScene.matches?30:40)-1) {schedule();return}
+  if (play && last && time-last<1000/(touchScene.matches?24:30)-1) {schedule();return}
   const dt=play?clamp(0,last?time-last:16,65):0
   last=play?time:0
   clock+=dt
@@ -182,7 +182,11 @@ function render(time){
       if(scene==='summer'){
         p.rotation+=dt*(d<110?.00125:.00045)*p.spin
       }else if(play){
-        if(d>0 && d<128){
+        if(scene==='winter'){
+          if(d<36||p.melt>0)p.melt=Math.min(1,p.melt+dt/460)
+        }else if(scene==='autumn'){
+          if(d<102)p.rotation+=p.spin*dt*.012*(1-d/102)
+        }else if(d>0 && d<128){
           const force=(1-d/128)**2*dt*.002
           p.vx+=(dx-dy*.62*p.spin)/d*force
         }
@@ -191,13 +195,17 @@ function render(time){
         if(panorama)p.x+=(Math.sin(clock*.00062+p.phase)*.021*scale+p.vx)*dt
         p.y+=dt*((scene==='winter'?.034:.037)*p.depth*scale)
         p.rotation+=dt*p.spin*((scene==='winter'?.00022:.00045)+Math.abs(p.vx)*.018)
-        if(p.y>height+60){p.y=0;if(panorama)p.x=random()*width}
+        if(p.y>height+60||p.melt>=1){p.y=0;p.melt=0;y=-30;if(panorama)p.x=random()*width}
         if(p.x>width+25)p.x=-25
         if(p.x< -25)p.x=width+25
         p.y=Math.max(0,p.y)
       }
       const over=box && x>box.left && x<box.right && y+scrollOffset>box.top && y+scrollOffset<box.bottom
-      p.el.style.opacity=((scene==='winter'?.38+p.depth*.51:.32+p.depth*.52)*(over?.25:panorama?1:.48)).toFixed(2)
+      p.el.style.opacity=((scene==='winter'?(.38+p.depth*.51)*(1-p.melt)**1.5:.32+p.depth*.52)*(over?.25:panorama?1:.48)).toFixed(2)
+    }
+    if(scene==='winter'){
+      p.el.style.transform=`translate3d(${x.toFixed(1)}px,${(y+scrollOffset).toFixed(1)}px,0) translate(-50%,-50%) scale(${(1-p.melt).toFixed(3)})`
+      continue
     }
     const angle=p.phase+p.rotation+(scene==='summer'?0:Math.sin(breeze)*.84)
     const tilt=scene==='spring'||scene==='autumn'?.62+.38*Math.sin(breeze*1.6+p.rotation):1

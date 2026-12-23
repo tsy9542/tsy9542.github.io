@@ -2,12 +2,29 @@ const one=s=>document.querySelector(s)
 const many=s=>[...document.querySelectorAll(s)]
 if(one('#entries')){
   const rows=many('.entry'), buttons=many('[data-topic-filter]'), field=one('#note-query')
-  const corpus=new Map(many('#finder a').map(a=>[a.href,a.textContent+' '+a.dataset.words]))
-  const text=new Map(rows.map(row=>[row,(row.textContent+' '+(corpus.get(row.href)||'')).toLowerCase()]))
+  const links=new Map(many('#finder a').map(a=>[a.href,a]))
+  let text,ready=false
+  function index(){
+    text=new Map(rows.map(row=>{
+      const link=links.get(row.href)
+      return [row,[row.textContent,link?.textContent,link?.dataset.words].join(' ').toLowerCase()]
+    }))
+  }
+  index()
+  function requestTerms(){
+    if(!ready)document.dispatchEvent(new Event('tsy-terms-needed'))
+  }
+  document.addEventListener('tsy-terms-ready',()=>{
+    ready=true
+    index()
+    refresh()
+  },{once:true})
+  field.addEventListener('focus',requestTerms)
   let topic=''
   function refresh(write=false){
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.topicFilter===topic))
     const q=field.value.trim(), terms=q.toLowerCase().split(/\s+/)
+    if(q)requestTerms()
     let count=0
     for(const row of rows){
       const content=text.get(row)

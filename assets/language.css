@@ -106,12 +106,13 @@ html[lang=en] .hero-content .hero-lead {line-height:1.55;max-width:36ch}
   .site-header .header-inner nav a:focus-visible {
     outline:2px solid #c0d8fa;outline-offset:0
   }
-  .site-header .header-inner nav a:focus-visible,
-  .site-header .header-inner .header-cta:focus-visible {background:#c3d8f514}
+  .site-header .header-inner :is(.header-cta,.contact-jump,.lang-switch,#search-open,nav a):is(:hover,:focus-visible){
+    background:transparent
+  }
 }
 @media screen and (hover:hover) and (pointer:fine) {
   html body .site-header .shell.header-inner nav a:hover {color:white}
-  html body .site-header .shell.header-inner nav a:not([aria-current]):hover {background:#c3d8f511}
+  .site-header .header-inner .header-cta:hover {color:white}
 }
 @media screen and (min-width:661px) {
   html body[class] .site-header {height:78px}
@@ -162,16 +163,6 @@ html[lang=en] .hero-content .hero-lead {line-height:1.55;max-width:36ch}
 }
 @media (forced-colors:active) {
   .site-header .header-inner nav a[aria-current]{outline:1px solid Highlight}
-}
-
-html[data-motion=on] .site-header {view-transition-name:seren-header}
-::view-transition-group(*) {animation-duration:.29s;animation-timing-function:cubic-bezier(.2,.78,.22,1)}
-::view-transition-group(root) {animation-duration:.18s}
-::view-transition-image-pair(seren-cover){isolation:isolate;overflow:clip;border-radius:10px}
-::view-transition-old(seren-cover),::view-transition-new(seren-cover){height:100%;object-fit:cover}
-@media (max-width:660px) {
-  ::view-transition-group(*) {animation-duration:.21s}
-  ::view-transition-group(root){animation-duration:.16s}
 }
 
 @media screen and (min-width:901px) and (pointer:fine) {html {scrollbar-gutter:stable}}

@@ -33,7 +33,7 @@ export function createSeasons(stage){
    if(!running)return
    frame=requestAnimationFrame(tick)
    const elapsed=now-last
-   if(last&&elapsed<1000/(small.matches?30:40)-1)return
+   if(last&&elapsed<1000/(small.matches?24:34)-1)return
    const dt=last?Math.min(elapsed,65):16
    last=now
    time+=dt
@@ -74,14 +74,14 @@ export function createSeasons(stage){
      const el=sprite(field,summer?'sw-firefly':'flake')
      particles.push({el,u:Math.random(),v:changed?Math.random():-Math.random()*.32,
        depth:.35+Math.random()*.65,phase:Math.random()*Math.PI*2,
-       turn:0,spin:Math.random()>.5?1:-1,weight:Math.random(),vx:0})
+       turn:0,spin:Math.random()>.5?1:-1,weight:Math.random(),vx:0,melt:0})
    }
    for(const p of particles){
      const n=p.weight
      p.size=scale*(winter?5+n*5:summer?8+n*9:14+n*12)
      if(!summer)p.u=clamp(p.size*.48/w,p.u,1-p.size*.48/w)
      p.el.style.width=p.el.style.height=px(p.size)
-     if(!summer)p.el.style.opacity=(winter?.38+.51*p.depth:.32+.52*p.depth).toFixed(2)
+     if(!summer){p.opacity=winter?.38+.51*p.depth:.32+.52*p.depth;p.el.style.opacity=p.opacity.toFixed(2)}
    }
    draw(0)
    if(changed&&stage.classList.contains('alive')&&field.animate){
@@ -104,25 +104,41 @@ export function createSeasons(stage){
      if(summer){
        x+=Math.sin(breeze)*14
        y=h*(.74+.22*p.depth)+Math.cos(breeze*1.2)*24
-       const pull=.45*Math.max(0,1-Math.hypot(x-mouseX,y-mouseY)/145)
+       const near=Math.max(0,1-Math.hypot(x-mouseX,y-mouseY)/145)
+       const pull=.31*near
        x+=(mouseX-x)*pull;y+=(mouseY-y)*pull
-       p.el.style.opacity=(.5+.42*Math.sin(breeze*2.3)).toFixed(2)
+       p.el.style.opacity=Math.min(1,.48+.38*Math.sin(breeze*2.3)+.48*near).toFixed(2)
      }else if(dt){
        // Wind can deflect leaves sideways, never lift them or wrap at a side.
        const dx=x-mouseX,dy=y-mouseY,d=Math.hypot(dx,dy)
-       if(d>0&&d<128)p.vx+=((dx-dy*.62*p.spin)/d)*(1-d/128)**2*dt*.002
+       if(winter){
+         // Melt in place once touched. Snow returns only from above.
+         if(d<36||p.melt>0){
+           p.melt=Math.min(1,p.melt+dt/460)
+           p.el.style.opacity=(p.opacity*(1-p.melt)**1.5).toFixed(2)
+         }
+       }else if(scene==='autumn'){
+         // A small tumble shows the other side of the ginkgo leaf.
+         if(d<102)p.turn+=p.spin*dt*.012*(1-d/102)
+       }else if(d>0&&d<128){
+         // Spring petals ride a sideways eddy without ever rising.
+         p.vx+=((dx-dy*.62*p.spin)/d)*(1-d/128)**2*dt*.002
+       }
        p.vx=clamp(-.105,p.vx*drag,.105)
        x+=(Math.sin(time*.00062+p.phase)*.021*scale+p.vx)*dt
        x=clamp(p.size*.48,x,w-p.size*.48)
        y+=dt*(winter?.034:.037)*p.depth*scale
        p.turn+=dt*p.spin*((winter?.00022:.00045)+Math.abs(p.vx)*.008)
-       if(y>h+32){y=-32;x=Math.random()*w;p.vx=0}
+       if(y>h+32||p.melt>=1){
+         y=-32;x=Math.random()*w;p.vx=p.melt=0
+         if(winter)p.el.style.opacity=p.opacity.toFixed(2)
+       }
        p.u=x/w;p.v=(y+32)/(h+64)
      }
      const angle=p.phase+p.turn+Math.sin(breeze)*.84
      const tilt=summer||winter?1:.62+.38*Math.sin(breeze*1.6+p.turn)
      p.el.style.transform='translate3d('+px(x)+','+px(y)+',0) translate(-50%,-50%)'+
-       (summer?'':' rotate('+angle.toFixed(4)+'rad) scaleX('+tilt.toFixed(3)+')')
+       (summer?'':winter?' scale('+(1-p.melt).toFixed(3)+')':' rotate('+angle.toFixed(4)+'rad) scaleX('+tilt.toFixed(3)+')')
    }
  }
  return {layout,play,point}

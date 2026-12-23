@@ -1,4 +1,4 @@
-import {createSeasons} from './season-field.js?v=611c3ab237d9'
+import {createSeasons} from './season-field.js?v=eda6c545d8f0'
 import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
 // Seren · Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
@@ -99,79 +99,45 @@ function onWater(g,x,y){
  const {left,right}=shore(g,y)
  return y>g.hy+6*g.sy&&x>=left&&x<=right&&y<=waterBottom(g)
 }
-function reflect(p,g,x,y,age){
- if(age<=0||age>=1.85)return
- const {sin,cos,PI,pow,max,min}=Math
- const {m,W,H,s,sy,hy}=g
- const depth=min(1,max(0,(y-hy)/(H-hy))),size=s*(m?83:147)*(.64+.63*depth)
- const ratio=.144+.137*depth
- p.save()
- p.beginPath()
- const top=max(hy,y-size*.38),bottom=min(waterBottom(g),y+size*.38)
- for(let i=0;i<=60;i++){let Y=top+(bottom-top)*i/60;p.lineTo(shore(g,Y).left,Y)}
- for(let i=60;i>=0;i--){let Y=top+(bottom-top)*i/60;p.lineTo(shore(g,Y).right,Y)}
- p.closePath();p.clip()
- p.translate(x,y)
- if(age<.58){
-   const R=(m?23:33)*s,amt=sin(PI*age/.58)
-   const light=p.createRadialGradient(0,0,0,0,0,R)
-   light.addColorStop(0,'rgba(255,254,240,'+.82*amt+')');light.addColorStop(.38,'rgba(205,229,250,'+.23*amt+')');light.addColorStop(1,'#e5efff00')
-   p.save();p.scale(1,.58);p.fillStyle=light;p.fillRect(-R,-R,R*2,R*2);p.restore()
- }
- for(let j=0;j<4;j++){
-   let t=(age-j*.134)/1.435
-   if(t<0||t>=1)continue
-   let R=(1-(1-t)**1.65)*size*(1-.094*j),amp=(1-t)**1.3*Math.min(1,t*11)*(1-j*.118)
-   for(let part=0;part<12;part++){
-      let angle=part*PI/6,shine=.46+.51*cos(2*angle+R*.056+j*.47)**2
-      for(let pass=0;pass<2;pass++){
-         p.beginPath()
-         for(let i=0;i<=16;i++){
-          let a=angle+i*PI/96
-          let X=R*cos(a),Y=ratio*R*sin(a)+t*.97*(sin(13*a+.12*R)+.43*sin(32*a+.19*R))
-          p.lineTo(X,Y+pass*1.31*s)
-         }
-         p.strokeStyle=pass?'rgba(7,27,46,'+.58*amp*shine+')':'rgba(235,246,255,'+amp*shine+')'
-         p.lineWidth=max(.54,(pass?1.22:.92)*s);p.stroke()
-      }
-   }
- }
- p.restore()
-}
-const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'||motionQuery.matches}};
-let g,picking=false,layout=0,artSource=null,feedback=0,waves=[],ctx=null
+const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'||motionQuery.matches}}
+let g,picking=false,layout=0,artSource=null,lastTap=-Infinity
 const px=n=>n+'px',fx=$('ripples')
 function resetFX(){
- cancelAnimationFrame(feedback)
- feedback=0;waves.length=0
- if(ctx){ctx.clearRect(0,g.hy-4,g.W,waterBottom(g)-g.hy+5);fx.hidden=true}
-}
-function animateFX(){
- if(reduce.matches||document.hidden||!inView||feedback)return
- fx.hidden=false
- if(!ctx)ctx=fx.getContext('2d')
- if(!ctx)return
- const z=Math.min(window.devicePixelRatio||1,1.6)
- const ww=Math.ceil(g.W*z),hh=Math.ceil((waterBottom(g)-g.hy+5)*z)
- if(fx.width!==ww||fx.height!==hh){fx.width=ww;fx.height=hh}
- ctx.setTransform(z,0,0,z,0,-z*(g.hy-4))
- function draw(now){
-   feedback=0
-   ctx.clearRect(0,g.hy-4,g.W,waterBottom(g)-g.hy+5)
-   waves=waves.filter(b=>now-b.t<1850)
-   for(let b of waves)reflect(ctx,g,b.x,b.y,(now-b.t)/1000)
-   if(waves.length)feedback=requestAnimationFrame(draw)
-   else fx.hidden=true
- }
- feedback=requestAnimationFrame(draw)
+ fx.replaceChildren()
+ fx.hidden=true
+ lastTap=-Infinity
 }
 function tapWater(x,y){
  if(reduce.matches){$('notice').textContent=tr('已開啟減少動態效果，湖面維持靜止。','Lake motion is off.');return}
  const now=performance.now()
- if(waves.length&&now-waves[waves.length-1].t<105)return
- if(waves.length>=2)waves.shift()
- waves.push({x,y,t:now})
- animateFX()
+ if(picking||!inView||document.hidden||now-lastTap<170)return
+ lastTap=now
+ // Clip once in local lake coordinates. Only the small rings animate.
+ const depth=(y-g.hy)/(waterBottom(g)-g.hy)
+ const radius=Math.min(168,Math.max(38,g.s*(g.m?80:133)*(.64+.58*depth)))
+ const reach=radius*(.16+.105*depth)
+ const wave=make('div',null,'water-pulse')
+ const top=Math.max(y-reach,g.hy),bottom=Math.min(y+reach,waterBottom(g))
+ const left=[],right=[]
+ for(let i=0;i<=10;i++){
+   const line=top+(bottom-top)*i/10,bank=shore(g,line)
+   const point=u=>px(Math.round(u-x+radius))+' '+px(Math.round(line-y+reach))
+   left.push(point(bank.left))
+   right.push(point(bank.right))
+ }
+ Object.assign(wave.style,{left:px(x-radius),top:px(y-reach),width:px(2*radius),height:px(2*reach),
+   clipPath:'polygon('+left.concat(right.reverse()).join(',')+')'})
+ for(let i=0;i<3;i++)wave.append(make('i'))
+ // Bound the number of live animations even when the user taps rapidly.
+ if(fx.childElementCount===2)fx.firstElementChild.remove()
+ fx.hidden=false
+ fx.append(wave)
+ const clear=()=>{
+   wave.remove()
+   if(!fx.childElementCount)fx.hidden=true
+ }
+ wave.lastChild.addEventListener('animationend',clear,{once:true})
+ wave.lastChild.addEventListener('animationcancel',clear,{once:true})
 }
 function resize(){
  if(g&&g.W===viewport.clientWidth&&g.H===viewport.clientHeight)return
@@ -199,7 +165,6 @@ function layoutScene(){
  }
  const boat=(fuji?(m?.61:.87):(m?.78:1.5))*s
  Object.assign($('skiff').style,{left:px(g.bx-27*boat),top:px(g.by-24*boat),width:px(54*boat),height:px(50*boat)})
- Object.assign(fx.style,{width:px(W),height:px(waterBottom(g)-hy+5),top:px(hy-4)})
  renderLights()
 }
 function chooseWater(x,y){
@@ -316,7 +281,7 @@ function chime(){
 }
 function updateActivity(){
  syncStarlight?.()
- const visible=inView&&!document.hidden
+ const visible=inView&&!document.hidden&&!document.querySelector("dialog[open]")
  viewport.classList.toggle('alive',visible&&!reduce.matches)
  weather.play(visible&&!reduce.matches)
  if(scene==='white')$('pine').style.transform=''
@@ -359,13 +324,36 @@ async function sound(next){
 $('soundOff').onclick=()=>sound('off')
 const nightLabel=$('lake').getAttribute('aria-label')
 const panel=$('swPanel')
-function showPanel(title){
- panel.replaceChildren()
- const heading=make('h2',title);heading.id='swTitle'
- const close=button('×',()=>panel.close());close.className='close';close.setAttribute('aria-label',tr('關閉','Close'))
- panel.append(heading,close)
+// Fixed-size sheets share the same header, body and actions. Swap a complete
+// view in one operation, never an empty dialog followed by a layout read.
+function lakeMark(large=false){
+ const art=make('div',null,large?'lake-print':'lake-seal')
+ art.setAttribute('aria-hidden','true')
+ art.innerHTML=`<svg viewBox="0 0 280 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path fill="currentColor" opacity=".09" d="M0 92V56l31 10 17-2 27 13 27 1 34 10 43-20 17-4 30-18 9 1 24-14 21 3v56Z"/>
+  <path fill="currentColor" opacity=".14" d="M0 90V42l14 10 4-1 29 22 6-1 17 8 23 2 29 8h32l46-9 32-3 25-10 23-16v38Z"/>
+  <path stroke="currentColor" opacity=".45" d="M20 90h235M57 97h29m108 0h20M23 101h20m24 4h40m71 1h66m-127 7H85m76 4h29"/>
+  <path fill="currentColor" d="M129 18a21 21 0 1 0 21 30 23 23 0 0 1-21-30ZM154 25l1.6 6.2L161 33l-5.4 1.6L154 41l-1.6-6.4L147 33l5.4-1.8Z"/>
+  <g fill="currentColor" opacity=".6"><circle cx="63" cy="32" r="1.5"/><circle cx="180" cy="13" r="1.1"/><circle cx="206" cy="39" r="1.5"/><circle cx="94" cy="55" r="1"/></g>
+  <g fill="var(--glow)"><path d="M130 70h20l-2 17h-16Z"/><path d="M132 94h15v1.7h-15zm3 4h13v1h-13zm-7 4h16v1h-16zm8 5h13v1h-13zm-4 5h8v1h-8z" opacity=".78"/></g>
+  <path d="M128 69h24m-21 19h18m-26 2h34" stroke="currentColor" stroke-width="1.6"/>
+ </svg>`
+ return art
+}
+function showPanel(title,mode='settings',...nodes){
+ const heading=make('h2',title)
+ heading.id='swTitle'
+ heading.tabIndex=-1
+ heading.autofocus=true
+ const close=button('×',()=>panel.close(),'close')
+ close.setAttribute('aria-label',tr('關閉','Close'))
+ const header=make('div',null,'letter-heading')
+ header.append(heading,lakeMark(),close)
+ panel.dataset.mode=mode
+ panel.replaceChildren(header,...nodes)
  if(!panel.open)panel.showModal()
- panel.scrollTop=0;close.focus({preventScroll:true})
+ heading.focus({preventScroll:true})
+ panel.scrollTop=0
 }
 function make(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 function button(title,fn,cls){const n=make('button',title,cls);n.type='button';n.onclick=fn;return n}
@@ -420,6 +408,11 @@ window.addEventListener('pageshow',e=>{
  classic=read('sw-classic')==='yes'
  termPreview=false;timeSky()
 })
+// Native dialog open/close is shared by lake letters, preferences and search.
+const modalObserver=new MutationObserver(updateActivity)
+for(const dialog of document.querySelectorAll('dialog')){
+ modalObserver.observe(dialog,{attributes:true,attributeFilter:['open']})
+}
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
  if(g.fuji||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
@@ -441,7 +434,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)timeSky();updateActivity()})
 window.addEventListener('tsy-motion',updateActivity)
 window.addEventListener('online',()=>{if(!artSource)setArtwork()})
-window.addEventListener('pagehide',()=>{inView=false;updateActivity()})
+window.addEventListener('pagehide',()=>{inView=false;cancelAnimationFrame(moveFrame);moveFrame=0;updateActivity()})
 window.addEventListener('pageshow',()=>{inView=viewport.getBoundingClientRect().bottom>0;updateActivity()})
 setInterval(()=>{if(!document.hidden&&inView)timeSky()},30000)
 let loaded=false,failed=false,draft=null,posting=false
@@ -479,55 +472,140 @@ function renderLights(){
    layer.append(lamp);occupied.push(spot)
  }
 }
+const dates=new Intl.DateTimeFormat(en?'en-US':'zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'short',day:'numeric'})
 function book(id){
- showPanel(tr('湖上的燈','Lake letters'))
+ const all=id==null
+ const title=tr('湖上的燈','Lake letters')
+ const body=make('div',null,'letter-body'),footer=make('div',null,'letter-footer')
+ const paint=()=>showPanel(title,'read',body,footer)
  if(!loaded){
-   panel.append(make('p',failed?tr('暫時讀不到留言。','Messages unavailable.'):tr('正在讀取…','Loading…')),button(tr('重新讀取','Retry'),async()=>{if(await loadLake()&&panel.open)book()}));return
+   body.append(make('p',failed?tr('暫時讀不到留言。','Messages unavailable.'):tr('正在讀取…','Loading…')))
+   body.classList.add('quiet-lake')
+   body.prepend(lakeMark(true))
+   if(failed)footer.append(button(tr('重新讀取','Retry'),()=>{failed=false;book(id)}))
+   paint()
+   if(!failed)loadLake().then(()=>{
+     if(panel.open&&body.isConnected)book(id)
+   })
+   return
  }
- if(!lights.length)panel.append(make('p',settings.accepting&&settings.showLights?tr('湖面還很安靜，留下第一盞燈吧。','The lake is quiet. Leave the first light.'):tr('目前沒有公開的留言。','No public messages at the moment.')))
- const entries=id?lights.filter(i=>i.id===id):lights
+ const entries=!settings.showLights?[]:all?lights:lights.filter(i=>i.id===id)
+ if(!entries.length){
+   body.classList.add('quiet-lake')
+   body.append(lakeMark(true),make('p',settings.accepting&&settings.showLights?
+     tr('湖面還很安靜，留下第一盞燈吧。','The lake is quiet. Leave the first light.'):
+     tr('目前沒有公開的留言。','No public messages at the moment.')))
+ }
  let index=0
- const rows=make('div'),more=button(tr('顯示更多','Show more'),append)
+ const rows=make('div'),more=button(tr('顯示更多','Show more'),append,'more')
  function append(){
    for(const item of entries.slice(index,index+10)){
-     const article=make('article')
-     const stamp=new Date(item.at).toLocaleDateString(en?'en-US':'zh-TW',{timeZone:'Asia/Taipei'})
-     article.append(make('small',(item.pinned?'✦  ':'')+nameOf(item)+'　·　'+stamp),make('p',item.text))
-     if(item.reply)article.append(make('p','Seren　／　'+item.reply,'reply'))
+     const article=make('article'),meta=make('div',null,'letter-byline')
+     article.style.setProperty('--glow',palette[item.color]||palette.amber)
+     meta.append(make('bdi',(item.pinned?'✦  ':'')+nameOf(item)))
+     const when=new Date(item.at)
+     if(Number.isFinite(when.getTime())){
+       const date=make('time',dates.format(when))
+       date.dateTime=when.toISOString()
+       meta.append(date)
+     }
+     article.append(meta,make('p',item.text))
+     if(item.reply){
+       const reply=make('div',null,'reply')
+       reply.append(make('strong','Seren'),make('p',item.reply))
+       article.append(reply)
+     }
      rows.append(article)
    }
    index+=10;more.hidden=index>=entries.length
  }
  append()
- if(id)panel.append(button(tr('全部湖燈','All messages'),()=>book()))
- if(settings.accepting)panel.append(button(tr('我也想點燈','Leave a light'),compose,'primary'))
- panel.append(rows,more)
+ body.append(rows,more)
+ if(!all)footer.append(button(tr('全部湖燈','All messages'),()=>book()))
+ if(settings.accepting)footer.append(button(tr('我也想點燈','Leave a light'),compose,'primary'))
+ paint()
+}
+function receipt(tone){
+ const thanks=tr('留言已送達，審核通過後就會出現在湖面。','Message received. Your light will appear after review.')
+ if(!panel.open||!['write','sending'].includes(panel.dataset.mode)){
+   $('notice').textContent=thanks
+   return
+ }
+ const body=make('div',null,'letter-body quiet-lake')
+ body.style.setProperty('--glow',palette[tone])
+ const text=make('p',thanks)
+ text.setAttribute('role','status')
+ body.append(lakeMark(true),text)
+ const footer=make('div',null,'letter-footer')
+ footer.append(button(tr('回到湖邊','Back to the lake'),()=>panel.close(),'primary'))
+ showPanel(tr('謝謝你的點燈','Thank you'),'receipt',body,footer)
 }
 function compose(){
- showPanel(tr('留一盞燈','Leave a light'))
- if(!settings.accepting){panel.append(make('p',tr('目前暫停接收新留言。','New messages are paused.')));return}
- if(posting){panel.append(make('p',tr('正在送出…','Sending…')));return}
+ const title=tr('留一盞燈','Leave a light')
+ if(!settings.accepting||posting){
+   const body=make('div',null,'letter-body quiet-lake')
+   body.append(make('p',posting?tr('正在送出…','Sending…'):tr('目前暫停接收新留言。','New messages are paused.')))
+   showPanel(title,posting?'sending':'read',body)
+   return
+ }
  if(!draft)draft={name:'',text:'',color:'amber',ticket:crypto.randomUUID()}
- const form=make('form')
+ const form=make('form'),body=make('div',null,'letter-body')
  form.method='dialog'
- const note=tr('暱稱與留言經站主審核後會公開，請勿填寫聯絡方式或個人資料。','Your name and message will appear after review. Please leave out contact details and personal information.')
- form.append(make('p',note))
- const privacy=make('details')
- privacy.append(make('summary',tr('資料如何使用','Privacy')),make('small',tr('留言由站主保管，若要移除請透過頁尾聯絡。防濫用使用來源位址產生的代碼，超過 24 小時的紀錄於後續收件時清理。','Messages are stored for moderation. Contact Seren via the footer to request removal. Rate limits use an address-derived token. Entries older than 24 hours are cleared on the next successful submission.')))
- form.append(privacy)
+ const note=tr('暱稱與留言經審核後公開，請勿留下個人聯絡資訊。','Names and messages are public after review. Please omit contact details.')
+ body.append(make('p',note,'letter-note'))
+ const counter=make('small',draft.text.length+' / 160')
  function input(field,title,max,multi){
-   const label=make('label',title),n=make(multi?'textarea':'input')
+   const label=make('label'),n=make(multi?'textarea':'input')
+   const caption=make('span',title)
+   if(multi)caption.append(counter)
+   else caption.append(make('small',tr('選填','Optional')))
+   label.append(caption)
    n.value=draft[field];n.maxLength=max;n.autocomplete='off'
    if(multi){n.rows=3;n.required=true}
    n.oninput=()=>{draft[field]=n.value;draft.ticket=crypto.randomUUID();counter.textContent=draft.text.length+' / 160'}
-   label.append(n);form.append(label);return n
+   label.append(n);body.append(label);return n
  }
- input('name',tr('暱稱（可留空）','Name (optional)'),24)
+ input('name',tr('暱稱','Name'),24)
  const message=input('text',tr('想留給 Seren 的話','Message for Seren'),160,true)
- const counter=make('small',draft.text.length+' / 160');form.append(counter)
+ // If the software keyboard covers the input, scroll only the letter.
+ // Do not resize or recenter the sheet during the keyboard animation.
+ const view=window.visualViewport
+ if(view){
+   let fitFrame=0
+   const fit=()=>{
+     fitFrame=0
+     const field=document.activeElement
+     if(!form.isConnected||!field?.matches('textarea,input:not([type])')||!body.contains(field)||Math.abs(view.scale-1)>.01)return
+     const area=body.getBoundingClientRect(),box=field.getBoundingClientRect()
+     const top=Math.max(area.top,view.offsetTop)+8
+     const bottom=Math.min(area.bottom,view.offsetTop+view.height)-8
+     if(bottom-top<box.height)return
+     if(box.bottom>bottom)body.scrollTop+=box.bottom-bottom
+     else if(box.top<top)body.scrollTop+=box.top-top
+   }
+   const queue=()=>{if(!fitFrame)fitFrame=requestAnimationFrame(fit)}
+   const detach=()=>{
+     cancelAnimationFrame(fitFrame);fitFrame=0
+     view.removeEventListener('resize',queue)
+   }
+   form.addEventListener('focusin',()=>{view.addEventListener('resize',queue);queue()})
+   form.addEventListener('focusout',detach)
+   panel.addEventListener('close',detach,{once:true})
+ }
  const trap=make('input');trap.hidden=true;trap.tabIndex=-1;trap.name='website';trap.autocomplete='off'
- form.append(trap)
- selectBox(form,tr('燈色','Light'),en?{amber:'Amber',silver:'Moonlight',rose:'Rose'}:{amber:'琥珀',silver:'月白',rose:'櫻色'},draft.color,v=>{draft.color=v;draft.ticket=crypto.randomUUID()})
+ const colors=make('fieldset')
+ colors.append(make('legend',tr('燈色','Light')))
+ for(const [tone,name] of Object.entries(en?{amber:'Amber',silver:'Moonlight',rose:'Rose'}:{amber:'琥珀',silver:'月白',rose:'櫻色'})){
+   const label=make('label'),radio=make('input'),text=make('span',name)
+   label.style.setProperty('--glow',palette[tone])
+   radio.type='radio';radio.name='tone';radio.value=tone;radio.checked=tone===draft.color
+   radio.onchange=()=>{draft.color=tone;draft.ticket=crypto.randomUUID()}
+   label.append(radio,text);colors.append(label)
+ }
+ const privacy=make('details')
+ privacy.append(make('summary',tr('資料如何使用','Privacy')),make('small',tr('留言由站主管理，可透過頁尾聯絡要求移除。防濫用使用來源位址產生的代碼，超過 24 小時的紀錄於後續收件時清理。','Contact Seren via the footer to request removal. Rate limits use an address-derived token. Entries older than 24 hours are cleared on the next submission.')))
+ body.append(trap,colors,privacy)
+ const footer=make('div',null,'letter-footer')
  const tools=make('div',null,'tools'),pick=button(position?tr('重新選位','Move light'):tr('選擇湖面位置','Choose a spot'),()=>{
    panel.close()
    picking=true;viewport.classList.add('place-light')
@@ -538,14 +616,18 @@ function compose(){
  const send=make('button',tr('送出審核','Submit for review'),'primary');send.type='submit'
  const msg=make('output');msg.setAttribute('role','status')
  tools.append(pick)
- form.append(tools,send,msg);panel.append(form)
+ footer.append(msg,tools,send)
+ form.append(body,footer)
+ showPanel(title,'write',form)
  form.onsubmit=async ev=>{
    ev.preventDefault()
    if(posting)return
    if(!draft.text.trim()){message.focus();return}
-   posting=true;send.disabled=true;pick.disabled=true
-   for(const ctrl of form.querySelectorAll('input,select,textarea'))ctrl.disabled=true
-   msg.textContent=tr('正在送出…','Sending…')
+   posting=true
+   panel.querySelector('#swTitle').focus({preventScroll:true})
+   for(const ctrl of form.elements)if('disabled' in ctrl)ctrl.disabled=true
+   send.textContent=tr('正在送出…','Sending…')
+   msg.textContent=''
    try{
     const payload={...draft,website:trap.value,...(position||{x:.18+Math.random()*.64,y:.24+Math.random()*.32})}
     const resp=await lakeRequest({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -554,12 +636,18 @@ function compose(){
       throw errors[resp.status]||null
     }
     draft=null;position=null
-    const thanks=tr('留言已送達，審核通過後就會出現在湖面。','Message received. Your light will appear after review.')
-    if(panel.contains(form)&&panel.open){showPanel(tr('謝謝你的燈','Thank you'));panel.append(make('p',thanks),button(tr('回到湖邊','Back to the lake'),()=>panel.close(),'primary'))}
-    else $('notice').textContent=thanks
+    receipt(payload.color)
    }catch(err){
-    msg.textContent=typeof err==='string'?err:tr('無法確認送達，文字已留在這個分頁，請稍後再試。','Delivery unconfirmed. Your draft is here. Please retry.')
-   }finally{posting=false;send.disabled=false;pick.disabled=false;for(const ctrl of form.querySelectorAll('input,select,textarea'))ctrl.disabled=false}
+    const reason=typeof err==='string'?err:tr('無法確認送達，文字已留在這個分頁，請稍後再試。','Delivery unconfirmed. Your draft is here. Please retry.')
+    if(panel.open&&panel.dataset.mode==='sending'){posting=false;compose();panel.querySelector('output').textContent=reason}
+    else msg.textContent=reason
+   }finally{
+    posting=false
+    if(form.isConnected){
+      send.textContent=tr('送出審核','Submit for review')
+      for(const ctrl of form.elements)if('disabled' in ctrl)ctrl.disabled=false
+    }
+   }
  }
 }
 function stopPick(){
@@ -602,11 +690,17 @@ async function lakeRequest(options={}){
  try{return await fetch(api,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})}
  finally{clearTimeout(timeout)}
 }
-async function loadLake(){
+let lakeLoading
+function loadLake(){
+ if(!lakeLoading)lakeLoading=fetchLake().finally(()=>{lakeLoading=null})
+ return lakeLoading
+}
+async function fetchLake(){
  try{
    const r=await lakeRequest()
    if(!r.ok)throw Error()
    const data=await r.json()
+   if(!data?.settings||!Array.isArray(data.lights))throw Error('Lake data')
    settings=data.settings;lights=data.lights;loaded=true;failed=false
    timeSky();renderLights();applyContent()
    return true
@@ -695,7 +789,8 @@ function installStarlight(){
      if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
      const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
      const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
-     const node=make('i',null,'sw-star'+(spark?' sw-cross':''))
+     const twinkle=stars.length%(finePointer.matches?3:5)===0
+     const node=make('i',null,'sw-star'+(spark?' sw-cross':'')+(twinkle?' twinkling':''))
      Object.assign(node.style,{left:px(x-size/2),top:px(y-size/2),width:px(size),height:px(size)})
      node.style.setProperty('--depth',strength.toFixed(3))
      node.style.setProperty('--period',halfCycle.toFixed(3)+'s')
@@ -780,7 +875,7 @@ function installStarlight(){
    pointer=null;highlight(-1000,-1000,0);weather.point();clearGlint()
  }
  function sync(){
-   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden&&scene!=='white'&&scene!=='off'
+   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden&&!document.querySelector('dialog[open]')&&scene!=='white'&&scene!=='off'
    if(enabled===active){layout();return}
    active=enabled
    if(active){
@@ -788,6 +883,7 @@ function installStarlight(){
      window.addEventListener('scroll',queue,{passive:true})
      layout()
    }else{
+     cancelAnimationFrame(frame);frame=0
      viewport.removeEventListener('pointermove',hover)
      window.removeEventListener('scroll',queue)
      leave()
