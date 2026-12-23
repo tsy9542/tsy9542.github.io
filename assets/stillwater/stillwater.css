@@ -42,10 +42,47 @@
 @media (max-width:345px){#stage.portrait .cta{top:calc(285 * var(--s))}}
 #stage,#stage #lake{overflow:hidden;overflow:clip}
 
-/* Still Water lives inside the homepage. Header and document scrolling stay native. */
-body.view-home .site-header{position:absolute;z-index:5;top:0;left:0;width:100%;background:transparent;border-color:#abceeb1c;color:#eef5ff}
-body.view-home .site-header .wordmark,body.view-home .site-header nav a,body.view-home .site-header .header-cta{color:#d6e3f1}
-body.view-home .site-header nav a[aria-current]{color:#fff}
+/* At the top the sky runs behind the links. Keep the shared fixed header
+   on large screens and the in-page two-row navigation on phones. */
+@media screen{
+  /* Do not anchor a restored viewport to the moon or a lamp as the scene loads. */
+  #stage{overflow-anchor:none}
+  body.view-home .site-header{
+    --nav-wash:#0c152b40;--nav-glass:#0e182af2;
+    background:transparent;border-bottom-color:transparent;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  html[data-moon-white] body.view-home .site-header{
+    --nav-wash:#f7f5ef66;--nav-glass:#f8f7f1f5;
+    background:transparent;border-bottom-color:transparent;
+  }
+  html body.view-home .site-header::before,html[data-moon-white] body.view-home .site-header::before{
+    bottom:-36px;background:linear-gradient(var(--nav-wash),transparent);
+    -webkit-mask-image:none;mask-image:none;
+  }
+  html body.view-home .site-header::after{
+    top:0;bottom:-18px;background:var(--nav-glass);opacity:0;
+    -webkit-mask-image:linear-gradient(#000 60%,#000f 73%,transparent);
+    mask-image:linear-gradient(#000 60%,#000f 73%,transparent);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  body.view-home .site-header .shell.header-inner nav{border-top-color:transparent}
+  body.view-home .site-header .season-trigger:focus-visible{outline-offset:-2px}
+  body.view-home .site-header .wordmark,body.view-home .site-header .header-cta{color:#e3eaf7}
+  html body.view-home .site-header .shell.header-inner nav a,
+  body.view-home .site-header .header-inner .contact-jump{transition:none}
+  html[data-moon-white] body.view-home .site-header .header-inner nav a[aria-current]::after{background:#9c8052}
+  html[data-moon-white] body.view-home .site-header .header-inner nav::after{background:#806b433d}
+  html[data-moon-white] body.view-home .site-header .lang-switch::before{border-color:#806b4340}
+  html[data-moon-white] body.view-home .site-header .header-inner :focus-visible{outline-color:#446076}
+}
+@media screen and (min-width:901px) and (min-height:570px){
+  body.view-home .site-header[data-scrolled]::after{
+    opacity:1;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  }
+  html[data-motion=on] body.view-home .site-header::after{transition:opacity .22s ease}
+}
+
 #stage{--s:min(.06944vw,.11765svh);--anchor:13%;color:#f3f7ff;line-height:1.5;touch-action:pan-y pinch-zoom}
 #stage .identity{inset-inline-end:auto;width:auto;height:auto;padding:0}
 #stage .bio{color:#e2ebf7;font-weight:400;max-width:none}
@@ -337,27 +374,36 @@ html:is([data-motion=off],[data-season=off]) .view-home .about-title-line:last-c
   .sw-sky,.sw-dusk,.sw-comet{display:none}
 }
 
-/* Moon White uses the same waterline, boat, and real moon phase. */
-html[data-moon-white] #stage {
-  color:#1c3445;background:radial-gradient(ellipse 85% 85% at 28% 40%,#fcfbf6,#f2efe6);
+/* Moon White: a paper sky across the full width, with the four birds
+   and misty ridges in the lake illustration. Keep the boat above the wash. */
+html[data-moon-white] #stage{
+  color:#1b303d;background:#f7f5ef;
+  --wash:linear-gradient(90deg,#f7f5ef 0%,#f7f5effc 16%,#f7f5efe6 29%,#f7f5efaf 40%,#f7f5ef33 56%,transparent 68%),
+    linear-gradient(#f7f5ef 0%,#f7f5efb8 14%,#f7f5ef26 36%,transparent 54%,#f7f5ef14 72%,#f7f5efb0 90%,var(--paper) 100%);
 }
-html[data-moon-white] #stage :is(.sw-sky,#seasonArt){display:none}
-html[data-moon-white] #stage #lake{background:#d6dcdb}
+html[data-moon-white] #stage :is(.sw-sky,#seasonArt,#pine){display:none}
+html[data-moon-white] #stage #lake{background:#f7f5ef}
+html[data-moon-white] #stage #view{filter:saturate(.81)}
+html[data-moon-white] #stage #filter{background:var(--wash)}
+html[data-moon-white] #stage #lake::after{
+  content:"";position:absolute;inset:0;background:url(/assets/scenes/paper.webp) repeat;
+  opacity:.34;pointer-events:none;
+}
+html[data-moon-white] #stage :is(#luna,#skiff){z-index:1}
+html[data-moon-white] #stage #luna{border-radius:50%;box-shadow:0 0 42px #fff9e353}
 html[data-moon-white] #stage #luna circle{fill:#adbbc0;opacity:.28}
-html[data-moon-white] #stage #lit{fill:#fffef8}
+html[data-moon-white] #stage #lit{fill:#fffef7}
+html[data-moon-white] #stage #luna.full-moon circle{fill:#fffef7;opacity:1}
+html[data-moon-white] #stage #luna.full-moon #lit{display:none}
 html[data-moon-white] #stage .identity,
-html[data-moon-white] #stage[data-scene] :is(h1,.city,.bio,.cta a,#dock,#placement){color:#172e3d;text-shadow:none}
-html[data-moon-white] #stage h1 svg{color:#a48249}
+html[data-moon-white] #stage[data-scene] :is(h1,.city,.bio,.cta a,#dock,#placement){color:#192f3e;text-shadow:none}
+html[data-moon-white] #stage h1 svg{color:#9c8052}
 html[data-moon-white] #stage .cta a::after{background:#7163468c}
 html[data-moon-white] #stage :is(a,button):hover{color:#71552e;text-shadow:none}
 html[data-moon-white] #stage :focus-visible{outline-color:#3a596c}
 html[data-moon-white] #stage :is(#soundOff,#touch:focus-visible){background:#fdfaf0db}
-html[data-moon-white] #stage:not(.portrait) #filter{
-  background:linear-gradient(90deg,#faf8f2fa,#f9f7eeeb 28%,#f9f7eed6 37%,transparent 61%),
-    linear-gradient(#fbfaf6b8,transparent 23%,transparent 79%,#f3f0e7ad 93%,#f3f0e7 100%);
-}
-html[data-moon-white] #stage.portrait #filter{
-  background:linear-gradient(#fcfbf6ad,transparent 22%,transparent 42%,#f5f4eddf 53%,#f5f4ede8 64%,#f5f4edd9 85%,#f3f0e7);
+html[data-moon-white] #stage.portrait{
+  --wash:radial-gradient(ellipse 70% 17% at 58% 23%,#9dafbf26,transparent),linear-gradient(#f7f5ef 0%,#f7f5eff7 7%,#f7f5ef05 24%,transparent 36%,#f7f5ef38 43%,#f7f5efea 54%,#f7f5ef 63%,var(--paper));
 }
 html[data-moon-white] #stage .sw-dusk{background:linear-gradient(transparent,var(--paper))}
 html[data-moon-white] #stage .floating:before{border:1px solid #795829a1}

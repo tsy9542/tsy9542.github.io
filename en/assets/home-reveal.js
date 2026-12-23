@@ -4,7 +4,11 @@ const touchBook = matchMedia('(hover:none) and (pointer:coarse)')
 // Leave space for the title's initial offset so it cannot re-arm itself.
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
  const running=new Set()
- const targets=document.querySelectorAll('.about-grid>div:first-child,.about-copy>p,.about-facts,.home-projects .section-heading,.journey .section-heading,.home-projects .project-book,.experience-row,.close-grid')
+ const targets=document.querySelectorAll([
+  '.about-grid>div:first-child','.about-copy>p','.about-facts',
+  '.view-home .section-heading','.home-projects .project-book',
+  '.experience-row','.view-home .article-list>.article-item','.close-grid'
+ ].join(','))
  const reset=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting && entry.boundingClientRect.top>=entry.rootBounds?.bottom)
@@ -20,12 +24,14 @@ if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
    const lines=target.querySelectorAll('.about-title-line')
    const heading=target.matches('.section-heading')
    const title=lines.length>0 || heading
-   const parts=lines.length?lines:[heading?target.firstElementChild:target]
+   // Reveal date and summary together. The note link and its borders stay put.
+   const note=target.matches('.article-item')
+   const parts=note?[...target.children]:lines.length?lines:[heading?target.firstElementChild:target]
    parts.forEach((part,i)=>{
     const animation=part.animate([
      {opacity:book ? .6 : .24,transform:title?'translateY(32px) rotate(-1.5deg)':book?'translateY(8px)':'translateY(22px)'},
      {opacity:1,transform:'translateY(0)'}
-    ],{duration:title?850:book?320:660,delay:i*145,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
+    ],{duration:title?850:book?320:660,delay:lines.length?i*145:0,easing:'cubic-bezier(.2,.72,.21,1)',fill:'backwards'})
     running.add(animation)
     animation.onfinish=animation.oncancel=()=>running.delete(animation)
    })
