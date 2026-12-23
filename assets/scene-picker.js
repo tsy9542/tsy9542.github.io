@@ -54,6 +54,7 @@ export function scenePicker(change,details){
  }
  place()
  compact.addEventListener('change',place)
+ panel.querySelector('#play-status').setAttribute('role','status')
  let current
  function update(scene){
    current=scene
@@ -65,7 +66,9 @@ export function scenePicker(change,details){
    trigger.setAttribute('aria-label',trigger.title+' · '+choices[scene])
    panel.querySelector('#season-name').textContent=choices[scene]
    panel.querySelector('#play-status').textContent=document.body.classList.contains('view-blog')?tr('筆記維持靜態','Still while reading'):
-     motion.reduced?tr('已暫停','Paused'):tr('已開啟','Playing')
+     motion.reduced&&motion.mode==='auto'?tr('依系統設定暫停','Paused by system'):
+     motion.reduced?tr('已暫停','Paused'):
+     scene==='off'?tr('背景為靜態','Still background'):tr('已開啟','Playing')
    for(const el of panel.querySelectorAll('[data-season]'))el.setAttribute('aria-pressed',String(el.dataset.season===scene))
    for(const el of panel.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===motion.mode))
  }

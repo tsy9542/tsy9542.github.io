@@ -1,5 +1,5 @@
 import {createSeasons} from './season-field.js?v=eda6c545d8f0'
-import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
+import {scenePicker} from '/assets/scene-picker.js?v=852b82e1a044'
 // Seren · Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
@@ -31,8 +31,11 @@ function setArtwork(){
  if(view.complete&&view.naturalWidth)ready()
 }
 const api='https://tsy-personal-site.aptmarmot.chatgpt.site/api/lake'
-const motionQuery=matchMedia('(prefers-reduced-motion:reduce)')
-const finePointer=matchMedia('(hover:hover) and (pointer:fine)')
+// A touch-enabled computer can report a coarse primary pointer even
+// when the visitor is using a mouse. Never treat a touch as a hover.
+const finePointer=matchMedia('(hover:hover) and (pointer:fine), (any-hover:hover) and (any-pointer:fine)')
+let mouseSeen=false
+const hasMouse=()=>finePointer.matches||mouseSeen
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function save(key,value){try{if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}
 let settings={season:'moon',terms:true,accepting:true,showLights:true}
@@ -99,7 +102,7 @@ function onWater(g,x,y){
  const {left,right}=shore(g,y)
  return y>g.hy+6*g.sy&&x>=left&&x<=right&&y<=waterBottom(g)
 }
-const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'||motionQuery.matches}}
+const viewport=$('stage'),reduce={get matches(){return window.tsyMotion.reduced||scene==='off'}}
 let g,picking=false,layout=0,artSource=null,lastTap=-Infinity
 const px=n=>n+'px',fx=$('ripples')
 function resetFX(){
@@ -108,7 +111,7 @@ function resetFX(){
  lastTap=-Infinity
 }
 function tapWater(x,y){
- if(reduce.matches){$('notice').textContent=tr('已開啟減少動態效果，湖面維持靜止。','Lake motion is off.');return}
+ if(reduce.matches){$('notice').textContent=tr('湖面動畫已暫停，可在背景選單調整。','Lake motion is off.');return}
  const now=performance.now()
  if(picking||!inView||document.hidden||now-lastTap<170)return
  lastTap=now
@@ -379,7 +382,7 @@ function preferences(){
    else{classic=v==='classic';save('sw-classic',classic?'yes':null)}
    timeSky()
  })
- if(motionQuery.matches)panel.append(make('small',tr('系統已開啟減少動態效果。','Reduced motion is active.')))
+ if(window.tsyMotion.mode==='auto'&&window.tsyMotion.reduced)panel.append(make('small',tr('系統已開啟減少動態效果。','Reduced motion is active.')))
  selectBox(panel,tr('全景環境音','Panorama sound'),{off:tr('關閉','Off'),lake:tr('湖水','Water'),pine:tr('松風','Wind in the pines'),bell:tr('湖水與風鈴','Water & chimes')},kind,sound)
  const label=make('label',tr('音量','Volume')),input=make('input')
  input.type='range';input.min=0;input.max=100;input.value=volume*100
@@ -415,7 +418,7 @@ for(const dialog of document.querySelectorAll('dialog')){
 }
 let moveFrame
 viewport.addEventListener('pointermove',ev=>{
- if(g.fuji||reduce.matches||scene==='white'||!inView||!finePointer.matches||ev.pointerType!=='mouse'||moveFrame)return
+ if(g.fuji||reduce.matches||scene==='white'||!inView||!hasMouse()||ev.pointerType!=='mouse'||moveFrame)return
  moveFrame=requestAnimationFrame(()=>{
    moveFrame=0
    $('pine').style.transform='translate('+px(-3+ev.clientX/g.W*3)+','+px((ev.clientY/g.H-.5)*5)+')'
@@ -764,7 +767,7 @@ function installStarlight(){
  function populate(box){
    const {W,H,m,mx,my,silverSky}=g
    if(!silverSky)return
-   const key=[W,H,finePointer.matches,viewport.querySelector('.bio').textContent].join('/')
+   const key=[W,H,hasMouse(),viewport.querySelector('.bio').textContent].join('/')
    if(measured===key)return
    measured=key
    let seed=30117
@@ -774,7 +777,7 @@ function installStarlight(){
    // The original panorama filled 90% of the desktop viewport. Its sky was
    // the upper 68% of that space. Leave the mountain and signature clear.
    const artH=H*.90
-   const count=Math.min(finePointer.matches?145:72,Math.max(34,Math.round(W*artH/10600)))
+   const count=Math.min(hasMouse()?145:72,Math.max(34,Math.round(W*artH/10600)))
    const scale=Math.max(.93,Math.min(1.52,Math.sqrt(W*artH/1030000)))
    const skyLine=artH*.68
    const moonRadius=moon.offsetWidth/2
@@ -789,7 +792,7 @@ function installStarlight(){
      if(stars.some(p=>(p.x-x)**2+(p.y-y)**2<100))continue
      const over=avoid.some(b=>x>b.left-box.left-8&&x<b.right-box.left+12&&y>b.top-box.top-10&&y<b.bottom-box.top+8)
      const strength=(.5+.5*depth)*(over ? .17 : 1),halfCycle=Math.PI/(.74+.7*depth)
-     const twinkle=stars.length%(finePointer.matches?3:5)===0
+     const twinkle=stars.length%(hasMouse()?3:5)===0
      const node=make('i',null,'sw-star'+(spark?' sw-cross':'')+(twinkle?' twinkling':''))
      Object.assign(node.style,{left:px(x-size/2),top:px(y-size/2),width:px(size),height:px(size)})
      node.style.setProperty('--depth',strength.toFixed(3))
@@ -867,7 +870,12 @@ function installStarlight(){
  function queue(){if(!frame)frame=requestAnimationFrame(draw)}
  function layout(){requested=true;queue()}
  function hover(e){
-   if(e.pointerType!=='mouse'||!active)return
+   if(e.pointerType!=='mouse')return
+   if(!hasMouse()){
+     mouseSeen=true
+     sync()
+   }
+   if(!active)return
    pointer={x:e.clientX,y:e.clientY};queue()
  }
  function leave(){
@@ -875,16 +883,14 @@ function installStarlight(){
    pointer=null;highlight(-1000,-1000,0);weather.point();clearGlint()
  }
  function sync(){
-   const enabled=finePointer.matches&&inView&&!reduce.matches&&!document.hidden&&!document.querySelector('dialog[open]')&&scene!=='white'&&scene!=='off'
+   const enabled=hasMouse()&&inView&&!reduce.matches&&!document.hidden&&!document.querySelector('dialog[open]')&&scene!=='white'&&scene!=='off'
    if(enabled===active){layout();return}
    active=enabled
    if(active){
-     viewport.addEventListener('pointermove',hover,{passive:true})
      window.addEventListener('scroll',queue,{passive:true})
      layout()
    }else{
      cancelAnimationFrame(frame);frame=0
-     viewport.removeEventListener('pointermove',hover)
      window.removeEventListener('scroll',queue)
      leave()
      bank.style.transform=''
@@ -894,11 +900,12 @@ function installStarlight(){
      $('pine').style.translate=$('luna').style.translate=''
    }
  }
+ viewport.addEventListener('pointermove',hover,{passive:true})
  viewport.addEventListener('pointerleave',leave)
  viewport.addEventListener('pointercancel',leave)
  window.addEventListener('blur',leave)
  window.addEventListener('pageshow',layout)
- finePointer.addEventListener('change',()=>{sync();layout()})
+ finePointer.addEventListener('change',()=>{mouseSeen=false;sync();layout()})
  if('ResizeObserver' in window){
    const observer=new ResizeObserver(layout)
    for(const node of [viewport,$('about'),$('bulletin'),label,viewport.querySelector('.bio')])observer.observe(node)

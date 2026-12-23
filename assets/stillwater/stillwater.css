@@ -47,7 +47,7 @@
   55%{opacity:.46}
   to{opacity:0;transform:scale(1)}
 }
-@media (prefers-reduced-motion:reduce){.water-pulse{display:none}}
+html[data-motion=off] .water-pulse{display:none}
 
 #stage #lake{pointer-events:auto;touch-action:manipulation}
 #stage #touch{position:absolute;top:var(--footY);left:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
@@ -164,7 +164,7 @@ html[data-moon-white] #stage .floating:after{opacity:.5}
   content:"";position:absolute;width:14%;height:19%;top:25%;right:23%;background:#eff4ff;
   clip-path:polygon(50% 0,56% 34%,65% 43%,100% 50%,65% 57%,56% 66%,50% 100%,44% 66%,35% 57%,0 50%,35% 43%,44% 34%);
 }
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(hover:hover) and (pointer:fine){
   #stage.alive #luna.silver::before{transition:background-position .32s ease-out}
 }
 
@@ -228,9 +228,7 @@ html[data-moon-white] #stage .floating:after{opacity:.5}
 @media(min-height:561px) and (max-width:960px){
   #stage:not(.fuji):not(.portrait) .cta{top:max(calc(215 * var(--s)),calc(53 * var(--s) + 93px))}
 }
-@media(prefers-reduced-motion:no-preference){
 #stage.alive #skiff{animation:drift 26s ease-in-out alternate infinite}
-}
 @keyframes drift{to{transform:translateX(-40%)}}
 #stage.portrait #dock{left:5%;gap:0}
 
@@ -500,7 +498,9 @@ html[data-moon-white] #swPanel::backdrop{background:#162d3e66}
 .view-home .profile-reflection .sw-comet {pointer-events:none}
 @keyframes sw-line {from{transform:scaleX(.15);opacity:.18}to{transform:scaleX(1);opacity:.6}}
 @keyframes sw-arrive {0%{opacity:.24;transform:scale(.56)}58%{opacity:1;transform:scale(1.32)}100%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:no-preference) {
+/* The site switch already resolves the OS preference in System mode.
+   An explicit On or Pause must drive CSS and script effects together. */
+@media screen {
   #stage.alive .twinkling::before {
     animation:sw-twinkle var(--period) ease-in-out var(--phase) infinite alternate;
   }
@@ -511,13 +511,13 @@ html[data-moon-white] #swPanel::backdrop{background:#162d3e66}
     animation:sw-arrive .56s .31s ease-out backwards;
   }
 }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+@media (hover:hover) and (pointer:fine) {
   #stage.alive :is(.sw-sky,#luna,#pine){will-change:transform}
   #stage.alive.fuji #seasonArt .sky{will-change:transform}
   #stage.alive .sw-star,#stage.alive .sw-star::after{transition:transform .4s ease-out,opacity .4s ease-out}
   #stage.alive .sw-star.sw-over,#stage.alive .sw-star.sw-over::after{transition-duration:.12s}
 }
-@media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+@media (hover:none) and (pointer:coarse) {
   html[data-motion=on]:not([data-season=off]) .view-home .title-revealed .profile-reflection {
     animation:sw-arrive .6s .24s ease-out backwards;
   }

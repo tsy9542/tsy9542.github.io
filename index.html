@@ -60,8 +60,8 @@
     document.head.append(lakeArt)
     })()
   </script>
-  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=40fcfb1b9edc">
-  <script type="module" src="/assets/stillwater/lake.js?v=e0cd5abadfd8"></script>
+  <link rel="stylesheet" href="/assets/stillwater/stillwater.css?v=604e3f340f42">
+  <script type="module" src="/assets/stillwater/lake.js?v=5b4d6f5d7df1"></script>
   <noscript><style>#stage #dock,.season-controls{display:none!important}</style></noscript>
 </head>
 <body class="view-home"><script>
@@ -81,7 +81,7 @@ window.tsyMotion = (() => {
   const preference = read('tsy-motion')
   let mode = ['on','off'].includes(preference) ? preference : 'auto'
   function update(){
-    const enabled = mode !== 'off' && !system.matches
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
     root.dataset.motion = enabled ? 'on' : 'off'
     window.dispatchEvent(new Event('tsy-motion'))
   }
@@ -91,6 +91,14 @@ window.tsyMotion = (() => {
     try { localStorage.setItem('tsy-motion', mode) } catch {}
     update()
   }
+  // Sync the choice after back/forward cache restores and changes in another tab.
+  function restore(){
+    const value=read('tsy-motion')
+    const next=['on','off'].includes(value)?value:'auto'
+    if(mode!==next){mode=next;update()}
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
+  window.addEventListener('storage',e=>{if(e.key==='tsy-motion'||e.key===null)restore()})
   if(system.addEventListener)system.addEventListener('change',update)
   else system.addListener(update)
   update()
