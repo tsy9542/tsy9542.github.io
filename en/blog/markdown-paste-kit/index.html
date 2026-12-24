@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter · Seren</title>
+  <meta name="description" content="A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.">
+  <link rel="canonical" href="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter · Seren">
+  <meta property="og:description" content="A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.">
+  <meta property="og:url" content="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","description":"A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.","datePublished":"2026-12-24","articleSection":"AI & dev","keywords":["Markdown","OneNote","Clipboard API","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/markdown-paste-kit/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/markdown-paste-kit/","@id":"https://tsy9542.github.io/en/blog/markdown-paste-kit/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-24"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=c0d9db3019e7"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://tsy9542.github.io/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","item":"https://tsy9542.github.io/en/blog/markdown-paste-kit/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/markdown-paste-kit/">
+  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+</head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/markdown-paste-kit/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter</h1><p>A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-24">2026-12-24</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/markdown-paste-kit/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Give the bar inside the formula a different job</a><a href="#part-2"><span>02</span>One copy action, two representations</a><a href="#part-3"><span>03</span>Where to look when a paste goes wrong</a><a href="#part-4"><span>04</span>Try the same row offline</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Markdown">#Markdown</a><a href="/en/blog/?q=OneNote">#OneNote</a><a href="/en/blog/?q=Clipboard%20API">#Clipboard API</a><a href="/en/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
+   <div class="article-content"><p><em>Disclosure — ChatGPT drafted this article using my project’s source code, documentation, and a browser test of the converter.</em></p>
+<p>How many columns are in this row?</p>
+<figure class="snippet"><figcaption><span>Plain text</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>| $P(Rain|Clouds)$ | **60%** |</span></span></code></pre></figure><p>There are two. The bar between “Rain” and “Clouds” means “given.” The other three bars mark the edges of table cells. A parser that splits the row at every vertical bar can push the 60% into a third column. In a two-column table, that can lose the very number I wanted to save.</p>
+<p>That’s a trickier version of the problem that led me to build Markdown Paste Kit. I wanted to paste notes into OneNote and keep working on them. If I copy the Markdown source, I can end up with a line of pipes and asterisks. By the time I press Paste, two separate decisions matter. Did the converter understand the row? And what did the Copy button actually put on the clipboard?</p>
+<h2 id="part-1">Give the bar inside the formula a different job</h2>
+<p>Here’s a small test case with illustrative numbers. The second row is a useful control. It contains a probability with no vertical bar inside it.</p>
+<figure class="snippet"><figcaption><span>Plain text</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>## Forecast check</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>| Measure | Value |</span></span>
+<span class="line"><span>| --- | --- |</span></span>
+<span class="line"><span>| $P(Rain|Clouds)$ | **60%** |</span></span>
+<span class="line"><span>| $P(Rain)$ | 20% |</span></span></code></pre></figure><p><img src="https://tsy9542.github.io/assets/markdown-paste-kit.png" alt="Markdown input and the resulting two-column forecast table"></p>
+<p><em>Markdown Paste Kit in Chromium. The left pane shows the source. The right pane shows the converter preview before pasting into OneNote.</em>
+In the preview, the first cell reads <code>P(Rain∣Clouds)</code>. Look closely at the middle character. The source uses the ASCII pipe, U+007C. The rendered expression uses the mathematical symbol ∣, U+2223. They look similar, but only the first one doubles as a Markdown table delimiter.</p>
+<p>The converter protects recognized math while processing the table. It also handles escaped pipes and pipes inside inline code. Replacing every pipe in the document would break the table itself. The parser needs to know where the formula or code span ends before it can decide where the cell ends.</p>
+<p>There’s a trade-off. The output is editable, formatted text. You can change the probability in your notes, but you won’t get a native equation object. When the converter can’t handle a formula, it flags it and keeps the LaTeX source available.</p>
+<h2 id="part-2">One copy action, two representations</h2>
+<p>Copying a string containing HTML tags as plain text can leave you staring at literal tags. The clipboard format tells the receiving editor how to interpret those characters. These two lines from the copy handler show where the representations diverge.</p>
+<figure class="snippet"><figcaption><span>JavaScript</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#9D7CD8;font-style:italic">const</span><span style="color:#BB9AF7"> html</span><span style="color:#89DDFF"> =</span><span style="color:#C0CAF5"> preview</span><span style="color:#89DDFF">.</span><span style="color:#7DCFFF">innerHTML</span><span style="color:#89DDFF">;</span></span>
+<span class="line"><span style="color:#9D7CD8;font-style:italic">const</span><span style="color:#BB9AF7"> plain</span><span style="color:#89DDFF"> =</span><span style="color:#C0CAF5"> preview</span><span style="color:#89DDFF">.</span><span style="color:#7DCFFF">innerText</span><span style="color:#89DDFF">;</span></span></code></pre></figure><p>The HTML includes the table structure and bold formatting. The plain text comes from the rendered preview, so even a plain-text editor can get “60%” without the surrounding asterisks. It loses the structural information that makes the number a table cell.</p>
+<p>The app packages both versions in one <a href="https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem">ClipboardItem</a>, each with its own MIME type, and calls <code>navigator.clipboard.write()</code>. The receiving application chooses which version to use and which styles to keep.</p>
+<p>In a Chromium test, the page loaded from a local server and the browser went offline before conversion. The preview produced four body cells in order — P(Rain∣Clouds), 60%, P(Rain), 20%. Reading the clipboard after clicking <strong>Copy rich text</strong> returned both <code>text/plain</code> and <code>text/html</code>. That test stops at the clipboard. OneNote’s paste behavior still depends on the client and paste settings.</p>
+<h2 id="part-3">Where to look when a paste goes wrong</h2>
+<p><strong>Start with the number.</strong> If 60% is missing or shifted in the preview, check the source row for an extra separator or an unclosed formula. Changing paste options won’t repair a cell that was already lost.</p>
+<p><strong>Then paste twice.</strong> Paste into a plain-text editor and into OneNote. In OneNote, choose <strong>Keep Source Formatting</strong> if it’s offered. If both copies have the right numbers but neither has a table, try selecting the rendered preview and copying it manually. That gives you a second way to test rich-text transfer if the browser restricted clipboard access.</p>
+<p>For this particular note, the most useful check is whether you can edit 60% in its own cell. A row of neatly aligned text can look convincing right up until you try to change it.</p>
+<h2 id="part-4">Try the same row offline</h2>
+<p>The build bundles Marked, KaTeX, and the application code into a single HTML file. Download <strong>index.html</strong> using <strong>Download raw file</strong>, open it in Chrome or Edge, and paste the example above. Conversion runs in the browser without sending the note to a server.</p>
+<p>You can inspect the parsing logic in <code>src/converter.js</code> and the copy handler in <code>src/app.js</code> in my open-source project, <a href="https://github.com/tsy9542/markdown-paste-kit">Markdown Paste Kit on GitHub</a>.</p>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/n8n-workflow-automation/">Can the chores after a sign-up run themselves? An introduction to n8n<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span></a><a href="/en/blog/tooljet-internal-tools/">Does hiding the delete button protect the data? Building an event back office in ToolJet<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 14 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/markdown-paste-kit/" >Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter</a><a href="/en/blog/quorum-failure-domains/" >Five servers can lose two. Why did Coinbase still stop for eight hours?</a><a href="/en/blog/penetration-testing-intro/" >The scanner found nothing. Why hire someone to attack? An introduction to penetration testing</a><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/":"k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling","/en/blog/n8n-workflow-automation/":"n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code","/en/blog/tooljet-internal-tools/":"ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收","/en/blog/penetration-testing-intro/":"滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking","/en/blog/quorum-failure-domains/":"Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd break-glass 緊急通道 Aeron Istio","/en/blog/markdown-paste-kit/":"Markdown OneNote Clipboard API JavaScript"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script></body>
+</html>
