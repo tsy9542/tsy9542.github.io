@@ -12,7 +12,7 @@ const formatTime = value => value?new Date(value).toLocaleString('en-US',{timeZo
 function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function saveLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 async function api(path){
-  const base=['madebyseren.com','www.madebyseren.com','tsy9542.github.io'].includes(location.hostname)?'https://tsy-personal-site.aptmarmot.chatgpt.site':'';
+  const base=['madebyseren.com','www.madebyseren.com','tsy9542.github.io'].includes(location.hostname)?'https://site-api.madebyseren.com':'';
   let response,data;
   try{
     response=await fetch(base+'/api/finance/'+path,{credentials:'omit'});

@@ -30,7 +30,7 @@ function setArtwork(){
  view.src=file
  if(view.complete&&view.naturalWidth)ready()
 }
-const api='https://tsy-personal-site.aptmarmot.chatgpt.site/api/lake'
+const api='https://site-api.madebyseren.com/api/lake'
 // A touch-enabled computer can report a coarse primary pointer even
 // when the visitor is using a mouse. Never treat a touch as a hover.
 const finePointer=matchMedia('(hover:hover) and (pointer:fine), (any-hover:hover) and (any-pointer:fine)')
