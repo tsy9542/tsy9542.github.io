@@ -310,3 +310,12 @@
     .site-contact .contact-view {margin-top:0}
   }
 }
+/* Support remains legible beside the contact icons. */
+.site-contact .contact-text .contact-actions a.seren-support {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font:inherit;font-size:14px;line-height:1.3;letter-spacing:.025em;
+  width:auto;min-height:44px;padding:0 10px;color:#f0d9b3;
+}
+.site-contact .contact-actions a.seren-support::before {content:none}
+.site-contact .contact-actions a.seren-support svg {display:block;color:inherit;flex:none}
+.site-contact .contact-actions a.seren-support:hover {color:#fff1ce}
