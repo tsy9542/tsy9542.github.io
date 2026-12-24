@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
   <title>Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter · Seren</title>
   <meta name="description" content="A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.">
-  <link rel="canonical" href="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/markdown-paste-kit/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter · Seren">
   <meta property="og:description" content="A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.">
-  <meta property="og:url" content="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","description":"A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.","datePublished":"2026-12-24","articleSection":"AI & dev","keywords":["Markdown","OneNote","Clipboard API","JavaScript"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/markdown-paste-kit/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/markdown-paste-kit/","@id":"https://tsy9542.github.io/en/blog/markdown-paste-kit/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-24"}</script>
+  <meta property="og:url" content="https://madebyseren.com/en/blog/markdown-paste-kit/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","description":"A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.","datePublished":"2026-12-24","articleSection":"AI & dev","keywords":["Markdown","OneNote","Clipboard API","JavaScript"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/markdown-paste-kit/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/markdown-paste-kit/","@id":"https://madebyseren.com/en/blog/markdown-paste-kit/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-24"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","item":"https://tsy9542.github.io/en/blog/markdown-paste-kit/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/markdown-paste-kit/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter","item":"https://madebyseren.com/en/blog/markdown-paste-kit/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/markdown-paste-kit/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/markdown-paste-kit/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -183,7 +183,7 @@ window.tsyMotion = (() => {
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
     <h1>Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter</h1><p>A two-column table with a probability formula shows how Markdown parsing and clipboard formats affect what survives a paste into OneNote.</p>
     <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-24">2026-12-24</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 6 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/markdown-paste-kit/">Read in Chinese</a></p></header>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/markdown-paste-kit/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Give the bar inside the formula a different job</a><a href="#part-2"><span>02</span>One copy action, two representations</a><a href="#part-3"><span>03</span>Where to look when a paste goes wrong</a><a href="#part-4"><span>04</span>Try the same row in your browser</a><a href="#part-5"><span>05</span>What happened when I moved this article to Medium</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=Markdown">#Markdown</a><a href="/en/blog/?q=OneNote">#OneNote</a><a href="/en/blog/?q=Clipboard%20API">#Clipboard API</a><a href="/en/blog/?q=JavaScript">#JavaScript</a></div></details></aside>
    <div class="article-content"><p><em>Disclosure — ChatGPT drafted this article using my project’s source code, documentation, and a browser test of the converter.</em></p>
@@ -197,7 +197,7 @@ window.tsyMotion = (() => {
 <span class="line"><span>| Measure | Value |</span></span>
 <span class="line"><span>| --- | --- |</span></span>
 <span class="line"><span>| $P(Rain|Clouds)$ | **60%** |</span></span>
-<span class="line"><span>| $P(Rain)$ | 20% |</span></span></code></pre></figure><p><img src="https://tsy9542.github.io/assets/markdown-paste-kit.png" alt="Markdown input and the resulting two-column forecast table"></p>
+<span class="line"><span>| $P(Rain)$ | 20% |</span></span></code></pre></figure><p><img src="https://madebyseren.com/assets/markdown-paste-kit.png" alt="Markdown input and the resulting two-column forecast table"></p>
 <p><em>Markdown Paste Kit in Chromium. The left pane shows the source. The right pane shows the converter preview before pasting into OneNote.</em>
 In the preview, the first cell reads <code>P(Rain∣Clouds)</code>. Look closely at the middle character. The source uses the ASCII pipe, U+007C. The rendered expression uses the mathematical symbol ∣, U+2223. They look similar, but only the first one doubles as a Markdown table delimiter.</p>
 <p>The converter protects recognized math while processing the table. It also handles escaped pipes and pipes inside inline code. Replacing every pipe in the document would break the table itself. The parser needs to know where the formula or code span ends before it can decide where the cell ends.</p>
@@ -213,11 +213,11 @@ In the preview, the first cell reads <code>P(Rain∣Clouds)</code>. Look closely
 <p><strong>Then paste twice.</strong> Paste into a plain-text editor and into OneNote. In OneNote, choose <strong>Keep Source Formatting</strong> if it’s offered. If both copies have the right numbers but neither has a table, try selecting the rendered preview and copying it manually. That gives you a second way to test rich-text transfer if the browser restricted clipboard access.</p>
 <p>For this particular note, the most useful check is whether you can edit 60% in its own cell. A row of neatly aligned text can look convincing right up until you try to change it.</p>
 <h2 id="part-4">Try the same row in your browser</h2>
-<p>Open <a href="https://tsy9542.github.io/markdown-paste-kit/">Markdown Paste Kit</a> and paste the forecast table above. Check that <strong>60%</strong> sits in the second column, then select <strong>Copy rich text</strong> and paste into OneNote. The conversion runs in your browser. Your note stays on your device.</p>
+<p>Open <a href="https://madebyseren.com/markdown-paste-kit/">Markdown Paste Kit</a> and paste the forecast table above. Check that <strong>60%</strong> sits in the second column, then select <strong>Copy rich text</strong> and paste into OneNote. The conversion runs in your browser. Your note stays on your device.</p>
 <p>For offline use, download <a href="https://github.com/tsy9542/markdown-paste-kit/blob/main/index.html">index.html</a> with <strong>Download raw file</strong> and open it in Chrome or Edge. The build bundles Marked, KaTeX, and the application code in that single file. The <a href="https://github.com/tsy9542/markdown-paste-kit">source on GitHub</a> separates parsing in <code>src/converter.js</code> from copying in <code>src/app.js</code>.</p>
 <h2 id="part-5">What happened when I moved this article to Medium</h2>
 <p>When I imported a post from my site into Medium, some diagrams and code blocks disappeared. I could get the images back by pasting them individually. That gave me a second test for the same idea. What does the receiving editor actually get when the input is a URL?</p>
-<p>I built <a href="https://tsy9542.github.io/medium-bridge/">Medium Bridge</a> to give the importer a simpler page to read. To see how it works, choose the built-in <a href="https://tsy9542.github.io/medium-bridge/demo/">rainfall demo</a>. It uses fictional measurements and includes a table and a short calculation. In the draft, check that the two readings are still in the same row order and that the calculation keeps its line breaks.</p>
+<p>I built <a href="https://madebyseren.com/medium-bridge/">Medium Bridge</a> to give the importer a simpler page to read. To see how it works, choose the built-in <a href="https://madebyseren.com/medium-bridge/demo/">rainfall demo</a>. It uses fictional measurements and includes a table and a short calculation. In the draft, check that the two readings are still in the same row order and that the calculation keeps its line breaks.</p>
 <p>For your own posts, use material you wrote or have permission to republish, including images and code. A public URL alone gives you no such permission. Confirm that you have the necessary rights before generating an import link. Anyone with that link can read the uploaded text and images for 24 hours.</p>
 <p>Use the button to copy the link and open Medium Import, then paste the link into <a href="https://medium.com/p/import">Medium Import</a>. When you provide an original URL, the tool adds a visible source link at the end and a canonical tag in the page header. Before publishing, check the attribution, the canonical URL in Medium’s settings and whether Medium saved its own copies of the images.</p>
 </div>

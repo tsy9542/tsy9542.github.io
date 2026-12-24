@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>瀏覽器與 HTTP 請求｜網頁打開了，為什麼還看不到剩餘名額？ · Seren</title>
   <meta name="description" content="瀏覽器可能先從內容傳遞網路（CDN）取得海報，再執行程式查詢剩餘名額。打開開發者工具的網路面板，分別檢查兩次請求，就能看出時間花在哪裡。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-request-path/">
+  <link rel="canonical" href="https://madebyseren.com/blog/architecture-request-path/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="瀏覽器與 HTTP 請求｜網頁打開了，為什麼還看不到剩餘名額？ · Seren">
   <meta property="og:description" content="瀏覽器可能先從內容傳遞網路（CDN）取得海報，再執行程式查詢剩餘名額。打開開發者工具的網路面板，分別檢查兩次請求，就能看出時間花在哪裡。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-request-path/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"網頁打開了，為什麼還看不到剩餘名額？","description":"瀏覽器可能先從內容傳遞網路（CDN）取得海報，再執行程式查詢剩餘名額。打開開發者工具的網路面板，分別檢查兩次請求，就能看出時間花在哪裡。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["HTTP","DNS","CDN","網頁效能"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-request-path/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/architecture-request-path/","@id":"https://tsy9542.github.io/blog/architecture-request-path/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work","https://developers.cloudflare.com/reference-architecture/architectures/cdn/","https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1","https://developer.chrome.com/docs/devtools/network/reference#timing-explanation","https://developer.chrome.com/docs/devtools/network/reference"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/architecture-request-path/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"網頁打開了，為什麼還看不到剩餘名額？","description":"瀏覽器可能先從內容傳遞網路（CDN）取得海報，再執行程式查詢剩餘名額。打開開發者工具的網路面板，分別檢查兩次請求，就能看出時間花在哪裡。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["HTTP","DNS","CDN","網頁效能"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/architecture-request-path/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/architecture-request-path/","@id":"https://madebyseren.com/blog/architecture-request-path/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-18","citation":["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work","https://developers.cloudflare.com/reference-architecture/architectures/cdn/","https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1","https://developer.chrome.com/docs/devtools/network/reference#timing-explanation","https://developer.chrome.com/docs/devtools/network/reference"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"網頁打開了，為什麼還看不到剩餘名額？","item":"https://tsy9542.github.io/blog/architecture-request-path/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/architecture-request-path/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/architecture-request-path/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"網頁打開了，為什麼還看不到剩餘名額？","item":"https://madebyseren.com/blog/architecture-request-path/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/architecture-request-path/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/architecture-request-path/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>

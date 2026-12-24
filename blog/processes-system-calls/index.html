@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界 · Seren</title>
   <meta name="description" content="網站已經同意匯出筆記，為什麼背景程式還是讀不到檔案？從系統呼叫、行程切換和檔案描述元，追蹤一份權限如何跨過行程邊界。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/processes-system-calls/">
+  <link rel="canonical" href="https://madebyseren.com/blog/processes-system-calls/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界 · Seren">
   <meta property="og:description" content="網站已經同意匯出筆記，為什麼背景程式還是讀不到檔案？從系統呼叫、行程切換和檔案描述元，追蹤一份權限如何跨過行程邊界。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/processes-system-calls/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界","description":"網站已經同意匯出筆記，為什麼背景程式還是讀不到檔案？從系統呼叫、行程切換和檔案描述元，追蹤一份權限如何跨過行程邊界。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/processes-system-calls/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/processes-system-calls/","@id":"https://tsy9542.github.io/blog/processes-system-calls/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf","https://man7.org/linux/man-pages/man7/credentials.7.html","https://man7.org/linux/man-pages/man2/open.2.html","https://man7.org/linux/man-pages/man2/read.2.html","https://man7.org/linux/man-pages/man2/fork.2.html","https://man7.org/linux/man-pages/man2/execve.2.html","https://man7.org/linux/man-pages/man2/pread.2.html","https://man7.org/linux/man-pages/man2/close.2.html","https://www.usenix.org/system/files/sec19-reis.pdf","https://man7.org/linux/man-pages/man2/seccomp.2.html"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/processes-system-calls/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界","description":"網站已經同意匯出筆記，為什麼背景程式還是讀不到檔案？從系統呼叫、行程切換和檔案描述元，追蹤一份權限如何跨過行程邊界。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/processes-system-calls/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/processes-system-calls/","@id":"https://madebyseren.com/blog/processes-system-calls/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf","https://man7.org/linux/man-pages/man7/credentials.7.html","https://man7.org/linux/man-pages/man2/open.2.html","https://man7.org/linux/man-pages/man2/read.2.html","https://man7.org/linux/man-pages/man2/fork.2.html","https://man7.org/linux/man-pages/man2/execve.2.html","https://man7.org/linux/man-pages/man2/pread.2.html","https://man7.org/linux/man-pages/man2/close.2.html","https://www.usenix.org/system/files/sec19-reis.pdf","https://man7.org/linux/man-pages/man2/seccomp.2.html"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/processes-system-calls/","name":"程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/processes-system-calls/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/processes-system-calls/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/processes-system-calls/","name":"程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/processes-system-calls/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/processes-system-calls/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性 · Seren</title>
   <meta name="description" content="用 SQLite 重現提交前失敗與提交後遺失回應。分辨交易回滾、重複請求與外部交付，釐清「只做一次」到底涵蓋哪個範圍。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/transactions-idempotency/">
+  <link rel="canonical" href="https://madebyseren.com/blog/transactions-idempotency/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性 · Seren">
   <meta property="og:description" content="用 SQLite 重現提交前失敗與提交後遺失回應。分辨交易回滾、重複請求與外部交付，釐清「只做一次」到底涵蓋哪個範圍。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/transactions-idempotency/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性","description":"用 SQLite 重現提交前失敗與提交後遺失回應。分辨交易回滾、重複請求與外部交付，釐清「只做一次」到底涵蓋哪個範圍。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"],"timeRequired":"PT9M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/transactions-idempotency/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/transactions-idempotency/","@id":"https://tsy9542.github.io/blog/transactions-idempotency/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2","https://docs.stripe.com/api/idempotent_requests","https://www.sqlite.org/lang_transaction.html","https://www.sqlite.org/lang_createtable.html","https://docs.python.org/3.12/library/sqlite3.html","https://www.sqlite.org/isolation.html","https://microservices.io/patterns/data/transactional-outbox.html","https://learn.microsoft.com/en-us/azure/architecture/patterns/retry","https://www.rfc-editor.org/rfc/rfc9457.html","https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/transactions-idempotency/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性","description":"用 SQLite 重現提交前失敗與提交後遺失回應。分辨交易回滾、重複請求與外部交付，釐清「只做一次」到底涵蓋哪個範圍。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"],"timeRequired":"PT9M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/transactions-idempotency/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/transactions-idempotency/","@id":"https://madebyseren.com/blog/transactions-idempotency/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2","https://docs.stripe.com/api/idempotent_requests","https://www.sqlite.org/lang_transaction.html","https://www.sqlite.org/lang_createtable.html","https://docs.python.org/3.12/library/sqlite3.html","https://www.sqlite.org/isolation.html","https://microservices.io/patterns/data/transactional-outbox.html","https://learn.microsoft.com/en-us/azure/architecture/patterns/retry","https://www.rfc-editor.org/rfc/rfc9457.html","https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/transactions-idempotency/","name":"按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/transactions-idempotency/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/transactions-idempotency/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/transactions-idempotency/","name":"按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/transactions-idempotency/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/transactions-idempotency/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

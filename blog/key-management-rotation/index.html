@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀 · Seren</title>
   <meta name="description" content="把同一把資料金鑰分別交給兩代金鑰保護，實測四種還原組合。再用一份備份清冊，判斷何時可以停用舊版本。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/key-management-rotation/">
+  <link rel="canonical" href="https://madebyseren.com/blog/key-management-rotation/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀 · Seren">
   <meta property="og:description" content="把同一把資料金鑰分別交給兩代金鑰保護，實測四種還原組合。再用一份備份清冊，判斷何時可以停用舊版本。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/key-management-rotation/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀","description":"把同一把資料金鑰分別交給兩代金鑰保護，實測四種還原組合。再用一份備份清冊，判斷何時可以停用舊版本。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/key-management-rotation/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/key-management-rotation/","@id":"https://tsy9542.github.io/blog/key-management-rotation/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final","https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html","https://csrc.nist.gov/pubs/sp/800/38/f/final","https://www.rfc-editor.org/rfc/rfc3394.html","https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation","https://cryptography.io/en/50.0.0/hazmat/primitives/keywrap/","https://cryptography.io/en/50.0.0/hazmat/primitives/aead/","https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html","https://csrc.nist.gov/pubs/sp/800/88/r2/final"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/key-management-rotation/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀","description":"把同一把資料金鑰分別交給兩代金鑰保護，實測四種還原組合。再用一份備份清冊，判斷何時可以停用舊版本。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/key-management-rotation/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/key-management-rotation/","@id":"https://madebyseren.com/blog/key-management-rotation/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final","https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html","https://csrc.nist.gov/pubs/sp/800/38/f/final","https://www.rfc-editor.org/rfc/rfc3394.html","https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation","https://cryptography.io/en/50.0.0/hazmat/primitives/keywrap/","https://cryptography.io/en/50.0.0/hazmat/primitives/aead/","https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html","https://csrc.nist.gov/pubs/sp/800/88/r2/final"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/key-management-rotation/","name":"換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/key-management-rotation/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/key-management-rotation/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/key-management-rotation/","name":"換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/key-management-rotation/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/key-management-rotation/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

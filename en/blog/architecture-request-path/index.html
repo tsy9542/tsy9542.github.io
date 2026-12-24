@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
   <title>Why does the poster load before the seat count? · Seren</title>
   <meta name="description" content="The browser may fetch a poster from a CDN before requesting live data. Trace the requests in the Network panel.">
-  <link rel="canonical" href="https://tsy9542.github.io/en/blog/architecture-request-path/">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/architecture-request-path/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Why does the poster load before the seat count? · Seren">
   <meta property="og:description" content="The browser may fetch a poster from a CDN before requesting live data. Trace the requests in the Network panel.">
-  <meta property="og:url" content="https://tsy9542.github.io/en/blog/architecture-request-path/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why does the poster load before the seat count?","description":"The browser may fetch a poster from a CDN before requesting live data. Trace the requests in the Network panel.","datePublished":"2026-12-17","articleSection":"Systems","keywords":["HTTP","DNS","CDN","Web performance"],"timeRequired":"PT4M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/architecture-request-path/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/architecture-request-path/","@id":"https://tsy9542.github.io/en/blog/architecture-request-path/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work","https://developers.cloudflare.com/reference-architecture/architectures/cdn/","https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1","https://developer.chrome.com/docs/devtools/network/reference#timing-explanation","https://developer.chrome.com/docs/devtools/network/reference"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/en/blog/architecture-request-path/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why does the poster load before the seat count?","description":"The browser may fetch a poster from a CDN before requesting live data. Trace the requests in the Network panel.","datePublished":"2026-12-17","articleSection":"Systems","keywords":["HTTP","DNS","CDN","Web performance"],"timeRequired":"PT4M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/architecture-request-path/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/architecture-request-path/","@id":"https://madebyseren.com/en/blog/architecture-request-path/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-18","citation":["https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work","https://developers.cloudflare.com/reference-architecture/architectures/cdn/","https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1","https://developer.chrome.com/docs/devtools/network/reference#timing-explanation","https://developer.chrome.com/docs/devtools/network/reference"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Why does the poster load before the seat count?","item":"https://tsy9542.github.io/en/blog/architecture-request-path/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/architecture-request-path/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/architecture-request-path/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"Why does the poster load before the seat count?","item":"https://madebyseren.com/en/blog/architecture-request-path/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/architecture-request-path/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/architecture-request-path/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -183,7 +183,7 @@ window.tsyMotion = (() => {
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B">Systems</a><a class="question-index" href="/en/blog/questions/#engineering">More questions →</a></nav>
     <h1>Why does the poster load before the seat count?</h1><p>The browser may fetch a poster from a CDN before requesting live data. Trace the requests in the Network panel.</p>
     <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 4 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/architecture-request-path/">Read in Chinese</a></p></header>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/architecture-request-path/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>One page, several requests</a><a href="#part-2"><span>02</span>Finding the server</a><a href="#part-3"><span>03</span>Who answers?</a><a href="#part-4"><span>04</span>Follow the waterfall</a><a href="#part-5"><span>05</span>Would a smaller poster help?</a><a href="#part-6"><span>06</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=HTTP">#HTTP</a><a href="/en/blog/?q=DNS">#DNS</a><a href="/en/blog/?q=CDN">#CDN</a><a href="/en/blog/?q=Web%20performance">#Web performance</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">One page, several requests</h2>

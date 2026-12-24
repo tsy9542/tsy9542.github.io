@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>要保密給誰，又要證明誰發布？公鑰加密與數位簽章 · Seren</title>
   <meta name="description" content="一份私密檔案、一份公開清單。從 Sigstore 的簽署身分查核，拆解金鑰傳送、數位簽章與發布授權。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
+  <link rel="canonical" href="https://madebyseren.com/blog/public-keys-digital-signatures/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="要保密給誰，又要證明誰發布？公鑰加密與數位簽章 · Seren">
   <meta property="og:description" content="一份私密檔案、一份公開清單。從 Sigstore 的簽署身分查核，拆解金鑰傳送、數位簽章與發布授權。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章","description":"一份私密檔案、一份公開清單。從 Sigstore 的簽署身分查核，拆解金鑰傳送、數位簽章與發布授權。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","要保密給誰，又要證明誰發布？公鑰加密與數位簽章"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/public-keys-digital-signatures/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/public-keys-digital-signatures/","@id":"https://tsy9542.github.io/blog/public-keys-digital-signatures/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc8017.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/","https://www.rfc-editor.org/rfc/rfc9180.html","https://www.rfc-editor.org/rfc/rfc7516.html","https://csrc.nist.gov/pubs/fips/186-5/final","https://www.rfc-editor.org/rfc/rfc8032.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/","https://www.rfc-editor.org/rfc/rfc8785.html","https://www.rfc-editor.org/rfc/rfc7515.html","https://docs.sigstore.dev/cosign/verifying/verify/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/public-keys-digital-signatures/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章","description":"一份私密檔案、一份公開清單。從 Sigstore 的簽署身分查核，拆解金鑰傳送、數位簽章與發布授權。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","要保密給誰，又要證明誰發布？公鑰加密與數位簽章"],"timeRequired":"PT10M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/public-keys-digital-signatures/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/public-keys-digital-signatures/","@id":"https://madebyseren.com/blog/public-keys-digital-signatures/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc8017.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/rsa/","https://www.rfc-editor.org/rfc/rfc9180.html","https://www.rfc-editor.org/rfc/rfc7516.html","https://csrc.nist.gov/pubs/fips/186-5/final","https://www.rfc-editor.org/rfc/rfc8032.html","https://cryptography.io/en/50.0.0/hazmat/primitives/asymmetric/ed25519/","https://www.rfc-editor.org/rfc/rfc8785.html","https://www.rfc-editor.org/rfc/rfc7515.html","https://docs.sigstore.dev/cosign/verifying/verify/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/public-keys-digital-signatures/","name":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/public-keys-digital-signatures/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/public-keys-digital-signatures/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/public-keys-digital-signatures/","name":"要保密給誰，又要證明誰發布？公鑰加密與數位簽章"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/public-keys-digital-signatures/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/public-keys-digital-signatures/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

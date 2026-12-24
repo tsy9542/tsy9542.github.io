@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
   <title>Google GraphFlow basics | Why can the same second appear on both sides of a time split? · Seren</title>
   <meta name="description" content="Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.">
-  <link rel="canonical" href="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/distributed-graphflow/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Google GraphFlow basics | Why can the same second appear on both sides of a time split? · Seren">
   <meta property="og:description" content="Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.">
-  <meta property="og:url" content="https://tsy9542.github.io/en/blog/distributed-graphflow/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","description":"Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.","datePublished":"2026-12-19","articleSection":"Methods","keywords":["GraphFlow","Google Research","Temporal GNN","Social network analysis","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/distributed-graphflow/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/distributed-graphflow/","@id":"https://tsy9542.github.io/en/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/en/blog/distributed-graphflow/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","description":"Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.","datePublished":"2026-12-19","articleSection":"Methods","keywords":["GraphFlow","Google Research","Temporal GNN","Social network analysis","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/distributed-graphflow/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/distributed-graphflow/","@id":"https://madebyseren.com/en/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-19","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","item":"https://tsy9542.github.io/en/blog/distributed-graphflow/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/distributed-graphflow/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/distributed-graphflow/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"Google GraphFlow basics | Why can the same second appear on both sides of a time split?","item":"https://madebyseren.com/en/blog/distributed-graphflow/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/distributed-graphflow/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/distributed-graphflow/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -183,7 +183,7 @@ window.tsyMotion = (() => {
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">Methods</a></nav>
     <h1>Google GraphFlow basics | Why can the same second appear on both sides of a time split?</h1><p>Distributed GraphFlow is Google’s open-source library for graph neural networks. Reproduce a split boundary problem with five observations, then see how to model wallets and trades in prediction markets.</p>
     <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-19">2026-12-19</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/distributed-graphflow/">Read in Chinese</a></p></header>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/distributed-graphflow/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What is GraphFlow?</a><a href="#part-2"><span>02</span>Choose the prediction target before the function</a><a href="#part-3"><span>03</span>Can you compare the introductory example with published scores?</a><a href="#part-4"><span>04</span>Reproduce an overlap with five records</a><a href="#part-5"><span>05</span>Two more times to check in a prediction market</a><a href="#part-6"><span>06</span>Conclusion | When could you have known each value?</a><a href="#part-7"><span>07</span>References</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=GraphFlow">#GraphFlow</a><a href="/en/blog/?q=Google%20Research">#Google Research</a><a href="/en/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/en/blog/?q=Social%20network%20analysis">#Social network analysis</a><a href="/en/blog/?q=Python">#Python</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">What is GraphFlow?</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>

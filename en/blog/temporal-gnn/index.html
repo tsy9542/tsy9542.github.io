@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
   <title>How can a temporal GNN predict the next step? · Seren</title>
   <meta name="description" content="Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.">
-  <link rel="canonical" href="https://tsy9542.github.io/en/blog/temporal-gnn/">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/temporal-gnn/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="How can a temporal GNN predict the next step? · Seren">
   <meta property="og:description" content="Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.">
-  <meta property="og:url" content="https://tsy9542.github.io/en/blog/temporal-gnn/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How can a temporal GNN predict the next step?","description":"Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.","datePublished":"2026-12-17","articleSection":"Methods","keywords":["Temporal GNN","GAT","GRU","NRI","Graph neural networks"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/en/#author","name":"Seren","url":"https://tsy9542.github.io/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/"},"inLanguage":"en","url":"https://tsy9542.github.io/en/blog/temporal-gnn/","@id":"https://tsy9542.github.io/en/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://tsy9542.github.io/en/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/en/blog/temporal-gnn/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How can a temporal GNN predict the next step?","description":"Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.","datePublished":"2026-12-17","articleSection":"Methods","keywords":["Temporal GNN","GAT","GRU","NRI","Graph neural networks"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/temporal-gnn/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/temporal-gnn/","@id":"https://madebyseren.com/en/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://tsy9542.github.io/en/blog/"},{"@type":"ListItem","position":3,"name":"How can a temporal GNN predict the next step?","item":"https://tsy9542.github.io/en/blog/temporal-gnn/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/temporal-gnn/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/temporal-gnn/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"How can a temporal GNN predict the next step?","item":"https://madebyseren.com/en/blog/temporal-gnn/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/temporal-gnn/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/temporal-gnn/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -183,7 +183,7 @@ window.tsyMotion = (() => {
    <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">Methods</a><a class="question-index" href="/en/blog/questions/#markets">More questions →</a></nav>
     <h1>How can a temporal GNN predict the next step?</h1><p>Connecting the same joint across frames reveals direction. Links within each frame capture the constraints imposed by neighboring joints.</p>
     <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-18">Updated Dec 18, 2026</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
-   <p class="en-edition">English translation · <a href="https://tsy9542.github.io/blog/temporal-gnn/">Read in Chinese</a></p></header>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/temporal-gnn/">Read in Chinese</a></p></header>
    <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>What a frame misses</a><a href="#part-2"><span>02</span>Build a graph</a><a href="#part-3"><span>03</span>Represent time</a><a href="#part-4"><span>04</span>Learning the relations</a><a href="#part-5"><span>05</span>Compare like with like</a><a href="#part-6"><span>06</span>Conclusion · Which model keeps up when the arm changes direction?</a><a href="#part-7"><span>07</span>Sources</a></nav>
    <div class="note-keywords"><a href="/en/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/en/blog/?q=GAT">#GAT</a><a href="/en/blog/?q=GRU">#GRU</a><a href="/en/blog/?q=NRI">#NRI</a><a href="/en/blog/?q=Graph%20neural%20networks">#Graph neural networks</a></div></details></aside>
    <div class="article-content"><h2 id="part-1">What a frame misses</h2>
@@ -350,7 +350,7 @@ window.tsyMotion = (() => {
 </tbody>
 </table></div><p><strong>Table 1 source.</strong> Adapted from Kipf et al. (2018), <a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">Figure 6, left panel, and section 5.2, PDF p. 7</a>. Values were read off curves and rounded to four decimals. Shaded intervals are omitted. These approximations from the paper’s walking experiment cannot be converted directly into the book’s accuracy figures.</p>
 <p>Errors are similar at 10 steps. At 40 steps, updating relations every step gives approximately 0.0022 versus 0.0033 with fixed learned relations. Why might repeated inference help? Look first at the skeleton on the left of each pair, then at the red arrowheads on the right.</p>
-<p><a href="https://tsy9542.github.io/assets/kipf-2018-figure-7.png"><img src="https://tsy9542.github.io/assets/kipf-2018-figure-7.png" alt="Two walking poses with skeletons and inferred graphs. Red arrows cluster at the right hand in (a) and left hand in (b)."></a></p>
+<p><a href="https://madebyseren.com/assets/kipf-2018-figure-7.png"><img src="https://madebyseren.com/assets/kipf-2018-figure-7.png" alt="Two walking poses with skeletons and inferred graphs. Red arrows cluster at the right hand in (a) and left hand in (b)."></a></p>
 <p><strong>Figure 03. Which hand receives more messages during arm swing?</strong></p>
 <p>Red arrows indicate learned message flow. They do not indicate the direction of hand travel. In (a) many arrows from other extremities point to the right hand. In (b) they concentrate on the left. With the same skeleton, the receiving joint changes with the phase of the swing. Only one of the four edge types is shown.</p>
 <p><strong>Figure 03 source.</strong> Kipf, Fetaya, Wang, Welling and Zemel (2018), <a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>, ICML, PMLR 80, pp. 2688–2697, <a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">Figure 7 (PDF p. 8)</a>. Reproduced under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The figure was extracted with original labels intact. The Chinese commentary was written separately.</p>

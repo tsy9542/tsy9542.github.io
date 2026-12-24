@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>尾端延遲與 p99｜平均只要 59 毫秒，為什麼還是有人等了一秒？ · Seren</title>
   <meta name="description" content="整頁若必須等齊所有服務，就會受最慢的一個拖累。假設十個請求彼此獨立，每個有 1% 機率超過半秒，至少一個超時的機率約為 9.56%。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/architecture-tail-latency/">
+  <link rel="canonical" href="https://madebyseren.com/blog/architecture-tail-latency/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="尾端延遲與 p99｜平均只要 59 毫秒，為什麼還是有人等了一秒？ · Seren">
   <meta property="og:description" content="整頁若必須等齊所有服務，就會受最慢的一個拖累。假設十個請求彼此獨立，每個有 1% 機率超過半秒，至少一個超時的機率約為 9.56%。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/architecture-tail-latency/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"平均只要 59 毫秒，為什麼還是有人等了一秒？","description":"整頁若必須等齊所有服務，就會受最慢的一個拖累。假設十個請求彼此獨立，每個有 1% 機率超過半秒，至少一個超時的機率約為 9.56%。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["p99","百分位數","尾端延遲","SRE","Fan-out"],"timeRequired":"PT4M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/architecture-tail-latency/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/architecture-tail-latency/","@id":"https://tsy9542.github.io/blog/architecture-tail-latency/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://research.google/pubs/the-tail-at-scale/","https://sre.google/sre-book/service-level-objectives/","https://sre.google/sre-book/monitoring-distributed-systems/","https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/architecture-tail-latency/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"平均只要 59 毫秒，為什麼還是有人等了一秒？","description":"整頁若必須等齊所有服務，就會受最慢的一個拖累。假設十個請求彼此獨立，每個有 1% 機率超過半秒，至少一個超時的機率約為 9.56%。","datePublished":"2026-12-17","articleSection":"系統架構","keywords":["p99","百分位數","尾端延遲","SRE","Fan-out"],"timeRequired":"PT4M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/architecture-tail-latency/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/architecture-tail-latency/","@id":"https://madebyseren.com/blog/architecture-tail-latency/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-18","citation":["https://research.google/pubs/the-tail-at-scale/","https://sre.google/sre-book/service-level-objectives/","https://sre.google/sre-book/monitoring-distributed-systems/","https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"平均只要 59 毫秒，為什麼還是有人等了一秒？","item":"https://tsy9542.github.io/blog/architecture-tail-latency/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/architecture-tail-latency/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/architecture-tail-latency/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"平均只要 59 毫秒，為什麼還是有人等了一秒？","item":"https://madebyseren.com/blog/architecture-tail-latency/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/architecture-tail-latency/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/architecture-tail-latency/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>

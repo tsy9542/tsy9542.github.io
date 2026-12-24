@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台 · Seren</title>
   <meta name="description" content="用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/tooljet-internal-tools/">
+  <link rel="canonical" href="https://madebyseren.com/blog/tooljet-internal-tools/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台 · Seren">
   <meta property="og:description" content="用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/tooljet-internal-tools/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","description":"用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。","datePublished":"2026-12-22","articleSection":"AI 與開發","keywords":["ToolJet","低程式碼","內部工具","後台系統","權限"],"timeRequired":"PT13M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/tooljet-internal-tools/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/tooljet-internal-tools/","@id":"https://tsy9542.github.io/blog/tooljet-internal-tools/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/ToolJet/ToolJet","https://docs.tooljet.com/docs/setup/try-tooljet","https://docs.tooljet.com/docs/setup/system-requirements","https://docs.tooljet.com/docs/getting-started/quickstart-guide","https://docs.tooljet.com/docs/user-management/role-based-access/access-control","https://docs.tooljet.com/docs/data-sources/postgresql","https://docs.tooljet.com/docs/security/constants/","https://arxiv.org/pdf/2103.11429","https://arxiv.org/abs/2107.07482","https://docs.tooljet.com/docs/app-builder/anti-patterns","https://tooljet.com/pricing","https://blog.tooljet.com/retool-alternatives-2026/","https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/","https://tray.ai/blog/tooljet-alternatives/","https://www.ox.security/ox-radar/vendor/tooljet/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/tooljet-internal-tools/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","description":"用 ToolJet 做一個報名後台，順便弄懂權限、參數化查詢和同時修改的問題。附可執行的實驗、驗收清單、官方價格試算與低程式碼研究。","datePublished":"2026-12-22","articleSection":"AI 與開發","keywords":["ToolJet","低程式碼","內部工具","後台系統","權限"],"timeRequired":"PT13M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/tooljet-internal-tools/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/tooljet-internal-tools/","@id":"https://madebyseren.com/blog/tooljet-internal-tools/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-22","citation":["https://github.com/ToolJet/ToolJet","https://docs.tooljet.com/docs/setup/try-tooljet","https://docs.tooljet.com/docs/setup/system-requirements","https://docs.tooljet.com/docs/getting-started/quickstart-guide","https://docs.tooljet.com/docs/user-management/role-based-access/access-control","https://docs.tooljet.com/docs/data-sources/postgresql","https://docs.tooljet.com/docs/security/constants/","https://arxiv.org/pdf/2103.11429","https://arxiv.org/abs/2107.07482","https://docs.tooljet.com/docs/app-builder/anti-patterns","https://tooljet.com/pricing","https://blog.tooljet.com/retool-alternatives-2026/","https://blog.tooljet.com/tooljet-at-the-start-of-2026-from-low-code-to-an-ai-native-enterprise-platform/","https://tray.ai/blog/tooljet-alternatives/","https://www.ox.security/ox-radar/vendor/tooljet/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","item":"https://tsy9542.github.io/blog/tooljet-internal-tools/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/tooljet-internal-tools/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/tooljet-internal-tools/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台","item":"https://madebyseren.com/blog/tooljet-internal-tools/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/tooljet-internal-tools/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/tooljet-internal-tools/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script></head>

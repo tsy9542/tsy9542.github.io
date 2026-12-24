@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具 · Seren</title>
   <meta name="description" content="用一張含條件機率的兩欄表格，追蹤 Markdown 解析和剪貼簿格式如何影響貼進 OneNote 的結果。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/markdown-paste-kit/">
+  <link rel="canonical" href="https://madebyseren.com/blog/markdown-paste-kit/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具 · Seren">
   <meta property="og:description" content="用一張含條件機率的兩欄表格，追蹤 Markdown 解析和剪貼簿格式如何影響貼進 OneNote 的結果。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/markdown-paste-kit/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具","description":"用一張含條件機率的兩欄表格，追蹤 Markdown 解析和剪貼簿格式如何影響貼進 OneNote 的結果。","datePublished":"2026-12-24","articleSection":"AI 與開發","keywords":["Markdown","OneNote","Clipboard API","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/markdown-paste-kit/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/markdown-paste-kit/","@id":"https://tsy9542.github.io/blog/markdown-paste-kit/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-24"}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/markdown-paste-kit/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具","description":"用一張含條件機率的兩欄表格，追蹤 Markdown 解析和剪貼簿格式如何影響貼進 OneNote 的結果。","datePublished":"2026-12-24","articleSection":"AI 與開發","keywords":["Markdown","OneNote","Clipboard API","JavaScript"],"timeRequired":"PT5M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/markdown-paste-kit/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/markdown-paste-kit/","@id":"https://madebyseren.com/blog/markdown-paste-kit/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-24"}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具","item":"https://tsy9542.github.io/blog/markdown-paste-kit/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/markdown-paste-kit/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/markdown-paste-kit/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具","item":"https://madebyseren.com/blog/markdown-paste-kit/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/markdown-paste-kit/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/markdown-paste-kit/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -197,7 +197,7 @@ window.tsyMotion = (() => {
 <span class="line"><span>| Measure | Value |</span></span>
 <span class="line"><span>| --- | --- |</span></span>
 <span class="line"><span>| $P(Rain|Clouds)$ | **60%** |</span></span>
-<span class="line"><span>| $P(Rain)$ | 20% |</span></span></code></pre></figure><p><img src="https://tsy9542.github.io/assets/markdown-paste-kit.png" alt="Markdown 原文與轉換後的兩欄表格"></p>
+<span class="line"><span>| $P(Rain)$ | 20% |</span></span></code></pre></figure><p><img src="https://madebyseren.com/assets/markdown-paste-kit.png" alt="Markdown 原文與轉換後的兩欄表格"></p>
 <p><em>在 Chromium 執行 Markdown Paste Kit。左邊是原文，右邊是貼進 OneNote 前的工具預覽。</em></p>
 <p>預覽的第一格是 <code>P(Rain∣Clouds)</code>。仔細看中間那條線，原文用的是 ASCII 直線 U+007C，轉換後顯示的是數學符號 ∣，碼位為 U+2223。兩者看起來接近，只有前者兼作 Markdown 表格分隔符號。</p>
 <p>轉換器在處理表格時會保護已辨識的公式，也會處理加了跳脫字元的直線和行內程式碼。要是把整篇的直線全部替換掉，表格就拆不開了。解析器得先知道公式或程式碼在哪裡結束，才能判斷儲存格的邊界。</p>
@@ -213,11 +213,11 @@ window.tsyMotion = (() => {
 <p><strong>接著貼兩次。</strong> 分別貼進純文字編輯器與 OneNote。如果 OneNote 提供<strong>保留來源格式</strong>，請選它。兩邊的數字都正確卻都沒有表格時，可以選取預覽內容，改用鍵盤手動複製。這樣即使瀏覽器限制自動寫入剪貼簿，也能測試富文字傳遞。</p>
 <p>這份筆記最值得檢查的是能不能單獨編輯 60% 那一格。靠空白排整齊的文字，常常到動手改數字時才露出破綻。</p>
 <h2 id="part-4">在瀏覽器試試同一列表格</h2>
-<p>開啟 <a href="https://tsy9542.github.io/markdown-paste-kit/">Markdown Paste Kit 線上版</a>，貼上前面的天氣預報表格。確認 <strong>60%</strong> 在第二欄，按「複製富文字」，再貼到 OneNote。轉換在瀏覽器內完成，筆記內容留在自己的裝置上。</p>
+<p>開啟 <a href="https://madebyseren.com/markdown-paste-kit/">Markdown Paste Kit 線上版</a>，貼上前面的天氣預報表格。確認 <strong>60%</strong> 在第二欄，按「複製富文字」，再貼到 OneNote。轉換在瀏覽器內完成，筆記內容留在自己的裝置上。</p>
 <p>想離線使用，可以到 GitHub 開啟 <a href="https://github.com/tsy9542/markdown-paste-kit/blob/main/index.html">index.html</a>，按 <strong>Download raw file</strong> 下載，再用 Chrome 或 Edge 開啟。建置時已將 Marked、KaTeX 和應用程式打包進同一個檔案。<a href="https://github.com/tsy9542/markdown-paste-kit">GitHub 原始碼</a>裡的 <code>src/converter.js</code> 負責解析，<code>src/app.js</code> 則處理複製。</p>
 <h2 id="part-5">把文章搬到 Medium 時，圖和程式碼去哪了？</h2>
 <p>我把個人網站的文章網址貼進 Medium Import 後，發現部分圖表和程式碼消失了。逐張把圖片貼回去確實有效。這讓我想到另一個測試。當輸入換成網址，接收端實際讀到哪些內容？</p>
-<p>我做了 <a href="https://tsy9542.github.io/medium-bridge/">Medium Bridge</a>，把原文整理成匯入工具容易讀取的網頁。想試試看，可以按「試用獨立示範文章」。這篇<a href="https://tsy9542.github.io/medium-bridge/demo/">雨量範例</a>用虛構資料做了一張表格，並附上一小段計算程式。匯入後，可以檢查兩次讀數的順序，以及程式碼有沒有保留換行。</p>
+<p>我做了 <a href="https://madebyseren.com/medium-bridge/">Medium Bridge</a>，把原文整理成匯入工具容易讀取的網頁。想試試看，可以按「試用獨立示範文章」。這篇<a href="https://madebyseren.com/medium-bridge/demo/">雨量範例</a>用虛構資料做了一張表格，並附上一小段計算程式。匯入後，可以檢查兩次讀數的順序，以及程式碼有沒有保留換行。</p>
 <p>處理自己的文章時，請確認文字、圖片與程式碼都是自己的作品，或已取得轉載授權。公開可讀不代表同意轉載。勾選授權確認後，才能產生匯入網址。持有連結的人都能在 24 小時內讀取上傳的圖文。</p>
 <p>按「複製並前往 Medium Import」，再把連結貼進 <a href="https://medium.com/p/import">Medium Import</a>。如果有提供原文網址，工具會在文末附上來源連結，也會在網頁標頭加入 canonical 標記。發布前，記得核對草稿的出處、Medium 設定裡的原文網址，以及圖片是否已由 Medium 保存。</p>
 </div>

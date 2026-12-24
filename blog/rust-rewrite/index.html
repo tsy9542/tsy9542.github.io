@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移 · Seren</title>
   <meta name="description" content="先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/rust-rewrite/">
+  <link rel="canonical" href="https://madebyseren.com/blog/rust-rewrite/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移 · Seren">
   <meta property="og:description" content="先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/rust-rewrite/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","description":"先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。","datePublished":"2026-12-18","articleSection":"系統架構","keywords":["Rust","Python","PyO3","效能分析"],"timeRequired":"PT21M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/rust-rewrite/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/rust-rewrite/","@id":"https://tsy9542.github.io/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://blog.google/security/rust-in-android-move-fast-fix-things/","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/","https://www.anthropic.com/research/migrating-api-to-rust","https://github.com/openai/codex/discussions/1174","https://github.com/openai/codex/discussions/1266","https://github.com/openai/codex/releases/tag/rust-v0.2.0","https://openai.com/index/unlocking-the-codex-harness/","https://bun.com/blog/bun-in-rust","https://bun.com/blog/bun-v1.4","https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/","https://huggingface.co/blog/migrating-the-hub-to-xet","https://discord.com/blog/why-discord-is-switching-from-go-to-rust","https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/rust-rewrite/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","description":"先量這個函式占總耗時多少。十秒的工作若只有兩秒能加速，讓那段快十倍也只會縮到 8.2 秒。再把資料複製、部署與維護成本算進去，才知道值不值得換。","datePublished":"2026-12-18","articleSection":"系統架構","keywords":["Rust","Python","PyO3","效能分析"],"timeRequired":"PT21M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/rust-rewrite/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/rust-rewrite/","@id":"https://madebyseren.com/blog/rust-rewrite/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-18","citation":["https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://plv.mpi-sws.org/rustbelt/popl18/","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://docs.python.org/3/reference/datamodel.html","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource","https://doi.org/10.1145/1465482.1465560","https://users.cs.duke.edu/~lkw34/papers/amdahl-afips1967.pdf#page=1","https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/","https://blog.google/security/rust-in-android-move-fast-fix-things/","https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/","https://pyo3.rs/main/","https://www.anthropic.com/research/migrating-api-to-rust","https://github.com/openai/codex/discussions/1174","https://github.com/openai/codex/discussions/1266","https://github.com/openai/codex/releases/tag/rust-v0.2.0","https://openai.com/index/unlocking-the-codex-harness/","https://bun.com/blog/bun-in-rust","https://bun.com/blog/bun-v1.4","https://engineering.fb.com/2023/04/06/open-source/buck2-open-source-large-scale-build-system/","https://huggingface.co/blog/migrating-the-hub-to-xet","https://discord.com/blog/why-discord-is-switching-from-go-to-rust","https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html?hl=en"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","item":"https://tsy9542.github.io/blog/rust-rewrite/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/rust-rewrite/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/rust-rewrite/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移","item":"https://madebyseren.com/blog/rust-rewrite/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/rust-rewrite/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/rust-rewrite/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>

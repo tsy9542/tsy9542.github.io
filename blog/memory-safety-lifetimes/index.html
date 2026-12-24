@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>一段資料何時可以讀？從堆疊與堆積理解記憶體安全 · Seren</title>
   <meta name="description" content="用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
+  <link rel="canonical" href="https://madebyseren.com/blog/memory-safety-lifetimes/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="一段資料何時可以讀？從堆疊與堆積理解記憶體安全 · Seren">
   <meta property="og:description" content="用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全","description":"用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","一段資料何時可以讀？從堆疊與堆積理解記憶體安全"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/memory-safety-lifetimes/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/memory-safety-lifetimes/","@id":"https://tsy9542.github.io/blog/memory-safety-lifetimes/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf","https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf","https://man7.org/linux/man-pages/man3/malloc.3.html","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf","https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://doc.rust-lang.org/std/vec/struct.Vec.html","https://doc.rust-lang.org/std/primitive.slice.html","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://doc.rust-lang.org/book/ch15-06-reference-cycles.html","https://clang.llvm.org/docs/AddressSanitizer.html","https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html","https://docs.kernel.org/admin-guide/sysctl/kernel.html","https://man7.org/linux/man-pages/man2/mprotect.2.html","https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/memory-safety-lifetimes/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全","description":"用一個圖片緩衝區區分配置容量、有效長度與物件生命週期。從 C 的範圍判斷到 Rust 借用規則，理解作業系統保護不到的細節。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","一段資料何時可以讀？從堆疊與堆積理解記憶體安全"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/memory-safety-lifetimes/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/memory-safety-lifetimes/","@id":"https://madebyseren.com/blog/memory-safety-lifetimes/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf","https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf","https://man7.org/linux/man-pages/man3/malloc.3.html","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf","https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html","https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html","https://doc.rust-lang.org/std/vec/struct.Vec.html","https://doc.rust-lang.org/std/primitive.slice.html","https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html","https://doc.rust-lang.org/book/ch15-06-reference-cycles.html","https://clang.llvm.org/docs/AddressSanitizer.html","https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html","https://docs.kernel.org/admin-guide/sysctl/kernel.html","https://man7.org/linux/man-pages/man2/mprotect.2.html","https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/memory-safety-lifetimes/","name":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/memory-safety-lifetimes/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/memory-safety-lifetimes/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/memory-safety-lifetimes/","name":"一段資料何時可以讀？從堆疊與堆積理解記憶體安全"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/memory-safety-lifetimes/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/memory-safety-lifetimes/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

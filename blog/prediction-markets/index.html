@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>預測市場入門：Polymarket 的 62% 怎麼來？ · Seren</title>
   <meta name="description" content="不一定。畫面上的數字可能是買賣報價的中點。要知道一筆委託能買到多少，得看賣方各檔的價格和數量。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/prediction-markets/">
+  <link rel="canonical" href="https://madebyseren.com/blog/prediction-markets/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="預測市場入門：Polymarket 的 62% 怎麼來？ · Seren">
   <meta property="og:description" content="不一定。畫面上的數字可能是買賣報價的中點。要知道一筆委託能買到多少，得看賣方各檔的價格和數量。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/prediction-markets/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"預測市場入門：Polymarket 的 62% 怎麼來？","description":"不一定。畫面上的數字可能是買賣報價的中點。要知道一筆委託能買到多少，得看賣方各檔的價格和數量。","datePublished":"2026-12-18","articleSection":"金融研究","keywords":["預測市場","Polymarket","Prediction Markets","機率校準","Brier Score","社會網絡分析"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/prediction-markets/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/prediction-markets/","@id":"https://tsy9542.github.io/blog/prediction-markets/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://users.nber.org/~jwolfers/papers/InterpretingPredictionMarketPrices%28NBER%29.pdf","https://www.biz.uiowa.edu/faculty/trietz/papers/long%20run%20accuracy.pdf","https://docs.polymarket.com/concepts/prices-orderbook","https://docs.polymarket.com/trading/fees","https://docs.polymarket.com/concepts/markets-events","https://docs.polymarket.com/market-data/prices-order-books","https://docs.polymarket.com/concepts/resolution","https://websites.umich.edu/kathrynd/JEP.WolfersandZitzewitz.pdf","https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/prediction-markets/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"預測市場入門：Polymarket 的 62% 怎麼來？","description":"不一定。畫面上的數字可能是買賣報價的中點。要知道一筆委託能買到多少，得看賣方各檔的價格和數量。","datePublished":"2026-12-18","articleSection":"金融研究","keywords":["預測市場","Polymarket","Prediction Markets","機率校準","Brier Score","社會網絡分析"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/prediction-markets/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/prediction-markets/","@id":"https://madebyseren.com/blog/prediction-markets/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-18","citation":["https://users.nber.org/~jwolfers/papers/InterpretingPredictionMarketPrices%28NBER%29.pdf","https://www.biz.uiowa.edu/faculty/trietz/papers/long%20run%20accuracy.pdf","https://docs.polymarket.com/concepts/prices-orderbook","https://docs.polymarket.com/trading/fees","https://docs.polymarket.com/concepts/markets-events","https://docs.polymarket.com/market-data/prices-order-books","https://docs.polymarket.com/concepts/resolution","https://websites.umich.edu/kathrynd/JEP.WolfersandZitzewitz.pdf","https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"預測市場入門：Polymarket 的 62% 怎麼來？","item":"https://tsy9542.github.io/blog/prediction-markets/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/prediction-markets/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/prediction-markets/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"預測市場入門：Polymarket 的 62% 怎麼來？","item":"https://madebyseren.com/blog/prediction-markets/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/prediction-markets/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/prediction-markets/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>

@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行 · Seren</title>
   <meta name="description" content="追蹤匯出程式從 C 原始碼變成 Linux 行程的過程，再用四組 GCC 建置拆開最佳化與斷言的影響。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/compilers-runtime-assertions/">
+  <link rel="canonical" href="https://madebyseren.com/blog/compilers-runtime-assertions/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行 · Seren">
   <meta property="og:description" content="追蹤匯出程式從 C 原始碼變成 Linux 行程的過程，再用四組 GCC 建置拆開最佳化與斷言的影響。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/compilers-runtime-assertions/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行","description":"追蹤匯出程式從 C 原始碼變成 Linux 行程的過程，再用四組 GCC 建置拆開最佳化與斷言的影響。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/compilers-runtime-assertions/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/compilers-runtime-assertions/","@id":"https://tsy9542.github.io/blog/compilers-runtime-assertions/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html","https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html","https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html","https://man7.org/linux/man-pages/man5/elf.5.html","https://man7.org/linux/man-pages/man2/execve.2.html","https://man7.org/linux/man-pages/man8/ld.so.8.html","https://man7.org/linux/man-pages/man3/assert.3.html","https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf","https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/compilers-runtime-assertions/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行","description":"追蹤匯出程式從 C 原始碼變成 Linux 行程的過程，再用四組 GCC 建置拆開最佳化與斷言的影響。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/compilers-runtime-assertions/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/compilers-runtime-assertions/","@id":"https://madebyseren.com/blog/compilers-runtime-assertions/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html","https://gcc.gnu.org/onlinedocs/gcc/Preprocessor-Options.html","https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html","https://man7.org/linux/man-pages/man5/elf.5.html","https://man7.org/linux/man-pages/man2/execve.2.html","https://man7.org/linux/man-pages/man8/ld.so.8.html","https://man7.org/linux/man-pages/man3/assert.3.html","https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf","https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/compilers-runtime-assertions/","name":"同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/compilers-runtime-assertions/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/compilers-runtime-assertions/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/compilers-runtime-assertions/","name":"同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/compilers-runtime-assertions/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/compilers-runtime-assertions/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

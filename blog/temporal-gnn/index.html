@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>時間 GNN 如何預測走路的下一步？ · Seren</title>
   <meta name="description" content="一張照片很難看出手往哪裡擺。時間圖神經網路（Temporal GNN）能把連續影格中的移動方向與關節之間的關係一起納入預測。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/temporal-gnn/">
+  <link rel="canonical" href="https://madebyseren.com/blog/temporal-gnn/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="時間 GNN 如何預測走路的下一步？ · Seren">
   <meta property="og:description" content="一張照片很難看出手往哪裡擺。時間圖神經網路（Temporal GNN）能把連續影格中的移動方向與關節之間的關係一起納入預測。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/temporal-gnn/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時間 GNN 如何預測走路的下一步？","description":"一張照片很難看出手往哪裡擺。時間圖神經網路（Temporal GNN）能把連續影格中的移動方向與關節之間的關係一起納入預測。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/temporal-gnn/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/temporal-gnn/","@id":"https://tsy9542.github.io/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/temporal-gnn/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時間 GNN 如何預測走路的下一步？","description":"一張照片很難看出手往哪裡擺。時間圖神經網路（Temporal GNN）能把連續影格中的移動方向與關節之間的關係一起納入預測。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/temporal-gnn/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/temporal-gnn/","@id":"https://madebyseren.com/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-18","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"時間 GNN 如何預測走路的下一步？","item":"https://tsy9542.github.io/blog/temporal-gnn/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/temporal-gnn/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/temporal-gnn/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"時間 GNN 如何預測走路的下一步？","item":"https://madebyseren.com/blog/temporal-gnn/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/temporal-gnn/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/temporal-gnn/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>
@@ -350,7 +350,7 @@ window.tsyMotion = (() => {
 </tbody>
 </table></div><p><strong>表 1 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">圖 6 左圖及第 5.2 節，PDF 第 7 頁</a> 整理。各值由原圖曲線讀取，四捨五入至小數點後四位，未列陰影區間。這些近似值來自論文的步行實驗，不能直接換算成書中的準確率。</p>
 <p>預測 10 步時，四種設定的誤差很接近。到 40 步時，逐步更新關係的誤差約為 0.0022，固定學到的關係則約為 0.0033。為什麼每一步都重新推斷關係會有幫助？先看下圖每組左側的骨架，再看右側紅色箭頭的尖端落在哪裡。</p>
-<p><a href="https://tsy9542.github.io/assets/kipf-2018-figure-7.png"><img src="https://tsy9542.github.io/assets/kipf-2018-figure-7.png" alt="兩組步行姿態各自對照骨架與推斷圖。紅色箭頭在（a）集中於右手，在（b）集中於左手。"></a></p>
+<p><a href="https://madebyseren.com/assets/kipf-2018-figure-7.png"><img src="https://madebyseren.com/assets/kipf-2018-figure-7.png" alt="兩組步行姿態各自對照骨架與推斷圖。紅色箭頭在（a）集中於右手，在（b）集中於左手。"></a></p>
 <p><strong>圖 03　擺臂時，哪一隻手接收較多訊息？</strong></p>
 <p>紅色箭頭表示模型學到的訊息傳遞方向，手的移動方向則無法從箭頭判斷。在（a）中，許多來自其他肢端的箭頭指向右手。換到（b）的步態，箭頭轉而集中在左手。兩個姿態的骨架連接方式相同，模型卻會隨擺臂階段改變接收訊息的關節。圖中只展示四種邊類型中的一種。</p>
 <p><strong>圖 03 來源</strong>　Kipf、Fetaya、Wang、Welling 與 Zemel（2018），<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML，PMLR 80，頁 2688–2697，<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">Figure 7（PDF 第 8 頁）</a>。依 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 引用，從原頁擷取圖版，保留原標籤，中文解說另撰。</p>

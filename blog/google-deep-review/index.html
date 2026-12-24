@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿 · Seren</title>
   <meta name="description" content="Deep Review 能在投稿前幫作者找出推論漏洞。用原始研究拆解 89.7% 的分母，再用一張核對表，決定哪些意見該改稿、補實驗或保留原文。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/google-deep-review/">
+  <link rel="canonical" href="https://madebyseren.com/blog/google-deep-review/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿 · Seren">
   <meta property="og:description" content="Deep Review 能在投稿前幫作者找出推論漏洞。用原始研究拆解 89.7% 的分母，再用一張核對表，決定哪些意見該改稿、補實驗或保留原文。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/google-deep-review/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿","description":"Deep Review 能在投稿前幫作者找出推論漏洞。用原始研究拆解 89.7% 的分母，再用一張核對表，決定哪些意見該改稿、補實驗或保留原文。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["Google Research","Deep Review","PAT","同儕審查"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/google-deep-review/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/google-deep-review/","@id":"https://tsy9542.github.io/blog/google-deep-review/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://tsy9542.github.io/blog/"},"dateModified":"2026-12-19","citation":["https://research.google/deepreview/","https://research.google/blog/analyzing-technical-documents-with-deep-review/","https://arxiv.org/html/2606.28277v1","https://blog.icml.cc/2026/03/30/retrospective-on-pat-x-icml-2026-ai-paper-assistant-program/","https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/google-deep-review/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿","description":"Deep Review 能在投稿前幫作者找出推論漏洞。用原始研究拆解 89.7% 的分母，再用一張核對表，決定哪些意見該改稿、補實驗或保留原文。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["Google Research","Deep Review","PAT","同儕審查"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/google-deep-review/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/google-deep-review/","@id":"https://madebyseren.com/blog/google-deep-review/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-19","citation":["https://research.google/deepreview/","https://research.google/blog/analyzing-technical-documents-with-deep-review/","https://arxiv.org/html/2606.28277v1","https://blog.icml.cc/2026/03/30/retrospective-on-pat-x-icml-2026-ai-paper-assistant-program/","https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿","item":"https://tsy9542.github.io/blog/google-deep-review/"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/google-deep-review/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/google-deep-review/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿","item":"https://madebyseren.com/blog/google-deep-review/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/google-deep-review/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/google-deep-review/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=0e7c7533f844"></script>

@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係 · Seren</title>
   <meta name="description" content="Cloudflare 的解析器為何突然回傳 SERVFAIL？從根區簽章過期事件，分清快取期限、DNSSEC 與加密 DNS。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/dns-resolution-trust/">
+  <link rel="canonical" href="https://madebyseren.com/blog/dns-resolution-trust/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係 · Seren">
   <meta property="og:description" content="Cloudflare 的解析器為何突然回傳 SERVFAIL？從根區簽章過期事件，分清快取期限、DNSSEC 與加密 DNS。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/dns-resolution-trust/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係","description":"Cloudflare 的解析器為何突然回傳 SERVFAIL？從根區簽章過期事件，分清快取期限、DNSSEC 與加密 DNS。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/dns-resolution-trust/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/dns-resolution-trust/","@id":"https://tsy9542.github.io/blog/dns-resolution-trust/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc1034.html","https://www.rfc-editor.org/rfc/rfc1035.html","https://www.rfc-editor.org/rfc/rfc2308.html","https://www.rfc-editor.org/rfc/rfc4033.html","https://www.rfc-editor.org/rfc/rfc8484.html","https://www.rfc-editor.org/rfc/rfc8767.html","https://www.rfc-editor.org/rfc/rfc9499.html","https://www.rfc-editor.org/rfc/rfc3596.html","https://www.rfc-editor.org/rfc/rfc4035.html#section-5","https://www.rfc-editor.org/rfc/rfc9076.html","https://blog.cloudflare.com/1-1-1-1-lookup-failures-on-october-4th-2023/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/dns-resolution-trust/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係","description":"Cloudflare 的解析器為何突然回傳 SERVFAIL？從根區簽章過期事件，分清快取期限、DNSSEC 與加密 DNS。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/dns-resolution-trust/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/dns-resolution-trust/","@id":"https://madebyseren.com/blog/dns-resolution-trust/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://www.rfc-editor.org/rfc/rfc1034.html","https://www.rfc-editor.org/rfc/rfc1035.html","https://www.rfc-editor.org/rfc/rfc2308.html","https://www.rfc-editor.org/rfc/rfc4033.html","https://www.rfc-editor.org/rfc/rfc8484.html","https://www.rfc-editor.org/rfc/rfc8767.html","https://www.rfc-editor.org/rfc/rfc9499.html","https://www.rfc-editor.org/rfc/rfc3596.html","https://www.rfc-editor.org/rfc/rfc4035.html#section-5","https://www.rfc-editor.org/rfc/rfc9076.html","https://blog.cloudflare.com/1-1-1-1-lookup-failures-on-october-4th-2023/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/dns-resolution-trust/","name":"DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/dns-resolution-trust/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/dns-resolution-trust/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/dns-resolution-trust/","name":"DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/dns-resolution-trust/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/dns-resolution-trust/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>

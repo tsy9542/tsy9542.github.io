@@ -52,7 +52,7 @@ if (info) {
 }
 
 const panel = document.querySelector('#traffic-settings')
-if (panel && location.origin === 'https://tsy9542.github.io') {
+if (panel && ['https://madebyseren.com','https://www.madebyseren.com','https://tsy9542.github.io'].includes(location.origin)) {
   const api = 'https://tsy-personal-site.aptmarmot.chatgpt.site/api/audience'
   const output = document.querySelector('#visit-total')
   const opener = document.querySelector('.privacy-open')

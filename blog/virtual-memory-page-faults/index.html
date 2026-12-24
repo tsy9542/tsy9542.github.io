@@ -9,14 +9,14 @@
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
   <title>虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁 · Seren</title>
   <meta name="description" content="從一個十六進位位址算出實體位置，再用五次 Linux 實驗觀察建立映射、第一次寫入、再次覆寫和解除映射的差異。">
-  <link rel="canonical" href="https://tsy9542.github.io/blog/virtual-memory-page-faults/">
+  <link rel="canonical" href="https://madebyseren.com/blog/virtual-memory-page-faults/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Seren">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁 · Seren">
   <meta property="og:description" content="從一個十六進位位址算出實體位置，再用五次 Linux 實驗觀察建立映射、第一次寫入、再次覆寫和解除映射的差異。">
-  <meta property="og:url" content="https://tsy9542.github.io/blog/virtual-memory-page-faults/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁","description":"從一個十六進位位址算出實體位置，再用五次 Linux 實驗觀察建立映射、第一次寫入、再次覆寫和解除映射的差異。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"],"timeRequired":"PT9M","author":{"@type":"Person","@id":"https://tsy9542.github.io/#author","name":"Seren","url":"https://tsy9542.github.io/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tsy9542.github.io/blog/virtual-memory-page-faults/"},"inLanguage":"zh-TW","url":"https://tsy9542.github.io/blog/virtual-memory-page-faults/","@id":"https://tsy9542.github.io/blog/virtual-memory-page-faults/#article","isPartOf":{"@type":"CollectionPage","@id":"https://tsy9542.github.io/blog/security/#series","url":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf","https://docs.kernel.org/mm/page_tables.html","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf","https://docs.kernel.org/admin-guide/mm/concepts.html","https://man7.org/linux/man-pages/man2/mmap.2.html","https://man7.org/linux/man-pages/man2/mprotect.2.html","https://man7.org/linux/man-pages/man2/fork.2.html","https://man7.org/linux/man-pages/man2/getrusage.2.html","https://docs.kernel.org/filesystems/proc.html","https://docs.python.org/3.12/library/mmap.html","https://docs.python.org/3.12/library/resource.html","https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"]}</script>
+  <meta property="og:url" content="https://madebyseren.com/blog/virtual-memory-page-faults/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁","description":"從一個十六進位位址算出實體位置，再用五次 Linux 實驗觀察建立映射、第一次寫入、再次覆寫和解除映射的差異。","datePublished":"2026-12-21","articleSection":"資訊安全","keywords":["資訊安全","虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"],"timeRequired":"PT9M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/virtual-memory-page-faults/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/virtual-memory-page-faults/","@id":"https://madebyseren.com/blog/virtual-memory-page-faults/#article","isPartOf":{"@type":"CollectionPage","@id":"https://madebyseren.com/blog/security/#series","url":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},"dateModified":"2026-12-21","citation":["https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf","https://docs.kernel.org/mm/page_tables.html","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf","https://docs.kernel.org/admin-guide/mm/concepts.html","https://man7.org/linux/man-pages/man2/mmap.2.html","https://man7.org/linux/man-pages/man2/mprotect.2.html","https://man7.org/linux/man-pages/man2/fork.2.html","https://man7.org/linux/man-pages/man2/getrusage.2.html","https://docs.kernel.org/filesystems/proc.html","https://docs.python.org/3.12/library/mmap.html","https://docs.python.org/3.12/library/resource.html","https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
   <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
 <meta name="author" content="Seren">
-  <link rel="author" href="https://tsy9542.github.io/#about">
+  <link rel="author" href="https://madebyseren.com/#about">
   <style>
 @media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -48,9 +48,9 @@
 .note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
 .note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
 </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://tsy9542.github.io/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://tsy9542.github.io/blog/"},{"@type":"ListItem","position":3,"item":"https://tsy9542.github.io/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://tsy9542.github.io/blog/virtual-memory-page-faults/","name":"虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"}]}</script>
-  <link rel="alternate" hreflang="zh-Hant" href="https://tsy9542.github.io/blog/virtual-memory-page-faults/">
-  <link rel="alternate" hreflang="en" href="https://tsy9542.github.io/en/blog/virtual-memory-page-faults/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"item":"https://madebyseren.com/blog/security/","name":"資訊安全系列"},{"@type":"ListItem","position":4,"item":"https://madebyseren.com/blog/virtual-memory-page-faults/","name":"虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/virtual-memory-page-faults/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/virtual-memory-page-faults/">
   <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
   <link rel="stylesheet" href="/assets/mobile.css?v=m3">
   <script src="/assets/language.js?v=3989aa31deb5"></script>
