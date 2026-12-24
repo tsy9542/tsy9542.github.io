@@ -217,8 +217,9 @@ window.tsyMotion = (() => {
 <p>想離線使用，可以到 GitHub 開啟 <a href="https://github.com/tsy9542/markdown-paste-kit/blob/main/index.html">index.html</a>，按 <strong>Download raw file</strong> 下載，再用 Chrome 或 Edge 開啟。建置時已將 Marked、KaTeX 和應用程式打包進同一個檔案。<a href="https://github.com/tsy9542/markdown-paste-kit">GitHub 原始碼</a>裡的 <code>src/converter.js</code> 負責解析，<code>src/app.js</code> 則處理複製。</p>
 <h2 id="part-5">把文章搬到 Medium 時，圖和程式碼去哪了？</h2>
 <p>我把個人網站的文章網址貼進 Medium Import 後，發現部分圖表和程式碼消失了。逐張把圖片貼回去確實有效。這讓我想到另一個測試。當輸入換成網址，接收端實際讀到哪些內容？</p>
-<p>我做了 <a href="https://tsy9542.github.io/medium-bridge/">Medium Bridge</a>，先把原文整理成結構簡單的網頁。拿<a href="https://tsy9542.github.io/blog/markdown-paste-kit/">這篇文章</a>試試，預覽應該有三段程式碼和一張圖片。按「產生 Medium 匯入網址」，把連結貼進 <a href="https://medium.com/p/import">Medium Import</a>，再到草稿核對這四個項目。如果程式碼仍然消失，可以改成圖片保留排版，代價是讀者無法直接複製原碼。</p>
-<p>產生匯入網址時，工具會上傳文章與圖片。持有連結的人都能在 24 小時內開啟頁面，因此只適合已獲授權公開的內容。發布前，還要確認 Medium 已保存圖片，並將 canonical 網址指回原文。</p>
+<p>我做了 <a href="https://tsy9542.github.io/medium-bridge/">Medium Bridge</a>，把原文整理成匯入工具容易讀取的網頁。想試試看，可以按「試用獨立示範文章」。這篇<a href="https://tsy9542.github.io/medium-bridge/demo/">雨量範例</a>用虛構資料做了一張表格，並附上一小段計算程式。匯入後，可以檢查兩次讀數的順序，以及程式碼有沒有保留換行。</p>
+<p>處理自己的文章時，請確認文字、圖片與程式碼都是自己的作品，或已取得轉載授權。公開可讀不代表同意轉載。勾選授權確認後，才能產生匯入網址。持有連結的人都能在 24 小時內讀取上傳的圖文。</p>
+<p>按「複製並前往 Medium Import」，再把連結貼進 <a href="https://medium.com/p/import">Medium Import</a>。如果有提供原文網址，工具會在文末附上來源連結，也會在網頁標頭加入 canonical 標記。發布前，記得核對草稿的出處、Medium 設定裡的原文網址，以及圖片是否已由 Medium 保存。</p>
 </div>
    <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/n8n-workflow-automation/">報名之後的雜事，能不能自己跑完？n8n 流程自動化入門<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a><a href="/blog/tooljet-internal-tools/">藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 13 分鐘</span></a></footer>
   </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">

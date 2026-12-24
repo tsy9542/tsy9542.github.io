@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>一小時下了多少雨？｜Medium Bridge 示範</title>
+<link rel="canonical" href="https://tsy9542.github.io/medium-bridge/demo/">
+<style>body{max-width:680px;padding:5vw;margin:auto;color:#17372f;font:18px/1.75 system-ui}a{color:#00694f}table{width:100%;border-collapse:collapse}td,th{padding:10px 20px;border:1px solid #d3e1dc;text-align:left}th{background:#e2f0eb}pre{padding:18px;overflow:auto;background:#18352c;color:white;border-radius:10px}h1,h2{line-height:1.35}</style></head>
+<body><article><h1>一小時下了多少雨？</h1><div class="article-content">
+<p><strong>Medium Bridge 示範文章</strong>。這份虛構資料和範例程式可供任何人測試轉換與匯入。這項許可僅適用於本示範頁。</p>
+<p>下午三點，雨量筒裡有 18 毫米的水。這一小時就下了 18 毫米的雨嗎？要回答這個問題，得先看看兩點的紀錄。</p>
+<h2>先看兩次讀數</h2>
+<table><thead><tr><th>時間</th><th>累積雨量（毫米）</th></tr></thead><tbody><tr><td>14:00</td><td>12</td></tr><tr><td>15:00</td><td>18</td></tr></tbody></table>
+<h2>用差值算出這一小時的雨量</h2>
+<p>如果中途沒有倒掉雨水，就可以用後一次讀數減去前一次讀數。</p>
+<pre><code>const start = 12;
+const end = 18;
+console.log(end - start); // 6</code></pre>
+<p>這一小時下了 6 毫米的雨。要是只看最後一次讀數，就會連同先前的雨量一起算進去。</p>
+</div></article><footer><a href="https://tsy9542.github.io/medium-bridge/">開啟 Medium Bridge</a></footer></body></html>
