@@ -1,3 +1,49 @@
+// Current pages share the pre-paint theme. Old cached documents still own their inline fallback.
+if(document.currentScript?.hasAttribute('data-motion-init')){
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the scenery controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.currentScript.hasAttribute('data-lake')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','white','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Sync the choice after back/forward cache restores and changes in another tab.
+  function restore(){
+    const value=read('tsy-motion')
+    const next=['on','off'].includes(value)?value:'auto'
+    if(mode!==next){mode=next;update()}
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
+  window.addEventListener('storage',e=>{if(e.key==='tsy-motion'||e.key===null)restore()})
+  if(system.addEventListener)system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, home
+  }
+})()
+}
 // Apply the saved paper palette before any bilingual page paints.
 try{document.documentElement.toggleAttribute('data-moon-white',localStorage.getItem('tsy-season')==='white')}catch{}
 // The target is a real page even without JS. Keep the current filter, finance tab and content anchors.

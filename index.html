@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW" data-season="moon">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-22QiOVcUDYDBiMNbiBT9uaLl0HA4o8ElGOYli6naOfMINOvdJN2WRGrHhj4vaSPa' 'sha384-OUsqzPIdUdf+vINWRMtma0HDs5ASkcBCp2PbKsaeI4W/SEDdzF6dGDANRaxQxouu' 'sha384-Rp9vRhSDPmQqiInF2KmTDGeiNiOK9LmJwqTU46XvBsgFYTmC3iR69hPqsgfjb0TV'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX' 'sha384-SGsGVZZDNbVsPrYI4fKHUwGNalAJbJ2cwcsWBckN6F/dWdrpKHLpDXTgxRDSboL/'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-22QiOVcUDYDBiMNbiBT9uaLl0HA4o8ElGOYli6naOfMINOvdJN2WRGrHhj4vaSPa' 'sha384-Rp9vRhSDPmQqiInF2KmTDGeiNiOK9LmJwqTU46XvBsgFYTmC3iR69hPqsgfjb0TV'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX' 'sha384-SGsGVZZDNbVsPrYI4fKHUwGNalAJbJ2cwcsWBckN6F/dWdrpKHLpDXTgxRDSboL/'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-site-verification" content="707KMp080DjPMJbg3TGN1gC277hdgj9O5u0X13vijTE" />
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -43,7 +43,7 @@
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/">
   
   
-  <script src="/assets/language.js?v=6947ee61bea3001f" integrity="sha384-7XipYZIEeQKq6lJDUSQC6KVcEoffkGiIwmn9jU9jHGmnvF28tROR2RpWzbUIqzbJ"></script>
+  <script src="/assets/language.js?v=9fc1894c0af8138d" data-motion-init data-lake integrity="sha384-4j+dJIEZXrRH6yThlYOF5Rg/RNIUMhKJMrMhcOFY8rQoCZ6vKlxTtwye4y1wBJjH"></script>
   <link rel="modulepreload" href="/assets/scene-picker.js?v=852b82e1a044bb6e" integrity="sha384-IlB4mRDtZAqOZdqyweG7LwpQA06NKTPIcv4vzYlst2l0TVI0keL1OwDA1M5twj3f">
   <script>
     ;(()=>{
@@ -70,51 +70,7 @@
   <script type="module" src="/assets/stillwater/lake.js?v=eb067836c4c30b4e" integrity="sha384-nOpZ69RtXrUFBm90ZAemfBbfkzTBdn2G8p9Iwp4KEAIaxrHBPfB8yDztqC22Z2VW"></script>
   <noscript><style>#stage #dock,.season-controls{display:none!important}</style></noscript>
 <link rel="stylesheet" href="/assets/navigation.css?v=de0e4eb4ecb23008" integrity="sha384-dzYEONLnx24TWMSRMYaw5kDgV3ac0QMMEV+JlpKQcnr29JMxDDdPVbig6P2AndEj"></head>
-<body class="view-home"><script>
-// Set the theme before the first frame. Storage is optional, so
-// privacy settings must not suppress the scenery controls.
-window.tsyMotion = (() => {
-  const root = document.documentElement
-  const system = matchMedia('(prefers-reduced-motion: reduce)')
-  const home = document.body.classList.contains('view-home')
-  const read = key => {
-    try { return localStorage.getItem(key) } catch { return null }
-  }
-  // Retain existing keys so a new site name never resets personal settings.
-  const saved = read('tsy-season')
-  root.dataset.season = ['spring','summer','autumn','winter','moon','white','off'].includes(saved)
-    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
-  const preference = read('tsy-motion')
-  let mode = ['on','off'].includes(preference) ? preference : 'auto'
-  function update(){
-    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
-    root.dataset.motion = enabled ? 'on' : 'off'
-    window.dispatchEvent(new Event('tsy-motion'))
-  }
-  function select(value){
-    if (!['auto','on','off'].includes(value)) return
-    mode = value
-    try { localStorage.setItem('tsy-motion', mode) } catch {}
-    update()
-  }
-  // Sync the choice after back/forward cache restores and changes in another tab.
-  function restore(){
-    const value=read('tsy-motion')
-    const next=['on','off'].includes(value)?value:'auto'
-    if(mode!==next){mode=next;update()}
-  }
-  window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
-  window.addEventListener('storage',e=>{if(e.key==='tsy-motion'||e.key===null)restore()})
-  if(system.addEventListener)system.addEventListener('change',update)
-  else system.addListener(update)
-  update()
-  return {
-    get reduced(){ return root.dataset.motion === 'off' },
-    get mode(){ return mode },
-    select, home
-  }
-})()
-</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a aria-current="page" href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><section id="stage" aria-label="月下靜水"><script data-first-frame>
+<body class="view-home"><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a aria-current="page" href="/">首頁</a><a  href="/projects/">作品</a><a  href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><section id="stage" aria-label="月下靜水"><script data-first-frame>
 ;(()=>{
  const stage=document.getElementById('stage')
  const W=stage.clientWidth,H=stage.clientHeight

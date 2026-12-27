@@ -2,7 +2,7 @@
 <html lang="en" data-season="moon">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-dykVY7OoRVAEV9OCu8WhIyQIBhLFITolGsF+Q0OuYrrw6z8suuyktOc6tsfpTNj6'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-11/7ir+i+WXH38ORFRiClUqaBOJ94RQYEekkVLICEpFLOyEn+j8Rj8QByRRNl0IU' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-11/7ir+i+WXH38ORFRiClUqaBOJ94RQYEekkVLICEpFLOyEn+j8Rj8QByRRNl0IU' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
@@ -58,133 +58,9 @@
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/aead-encrypted-exports/">
   
   
-  <script src="/assets/language.js?v=6947ee61bea3001f" integrity="sha384-7XipYZIEeQKq6lJDUSQC6KVcEoffkGiIwmn9jU9jHGmnvF28tROR2RpWzbUIqzbJ"></script>
+  <script src="/assets/language.js?v=9fc1894c0af8138d" data-motion-init integrity="sha384-4j+dJIEZXrRH6yThlYOF5Rg/RNIUMhKJMrMhcOFY8rQoCZ6vKlxTtwye4y1wBJjH"></script>
 <link rel="stylesheet" href="/assets/security-series.css?v=89a8050b180648e0" integrity="sha384-8bqR/iYxX58i7sn+PtqQ7/HjBhuzAOULrc2cH6ysUNwvfu+/RWsN9W1trOwrkqYZ"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e9373a0" integrity="sha384-DCRCoT7UCq8sG3N7USC5nrpdT226flTNQO4LkDyJ+kEpkwrNlHjmKd5YPBO3W1xp"><script defer src="/assets/security-layout.js?v=403d04945298865a" integrity="sha384-XAihfWkyfk7I6bnVwDDPL3ORthK/h2dL9Ct5JMt78v+tuZeciRHvjFRRl1KnZxe+"></script><link rel="stylesheet" href="/assets/navigation.css?v=de0e4eb4ecb23008" integrity="sha384-dzYEONLnx24TWMSRMYaw5kDgV3ac0QMMEV+JlpKQcnr29JMxDDdPVbig6P2AndEj"></head>
-<body class="view-blog security-view"><script>
-// Set the theme before the first frame. Storage is optional, so
-// privacy settings must not suppress the intro or the animation controls.
-window.tsyMotion = (() => {
-  const root = document.documentElement
-  const system = matchMedia('(prefers-reduced-motion: reduce)')
-  const home = document.body.classList.contains('view-home')
-  const read = key => {
-    try { return localStorage.getItem(key) } catch { return null }
-  }
-  // Retain existing keys so a new site name never resets personal settings.
-  const saved = read('tsy-season')
-  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
-    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
-  const preference = read('tsy-motion')
-  let mode = ['on','off'].includes(preference) ? preference : 'auto'
-  let dismiss = null
-  function update(){
-    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
-    root.dataset.motion = enabled ? 'on' : 'off'
-    if (!enabled) dismiss?.()
-    window.dispatchEvent(new Event('tsy-motion'))
-  }
-  function select(value){
-    if (!['auto','on','off'].includes(value)) return
-    mode = value
-    try { localStorage.setItem('tsy-motion', mode) } catch {}
-    update()
-  }
-  // Measure the rendered four-point mark after the doors start opening.
-  // The light and its smaller glints follow the same quadratic arc.
-  function fly(gate){
-    const logo = document.querySelector('.hero-signature')
-    const star = gate.querySelector('.shoji-star')
-    if (!logo || !star.animate) return
-    const panel = gate.getBoundingClientRect()
-    const mark = logo.getBoundingClientRect()
-    const tip = getComputedStyle(logo, '::after')
-    const width = parseFloat(tip.width), height = parseFloat(tip.height)
-    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
-    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
-    if (![dx,dy,width,height].every(Number.isFinite)) return
-    const arc = Math.min(panel.width*.30, panel.height*.19)
-    const size = star.getBoundingClientRect()
-    const sx = width/size.width, sy = height/size.height
-    const points = Array.from({length:33},(_,i)=>{
-      const t = i/32, u = 1-t
-      const x = dx*t + 2*t*u*arc
-      const y = dy*t - 2*t*u*arc
-      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
-    })
-    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
-    star.animate(points,timing)
-    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
-      glint.animate(points.map(({transform},j)=>({
-        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
-      })),{...timing,delay:32*(i+1)})
-    })
-  }
-  function play(){
-    if (!home || root.dataset.motion !== 'on' || dismiss) return
-    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
-    const gate = document.createElement('button')
-    gate.type = 'button'
-    gate.className = 'shoji'
-    gate.setAttribute('aria-label','Skip intro')
-    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
-    const season = root.dataset.season
-    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
-    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
-    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
-      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
-    function skipOnScroll(){
-      if (window.scrollY > 0) close()
-    }
-    function close(){
-      gate.remove()
-      root.classList.remove('intro-active')
-      window.removeEventListener('keydown',close)
-      window.removeEventListener('scroll',skipOnScroll)
-      window.removeEventListener('pagehide',close)
-      window.removeEventListener('resize',close)
-      clearTimeout(launch)
-      clearTimeout(timeout)
-      dismiss = null
-    }
-    const launch = setTimeout(()=>fly(gate),540)
-    const timeout = setTimeout(close,1850)
-    dismiss = close
-    gate.onclick = close
-    window.addEventListener('keydown',close)
-    window.addEventListener('scroll',skipOnScroll,{passive:true})
-    window.addEventListener('pagehide',close)
-    window.addEventListener('resize',close)
-    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
-    root.classList.add('intro-active')
-    document.body.append(gate)
-  }
-  if (system.addEventListener) system.addEventListener('change',update)
-  else system.addListener(update)
-  update()
-  // Returning to a reading position must not put a door over the article.
-  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
-  function welcome(){
-    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
-    // The language switcher redirects this visit to the English homepage.
-    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
-    const key = 'seren-intro-seen'
-    try {
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key,'1')
-    } catch { /* A blocked store must not prevent the page from opening. */ }
-    play()
-  }
-  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
-    if (!document.hidden) welcome()
-    else document.addEventListener('visibilitychange',welcome,{once:true})
-  }
-  return {
-    get reduced(){ return root.dataset.motion === 'off' },
-    get mode(){ return mode },
-    select, play, home
-  }
-})()
-</script><a href="#sx-main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/aead-encrypted-exports/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="Security series index"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/en/blog/security/">Series index</a><span>25 notes</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/en/blog/security/#chapter-1"><span>01</span>Security research</a><button type="button" aria-label="Toggle Foundations of security research" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/en/blog/security-research-mindset/" title="How do security researchers recognize a vulnerability?"><span>01</span>Research and ethics</a></li><li><a href="/en/blog/xz-utils-backdoor/" title="The XZ Utils backdoor, from a half-second delay to a release archive"><span>02</span>XZ Utils backdoor</a></li><li><a href="/en/blog/zero-day-cve-cwe-cvss/" title="What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell"><span>03</span>CVE, CWE and CVSS</a></li><li><a href="/en/blog/browser-navigation-timing/" title="What happens between entering a URL and seeing a page?"><span>04</span>Browser navigation</a></li><li><a href="/en/blog/google-project-zero/" title="What does Google Project Zero do? Lessons from 18 zero-days"><span>05</span>Project Zero</a></li></ol></div><div class="sx-group" data-target="chapter-2"><div class="sx-section"><a href="/en/blog/security/#chapter-2"><span>02</span>Web and networks</a><button type="button" aria-label="Toggle Network and web security" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/en/blog/tcp-ip-delivery/" title="What TCP/IP delivers when a save times out"><span>06</span>TCP/IP and packets</a></li><li><a href="/en/blog/dns-resolution-trust/" title="How DNS finds a website, from delegation and caching to DNSSEC"><span>07</span>DNS resolution</a></li><li><a href="/en/blog/http-etag-conditional-requests/" title="How HTTP requests and ETags protect concurrent edits"><span>08</span>HTTP and ETags</a></li><li><a href="/en/blog/tls-https-service-identity/" title="How HTTPS verifies a site through TLS 1.3 and certificate chains"><span>09</span>TLS and HTTPS</a></li><li><a href="/en/blog/cookies-sessions-jwt/" title="Cookies, sessions and JWTs from sign-in to permission revocation"><span>10</span>Sessions and JWTs</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/en/blog/security/#chapter-3"><span>03</span>OS and memory</a><button type="button" aria-label="Toggle Operating systems and memory management" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/en/blog/processes-system-calls/" title="How programs become processes and what a file read can reveal"><span>11</span>Processes and syscalls</a></li><li><a href="/en/blog/threads-concurrency/" title="How two threads claim one job, from races to deadlocks"><span>12</span>Threads and locks</a></li><li><a href="/en/blog/virtual-memory-page-faults/" title="How virtual memory works, with a 16 MiB paging experiment"><span>13</span>Paging and memory</a></li><li><a href="/en/blog/memory-safety-lifetimes/" title="When is a buffer valid? Stack, heap and memory safety"><span>14</span>Memory safety</a></li><li><a href="/en/blog/linux-memory-pressure/" title="Is rising memory a leak? Reading RSS, PSS and Linux OOM events"><span>15</span>Memory pressure</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/en/blog/security/#chapter-4"><span>04</span>Software security</a><button type="button" aria-label="Toggle Programming and software security" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/en/blog/compilers-runtime-assertions/" title="Why did a check disappear? From source code to a running program"><span>16</span>Builds and assertions</a></li><li><a href="/en/blog/types-and-invariants/" title="Can a well-typed page range still be wrong?"><span>17</span>Types and contracts</a></li><li><a href="/en/blog/input-validation-json/" title="When can an export service accept JSON? Parsing, validation and output encoding"><span>18</span>JSON validation</a></li><li><a href="/en/blog/transactions-idempotency/" title="Two clicks, one export job. Transactions, retries and idempotency"><span>19</span>Retries and transactions</a></li><li><a href="/en/blog/code-review-regression-tests/" title="What 1,862 passing tests missed. Code review and regression testing"><span>20</span>Review and testing</a></li></ol></div><div class="sx-group is-here" data-target="chapter-5"><div class="sx-section"><a href="/en/blog/security/#chapter-5"><span>05</span>Cryptography</a><button type="button" aria-label="Toggle Cryptography and data protection" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/en/blog/hashes-hmac-integrity/" title="What does a matching SHA-256 digest prove? From hashes to HMAC"><span>21</span>Hashes and HMAC</a></li><li><a href="/en/blog/aead-encrypted-exports/" aria-current="page" title="Can you trust an encrypted file? Confidentiality and integrity with AES-GCM"><span>22</span>AES-GCM encryption</a></li><li><a href="/en/blog/public-keys-digital-signatures/" title="Who can read it, and who published it? Public-key encryption and digital signatures"><span>23</span>Keys and signatures</a></li><li><a href="/en/blog/certificates-trust-paths/" title="Which certificate should a client trust? X.509 paths and TLS identity"><span>24</span>Service identity</a></li><li><a href="/en/blog/key-management-rotation/" title="Can we still read yesterday’s backup? From envelope encryption to erasure"><span>25</span>Key lifecycle</a></li></ol></div><a class="sx-extra" href="/en/blog/security/#more-security">More security notes<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+<body class="view-blog security-view"><a href="#sx-main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/aead-encrypted-exports/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="Security series index"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/en/blog/security/">Series index</a><span>25 notes</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/en/blog/security/#chapter-1"><span>01</span>Security research</a><button type="button" aria-label="Toggle Foundations of security research" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/en/blog/security-research-mindset/" title="How do security researchers recognize a vulnerability?"><span>01</span>Research and ethics</a></li><li><a href="/en/blog/xz-utils-backdoor/" title="The XZ Utils backdoor, from a half-second delay to a release archive"><span>02</span>XZ Utils backdoor</a></li><li><a href="/en/blog/zero-day-cve-cwe-cvss/" title="What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell"><span>03</span>CVE, CWE and CVSS</a></li><li><a href="/en/blog/browser-navigation-timing/" title="What happens between entering a URL and seeing a page?"><span>04</span>Browser navigation</a></li><li><a href="/en/blog/google-project-zero/" title="What does Google Project Zero do? Lessons from 18 zero-days"><span>05</span>Project Zero</a></li></ol></div><div class="sx-group" data-target="chapter-2"><div class="sx-section"><a href="/en/blog/security/#chapter-2"><span>02</span>Web and networks</a><button type="button" aria-label="Toggle Network and web security" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/en/blog/tcp-ip-delivery/" title="What TCP/IP delivers when a save times out"><span>06</span>TCP/IP and packets</a></li><li><a href="/en/blog/dns-resolution-trust/" title="How DNS finds a website, from delegation and caching to DNSSEC"><span>07</span>DNS resolution</a></li><li><a href="/en/blog/http-etag-conditional-requests/" title="How HTTP requests and ETags protect concurrent edits"><span>08</span>HTTP and ETags</a></li><li><a href="/en/blog/tls-https-service-identity/" title="How HTTPS verifies a site through TLS 1.3 and certificate chains"><span>09</span>TLS and HTTPS</a></li><li><a href="/en/blog/cookies-sessions-jwt/" title="Cookies, sessions and JWTs from sign-in to permission revocation"><span>10</span>Sessions and JWTs</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/en/blog/security/#chapter-3"><span>03</span>OS and memory</a><button type="button" aria-label="Toggle Operating systems and memory management" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/en/blog/processes-system-calls/" title="How programs become processes and what a file read can reveal"><span>11</span>Processes and syscalls</a></li><li><a href="/en/blog/threads-concurrency/" title="How two threads claim one job, from races to deadlocks"><span>12</span>Threads and locks</a></li><li><a href="/en/blog/virtual-memory-page-faults/" title="How virtual memory works, with a 16 MiB paging experiment"><span>13</span>Paging and memory</a></li><li><a href="/en/blog/memory-safety-lifetimes/" title="When is a buffer valid? Stack, heap and memory safety"><span>14</span>Memory safety</a></li><li><a href="/en/blog/linux-memory-pressure/" title="Is rising memory a leak? Reading RSS, PSS and Linux OOM events"><span>15</span>Memory pressure</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/en/blog/security/#chapter-4"><span>04</span>Software security</a><button type="button" aria-label="Toggle Programming and software security" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/en/blog/compilers-runtime-assertions/" title="Why did a check disappear? From source code to a running program"><span>16</span>Builds and assertions</a></li><li><a href="/en/blog/types-and-invariants/" title="Can a well-typed page range still be wrong?"><span>17</span>Types and contracts</a></li><li><a href="/en/blog/input-validation-json/" title="When can an export service accept JSON? Parsing, validation and output encoding"><span>18</span>JSON validation</a></li><li><a href="/en/blog/transactions-idempotency/" title="Two clicks, one export job. Transactions, retries and idempotency"><span>19</span>Retries and transactions</a></li><li><a href="/en/blog/code-review-regression-tests/" title="What 1,862 passing tests missed. Code review and regression testing"><span>20</span>Review and testing</a></li></ol></div><div class="sx-group is-here" data-target="chapter-5"><div class="sx-section"><a href="/en/blog/security/#chapter-5"><span>05</span>Cryptography</a><button type="button" aria-label="Toggle Cryptography and data protection" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/en/blog/hashes-hmac-integrity/" title="What does a matching SHA-256 digest prove? From hashes to HMAC"><span>21</span>Hashes and HMAC</a></li><li><a href="/en/blog/aead-encrypted-exports/" aria-current="page" title="Can you trust an encrypted file? Confidentiality and integrity with AES-GCM"><span>22</span>AES-GCM encryption</a></li><li><a href="/en/blog/public-keys-digital-signatures/" title="Who can read it, and who published it? Public-key encryption and digital signatures"><span>23</span>Keys and signatures</a></li><li><a href="/en/blog/certificates-trust-paths/" title="Which certificate should a client trust? X.509 paths and TLS identity"><span>24</span>Service identity</a></li><li><a href="/en/blog/key-management-rotation/" title="Can we still read yesterday’s backup? From envelope encryption to erasure"><span>25</span>Key lifecycle</a></li></ol></div><a class="sx-extra" href="/en/blog/security/#more-security">More security notes<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/security/#chapter-5">Security research series</a>　/　22</nav>
 <h1>Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</h1><p>A 19-byte example separates ciphertext, tag and associated data. Compare a revision mismatch, a truncated record and a repeated delivery.</p><div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 4 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
    <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/aead-encrypted-exports/">Read in Chinese</a></p></header>

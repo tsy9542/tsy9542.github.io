@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW" data-season="moon">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-iyLehr9BY64Ddc9bhvHdVwTlkG/mkMxhAYsXmf8a3QJdepp5xmqu0BZbKvii3e4d'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-11/7ir+i+WXH38ORFRiClUqaBOJ94RQYEekkVLICEpFLOyEn+j8Rj8QByRRNl0IU' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; style-src-elem 'self' 'sha384-11/7ir+i+WXH38ORFRiClUqaBOJ94RQYEekkVLICEpFLOyEn+j8Rj8QByRRNl0IU' 'sha384-EZF/H3gPwxx06DgNP24W4OMj6euNFbcq7Zf9ZHnl3guFf3n2jDAWGnVTyu5GXjmX'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://site-api.madebyseren.com">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
@@ -58,133 +58,9 @@
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/http-etag-conditional-requests/">
   
   
-  <script src="/assets/language.js?v=6947ee61bea3001f" integrity="sha384-7XipYZIEeQKq6lJDUSQC6KVcEoffkGiIwmn9jU9jHGmnvF28tROR2RpWzbUIqzbJ"></script>
+  <script src="/assets/language.js?v=9fc1894c0af8138d" data-motion-init integrity="sha384-4j+dJIEZXrRH6yThlYOF5Rg/RNIUMhKJMrMhcOFY8rQoCZ6vKlxTtwye4y1wBJjH"></script>
 <link rel="stylesheet" href="/assets/security-series.css?v=89a8050b180648e0" integrity="sha384-8bqR/iYxX58i7sn+PtqQ7/HjBhuzAOULrc2cH6ysUNwvfu+/RWsN9W1trOwrkqYZ"><link rel="stylesheet" href="/assets/security-layout.css?v=2b4293c55e9373a0" integrity="sha384-DCRCoT7UCq8sG3N7USC5nrpdT226flTNQO4LkDyJ+kEpkwrNlHjmKd5YPBO3W1xp"><script defer src="/assets/security-layout.js?v=403d04945298865a" integrity="sha384-XAihfWkyfk7I6bnVwDDPL3ORthK/h2dL9Ct5JMt78v+tuZeciRHvjFRRl1KnZxe+"></script><link rel="stylesheet" href="/assets/navigation.css?v=de0e4eb4ecb23008" integrity="sha384-dzYEONLnx24TWMSRMYaw5kDgV3ac0QMMEV+JlpKQcnr29JMxDDdPVbig6P2AndEj"></head>
-<body class="view-blog security-view"><script>
-// Set the theme before the first frame. Storage is optional, so
-// privacy settings must not suppress the intro or the animation controls.
-window.tsyMotion = (() => {
-  const root = document.documentElement
-  const system = matchMedia('(prefers-reduced-motion: reduce)')
-  const home = document.body.classList.contains('view-home')
-  const read = key => {
-    try { return localStorage.getItem(key) } catch { return null }
-  }
-  // Retain existing keys so a new site name never resets personal settings.
-  const saved = read('tsy-season')
-  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
-    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
-  const preference = read('tsy-motion')
-  let mode = ['on','off'].includes(preference) ? preference : 'auto'
-  let dismiss = null
-  function update(){
-    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
-    root.dataset.motion = enabled ? 'on' : 'off'
-    if (!enabled) dismiss?.()
-    window.dispatchEvent(new Event('tsy-motion'))
-  }
-  function select(value){
-    if (!['auto','on','off'].includes(value)) return
-    mode = value
-    try { localStorage.setItem('tsy-motion', mode) } catch {}
-    update()
-  }
-  // Measure the rendered four-point mark after the doors start opening.
-  // The light and its smaller glints follow the same quadratic arc.
-  function fly(gate){
-    const logo = document.querySelector('.hero-signature')
-    const star = gate.querySelector('.shoji-star')
-    if (!logo || !star.animate) return
-    const panel = gate.getBoundingClientRect()
-    const mark = logo.getBoundingClientRect()
-    const tip = getComputedStyle(logo, '::after')
-    const width = parseFloat(tip.width), height = parseFloat(tip.height)
-    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
-    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
-    if (![dx,dy,width,height].every(Number.isFinite)) return
-    const arc = Math.min(panel.width*.30, panel.height*.19)
-    const size = star.getBoundingClientRect()
-    const sx = width/size.width, sy = height/size.height
-    const points = Array.from({length:33},(_,i)=>{
-      const t = i/32, u = 1-t
-      const x = dx*t + 2*t*u*arc
-      const y = dy*t - 2*t*u*arc
-      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
-    })
-    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
-    star.animate(points,timing)
-    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
-      glint.animate(points.map(({transform},j)=>({
-        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
-      })),{...timing,delay:32*(i+1)})
-    })
-  }
-  function play(){
-    if (!home || root.dataset.motion !== 'on' || dismiss) return
-    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
-    const gate = document.createElement('button')
-    gate.type = 'button'
-    gate.className = 'shoji'
-    gate.setAttribute('aria-label','略過拉門動畫')
-    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
-    const season = root.dataset.season
-    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
-    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
-    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
-      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
-    function skipOnScroll(){
-      if (window.scrollY > 0) close()
-    }
-    function close(){
-      gate.remove()
-      root.classList.remove('intro-active')
-      window.removeEventListener('keydown',close)
-      window.removeEventListener('scroll',skipOnScroll)
-      window.removeEventListener('pagehide',close)
-      window.removeEventListener('resize',close)
-      clearTimeout(launch)
-      clearTimeout(timeout)
-      dismiss = null
-    }
-    const launch = setTimeout(()=>fly(gate),540)
-    const timeout = setTimeout(close,1850)
-    dismiss = close
-    gate.onclick = close
-    window.addEventListener('keydown',close)
-    window.addEventListener('scroll',skipOnScroll,{passive:true})
-    window.addEventListener('pagehide',close)
-    window.addEventListener('resize',close)
-    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
-    root.classList.add('intro-active')
-    document.body.append(gate)
-  }
-  if (system.addEventListener) system.addEventListener('change',update)
-  else system.addListener(update)
-  update()
-  // Returning to a reading position must not put a door over the article.
-  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
-  function welcome(){
-    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
-    // The language switcher redirects this visit to the English homepage.
-    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
-    const key = 'seren-intro-seen'
-    try {
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key,'1')
-    } catch { /* A blocked store must not prevent the page from opening. */ }
-    play()
-  }
-  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
-    if (!document.hidden) welcome()
-    else document.addEventListener('visibilitychange',welcome,{once:true})
-  }
-  return {
-    get reduced(){ return root.dataset.motion === 'off' },
-    get mode(){ return mode },
-    select, play, home
-  }
-})()
-</script><a href="#sx-main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/http-etag-conditional-requests/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="資訊安全系列索引"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/blog/security/">系列目錄</a><span>25 篇</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/blog/security/#chapter-1"><span>01</span>資安研究入門</a><button type="button" aria-label="展開或收合 資安研究入門" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/blog/security-research-mindset/" title="資安研究員究竟是怎麼發現漏洞的？"><span>01</span>研究思維與授權</a></li><li><a href="/blog/xz-utils-backdoor/" title="XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？"><span>02</span>XZ Utils 後門事件</a></li><li><a href="/blog/zero-day-cve-cwe-cvss/" title="什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS"><span>03</span>CVE、CWE 與 CVSS</a></li><li><a href="/blog/browser-navigation-timing/" title="從輸入網址到網頁出現，瀏覽器經歷了什麼？"><span>04</span>瀏覽器載入流程</a></li><li><a href="/blog/google-project-zero/" title="Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質"><span>05</span>Project Zero 與修補</a></li></ol></div><div class="sx-group is-here" data-target="chapter-2"><div class="sx-section"><a href="/blog/security/#chapter-2"><span>02</span>網路與網站安全</a><button type="button" aria-label="展開或收合 網路與網站安全" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/blog/tcp-ip-delivery/" title="TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線"><span>06</span>TCP/IP 與封包</a></li><li><a href="/blog/dns-resolution-trust/" title="DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"><span>07</span>DNS 名稱解析</a></li><li><a href="/blog/http-etag-conditional-requests/" aria-current="page" title="HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記"><span>08</span>HTTP 與 ETag</a></li><li><a href="/blog/tls-https-service-identity/" title="HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈"><span>09</span>TLS 與 HTTPS</a></li><li><a href="/blog/cookies-sessions-jwt/" title="Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權"><span>10</span>登入與權限管理</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/blog/security/#chapter-3"><span>03</span>作業系統與記憶體管理</a><button type="button" aria-label="展開或收合 作業系統與記憶體管理" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/blog/processes-system-calls/" title="程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"><span>11</span>行程與系統呼叫</a></li><li><a href="/blog/threads-concurrency/" title="兩條執行緒為什麼都領到同一份工作？從競爭條件到死結"><span>12</span>執行緒與同步</a></li><li><a href="/blog/virtual-memory-page-faults/" title="虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"><span>13</span>虛擬記憶體與缺頁</a></li><li><a href="/blog/memory-safety-lifetimes/" title="一段資料何時可以讀？從堆疊與堆積理解記憶體安全"><span>14</span>記憶體安全</a></li><li><a href="/blog/linux-memory-pressure/" title="記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM"><span>15</span>Linux 記憶體壓力</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/blog/security/#chapter-4"><span>04</span>程式設計與軟體安全</a><button type="button" aria-label="展開或收合 程式設計與軟體安全" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/blog/compilers-runtime-assertions/" title="同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"><span>16</span>編譯與斷言</a></li><li><a href="/blog/types-and-invariants/" title="型別正確就代表資料有效嗎？用頁碼設計程式契約"><span>17</span>型別與程式契約</a></li><li><a href="/blog/input-validation-json/" title="一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼"><span>18</span>JSON 輸入驗證</a></li><li><a href="/blog/transactions-idempotency/" title="按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"><span>19</span>交易、重試與冪等性</a></li><li><a href="/blog/code-review-regression-tests/" title="1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試"><span>20</span>程式碼審查與測試</a></li></ol></div><div class="sx-group" data-target="chapter-5"><div class="sx-section"><a href="/blog/security/#chapter-5"><span>05</span>密碼學與資料保護基礎</a><button type="button" aria-label="展開或收合 密碼學與資料保護基礎" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/blog/hashes-hmac-integrity/" title="檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC"><span>21</span>雜湊與 HMAC</a></li><li><a href="/blog/aead-encrypted-exports/" title="加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性"><span>22</span>AES-GCM 加密</a></li><li><a href="/blog/public-keys-digital-signatures/" title="要保密給誰，又要證明誰發布？公鑰加密與數位簽章"><span>23</span>公鑰與數位簽章</a></li><li><a href="/blog/certificates-trust-paths/" title="憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證"><span>24</span>憑證與服務身分</a></li><li><a href="/blog/key-management-rotation/" title="換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"><span>25</span>金鑰生命週期</a></li></ol></div><a class="sx-extra" href="/blog/security/#more-security">延伸閱讀<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+<body class="view-blog security-view"><a href="#sx-main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/http-etag-conditional-requests/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell sx-grid"><nav class="sx-index" aria-label="資訊安全系列索引"><div class="sx-bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg><a href="/blog/security/">系列目錄</a><span>25 篇</span></div><div class="sx-group" data-target="chapter-1"><div class="sx-section"><a href="/blog/security/#chapter-1"><span>01</span>資安研究入門</a><button type="button" aria-label="展開或收合 資安研究入門" aria-expanded="true" aria-controls="sx-list-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-1"><li><a href="/blog/security-research-mindset/" title="資安研究員究竟是怎麼發現漏洞的？"><span>01</span>研究思維與授權</a></li><li><a href="/blog/xz-utils-backdoor/" title="XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？"><span>02</span>XZ Utils 後門事件</a></li><li><a href="/blog/zero-day-cve-cwe-cvss/" title="什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS"><span>03</span>CVE、CWE 與 CVSS</a></li><li><a href="/blog/browser-navigation-timing/" title="從輸入網址到網頁出現，瀏覽器經歷了什麼？"><span>04</span>瀏覽器載入流程</a></li><li><a href="/blog/google-project-zero/" title="Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質"><span>05</span>Project Zero 與修補</a></li></ol></div><div class="sx-group is-here" data-target="chapter-2"><div class="sx-section"><a href="/blog/security/#chapter-2"><span>02</span>網路與網站安全</a><button type="button" aria-label="展開或收合 網路與網站安全" aria-expanded="true" aria-controls="sx-list-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-2"><li><a href="/blog/tcp-ip-delivery/" title="TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線"><span>06</span>TCP/IP 與封包</a></li><li><a href="/blog/dns-resolution-trust/" title="DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係"><span>07</span>DNS 名稱解析</a></li><li><a href="/blog/http-etag-conditional-requests/" aria-current="page" title="HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記"><span>08</span>HTTP 與 ETag</a></li><li><a href="/blog/tls-https-service-identity/" title="HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈"><span>09</span>TLS 與 HTTPS</a></li><li><a href="/blog/cookies-sessions-jwt/" title="Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權"><span>10</span>登入與權限管理</a></li></ol></div><div class="sx-group" data-target="chapter-3"><div class="sx-section"><a href="/blog/security/#chapter-3"><span>03</span>作業系統與記憶體管理</a><button type="button" aria-label="展開或收合 作業系統與記憶體管理" aria-expanded="true" aria-controls="sx-list-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-3"><li><a href="/blog/processes-system-calls/" title="程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界"><span>11</span>行程與系統呼叫</a></li><li><a href="/blog/threads-concurrency/" title="兩條執行緒為什麼都領到同一份工作？從競爭條件到死結"><span>12</span>執行緒與同步</a></li><li><a href="/blog/virtual-memory-page-faults/" title="虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁"><span>13</span>虛擬記憶體與缺頁</a></li><li><a href="/blog/memory-safety-lifetimes/" title="一段資料何時可以讀？從堆疊與堆積理解記憶體安全"><span>14</span>記憶體安全</a></li><li><a href="/blog/linux-memory-pressure/" title="記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM"><span>15</span>Linux 記憶體壓力</a></li></ol></div><div class="sx-group" data-target="chapter-4"><div class="sx-section"><a href="/blog/security/#chapter-4"><span>04</span>程式設計與軟體安全</a><button type="button" aria-label="展開或收合 程式設計與軟體安全" aria-expanded="true" aria-controls="sx-list-4"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-4"><li><a href="/blog/compilers-runtime-assertions/" title="同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行"><span>16</span>編譯與斷言</a></li><li><a href="/blog/types-and-invariants/" title="型別正確就代表資料有效嗎？用頁碼設計程式契約"><span>17</span>型別與程式契約</a></li><li><a href="/blog/input-validation-json/" title="一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼"><span>18</span>JSON 輸入驗證</a></li><li><a href="/blog/transactions-idempotency/" title="按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性"><span>19</span>交易、重試與冪等性</a></li><li><a href="/blog/code-review-regression-tests/" title="1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試"><span>20</span>程式碼審查與測試</a></li></ol></div><div class="sx-group" data-target="chapter-5"><div class="sx-section"><a href="/blog/security/#chapter-5"><span>05</span>密碼學與資料保護基礎</a><button type="button" aria-label="展開或收合 密碼學與資料保護基礎" aria-expanded="true" aria-controls="sx-list-5"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ol id="sx-list-5"><li><a href="/blog/hashes-hmac-integrity/" title="檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC"><span>21</span>雜湊與 HMAC</a></li><li><a href="/blog/aead-encrypted-exports/" title="加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性"><span>22</span>AES-GCM 加密</a></li><li><a href="/blog/public-keys-digital-signatures/" title="要保密給誰，又要證明誰發布？公鑰加密與數位簽章"><span>23</span>公鑰與數位簽章</a></li><li><a href="/blog/certificates-trust-paths/" title="憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證"><span>24</span>憑證與服務身分</a></li><li><a href="/blog/key-management-rotation/" title="換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀"><span>25</span>金鑰生命週期</a></li></ol></div><a class="sx-extra" href="/blog/security/#more-security">延伸閱讀<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
 <header class="note-head" id="sx-main" tabindex="-1"><nav><a href="/blog/">研究筆記</a>　/　<a href="/blog/security/">資訊安全系列</a>　/　08</nav>
 <h1>HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</h1><p>兩次更新，只保留一次。對照 Amazon S3 的條件寫入與瀏覽器實測，判讀 304、412 與 428。</p><div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-21">2026-12-21</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
