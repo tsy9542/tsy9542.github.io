@@ -1,4 +1,4 @@
-import {scenePicker} from '/assets/scene-picker.js?v=8612121746b9'
+import {scenePicker} from '/assets/scene-picker.js?v=852b82e1a044bb6e'
 // Season controls and pointer-responsive decorations share one animation loop.
 const motion = window.tsyMotion;
 const readingPage = document.body.classList.contains('view-blog')

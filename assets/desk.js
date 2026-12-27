@@ -1,8 +1,8 @@
-import {feed} from '/assets/feeds.js'
-import {txo,chainRank} from '/assets/lab.js'
-import {point, validPrice, match, payoff, risk} from './math.js'
+import {feed} from '/assets/feeds.js?v=872006310d93'
+import {txo,chainRank} from '/assets/lab.js?v=b69b9494f309'
+import {point, validPrice, match, payoff, risk} from './math.js?v=277659658715'
 const el=id=>document.getElementById(id)
-const fmt=n=>n==null?'—':n.toLocaleString('zh-TW',{maximumFractionDigits:2})
+const fmt=n=>!Number.isFinite(n)?'—':n.toLocaleString('zh-TW',{maximumFractionDigits:2})
 const cash=n=>`${fmt(n)} 元`
 const sign=n=>n>0?'up':n<0?'down':''
 const stamp=d=>[d.slice(0,4),d.slice(4,6),d.slice(6)].join('/')
@@ -176,15 +176,18 @@ function historyBars(id,rows,labels,series,unit){
 export function mountDesk(){
   practice()
   refreshOptions()
-  loadEvidence()
 }
 export function refreshOptions(){
-  feed('options').then(o=>{ratios(o.pcr);txo(o,o.pcr);return chain(o)}).catch(()=>{el('chain-info').textContent='無法載入歷史樣本，請至期交所查詢。'})
+  feed('options').then(o=>{
+    if(!/^\d{8}$/.test(o.day)||!o.pcr.every(row=>/^\d{8}$/.test(row[0])&&row.slice(1).every(Number.isFinite))||
+       !Object.entries(o.chain).every(([key,rows])=>/^\d{6}(?:[WF]\d+)?$/.test(key)&&rows.every(row=>row.every(n=>n==null||Number.isFinite(n)))))throw Error()
+    ratios(o.pcr);txo(o,o.pcr);return chain(o)}).catch(()=>{el('chain-info').textContent='無法載入歷史樣本，請至期交所查詢。'})
 }
-function loadEvidence(){
-  fetch('/assets/evidence.json').then(r=>r.json()).then(({pcr,btc,jobs})=>{
+let evidence
+export function loadEvidence(){
+  return evidence ??= fetch('/assets/evidence.json?v=258c2bba69a1', {credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(({pcr,btc,jobs})=>{
 
     historyBars('job-bars',jobs,(_,i)=>(i+1)+' 月',r=>r[2]-r[0],'千人')
-    historyBars('block-bars',btc,r=>r[0],r=>r[2],'sat')
-  }).catch(()=>{for(const id of ['job-bars','block-bars'])el(id).textContent='歷史樣本載入失敗，請稍後重新整理。'})
+    historyBars('block-bars',btc,r=>Number(r[0]),r=>r[2],'sat')
+  }).catch(()=>{evidence=undefined;for(const id of ['job-bars','block-bars'])el(id).textContent='歷史樣本載入失敗，請稍後重新整理。'})
 }

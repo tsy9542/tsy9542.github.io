@@ -1,7 +1,8 @@
-import * as lab from '/assets/lab.js?v=finance4'
-import {combine} from '/assets/feeds.js'
-import {research} from '/assets/research.js?v=finance4'
-import {mountDesk, refreshOptions} from './desk.js?v=finance4'
+import * as lab from '/assets/lab.js?v=b69b9494f309'
+import {combine} from '/assets/feeds.js?v=872006310d93'
+import {research} from '/assets/research.js?v=64b9f51d445c'
+const desk = () => import('./desk.js?v=38668545aa9c')
+const unavailable = '無法載入資料，請稍後重試。'
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = value => { try {const url=new URL(value);return ['https:','http:'].includes(url.protocol)?escape(url.href):'#';}catch{return '#'}};
@@ -153,7 +154,7 @@ function showEvent(event,returnToList){
   if(returnToList){const back=document.createElement('button');back.className='quiet-button earnings-back';back.textContent='返回當日公司清單';back.addEventListener('click',returnToList);$('#dialog-content').prepend(back);}
   $('#save-event').addEventListener('click',()=>{state.saved.has(event.id)?state.saved.delete(event.id):state.saved.add(event.id);saveLocal('tsy-finance-events',[...state.saved]);$('#save-event').textContent=state.saved.has(event.id)?'取消關注':'關注事件';renderCalendar()});
   $('#export-event').addEventListener('click',()=>{
-    const clean=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
+    const clean=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c);
     const stamp=date=>date.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
     const start=event.date?`DTSTART:${stamp(new Date(event.date))}`:`DTSTART;VALUE=DATE:${event.day.replaceAll('-','')}`;
     const end=event.date?`DTEND:${stamp(new Date(Date.parse(event.date)+3600000))}`:`DTEND;VALUE=DATE:${addDays(event.day,1).replaceAll('-','')}`;
@@ -175,9 +176,9 @@ async function loadSignals(){
  refreshing=true
 
  try{
-  await lab.stocks({showStock,openDialog})
+  await lab.stocks({showStock,openDialog,isCurrent:v=>dialog.open && v===dialogVersion})
   state.screen=true
- }catch(e){$('#signals-status').textContent=e.message}
+ }catch{state.screen=false;$('#signals-status').textContent=unavailable}
  finally{refreshing=false}
 }
 function showStock(stock,withNews=true){
@@ -214,20 +215,45 @@ lab.addMacro()
 async function loadMacro(){
  try{await lab.macro()}catch(error){$('#panel-macro').textContent=error.message}
 }
+// A closed disclosure and an inactive tab should cost no market-data requests.
+let optionsDirty = true, mounted = false
+async function ensureOptions() {
+  if (!optionsDirty) return
+  optionsDirty = false
+  try {
+    const mod = await desk()
+    if (mounted) mod.refreshOptions()
+    else { mod.mountDesk(); mounted = true }
+  } catch {
+    optionsDirty = true
+    $('#chain-info').textContent = unavailable
+  }
+}
+$('#ticket').addEventListener('submit', event => { if (!mounted) event.preventDefault() })
+for (const id of ['job-bars', 'block-bars']) {
+  const panel = document.getElementById(id).closest('details')
+  const display = async () => {
+    if (!panel.open) return
+    try { await (await desk()).loadEvidence() }
+    catch { document.getElementById(id).textContent = unavailable }
+  }
+  panel.addEventListener('toggle', display)
+  display()
+}
 lab.refresh(()=>{
  loadMarkets();loadEconomic();loadCalendarPeriod()
  if(state.tab==='bitcoin')loadBitcoin()
  if(state.tab==='signals')loadSignals()
  else state.screen=false
  if($('#lab-nav'))loadMacro()
- refreshOptions()
+ optionsDirty=true
+ if(state.tab==='options')ensureOptions()
 })
 const tabButtons=[...document.querySelectorAll('[data-tab]')];
-function selectTab(button){state.tab=button.dataset.tab;const u=new URL(location.href);u.searchParams.set('tab',state.tab);u.hash='';history.replaceState(null,'',u);tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='macro'&&!$('#lab-nav'))loadMacro();if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
+function selectTab(button){state.tab=button.dataset.tab;const u=new URL(location.href);u.searchParams.set('tab',state.tab);u.hash='';history.replaceState(null,'',u);tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='options')ensureOptions();if(state.tab==='macro'&&!$('#lab-nav'))loadMacro();if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
 tabButtons.forEach((button,index)=>{button.addEventListener('click',()=>selectTab(button));button.addEventListener('keydown',event=>{let target=index;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index-1+tabButtons.length)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();selectTab(tabButtons[target]);tabButtons[target].focus()})});
 renderCalendar();loadMarkets();loadEconomic();loadCalendarPeriod();
 
-mountDesk()
 const active=tabButtons.find(b=>b.dataset.tab===new URLSearchParams(location.search).get('tab'))
 if(active){
   const anchor=location.hash.slice(1)

@@ -1,5 +1,5 @@
-import {createSeasons} from './season-field.js?v=eda6c545d8f0'
-import {scenePicker} from '/assets/scene-picker.js?v=852b82e1a044'
+import {createSeasons} from './season-field.js?v=eda6c545d8f073f8'
+import {scenePicker} from '/assets/scene-picker.js?v=852b82e1a044bb6e'
 // Seren · Still Water. No framework or render loop at rest.
 const $=id=>document.getElementById(id)
 const en=document.documentElement.lang==='en', tr=(a,b)=>en?b:a
@@ -690,7 +690,7 @@ function applyContent(){
 }
 async function lakeRequest(options={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000)
- try{return await fetch(api,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})}
+ try{return await fetch(api,{...options,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})}
  finally{clearTimeout(timeout)}
 }
 let lakeLoading
@@ -698,12 +698,34 @@ function loadLake(){
  if(!lakeLoading)lakeLoading=fetchLake().finally(()=>{lakeLoading=null})
  return lakeLoading
 }
+// Treat the public response as data only. Ignore unknown fields, and keep
+// the last rendered collection if an update has a malformed envelope.
+function readLake(data){
+ const raw=data?.settings
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Array.isArray(data.lights))throw Error('Lake data')
+ const next={season:validScenes.includes(raw.season)?raw.season:'moon'}
+ for(const key of ['terms','showLights','accepting']){
+   if(typeof raw[key]!=='boolean')throw Error('Invalid lake preferences')
+   next[key]=raw[key]
+ }
+ for(const field of ['bio','about','announcement','noteTitle','note','featured']){
+   for(const key of [field,field+'En'])if(typeof raw[key]==='string')next[key]=raw[key]
+ }
+ const rows=[]
+ for(const item of data.lights){
+   if(!item||typeof item.text!=='string'||!['string','number'].includes(typeof item.id))continue
+   const unit=(x,def)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):def
+   rows.push({id:item.id,text:item.text,name:typeof item.name==='string'?item.name:'',
+     reply:typeof item.reply==='string'?item.reply:'',at:item.at,pinned:item.pinned===true||item.pinned===1,
+     x:unit(item.x,.6),y:unit(item.y,.35),color:Object.hasOwn(palette,item.color)?item.color:'amber'})
+ }
+ return {settings:next,lights:rows}
+}
 async function fetchLake(){
  try{
    const r=await lakeRequest()
    if(!r.ok)throw Error()
-   const data=await r.json()
-   if(!data?.settings||!Array.isArray(data.lights))throw Error('Lake data')
+   const data=readLake(await r.json())
    settings=data.settings;lights=data.lights;loaded=true;failed=false
    timeSky();renderLights();applyContent()
    return true

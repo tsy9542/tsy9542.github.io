@@ -1,5 +1,5 @@
-import { feed, invalidate } from './feeds.js'
-import { metrics, returns, corr, eventStudy, avg } from './analytics.js'
+import { feed, invalidate, equities } from './feeds.js?v=872006310d93'
+import { metrics, returns, corr, eventStudy, avg } from './analytics.js?v=60f399a4b098'
 const en = document.documentElement.lang.startsWith('en')
 const t = (zh, us) => (en ? us : zh)
 const $ = (id) => document.getElementById(id)
@@ -129,8 +129,8 @@ export function decorate(s) {
   if (!row) return
   $('stock-fundamentals').insertAdjacentHTML('beforebegin', describe(row))
 }
-export async function stocks({ showStock, openDialog }) {
-  const [tw, us, local, indices] = await Promise.all(['taiwan', 'us', 'tw', 'assets'].map((k) => feed(k)))
+export async function stocks({ showStock, openDialog, isCurrent }) {
+  const { tw, us, local, indices, values, history } = await equities()
   const rows = []
   const bars = { ...us.bars, ...local.bars }
   for (const symbol of new Set([...Object.keys(bars), ...Object.keys(tw.twd).map((c) => c + '.TW')])) {
@@ -168,11 +168,17 @@ export async function stocks({ showStock, openDialog }) {
       yoy,
       mom,
       margin: sales && op != null ? (100 * op) / sales : null,
-      ...metrics(arr, indices.bars[isTW ? '^TWII' : '^GSPC']),
+      ...(values ? (arr && values[symbol]) : metrics(arr, indices.bars[isTW ? '^TWII' : '^GSPC'])),
     }
     if (s.price > 0) rows.push(s)
   }
   stockMap = new Map(rows.map((s) => [s.symbol, s]))
+  // Match the five calendar days used by the private refresh health checks.
+  const now = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' })
+  const stale = [local, us].some(market => {
+    const latest = Math.max(...Object.values(market.bars).map(a => Date.parse(a.at(-1)?.[0])))
+    return !Number.isFinite(latest) || Date.parse(now) - latest > 5 * 86400000
+  })
   const body = $('panel-signals'),
     tech = rows.filter((s) => s.rows)
   const sorts = [
@@ -289,7 +295,8 @@ export async function stocks({ showStock, openDialog }) {
       (us.bars.AAPL?.at(-1)?.[0] || '—') +
       ' · ' +
       t('自選 ', 'Saved ') +
-      holdings.size
+      holdings.size +
+      (stale ? t(' · 部分市場日線已超過 5 天', ' · Some markets over 5 days old') : '')
     $('signals-status').textContent = $('signals-status').textContent.replaceAll('-', '‑')
     const names = [
       t('公司 / 市場', 'Company'),
@@ -312,7 +319,7 @@ export async function stocks({ showStock, openDialog }) {
         .map(
           (s) => `<div class="stock-line">
    <button class="star-stock" data-star="${h(s.symbol)}" aria-label="${t('自選', 'Watch')} ${h(s.symbol)}" aria-pressed="${holdings.has(s.symbol)}">${holdings.has(s.symbol) ? '★' : '☆'}</button>
-   <button class="open-stock" data-open="${h(s.symbol)}"><b>${h(s.symbol)} · ${h(s.label)}</b><small>${h(s.sector)} · ${s.date.slice(5)}</small></button>
+   <button class="open-stock" data-open="${h(s.symbol)}"><b>${h(s.symbol)} · ${h(s.label)}</b><small>${h(s.sector)} · ${h(s.date.slice(5))}</small></button>
    <span><b>${fmt(s.price)}</b><small class="${tone(s.change)}">${pc(s.change)}</small></span>
    <span>${plot(s.rows?.slice(-60), true) || t('單日', 'Snapshot')}</span><span class="${tone(s.r20)}">${pc(s.r20)}</span><span>${fmt(s.rsi, 1)}</span><span>${fmt(s.volumeRatio)}</span><span>${value(s, extra)}</span></div>`,
         )
@@ -325,14 +332,33 @@ export async function stocks({ showStock, openDialog }) {
     $('st-next').disabled = (page + 1) * 15 >= found.length
     $('stocks-csv').disabled = !found.length
   }
-  function open(s) {
+  async function open(s) {
     if (!s.rows) {
       openDialog('TWSE', `<h2 id="dialog-title">${h(s.symbol)} ${h(s.label)}</h2>${describe(s)}`)
       return
     }
+    let rows = s.rows
+    if (history) {
+      const title = '<h2 id="dialog-title">' + h(s.symbol) + ' ' + h(s.label) + '</h2>'
+      const version = openDialog(s.market, title + '<p role="status">' +
+        t('讀取完整日線…', 'Loading daily history…') + '</p>')
+      try {
+        rows = await history(s)
+        if (rows?.at(-1)?.[0] !== s.date || rows.at(-1)[1] !== s.price)
+          throw Error('Mismatched series')
+      } catch {
+        if (!isCurrent(version)) return
+        openDialog(s.market, title + describe(s) + '<p role="alert">' +
+          t('無法讀取相同版本的日線。請重試或重新整理頁面。', 'Matching history unavailable. Retry or reload the page.') +
+          '</p>' + btn('retry-history', t('重試', 'Retry')))
+        $('retry-history').onclick = () => open(s)
+        return
+      }
+      if (!isCurrent(version)) return
+    }
     const x = {
       ...s,
-      bars: s.rows.map(([d, close, volume, open, high, low]) => ({
+      bars: rows.map(([d, close, volume, open, high, low]) => ({
         time: Date.parse(d + 'T12:00Z') / 1000,
         close,
         volume,
@@ -651,7 +677,7 @@ export async function bitcoin(data) {
   grid.className = 'bitcoin-lab'
   const f = data.fees || {},
     d = data.difficulty || {}
-  grid.innerHTML = `<div class="lab-two"><article><small>BTC / USD</small><h2>$${fmt(data.price?.USD ?? price.at(-1)?.[1])}</h2><p>${data.price?.time ? time(new Date(data.price.time * 1000)) : price.length ? t('日線收盤 ', 'Daily close ') + price.at(-1)[0] : t('未取得現價', 'Price unavailable')}</p>
+  grid.innerHTML = `<div class="lab-two"><article><small>BTC / USD</small><h2>$${fmt(data.price?.USD ?? price.at(-1)?.[1])}</h2><p>${data.price?.time ? time(new Date(data.price.time * 1000)) : price.length ? t('日線收盤 ', 'Daily close ') + h(price.at(-1)[0]) : t('未取得現價', 'Price unavailable')}</p>
  <div class="lab-tools">${[7, 30, 90, 365].map((n) => btn('btc-' + n, n + 'D')).join('')}</div><div id="btc-path"></div></article>
  <article><small>FEAR &amp; GREED</small><h2>${h(data.sentiment?.value || fear.at(-1)?.[1] || '—')} <small>/ 100</small></h2><p>${h(data.sentiment?.value_classification || fear.at(-1)?.[0] || '—')} · <a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me ↗</a></p>${fear.length ? chart(fear) : ''}<p>${t('情緒指數描述市場狀態。各線使用獨立刻度，虛線為區間起點。', 'Sentiment describes market conditions. Charts use independent scales and dotted starting levels.')}</p></article></div>
  <div class="lab-two"><article><small>NETWORK</small><h3>${t('網路算力', 'Hash rate')} · ${fmt(data.hashrate?.currentHashrate / 1e18)} EH/s</h3>${hash.length ? chart(hash) : ''}</article><article><small>BLOCK SPACE</small><h3>${t('交易費率與難度', 'Fees and difficulty')}</h3>${facts(
@@ -750,7 +776,7 @@ export function txo(data, pcr) {
     )
     .join(
       '',
-    )}<a href="#surface"><small>${t('到期別 / 契約', 'Expiries / contracts')}</small><strong>${Object.keys(chain).length} / ${fmt(total)}</strong><span>${dayText}</span></a><a href="#surface"><small>${t('雙邊報價比例', 'Two-sided quotes')}</small><strong>${fmt((liquid / total) * 100)}%</strong><span>${fmt(liquid)} / ${fmt(total)}</span></a></div><p class="lab-foot">TAIFEX · ${t('買賣權比', 'P/C')} ${latest[0]} · ${t('一般盤', 'Regular session')} ${dayText} · ${t('下方委託區使用模擬行情', 'Order practice uses simulated quotes')}</p>`
+    )}<a href="#surface"><small>${t('到期別 / 契約', 'Expiries / contracts')}</small><strong>${Object.keys(chain).length} / ${fmt(total)}</strong><span>${h(dayText)}</span></a><a href="#surface"><small>${t('雙邊報價比例', 'Two-sided quotes')}</small><strong>${fmt((liquid / total) * 100)}%</strong><span>${fmt(liquid)} / ${fmt(total)}</span></a></div><p class="lab-foot">TAIFEX · ${t('買賣權比', 'P/C')} ${h(latest[0])} · ${t('一般盤', 'Regular session')} ${h(dayText)} · ${t('下方委託區使用模擬行情', 'Order practice uses simulated quotes')}</p>`
   $('positioning').querySelector('.chip').textContent = latest[0]
   $('positioning').querySelector('p').textContent =
     pcr[0][0] +
@@ -788,7 +814,7 @@ export function chainRank(data, i) {
       rows
         .map(
           ([k, oi]) =>
-            `<button data-k="${k}"><b>${fmt(k)}</b><i style="width:${(oi / rows[0][1]) * 100}%"></i><span>${fmt(oi)} ${t('口', 'contracts')}</span></button>`,
+            `<button data-k="${h(k)}"><b>${fmt(k)}</b><i style="width:${(oi / rows[0][1]) * 100}%"></i><span>${fmt(oi)} ${t('口', 'contracts')}</span></button>`,
         )
         .join('')
     : ''

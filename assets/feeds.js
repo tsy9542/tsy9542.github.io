@@ -1,17 +1,61 @@
-const store = {}
-export function feed(key) {
-  return (store[key] ??= fetch('/assets/finance/' + key + '.json', { cache: 'no-cache' })
-    .then((r) => {
-      if (!r.ok) throw Error('No ' + key)
-      return r.json()
+// Refresh public JSON at most once per feed per 15-minute visibility cycle.
+// Keep the screener and drill-down on exactly the same published snapshot.
+const store = new Map()
+let epoch = Math.floor(Date.now() / 900000)
+function snapshot(key, hash) {
+  if (hash && !/^[a-f0-9]{64}$/.test(hash)) throw Error('Invalid snapshot version')
+  const url = key + '.json?v=' + (hash || epoch)
+  if (store.has(url)) return store.get(url)
+  const options = { credentials: 'omit', cache: 'no-cache' }
+  if (hash) {
+    const bytes = hash.match(/../g).map(pair => parseInt(pair, 16))
+    options.integrity = 'sha256-' + btoa(String.fromCharCode(...bytes))
+  }
+  const request = fetch(url, options)
+    .then(response => {
+      if (!response.ok) throw Error('No ' + key)
+      return response.json()
     })
-    .catch((e) => {
-      delete store[key]
-      throw e
-    }))
+    .catch(error => {
+      if (store.get(url) === request) store.delete(url)
+      throw error
+    })
+  store.set(url, request)
+  return request
+}
+export function feed(key, hash) {
+  return snapshot('/assets/finance/' + key, hash)
 }
 export function invalidate() {
-  for (const k of Object.keys(store)) delete store[k]
+  epoch = Math.floor(Date.now() / 900000)
+  store.clear()
+}
+
+export async function equities() {
+  try {
+    const { published } = await snapshot('/assets/site-build')
+    const version = key => published['assets/finance/' + key + '.json']
+    const keys = ['us', 'tw', 'assets', 'taiwan']
+    if (![...keys, 'signals'].every(key => /^[a-f0-9]{64}$/.test(version(key))))
+      throw Error('Missing versions')
+    const [summary, tw] = await Promise.all([
+      feed('signals', version('signals')), feed('taiwan', version('taiwan')),
+    ])
+    if (summary.schema !== 1 || keys.some(key => summary.hashes[key] !== version(key)))
+      throw Error('Stale signal summary')
+    const history = async stock => {
+      const key = stock.tw ? 'tw' : 'us'
+      const data = await feed(key, version(key))
+      return data.bars[stock.symbol]
+    }
+    return { tw, us: summary.us, local: summary.tw, values: summary.values, history }
+  } catch {
+    // Works against a previous publisher, a partial deployment or a failed summary.
+    const [tw, us, local, indices] = await Promise.all(
+      ['taiwan', 'us', 'tw', 'assets'].map(key => feed(key)),
+    )
+    return { tw, us, local, indices }
+  }
 }
 const dateKey = (iso) => iso.slice(0, 10)
 const titles = {

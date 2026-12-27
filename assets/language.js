@@ -41,13 +41,15 @@ try{document.documentElement.toggleAttribute('data-moon-white',localStorage.getI
 ;(() => {
   const css = document.createElement('link')
   css.rel = 'stylesheet'
-  css.href = '/assets/moonlight.css?v=2'
+  css.href = '/assets/moonlight.css?v=da3bc002366a5dc6'
   // An unstyled preview must never expand cards during a slow stylesheet load.
   css.id = 'seren-motion-css'
+  css.integrity = 'sha384-28Db5cfw73JPW8JuroPwi+fjhJdQn6ouFWERkNlZnyt2pXsEdM0tpkiSA/m2wEXh'
   document.head.append(css)
   const script = document.createElement('script')
   script.type = 'module'
-  script.src = '/assets/moonlight.js?v=2'
+  script.src = '/assets/moonlight.js?v=7f5dbced4949da0b'
+  script.integrity = 'sha384-jmB5GlngADhl5scH4ZIaFbrHXM1/Yssi13bw3sSjRdUhbrx5VoXKQeB+VL9RLq3X'
   document.head.append(script)
 
 })()

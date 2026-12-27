@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://madebyseren.com/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://madebyseren.com/projects/</loc></url>
+  <url><loc>https://madebyseren.com/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/projects/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://madebyseren.com/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/kyushu-trip-planner/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/projects/otoha/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/projects/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/projects/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/projects/otoha/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/projects/yoin-graph/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/projects/aji-graph/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://madebyseren.com/projects/chunbi/</loc></url>
-  <url><loc>https://madebyseren.com/projects/kyushu/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/projects/kyushu/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://madebyseren.com/projects/yunxiao-xiamen/</loc></url>
   <url><loc>https://madebyseren.com/projects/night-market/</loc></url>
   <url><loc>https://madebyseren.com/projects/crewinvest/</loc></url>
@@ -70,13 +70,13 @@
   <url><loc>https://madebyseren.com/blog/ai-sdlc-change/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://madebyseren.com/blog/shared-markets/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://madebyseren.com/blog/sqlite-query-plan/</loc><lastmod>2026-12-18</lastmod></url>
-  <url><loc>https://madebyseren.com/en/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://madebyseren.com/en/projects/</loc></url>
-  <url><loc>https://madebyseren.com/en/projects/otoha/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/en/projects/yoin-graph/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/en/projects/aji-graph/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/en/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/en/projects/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/en/projects/otoha/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/en/projects/yoin-graph/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/en/projects/aji-graph/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://madebyseren.com/en/projects/chunbi/</loc></url>
-  <url><loc>https://madebyseren.com/en/projects/kyushu/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/en/projects/kyushu/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://madebyseren.com/en/projects/yunxiao-xiamen/</loc></url>
   <url><loc>https://madebyseren.com/en/projects/night-market/</loc></url>
   <url><loc>https://madebyseren.com/en/projects/crewinvest/</loc></url>
@@ -184,11 +184,11 @@
   <url><loc>https://madebyseren.com/blog/hashes-hmac-integrity/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/blog/aead-encrypted-exports/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/blog/public-keys-digital-signatures/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/blog/certificates-trust-paths/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/blog/certificates-trust-paths/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madebyseren.com/blog/key-management-rotation/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/hashes-hmac-integrity/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/aead-encrypted-exports/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/public-keys-digital-signatures/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://madebyseren.com/en/blog/certificates-trust-paths/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://madebyseren.com/en/blog/certificates-trust-paths/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/key-management-rotation/</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>

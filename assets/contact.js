@@ -89,7 +89,7 @@ if (panel && ['https://madebyseren.com','https://www.madebyseren.com','https://t
   async function send(body) {
     try {
       const res = await fetch(api, {
-        method:body ? 'POST' : 'GET', body, keepalive:true, credentials:'omit',
+        method:body ? 'POST' : 'GET', body, keepalive:true, redirect:'error', credentials:'omit',
         referrerPolicy:'no-referrer', cache:'no-store', signal:AbortSignal.timeout(8500)
       })
       const {total} = await res.json()
@@ -150,7 +150,7 @@ if (panel && ['https://madebyseren.com','https://www.madebyseren.com','https://t
       const payload='event '+id+' '+key+' '+seconds+' '+mask
       if(payload===previous)return
       previous=payload
-      fetch(api,{method:'POST',body:payload,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{if(previous===payload)previous=''})
+      fetch(api,{method:'POST',body:payload,keepalive:true,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{if(previous===payload)previous=''})
     }
     function hide(){
       if(shown!==null){ms+=performance.now()-shown;shown=null}
