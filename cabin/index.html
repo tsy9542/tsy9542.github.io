@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d1c3a">
+  <title>小屋｜走進湖邊的房間 · Seren</title>
+  <meta name="description" content="夜晚的湖對岸有一間亮著燈的小屋。走過去、打開門，看看房間裡的海報、票根、唱片和小鳥。">
+  <link rel="canonical" href="https://madebyseren.com/cabin/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="小屋｜走進湖邊的房間 · Seren">
+  <meta property="og:description" content="夜晚的湖對岸有一間亮著燈的小屋。走過去、打開門，看看房間裡的海報、票根、唱片和小鳥。">
+  <meta property="og:url" content="https://madebyseren.com/cabin/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/cabin/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/cabin/">
+  <link rel="icon" href="/assets/mark.svg?v=b217dcad79d3" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=655eceae6b45">
+  <script src="/assets/cabin/guard.js?v=655eceae6b45"></script>
+  <script type="module" src="/assets/cabin/cabin.js?v=655eceae6b45"></script>
+</head>
+<body>
+<header><a class="logo" href="/" lang="en">Seren</a>
+<nav aria-label="主要導覽"><a href="/">首頁</a><a href="/projects/">作品</a><a href="/blog/">筆記</a><a href="/finance/">金融研究</a><a href="/cabin/" aria-current="page">小屋</a><a class="tongue" href="/en/cabin/" hreflang="en" lang="en" aria-label="Switch to English">EN</a></nav></header>
+<main id="stage" data-at="load"><div id="intro"><h1>小屋</h1><p>湖的對岸，有一盞燈還亮著。</p><noscript><p>小屋需要開啟 JavaScript 才能進去。</p></noscript></div><button class="go" id="walk" hidden>走過去</button><button class="go" id="door" hidden>開門</button></main>
+<div id="card" role="dialog" aria-label="小卡" hidden><p>這裡的內容還在整理。</p><button id="back">放回去</button></div>
+<section id="shows" role="dialog" aria-labelledby="showh" hidden><header><h2 id="showh">看過的演唱會</h2><p id="showsum"></p><p id="sample">日期和場地還在整理。</p></header><div id="showlist" tabindex="0" role="region" aria-label="歷年紀錄"></div><footer><button id="shut">放回去</button></footer></section>
+<button id="out">出門</button>
+<div id="wait" role="status" hidden>正在點燈…</div>
+<div id="sorry" role="alert" hidden>這台裝置目前無法顯示 3D 畫面。可以更新瀏覽器，或換一台裝置試試。</div>
+<div id="list" class="sr" role="group" aria-label="房間裡的東西"></div><div id="say" class="sr" aria-live="polite"></div>
+</body>
+</html>
