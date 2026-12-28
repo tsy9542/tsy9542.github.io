@@ -1,3 +1,5 @@
+@font-face{font-family:"Shippori Mincho";src:url(/assets/cabin/mincho-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-024F}
+@font-face{font-family:"Shippori Mincho";src:url(/assets/cabin/mincho-ja.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+3000-30FF,U+4E00-9FFF,U+FF00-FFEF}
 @font-face{font-family:"Cormorant Garamond";src:url(/assets/Cormorant.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url(/assets/CormorantBrand.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0053,U+0065,U+006E,U+0072}
 :root{color-scheme:dark;--night:#0d1c3a;--mist:#e9effc;--lamp:#ffd08a}
@@ -35,4 +37,4 @@ nav{display:flex;gap:clamp(2px,1.6vw,18px)}nav a{text-decoration:none;padding:9p
 @media(max-width:640px){body>header{flex-direction:column;align-items:stretch;padding:12px 14px 24px;gap:2px}.logo{font-size:28px}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0}nav a{text-align:center;padding:9px 0}#intro{top:122px}}
 #stage:not([data-at=room])~#list{display:none}
 .tongue{font-size:14px!important;color:#c3d0ea}.tongue:hover{color:#fff}
-#showlist li.plain{grid-template-columns:1fr}#showlist li.plain b{font-size:17px}
+#showlist li.plain{grid-template-columns:1fr}#showlist li.plain b{font-size:19px}#showlist b{font-family:"Shippori Mincho","Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:700}
