@@ -168,6 +168,13 @@ function layoutScene(){
  }
  const boat=(fuji?(m?.61:.87):(m?.78:1.5))*s
  Object.assign($('skiff').style,{left:px(g.bx-27*boat),top:px(g.by-24*boat),width:px(54*boat),height:px(50*boat)})
+ // The lit cabin stands on the right bank. Coordinates follow each artwork.
+ const hut=$('hut')
+ if(hut){
+   const w=(m?56:92)*Math.min(1.35,Math.max(.8,s))
+   const x=fuji?W*(m?.822:.838):g.l+g.sx*(m?474:1716),y=fuji?H*(m?.7945:.7955):g.t+g.sy*(m?416.5:832)
+   Object.assign(hut.style,{left:px(x-w/2),top:px(y-w*62/88),width:px(w),height:px(w*92/88)})
+ }
  renderLights()
 }
 function chooseWater(x,y){
