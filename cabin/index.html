@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
@@ -19,17 +19,19 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/cabin/">
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/cabin/">
   <link rel="icon" href="/assets/mark.svg?v=b217dcad79d3" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=3bfed957f612">
-  <script src="/assets/cabin/guard.js?v=3bfed957f612"></script>
-  <link rel="modulepreload" href="/assets/cabin/cabin.js?v=3bfed957f612">
+  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=84d4c518d361">
+  <script src="/assets/cabin/guard.js?v=84d4c518d361"></script>
+  <link rel="modulepreload" href="/assets/cabin/cabin.js?v=84d4c518d361">
 </head>
 <body>
 <header><a class="logo" href="/" lang="en">Seren</a>
 <nav aria-label="主要導覽"><a href="/">首頁</a><a href="/projects/">作品</a><a href="/blog/">筆記</a><a href="/finance/">金融研究</a><a href="/cabin/" aria-current="page">小屋</a><a class="tongue" href="/en/cabin/" hreflang="en" lang="en" aria-label="Switch to English">EN</a></nav></header>
 <main id="stage" data-at="load"><div id="intro"><h1>小屋</h1><p id="lead" data-fail="小屋沒有載入完成，可能是網路不穩。" data-old="這個瀏覽器無法顯示 3D 畫面。可以更新瀏覽器、開啟硬體加速，或換一台裝置試試。">湖的對岸，有一盞燈還亮著。</p><button id="again" hidden>再試一次</button><noscript><p>小屋需要開啟 JavaScript 才能進去。</p></noscript></div><button class="go" id="walk" hidden>走過去</button><button class="go" id="door" hidden>開門</button></main>
 <div id="card" role="dialog" aria-label="小卡" hidden><p>這裡的內容還在整理。</p><button id="back">放回去</button></div>
+<div id="tune" role="dialog" aria-labelledby="tuneh" hidden><div id="ink" aria-hidden="true"><canvas id="wash"></canvas><canvas id="inked"></canvas></div><div><p>推薦聽</p><h2 id="tuneh" lang="ja">JANE DOE</h2><p id="tuneby">米津玄師、宇多田ヒカル</p><button id="listen">播放</button><button class="shut">放回去</button></div></div>
 <section id="shows" class="sheet" role="dialog" aria-labelledby="showh" hidden><header><h2 id="showh">看過的演唱會</h2><p id="showsum"></p></header><div id="showlist" class="rows" tabindex="0" role="region" aria-label="歷年紀錄"></div><footer><button class="shut">放回去</button></footer></section>
 <section id="trips" class="sheet" role="dialog" aria-labelledby="triph" hidden><header><h2 id="triph">去過的地方</h2><p id="tripsum"></p></header><div id="triplist" class="rows" tabindex="0" role="region" aria-label="旅行紀錄"></div><footer><button class="shut">放回去</button></footer></section>
+<section id="player" class="sheet" role="dialog" aria-labelledby="playh" hidden><header><h2 id="playh">唱片機</h2><p id="now" aria-live="polite"></p></header><div id="screen"></div><p id="hint"></p><div id="keys" role="group" aria-label="播放控制" hidden><button id="back1" aria-label="上一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button id="toggle"><svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg><svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5H10v14H6.5zM14 5h3.5v14H14z"/></svg></button><button id="skip" aria-label="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button><button id="reopen">歌單</button><button id="hush" aria-label="關掉音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8L13.800 12l5.600 5.600-1.800 1.800L12 13.800l-5.600 5.600-1.800-1.800L10.200 12 4.600 6.400z"/></svg></button></div><div id="singers" role="tablist" aria-label="歌手"></div><div id="songs" class="rows" role="tabpanel" tabindex="0"></div><footer><button class="shut">回到房間</button></footer></section>
 <div id="bar" role="group" aria-label="書架" hidden><p id="tip"></p><button id="prev" aria-label="上一本"><span></span></button><button id="leave">放回去</button><button id="next" aria-label="下一本"><span></span></button><button id="films">看過的動畫</button></div>
 <section id="scroll" role="dialog" aria-labelledby="rollh" hidden><div class="rod"></div><div class="paper"><div id="titles" tabindex="0" role="region" aria-labelledby="rollh"><h2 id="rollh">看過的動畫</h2><p id="count"></p></div></div><div class="rod"></div><button id="furl">捲起來</button></section>
 <button id="out">出門</button>

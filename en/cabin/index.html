@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
@@ -19,17 +19,19 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/cabin/">
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/cabin/">
   <link rel="icon" href="/assets/mark.svg?v=b217dcad79d3" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=3bfed957f612">
-  <script src="/assets/cabin/guard.js?v=3bfed957f612"></script>
-  <link rel="modulepreload" href="/assets/cabin/cabin.js?v=3bfed957f612">
+  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=84d4c518d361">
+  <script src="/assets/cabin/guard.js?v=84d4c518d361"></script>
+  <link rel="modulepreload" href="/assets/cabin/cabin.js?v=84d4c518d361">
 </head>
 <body>
 <header><a class="logo" href="/en/" lang="en">Seren</a>
 <nav aria-label="Main navigation"><a href="/en/">Home</a><a href="/en/projects/">Work</a><a href="/en/blog/">Notes</a><a href="/en/finance/">Finance</a><a href="/en/cabin/" aria-current="page">Cabin</a><a class="tongue" href="/cabin/" hreflang="zh-Hant" lang="zh-Hant" aria-label="切換為中文">中</a></nav></header>
 <main id="stage" data-at="load"><div id="intro"><h1>Cabin</h1><p id="lead" data-fail="The cabin did not finish loading. The connection may be unstable." data-old="This browser cannot show 3D scenes. Try updating it, turning on hardware acceleration, or using another device.">Across the lake, one light is still on.</p><button id="again" hidden>Try again</button><noscript><p>The cabin needs JavaScript to open.</p></noscript></div><button class="go" id="walk" hidden>Walk over</button><button class="go" id="door" hidden>Open the door</button></main>
 <div id="card" role="dialog" aria-label="Card" hidden><p>I am still putting this together.</p><button id="back">Put it back</button></div>
+<div id="tune" role="dialog" aria-labelledby="tuneh" hidden><div id="ink" aria-hidden="true"><canvas id="wash"></canvas><canvas id="inked"></canvas></div><div><p>A song for you</p><h2 id="tuneh" lang="ja">JANE DOE</h2><p id="tuneby">Kenshi Yonezu, Hikaru Utada</p><button id="listen">Play</button><button class="shut">Put it back</button></div></div>
 <section id="shows" class="sheet" role="dialog" aria-labelledby="showh" hidden><header><h2 id="showh">Concerts I have seen</h2><p id="showsum"></p></header><div id="showlist" class="rows" tabindex="0" role="region" aria-label="Shows by year"></div><footer><button class="shut">Put it back</button></footer></section>
 <section id="trips" class="sheet" role="dialog" aria-labelledby="triph" hidden><header><h2 id="triph">Places I have been</h2><p id="tripsum"></p></header><div id="triplist" class="rows" tabindex="0" role="region" aria-label="Trips by year"></div><footer><button class="shut">Put it back</button></footer></section>
+<section id="player" class="sheet" role="dialog" aria-labelledby="playh" hidden><header><h2 id="playh">Record player</h2><p id="now" aria-live="polite"></p></header><div id="screen"></div><p id="hint"></p><div id="keys" role="group" aria-label="Playback" hidden><button id="back1" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button id="toggle"><svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L20 12z"/></svg><svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5H10v14H6.5zM14 5h3.5v14H14z"/></svg></button><button id="skip" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button><button id="reopen">Songs</button><button id="hush" aria-label="Turn the music off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8L13.800 12l5.600 5.600-1.800 1.800L12 13.800l-5.600 5.600-1.800-1.800L10.200 12 4.600 6.400z"/></svg></button></div><div id="singers" role="tablist" aria-label="Artists"></div><div id="songs" class="rows" role="tabpanel" tabindex="0"></div><footer><button class="shut">Back to the room</button></footer></section>
 <div id="bar" role="group" aria-label="Shelves" hidden><p id="tip"></p><button id="prev" aria-label="Previous"><span></span></button><button id="leave">Put it back</button><button id="next" aria-label="Next"><span></span></button><button id="films">Anime I have watched</button></div>
 <section id="scroll" role="dialog" aria-labelledby="rollh" hidden><div class="rod"></div><div class="paper"><div id="titles" tabindex="0" role="region" aria-labelledby="rollh"><h2 id="rollh">Anime I have watched</h2><p id="count"></p></div></div><div class="rod"></div><button id="furl">Roll it up</button></section>
 <button id="out">Leave</button>
