@@ -121,7 +121,7 @@ html[lang=en] .hero-content .hero-lead {line-height:1.55;max-width:36ch}
     display:flex;gap:18px;align-items:center;margin-inline:auto;
   }
   html body .site-header .shell.header-inner nav {
-    display:grid;grid-template-columns:repeat(3,70px) 96px;gap:0;
+    display:grid;grid-template-columns:repeat(3,70px) 96px 64px;gap:0;
     margin-left:auto;flex:none;align-items:center;
   }
   html body .site-header .header-inner :is(nav a,.header-cta,#search-open) {
@@ -144,7 +144,7 @@ html[lang=en] .hero-content .hero-lead {line-height:1.55;max-width:36ch}
 }
 @media screen and (min-width:661px) and (max-width:1020px) {
   html body[class] .site-header .shell.header-inner {gap:10px;width:calc(100% - 40px)}
-  html body .site-header .shell.header-inner nav {grid-template-columns:repeat(3,62px) 84px}
+  html body .site-header .shell.header-inner nav {grid-template-columns:repeat(3,62px) 84px 58px}
   html body .site-header .header-inner nav::after {right:-5px}
   html body .site-header .header-inner :is(.contact-jump,#search-open,.lang-switch) {width:44px}
 }
