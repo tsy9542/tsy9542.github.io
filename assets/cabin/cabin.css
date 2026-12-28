@@ -1,4 +1,5 @@
-@font-face{font-family:"Shippori Mincho";src:url(/assets/cabin/mincho-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-024F}
+@font-face{font-family:"Shippori Mincho";src:url(/assets/cabin/mincho-latin.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2010-2027}
+@font-face{font-family:"Noto Serif TC";src:url(/assets/cabin/mincho-tc.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
 @font-face{font-family:"Shippori Mincho";src:url(/assets/cabin/mincho-ja.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+3000-30FF,U+4E00-9FFF,U+FF00-FFEF}
 @font-face{font-family:"Cormorant Garamond";src:url(/assets/Cormorant.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Cormorant Garamond";src:url(/assets/CormorantBrand.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0053,U+0065,U+006E,U+0072}
@@ -24,11 +25,11 @@ nav{display:flex;gap:clamp(2px,1.6vw,18px)}nav a{text-decoration:none;padding:9p
 #stage[data-at=room]~#out{opacity:1;visibility:visible}#out:hover{background:#2a4270}
 #card{position:fixed;z-index:4;left:50%;bottom:max(24px,6vh);transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:#f8f4ec;color:#2b3650;border-radius:14px;padding:24px 26px 20px;text-align:center}
 #card p{margin:0 0 14px;font-size:17px}#card button{border:0;border-radius:99px;min-height:44px;padding:0 24px;background:#34527f;color:#fff}#card button:hover{background:#27416a}#card:not([hidden])~#out,#stage:has(~#card:not([hidden]))~#out{visibility:hidden}
-#shows{position:fixed;z-index:4;right:clamp(16px,4vw,56px);top:92px;bottom:32px;width:min(380px,32vw);display:flex;flex-direction:column;background:#f8f4ec;color:#2b3650;border-radius:6px;overflow:hidden}
-#shows header{all:unset;display:block;padding:24px 26px 14px;border-bottom:1px solid #ddd3bf}#shows h2{margin:0;font-size:22px;font-weight:500;line-height:1.4}#showsum{margin:0;font-size:15px;color:#5a6276}#sample{margin:8px 0 0;font-size:15px;color:#8a3a22}
+#shows{position:fixed;z-index:4;right:clamp(16px,4vw,56px);top:92px;bottom:32px;width:min(400px,34vw);display:flex;flex-direction:column;background:#f8f4ec;color:#2b3650;border-radius:6px;overflow:hidden}
+#shows header{all:unset;display:block;padding:24px 26px 14px;border-bottom:1px solid #ddd3bf}#shows h2{margin:0;font-size:22px;font-weight:500;line-height:1.4}#showsum{margin:0;font-size:15px;color:#5a6276}
 #showlist{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 26px 20px;scrollbar-width:thin}#showlist h3{position:sticky;top:-4px;margin:0;padding:16px 0 6px;background:#f8f4ec;font:500 30px/1 "Cormorant Garamond",serif}
-#showlist ol{list-style:none;margin:0;padding:0}#showlist li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:11px 10px 11px 12px;margin-left:-12px;border-left:4px solid transparent;border-bottom:1px solid #e9e0cf;outline:0}#showlist li.on{border-left-color:var(--ink);background:#f0e6d2}
-#showlist time{font-variant-numeric:tabular-nums;color:#5a6276}#showlist b{display:block;font-weight:500}#showlist span{font-size:15px;color:#5a6276}#showlist li p{margin:2px 0 0;font-size:15px}
+#showlist ol{list-style:none;margin:0;padding:0}#showlist li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:11px 10px 11px 12px;margin-left:-12px;border-left:4px solid transparent;border-bottom:1px solid #e9e0cf;outline:0}#showlist li.on{border-left-color:var(--ink);background:#f0e6d2}
+#showlist time{font-variant-numeric:tabular-nums;color:#2b3650;font-weight:500}#showlist time small{display:block;font-weight:400;font-size:14px;color:#5a6276;white-space:nowrap}#showlist b{display:block;font-weight:500;line-height:1.5}#showlist span{display:block;font-size:15px;line-height:1.6;color:#5a6276}#showlist li p{margin:2px 0 0;font-size:15px}
 #shows footer{padding:12px 26px 18px;border-top:1px solid #ddd3bf}#shut{border:0;border-radius:99px;min-height:44px;padding:0 24px;background:#34527f;color:#fff}#shut:hover{background:#27416a}#shows:not([hidden])~#out{visibility:hidden}
 @media(max-aspect-ratio:19/20){#shows{inset:auto 0 0;width:auto;height:50vh;border-radius:14px 14px 0 0}#shows header{padding:16px 20px 10px}#showlist{padding:0 20px 14px}#shows footer{padding:10px 20px max(14px,env(safe-area-inset-bottom))}}
 #wait{position:fixed;z-index:4;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(13,26,52,.86);border-radius:99px;padding:8px 22px}
@@ -37,4 +38,4 @@ nav{display:flex;gap:clamp(2px,1.6vw,18px)}nav a{text-decoration:none;padding:9p
 @media(max-width:640px){body>header{flex-direction:column;align-items:stretch;padding:12px 14px 24px;gap:2px}.logo{font-size:28px}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0}nav a{text-align:center;padding:9px 0}#intro{top:122px}}
 #stage:not([data-at=room])~#list{display:none}
 .tongue{font-size:14px!important;color:#c3d0ea}.tongue:hover{color:#fff}
-#showlist li.plain{grid-template-columns:1fr}#showlist li.plain b{font-size:19px}#showlist b{font-family:"Shippori Mincho","Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:700}
+#showlist b{font-family:"Shippori Mincho","Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:700}
