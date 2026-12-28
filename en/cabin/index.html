@@ -19,22 +19,22 @@
   <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/cabin/">
   <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/cabin/">
   <link rel="icon" href="/assets/mark.svg?v=b217dcad79d3" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=3300c2b8423c">
-  <script src="/assets/cabin/guard.js?v=3300c2b8423c"></script>
-  <script type="module" src="/assets/cabin/cabin.js?v=3300c2b8423c"></script>
+  <link rel="stylesheet" href="/assets/cabin/cabin.css?v=3bfed957f612">
+  <script src="/assets/cabin/guard.js?v=3bfed957f612"></script>
+  <link rel="modulepreload" href="/assets/cabin/cabin.js?v=3bfed957f612">
 </head>
 <body>
 <header><a class="logo" href="/en/" lang="en">Seren</a>
 <nav aria-label="Main navigation"><a href="/en/">Home</a><a href="/en/projects/">Work</a><a href="/en/blog/">Notes</a><a href="/en/finance/">Finance</a><a href="/en/cabin/" aria-current="page">Cabin</a><a class="tongue" href="/cabin/" hreflang="zh-Hant" lang="zh-Hant" aria-label="切換為中文">中</a></nav></header>
-<main id="stage" data-at="load"><div id="intro"><h1>Cabin</h1><p id="lead" data-fail="This device cannot show the 3D room right now.">Across the lake, one light is still on.</p><noscript><p>The cabin needs JavaScript to open.</p></noscript></div><button class="go" id="walk" hidden>Walk over</button><button class="go" id="door" hidden>Open the door</button></main>
+<main id="stage" data-at="load"><div id="intro"><h1>Cabin</h1><p id="lead" data-fail="The cabin did not finish loading. The connection may be unstable." data-old="This browser cannot show 3D scenes. Try updating it, turning on hardware acceleration, or using another device.">Across the lake, one light is still on.</p><button id="again" hidden>Try again</button><noscript><p>The cabin needs JavaScript to open.</p></noscript></div><button class="go" id="walk" hidden>Walk over</button><button class="go" id="door" hidden>Open the door</button></main>
 <div id="card" role="dialog" aria-label="Card" hidden><p>I am still putting this together.</p><button id="back">Put it back</button></div>
 <section id="shows" class="sheet" role="dialog" aria-labelledby="showh" hidden><header><h2 id="showh">Concerts I have seen</h2><p id="showsum"></p></header><div id="showlist" class="rows" tabindex="0" role="region" aria-label="Shows by year"></div><footer><button class="shut">Put it back</button></footer></section>
 <section id="trips" class="sheet" role="dialog" aria-labelledby="triph" hidden><header><h2 id="triph">Places I have been</h2><p id="tripsum"></p></header><div id="triplist" class="rows" tabindex="0" role="region" aria-label="Trips by year"></div><footer><button class="shut">Put it back</button></footer></section>
 <div id="bar" role="group" aria-label="Shelves" hidden><p id="tip"></p><button id="prev" aria-label="Previous"><span></span></button><button id="leave">Put it back</button><button id="next" aria-label="Next"><span></span></button><button id="films">Anime I have watched</button></div>
 <section id="scroll" role="dialog" aria-labelledby="rollh" hidden><div class="rod"></div><div class="paper"><div id="titles" tabindex="0" role="region" aria-labelledby="rollh"><h2 id="rollh">Anime I have watched</h2><p id="count"></p></div></div><div class="rod"></div><button id="furl">Roll it up</button></section>
 <button id="out">Leave</button>
-<div id="wait" role="status" hidden>Lighting the lamps…</div>
-<div id="sorry" role="alert" hidden>This device cannot show the 3D scene right now. Try updating the browser or using another device.</div>
+<div id="load" role="progressbar" aria-labelledby="what" aria-valuemin="0" aria-valuemax="100" hidden><p><span id="what">Lighting the lamps</span><span id="part"></span></p><div><i id="fill"></i></div></div>
+<div id="sorry" role="alert" hidden>The room did not finish loading. Please try the door again.</div>
 <div id="list" class="sr" role="group" aria-label="Things in the room"></div><div id="say" class="sr" aria-live="polite"></div>
 </body>
 </html>
