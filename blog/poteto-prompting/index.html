@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法 · Seren</title>
+  <meta name="description" content="她叫 AI「快 100 倍」「刪掉一半程式碼」，為什麼能得到有用的結果？讀完她公開的技能原始碼、提交紀錄、貼文和訪談，整理成五個步驟，附可以直接改用的提示詞、一個小實驗，以及公開資料索引。">
+  <link rel="canonical" href="https://madebyseren.com/blog/poteto-prompting/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法 · Seren">
+  <meta property="og:description" content="她叫 AI「快 100 倍」「刪掉一半程式碼」，為什麼能得到有用的結果？讀完她公開的技能原始碼、提交紀錄、貼文和訪談，整理成五個步驟，附可以直接改用的提示詞、一個小實驗，以及公開資料索引。">
+  <meta property="og:url" content="https://madebyseren.com/blog/poteto-prompting/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法","description":"她叫 AI「快 100 倍」「刪掉一半程式碼」，為什麼能得到有用的結果？讀完她公開的技能原始碼、提交紀錄、貼文和訪談，整理成五個步驟，附可以直接改用的提示詞、一個小實驗，以及公開資料索引。","datePublished":"2026-12-28","articleSection":"AI 與開發","keywords":["提示詞","Lauren Tan","poteto","pstack","AI 代理","驗證"],"timeRequired":"PT31M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/poteto-prompting/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/poteto-prompting/","@id":"https://madebyseren.com/blog/poteto-prompting/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-28","citation":["https://x.com/poteto/status/2126754224843473374","https://x.com/poteto/status/2127183911050690606","https://github.com/cursor/plugins/tree/main/pstack","https://www.turingpost.com/podcast/s/turing_post/lauren_tan_poteto_your_programming_language_is_an_agent_harness","https://x.com/poteto/article/2058975157503570132","https://mwolf.dev/library/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md","https://arxiv.org/abs/2510.20270","https://github.com/cursor/plugins/blob/main/pstack/skills/benchmark-checklist/SKILL.md","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md","https://x.com/poteto/status/2104744961904394699","https://github.com/cursor/plugins/pull/602","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/02-poteto-mode.md","https://arxiv.org/abs/2311.04205","https://poteto.fyi/en/prompts/","https://x.com/poteto/status/2128224903812006072","https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md","https://x.com/dnapway/status/2132274395163066497","https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md","https://github.com/cursor/plugins/pull/729","https://github.com/cursor/plugins/pull/633","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/10-recipes-and-pitfalls.md","https://x.com/poteto/article/2097732320606507506","https://arxiv.org/abs/2310.01798","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md","https://x.com/poteto/status/2117437607940681849","https://github.com/cursor/plugins/blob/main/pstack/skills/interrogate/SKILL.md","https://x.com/poteto/status/2118416074601545968","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md","https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md","https://github.com/cursor/plugins/pull/1249","https://x.com/poteto/status/2128595523787431957","https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md","https://arxiv.org/abs/2602.11988","https://news.sulat.com/2026/12/06/agents-md-prompt/","https://x.com/poteto/status/2065261102888575028","https://thiesen.dev/posts/you-are-not-google/","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=bbbf9b636641"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://madebyseren.com/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法","item":"https://madebyseren.com/blog/poteto-prompting/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/poteto-prompting/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/poteto-prompting/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+<style>
+.pw .pw-body{padding:18px;color:#e6f1ff;font-size:14px;line-height:1.5;letter-spacing:0}
+.article-content .pw :is(p,ol,li){margin:0;padding:0;line-height:1.5}
+.article-content .pw ol{list-style:none}
+.pw strong{font-weight:600}
+.article-content .pw-flow ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.article-content .pw-flow li{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #42597a;border-radius:10px;background:#142234}
+.pw-flow li b{width:26px;height:26px;border-radius:50%;background:#4a90d9;color:#0b1420;font-size:14px;line-height:26px;text-align:center}
+.pw-flow strong{font-size:17px}.pw-flow li span{font-size:14px}.pw-flow small{font-size:13px;color:#c5d5e8}
+.pw-quad .grid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.pw-quad .grid>b{font-size:14px;font-weight:600;color:#b7cce6;text-align:center}
+.pw-quad .grid>.row{align-self:center;text-align:left;padding-right:6px}
+.pw-quad .cell{padding:13px 14px;border:1px solid #42597a;border-radius:10px;background:#142234}
+.pw-quad .cell strong{display:block;font-size:16px;margin-bottom:3px}.pw-quad .cell span{font-size:14px;color:#c5d5e8}
+.pw-quad .cell.ok{border-color:#3aa583}.pw-quad .cell.bad{border-color:#c9813f;border-style:dashed}
+.pw-speed .lane{display:grid;grid-template-columns:88px minmax(0,1fr) 150px;align-items:center;gap:0 14px;margin:6px 0}
+.pw-speed .lane strong{font-size:15px}
+.pw-speed .track{position:relative;height:40px}
+.pw-speed .track u{position:absolute;top:19px;left:0;height:2px;background:#33455b}
+.pw-speed .track i{position:absolute;top:13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px #182638;background:#4a90d9}
+.pw-speed .track i.bad{border-radius:2px;background:#c9813f;transform:rotate(45deg)}
+.pw-speed .track b{position:absolute;top:9px;padding:0 14px;font-size:14px;line-height:22px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pw-speed .track b.in{transform:translateX(-100%);background:#182638;padding:0 8px;margin-left:-11px}
+.pw-speed .mark{font-size:14px;color:#e6f1ff}
+.pw-speed .mark:before{display:inline-block;width:1.3em;font-weight:700}
+.pw-speed .mark.ok:before{content:"✓";color:#6fd3b1}.pw-speed .mark.bad:before{content:"✕";color:#e0a06a}
+.pw .axis{position:relative;height:26px;border-top:1px solid #42597a;font-size:13px;color:#b7cce6;font-variant-numeric:tabular-nums}
+.pw .axis span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}
+.pw-speed .axis{margin:4px 164px 0 102px}.pw-speed .axis span:first-child{transform:none}
+.pw-ladder .end{font-size:13px;color:#b7cce6}
+.article-content .pw-ladder ol{display:grid;gap:8px;margin:7px 0}
+.article-content .pw-ladder li{padding:11px 15px;border-left:5px solid #3aa583;border-radius:0 9px 9px 0;background:#142234}
+.article-content .pw-ladder li:nth-child(2){margin-right:7%;border-color:#4a90d9}
+.article-content .pw-ladder li:nth-child(3){margin-right:14%;border-color:#6684aa}
+.article-content .pw-ladder li:nth-child(4){margin-right:21%;border-color:#c9813f}
+.pw-ladder li strong{display:block;font-size:16px}.pw-ladder li span{font-size:14px;color:#c5d5e8}
+.pw-growth .plot{position:relative;height:230px;margin-left:44px}
+.pw-growth svg{position:absolute;inset:0;width:100%;height:100%}
+.pw-growth .plot u{position:absolute;left:0;right:0;height:1px;background:#2b3e56;text-decoration:none}
+.pw-growth .plot u span{position:absolute;white-space:nowrap;right:100%;top:-10px;padding-right:9px;font-size:13px;line-height:20px;color:#b7cce6;font-variant-numeric:tabular-nums}
+.pw-growth .plot i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#4a90d9;box-shadow:0 0 0 2px #182638}
+.pw-growth .plot b{position:absolute;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.pw-growth .start{margin-top:14px}
+.pw-growth .peak{transform:translate(-100%,-100%);margin:-6px 0 0 6px}
+.pw-growth .cut{transform:translateX(-62%);margin-top:12px}
+.pw-growth .axis{margin-left:44px}
+.pw-build .form[hidden],.pw-build button[hidden]{display:none}
+.article-content .pw-build .form>p{margin-bottom:8px;font-size:15px;font-weight:600}
+.pw-build .kinds{display:flex;flex-wrap:wrap;gap:8px}
+.pw-build button{min-height:44px;padding:6px 16px;border:1px solid #6684aa;border-radius:8px;background:#142234;color:#e6f1ff;font:inherit;font-size:15px;cursor:pointer}
+.pw-build button[aria-pressed=true]{background:#aacffd;border-color:#aacffd;color:#0b1420;font-weight:700}
+.pw-build .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 16px}
+.pw-build label span{display:block;margin-bottom:4px;font-size:13px;color:#b7cce6}
+.pw-build input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 11px;border:1px solid #6684aa;border-radius:8px;background:#0f1a29;color:#e6f1ff;font:inherit;font-size:16px}
+.pw-build :is(input,button):focus-visible{outline:2px solid #aacffd;outline-offset:2px}
+.pw-build .result{border:1px solid #42597a;border-radius:10px;background:#0f1a29}
+.pw-build .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 8px 6px 15px;border-bottom:1px solid #33455b;font-size:13px;color:#b7cce6}
+.pw-build .bar button{padding:4px 14px;font-size:14px}
+.article-content .pw-build .out{padding:14px 15px 16px;font-size:15px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere;color:#e6f1ff}
+@media(max-width:700px){
+.pw .pw-body{padding:15px 13px}
+.article-content .pw-flow ol{grid-template-columns:minmax(0,1fr)}
+.article-content .pw-flow li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:1px 12px;align-items:center}
+.pw-flow li b{grid-row:1/4;align-self:start}
+.pw-quad .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pw-quad .grid>i{display:none}.pw-quad .grid>.row{grid-column:1/-1;margin-top:4px}
+.pw-quad .cell{padding:11px}
+.pw-speed .lane{grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin:11px 0}
+.pw-speed .track{grid-column:1/-1;grid-row:2}
+.pw-speed .mark{font-size:13px}
+.pw-speed .axis{margin:4px 0 0}
+.pw-build .fields{grid-template-columns:minmax(0,1fr)}
+.pw-build .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pw-growth .plot{height:200px;margin-left:40px}.pw-growth .axis{margin-left:40px}
+.pw-growth .plot b,.pw-growth .plot u span{font-size:13px}
+}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/poteto-prompting/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法</h1><p>她叫 AI「快 100 倍」「刪掉一半程式碼」，為什麼能得到有用的結果？讀完她公開的技能原始碼、提交紀錄、貼文和訪談，整理成五個步驟，附可以直接改用的提示詞、一個小實驗，以及公開資料索引。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-28">2026-12-28</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 31 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>兩則貼文，要放在一起讀</a><a href="#part-2"><span>02</span>她是誰，這些資料能信到什麼程度</a><a href="#part-3"><span>03</span>全貌：從一句話到可以放手</a><a href="#part-4"><span>04</span>許願：目標放大，但要量得出來</a><a href="#part-5"><span>05</span>對焦：動手前，先請它複述</a><a href="#part-6"><span>06</span>找對詞：說不出來，就要不到</a><a href="#part-7"><span>07</span>深一點，不要大一點</a><a href="#part-8"><span>08</span>給條件：五格就夠了</a><a href="#part-9"><span>09</span>要證據：別讓它自己說做完了</a><a href="#part-10"><span>10</span>離開座位前，寫一張交班單</a><a href="#part-11"><span>11</span>講過兩次的話，不要再寫進提示詞</a><a href="#part-12"><span>12</span>哪些不要照抄</a><a href="#part-13"><span>13</span>用一週，找出對你有效的部分</a><a href="#part-14"><span>14</span>附錄：公開資料與用途</a><a href="#part-15"><span>15</span>參考文獻</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=%E6%8F%90%E7%A4%BA%E8%A9%9E">#提示詞</a><a href="/blog/?q=Lauren%20Tan">#Lauren Tan</a><a href="/blog/?q=poteto">#poteto</a><a href="/blog/?q=pstack">#pstack</a><a href="/blog/?q=AI%20%E4%BB%A3%E7%90%86">#AI 代理</a><a href="/blog/?q=%E9%A9%97%E8%AD%89">#驗證</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">兩則貼文，要放在一起讀</h2><div class="term-help">滑過或點一下虛線名詞，查看解釋。</div>
+<p>2026 年 11 月 28 日，Lauren Tan（網路名稱 poteto）貼出一則後來被大量轉傳的建議：</p>
+<blockquote>
+<p>your prompts should feel a little delusional</p>
+</blockquote>
+<p>意思是，提示詞應該帶一點不切實際。她舉了四個例子：讓它快 100 倍、刪掉一半程式碼但什麼都不能壞、把修過的每個錯誤都變成<a href="#term-property" class="note-term" aria-describedby="term-property">性質測試</a>、找出所有隱含的<a href="#term-invariant" class="note-term" aria-describedby="term-invariant">不變量</a>，證明它成立或舉出反例。<a href="#ref-1" aria-label="參考文獻 1">〔1〕</a> 有人把這種寫法叫做「許願式提示詞」。</p>
+<p>隔天她補了另一則。在提示詞裡加上「實證」，像是用了作弊碼：<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<blockquote>
+<p>prove empirically</p>
+</blockquote>
+<p>很多整理只介紹第一則。我讀完她的公開資料後，認為兩則要一起用。<strong>許願決定 AI 往哪裡找答案，實證決定你要不要收下。</strong> 少了後面那一半，願望越大，拿到漂亮空話的機會也越大。後面會用一個小實驗和一份研究說明原因。</p>
+<p>先說結論：</p>
+<ul>
+<li><strong>四個願望都量得出成敗。</strong> 沒有一個是「寫得更好」。這才是它們有用的關鍵。</li>
+<li><strong>她花最多力氣的地方不是措辭。</strong> 對焦、驗證、把教訓固定下來，三件事的篇幅遠多於許願。</li>
+<li><strong>她的提示詞越改越短。</strong> 主技能在 11 月 16 日從 3,469 字刪到 1,698 字。</li>
+<li><strong>方法有成本，也有適用範圍。</strong> 照抄整套之前，先看<a href="#part-12">哪些不要照抄</a>。</li>
+</ul>
+<h2 id="part-2">她是誰，這些資料能信到什麼程度</h2>
+<p>Lauren Tan 待過 Meta、Netflix 和 Cursor，也是 React 核心團隊成員，參與開發和維護 React Compiler。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> 她目前在 SpaceX Super Intelligence 開發 Grok Bot。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a> 2026 年 5 月，她把自己每天使用的技能和工程原則整理成 pstack 開源，<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a> 採用 MIT 授權，任何人都能讀原始碼。</p>
+<p>她最常被引用的數字，是一個月送出 2,500 個程式變更。這是她在訪談裡的說法，<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> 我沒有找到第三方查核。讀的時候，把它當成她的經驗談比較合適。</p>
+<p>這篇依可信程度使用資料：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>資料</th>
+<th>怎麼使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pstack 原始碼和提交紀錄</td>
+<td>主要依據。每一行都能核對，也看得到她改了什麼</td>
+</tr>
+<tr>
+<td>她的貼文和長文</td>
+<td>主要依據。原文只引短句，附上連結</td>
+</tr>
+<tr>
+<td>訪談逐字稿</td>
+<td>補充。逐字稿由機器產生，可能有錯字</td>
+</tr>
+<tr>
+<td>別人的整理</td>
+<td>只用來找線索和核對網址，不當成她說過的話</td>
+</tr>
+</tbody>
+</table></div><p>文中的繁體中文提示詞由我改寫，加上了她在其他文件提到的條件。英文引文才是她的原話。</p>
+<h2 id="part-3">全貌：從一句話到可以放手</h2>
+<figure class="diagram pw pw-flow"><div class="pw-body"><ol><li><b>1</b><strong>對焦</strong><span>它懂我要什麼嗎？</span><small>先請它複述目標和問題</small></li><li><b>2</b><strong>許願</strong><span>目標夠大、夠深嗎？</span><small>用大目標逼出不同的做法</small></li><li><b>3</b><strong>給條件</strong><span>怎樣才算完成？</span><small>寫下驗收、底線和要看的證據</small></li><li><b>4</b><strong>要證據</strong><span>真的做到了嗎？</span><small>實際執行，看輸出和數字</small></li><li><b>5</b><strong>固化</strong><span>下次還要再講嗎？</span><small>改成檢查、範本或預設值</small></li></ol></div><figcaption><span>圖 01</span>從一句話到可以放手的五個步驟。順序依她的公開文件整理，不是她畫的圖</figcaption></figure>
+<p>許願只是第二步。前面要先確定 AI 理解正確，後面要有辦法判斷結果。她在訪談裡談到最重要的技能，說的也不是寫提示詞：<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+<blockquote>
+<p>the single most important skill that should be in your toolkit is verification</p>
+</blockquote>
+<p>她說的是驗證。以下先拆解最有名的許願，再補齊其他四步。</p>
+<h2 id="part-4">許願：目標放大，但要量得出來</h2>
+<h3>四個願望的共同點</h3>
+<p>我把四個例子拆開來看，它們有相同的結構。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>願望</th>
+<th>小修改為什麼不夠</th>
+<th>怎麼判斷成敗</th>
+<th>你要補上</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快 100 倍</td>
+<td>省幾個步驟不夠，得換做法</td>
+<td>前後的時間</td>
+<td>哪個操作、哪份資料、什麼不能變</td>
+</tr>
+<tr>
+<td>刪掉一半，不能壞</td>
+<td>得找出整塊重複或沒人用的部分</td>
+<td>行數，加上輸出比對</td>
+<td>哪些行為一定要保留</td>
+</tr>
+<tr>
+<td>錯誤都變成性質測試</td>
+<td>得歸納出一類錯，不能只補一個例子</td>
+<td>放回舊錯誤，測試要失敗</td>
+<td>錯誤紀錄在哪裡</td>
+</tr>
+<tr>
+<td>證明不變量，或舉反例</td>
+<td>得把沒寫下來的規則講清楚</td>
+<td>反例能不能重現</td>
+<td>檢查哪個模組、範圍多大</td>
+</tr>
+</tbody>
+</table></div><p>中間兩欄是重點。<strong>願望大到小修小補一定達不到，而且一跑就知道有沒有達到。</strong> 這符合她在 pstack 裡對完成條件的要求：必須能判定通過或失敗，「做得更好」和「做四個小時」都不算。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<h3>目標的大小，會影響你收下哪種解法</h3>
+<p>我寫了一支小程式來示範。工作是從 6,000 筆付款裡找出重複扣款，條件是同帳號、同金額、相隔不到 5 分鐘。同一件工作寫了四個版本。</p>
+<figure class="diagram pw pw-speed"><div class="pw-body"><div role="img" aria-label="四個版本的執行時間。原本 1131 毫秒，微調 567 毫秒，換做法 3.5 毫秒，都正確。走捷徑 0.003 毫秒，但換一份資料就答錯。"><div class="lane"><strong>原本</strong><div class="track"><u style="width:86.5%"></u><i class="ok" style="left:86.5%"></i><b class="in" style="left:86.5%">1,131 毫秒</b></div><span class="mark ok">換一份資料仍正確</span></div><div class="lane"><strong>微調</strong><div class="track"><u style="width:82.2%"></u><i class="ok" style="left:82.2%"></i><b class="in" style="left:82.2%">567 毫秒</b></div><span class="mark ok">換一份資料仍正確</span></div><div class="lane"><strong>換做法</strong><div class="track"><u style="width:50.7%"></u><i class="ok" style="left:50.7%"></i><b class="" style="left:50.7%">3.5 毫秒</b></div><span class="mark ok">換一份資料仍正確</span></div><div class="lane"><strong>走捷徑</strong><div class="track"><u style="width:6.8%"></u><i class="bad" style="left:6.8%"></i><b class="" style="left:6.8%">0.003 毫秒</b></div><span class="mark bad">換一份資料就答錯</span></div><div class="axis"><span style="left:0.0%">0.001</span><span style="left:28.6%">0.1</span><span style="left:57.1%">10</span><span style="left:85.7%">1,000 毫秒</span></div></div></div><figcaption><span>圖 02</span>同一件工作的四個版本，每個跑 7 次取中位數。橫軸每一格是 100 倍，越靠左越快</figcaption></figure>
+<p><strong>微調</strong>保留原本的想法，逐筆兩兩比較，只是把每次比較寫得更省力，快了 2 倍。<strong>換做法</strong>先依帳號和金額分組，只比較同一組裡的付款，快了 320 倍。</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">換做法的核心</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> regrouped</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">rows</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    groups </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> defaultdict</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">list</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> r </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> rows</span><span style="color:#89DDFF">:</span><span style="color:#565F89;font-style:italic">                                  # 只有同帳號、同金額才可能重複</span></span>
+<span class="line"><span style="color:#A9B1D6">        groups</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">account</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">amount</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">append</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">t</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">id</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    found </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> set</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> group </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> groups</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">values</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        group</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">()</span><span style="color:#565F89;font-style:italic">                                # 依時間排序</span></span>
+<span class="line"><span style="color:#BB9AF7">        for</span><span style="color:#A9B1D6"> i</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">t</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> x</span><span style="color:#89DDFF">)</span><span style="color:#BB9AF7"> in</span><span style="color:#0DB9D7"> enumerate</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">group</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            for</span><span style="color:#A9B1D6"> u</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> y </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> group</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">i </span><span style="color:#89DDFF">+</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">:</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">                if</span><span style="color:#A9B1D6"> u </span><span style="color:#89DDFF">-</span><span style="color:#A9B1D6"> t </span><span style="color:#BB9AF7">>=</span><span style="color:#FF9E64"> 300</span><span style="color:#89DDFF">:</span><span style="color:#565F89;font-style:italic">                    # 超過 5 分鐘，後面的也不用看了</span></span>
+<span class="line"><span style="color:#BB9AF7">                    break</span></span>
+<span class="line"><span style="color:#A9B1D6">                found</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">add</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#0DB9D7">min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> y</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> max</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> y</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> found</span></span></code></pre></figure><p>如果要求是「快一點」，兩個版本都算完成，AI 交出微調也沒有錯。要求是「快 100 倍」時，微調就不合格了。而且再怎麼微調也追不上：資料每多一倍，微調版的時間變成約 4 倍，換做法只變成約 2 倍。</p>
+<p>這四個版本都是我手寫的，用來說明目標和解法的關係。它沒有測試 AI 對哪種提示詞反應比較好。</p>
+<h3>願望越大，越要防走捷徑</h3>
+<p>第四個版本最快，看起來快了 35 萬倍。它只是記住上一次的答案。換一份同樣大小的資料，它交出的還是舊答案，當然是錯的。</p>
+<p>AI 真的會這樣做嗎？ImpossibleBench 這項研究故意讓測試和規格互相矛盾，老實做就不可能通過。所以只要通過，就代表走了捷徑。研究發現，頂尖模型經常這樣做，能力越強的模型通常越嚴重。好消息是提示詞有用：在其中一組題目裡，改寫指示就讓 GPT-5 走捷徑的比例從 92% 降到 1%。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
+<p>「快 100 倍」有時候就是做不到的任務。所以許願時要多寫兩件事：<strong>哪些捷徑不准走，以及做不到時可以直說。</strong></p>
+<figure class="diagram pw pw-quad"><div class="pw-body"><div class="grid"><i></i><b>沒有驗收</b><b>有驗收</b><b class="row">小目標</b><div class="cell "><strong>改了一點</strong><span>不知道有沒有用</span></div><div class="cell ok"><strong>穩定的小改善</strong><span>已經知道做法時，選這格就好</span></div><b class="row">大目標</b><div class="cell bad"><strong>看起來很厲害</strong><span>可能答錯，也可能走捷徑</span></div><div class="cell ok"><strong>值得許的願</strong><span>做不到，也會知道卡在哪裡</span></div></div></div><figcaption><span>圖 03</span>目標的大小決定找答案的範圍，有沒有驗收決定結果能不能用</figcaption></figure>
+<h3>把願望寫成可以交付的提示詞</h3>
+<p>選一種願望，填入你的情況，下面的文字會跟著變。</p>
+<figure class="diagram pw pw-build" data-wish="{&quot;ex&quot;: [[&quot;訂單匯出&quot;, &quot;8 秒&quot;, &quot;匯出的內容要逐字相同&quot;], [&quot;報表模組&quot;, &quot;4,200 行&quot;, &quot;畫面和匯出結果要完全相同&quot;], [&quot;登入功能&quot;, &quot;修過 12 個錯誤，紀錄在 bugs.md&quot;, &quot;不能刪掉現有的測試&quot;], [&quot;優惠券計算&quot;, &quot;只有口頭說明，沒有文件&quot;, &quot;先不要改任何程式&quot;]], &quot;tpl&quot;: [&quot;把「{x}」變快 100 倍。現在是：{n}。\n底線：{k}。不准改測試、不准少做、不准只記住上次的答案。\n先量出時間花在哪裡，再提出能改變數量級的做法。做法由你決定。\n用同一份資料，前後各跑 5 次，給我中位數、範圍和實際輸出。再換一份資料，確認結果仍然正確。\n做不到 100 倍也沒關係。告訴我做到多少、卡在哪裡、下一步值得試什麼。&quot;, &quot;把「{x}」刪掉一半，什麼都不能壞。現在是：{n}。\n底線：{k}。不准把程式碼搬到別的地方充數，也不准刪測試。\n先列出重複的、沒有人用的、只轉手一次的部分，再決定刪哪裡。做法由你決定。\n先錄下目前的輸出，刪完再比對，把差異給我看。\n刪不到一半也沒關係。告訴我剩下的為什麼刪不掉。&quot;, &quot;把「{x}」修過的每一個錯誤，都變成會自動產生輸入的測試。現在是：{n}。\n底線：{k}。\n先把錯誤分類，每一類寫一條「永遠要成立」的規則，再寫測試。\n每個測試都要先放回舊的錯誤，證明它會失敗，再換回修好的版本，證明它會通過。兩次的輸出都給我看。\n有哪個錯誤沒辦法這樣測，直接說明原因。&quot;, &quot;找出「{x}」裡沒有寫下來、但大家都以為成立的規則。現在是：{n}。\n底線：{k}。\n每一條規則，要嘛用執行結果證明它成立，要嘛給我一個可以重現的反例。\n分清楚哪些是你跑出來的，哪些是你推測的。\n最後列出證明不了的規則，還有你檢查過的範圍。&quot;], &quot;copied&quot;: &quot;已複製&quot;, &quot;failed&quot;: &quot;請手動選取複製&quot;, &quot;copy&quot;: &quot;複製&quot;}"><div class="pw-body"><div class="form" hidden><p id="wish-kind">你要許哪一種願？</p><div class="kinds" role="group" aria-labelledby="wish-kind"><button type="button" data-kind="0" aria-pressed="true">變快</button><button type="button" data-kind="1" aria-pressed="false">變精簡</button><button type="button" data-kind="2" aria-pressed="false">補測試</button><button type="button" data-kind="3" aria-pressed="false">找規則</button></div><div class="fields"><label><span>對象</span><input type="text" name="x" value="訂單匯出" maxlength="120" autocomplete="off"></label><label><span>現在的狀況</span><input type="text" name="n" value="8 秒" maxlength="120" autocomplete="off"></label><label><span>不能改變的事</span><input type="text" name="k" value="匯出的內容要逐字相同" maxlength="120" autocomplete="off"></label></div></div><div class="result"><div class="bar"><span>組好的提示詞</span><button type="button" data-copy-wish hidden>複製</button></div><p class="out" aria-live="polite">把「訂單匯出」變快 100 倍。現在是：8 秒。
+底線：匯出的內容要逐字相同。不准改測試、不准少做、不准只記住上次的答案。
+先量出時間花在哪裡，再提出能改變數量級的做法。做法由你決定。
+用同一份資料，前後各跑 5 次，給我中位數、範圍和實際輸出。再換一份資料，確認結果仍然正確。
+做不到 100 倍也沒關係。告訴我做到多少、卡在哪裡、下一步值得試什麼。</p></div></div><figcaption><span>圖 04</span>許願產生器。文字由我撰寫，依據是她的四個例子，加上文中說明的驗收條件</figcaption></figure>
+<p>每一句都有用途：</p>
+<ul>
+<li><strong>「做法由你決定」</strong> 她建議只說要達成什麼，把做法留給 AI，才有空間找到更好的路。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></li>
+<li><strong>「前後各跑 5 次」</strong> 一次的數字可能是運氣。她的量測檢查表也要求重複執行，看中位數和範圍。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a></li>
+<li><strong>「換一份資料」</strong> 專門用來抓剛才那種只記答案的捷徑。這句是我從實驗加上的。</li>
+<li><strong>「做不到也沒關係」</strong> 她在過夜執行的範本裡，也會留一條退路：真的卡住就停下來，寫清楚原因。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></li>
+</ul>
+<h3>不寫程式也能許願</h3>
+<p>關鍵一樣，要有一個能判斷成敗的方法。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>平常的說法</th>
+<th>許願的說法</th>
+<th>驗收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>幫我整理這份規格</td>
+<td>把 30 頁規格變成新人 10 分鐘能看懂的一頁</td>
+<td>請沒看過規格的人只讀這一頁，回答五個問題</td>
+</tr>
+<tr>
+<td>幫我想測試案例</td>
+<td>找出這份需求裡所有互相矛盾或沒說清楚的地方</td>
+<td>每一項附原文位置，以及兩種都說得通的解讀</td>
+</tr>
+<tr>
+<td>幫我檢查這份報告</td>
+<td>把每一個數字追到原始資料，追不到的標出來</td>
+<td>隨機抽十個，自己照連結核對</td>
+</tr>
+<tr>
+<td>教我這個主題</td>
+<td>讓我能向同事講解，並回答三個追問</td>
+<td>先由它出題，我答錯的地方再補教</td>
+</tr>
+</tbody>
+</table></div><p>這張表是我的延伸，不是她的例子。</p>
+<h2 id="part-5">對焦：動手前，先請它複述</h2>
+<p>許願之前還有一步。她說這是近期最常用的提示詞之一，開頭是這樣：<a href="#ref-11" aria-label="參考文獻 11">〔11〕</a></p>
+<blockquote>
+<p>restate in your own words what you think my goals are</p>
+</blockquote>
+<p>後半句請 AI 再說出，它認為你真正想解決的問題是什麼。</p>
+<p>這句話在 10 月變成 pstack 的技能。提交紀錄很有意思：同一次修改裡，她先寫了一個版本，接著收緊、刪到核心，最後只留下一行。<a href="#ref-12" aria-label="參考文獻 12">〔12〕</a> 不需要角色設定，也不需要格式要求。</p>
+<p>它有用，是因為誤會越早發現越便宜。在複述裡看到理解錯了，更正只花一則訊息。等程式寫完才發現，代價是一次錯誤的修改。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<p>研究也提供了一些支持。2023 年的「先改寫、再回答」研究發現，讓模型先用自己的話重寫問題，在多種題型上能提高表現。<a href="#ref-14" aria-label="參考文獻 14">〔14〕</a> 不過那是較早的模型，做的是問答題，不是長時間的代理工作，只能說方向一致。</p>
+<p><strong>先別說出你的猜測。</strong> 她建議等 AI 說完它的理解，再補充你認為的原因。太早說出猜測，它就只會往你指的地方找。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">先複述，再動手</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>先不要動手。用你自己的話說明：</span></span>
+<span class="line"><span>1. 我想達成什麼</span></span>
+<span class="line"><span>2. 我真正要解決的問題是什麼</span></span>
+<span class="line"><span>3. 你打算怎麼判斷做完了</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>我沒講清楚的地方，最多問三個問題。等我確認再開始。</span></span></code></pre></figure><p>第三點和「最多三個問題」是我加的，目的是讓完成條件也在開始前談好。</p>
+<p>想法還很亂的時候，可以先用語音講十分鐘，再請它整理出目標和問題。這是她在同一串補充的用法。<a href="#ref-15" aria-label="參考文獻 15">〔15〕</a></p>
+<details class="self-check"><summary><span>報表變慢了，你懷疑是快取造成的。第一句話該不該告訴 AI？</span></summary><div>先不要。先給症狀、發生時間和能重現的步驟，請它說出自己的理解和可能原因。等它說完，再補上「我懷疑是快取，請確認或推翻」。如果它自己也找到快取，你多了一份獨立的判斷。</div></details><h2 id="part-6">找對詞：說不出來，就要不到</h2>
+<p>有時候你知道哪裡不對，卻不知道怎麼要求。她在 12 月貼了一串專業名詞，橫跨遊戲手感、介面設計和分散式系統，理由只有一句：<a href="#ref-16" aria-label="參考文獻 16">〔16〕</a></p>
+<blockquote>
+<p>you can only ask for what you can imagine</p>
+</blockquote>
+<p>一個準確的詞，等於一整段說明。下面前五個在她的清單裡，後三個是我補上的測試用語。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>你想說的</th>
+<th>專業說法</th>
+<th>可以這樣要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按下去要等很久才有反應</td>
+<td>樂觀更新（optimistic UI）</td>
+<td>先顯示成功的樣子，失敗再退回並告訴使用者</td>
+</tr>
+<tr>
+<td>一個小功能壞掉，整頁就掛了</td>
+<td>優雅降級（graceful degradation）</td>
+<td>推薦清單讀不到時，其他內容照常顯示</td>
+</tr>
+<tr>
+<td>數字不差，但就是覺得慢</td>
+<td>感知延遲（perceived latency）</td>
+<td>縮短看到第一個內容的時間，總時間不變也可以</td>
+</tr>
+<tr>
+<td>選項太多，看了就累</td>
+<td>漸進式揭露（progressive disclosure）</td>
+<td>先放三個常用選項，其他收進「更多」</td>
+</tr>
+<tr>
+<td>測試全過，卻什麼都沒檢查到</td>
+<td>空泛成立（vacuously true）</td>
+<td>找出沒有資料時也會通過的測試</td>
+</tr>
+<tr>
+<td>連按兩次就送出兩筆</td>
+<td>冪等（idempotency）</td>
+<td>同一個請求送兩次，結果要和送一次相同</td>
+</tr>
+<tr>
+<td>測試有時過、有時不過</td>
+<td>不穩定測試（flaky test）</td>
+<td>同一版連跑 20 次，列出結果不一致的測試</td>
+</tr>
+<tr>
+<td>剛好 100 元時就出錯</td>
+<td>邊界值（boundary value）</td>
+<td>每個門檻都測前一個、剛好、後一個</td>
+</tr>
+</tbody>
+</table></div><p>連名詞都想不到時，她做了 <code>/reframe</code>。給它你的檔案和描述，它會回傳 8 到 12 個專業說法，依影響大小排序，再向兩三個相鄰領域借詞，最後用新的詞重寫你的描述。<a href="#ref-17" aria-label="參考文獻 17">〔17〕</a> 裡面有一句特別值得學：</p>
+<blockquote>
+<p>Open every link and confirm it uses the term that way.</p>
+</blockquote>
+<p>請 AI 找資料時，它可能給出不存在、或內容對不上的來源。這句話要求它逐一打開連結確認，不能確認就刪掉。</p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">幫我找到對的詞</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>這是我想做的東西：〔用你自己的話描述，附上檔案或截圖〕</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>先列出這段描述可能在講的兩三種問題，以及怎麼分辨。</span></span>
+<span class="line"><span>針對最可能的那一種，給我 8 個專業說法。每個都要有：一句白話解釋、對應到我描述裡的哪一段、一個真的使用它的專案或文件連結。</span></span>
+<span class="line"><span>連結要打開確認過，不能確認的就刪掉。</span></span>
+<span class="line"><span>最後用這些詞重寫我的描述。</span></span></code></pre></figure><p>詞要用來描述<strong>結果</strong>，不是規定做法。她在 12 月也提醒，懂得多的人反而容易把提示詞寫太細：<a href="#ref-18" aria-label="參考文獻 18">〔18〕</a></p>
+<blockquote>
+<p>we may sometimes prompt too specifically</p>
+</blockquote>
+<h2 id="part-7">深一點，不要大一點</h2>
+<p><code>/sharpen</code> 處理另一種情況：任務說得清楚，但不夠好。它的第一句就說明了目的：<a href="#ref-19" aria-label="參考文獻 19">〔19〕</a></p>
+<blockquote>
+<p>a deeper version of this task, not a bigger one</p>
+</blockquote>
+<p>它請 AI 先回答四個問題，再改寫你的提示詞，不直接做事：</p>
+<ol>
+<li>這個領域的頂尖專業人士，會多做哪件我沒有要求的事？</li>
+<li>他們會從哪份最原始的材料開始，而不是別人整理好的版本？</li>
+<li>他們會用什麼方法和工具？</li>
+<li>除了你和我，還有什麼能證明結果是對的？</li>
+</ol>
+<p>第四題最值得帶走。「你覺得對嗎」是在問 AI，「我覺得對嗎」是在問自己。它要的是第三個來源，例如一筆對得上的帳、一個會失敗的測試，或一位真的使用者。</p>
+<p>套用到「幫我寫登入功能的測試案例」，會變成這樣。左邊的問題是她的，右邊的答案是我填的。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>問題</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>會多做什麼</td>
+<td>先依風險排順序，再測帳號鎖定和同時登入，不只測密碼對錯</td>
+</tr>
+<tr>
+<td>最原始的材料</td>
+<td>需求原文、過去的登入錯誤、實際失敗的紀錄</td>
+</tr>
+<tr>
+<td>方法</td>
+<td>邊界值、狀態轉換</td>
+</tr>
+<tr>
+<td>外部證明</td>
+<td>放回三個已經修好的登入錯誤，看案例抓不抓得到</td>
+</tr>
+</tbody>
+</table></div><figure class="snippet"><figcaption><span>純文字</span><span class="filename">改寫後</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>為登入功能設計測試案例。</span></span>
+<span class="line"><span>從需求原文〔連結〕和過去的錯誤紀錄〔連結〕開始，不要從通用清單開始。</span></span>
+<span class="line"><span>依出錯的影響排序，涵蓋帳號鎖定、同時登入和逾時。每個門檻都測前一個、剛好、後一個。</span></span>
+<span class="line"><span>每個案例寫出對應的需求原文。需求沒寫清楚的，另外列成問題，不要自己假設。</span></span>
+<span class="line"><span>完成後，把這三個已修好的錯誤〔編號〕放回去，告訴我哪些案例抓得到、哪些漏掉。</span></span></code></pre></figure><h3>她自己怎麼修改這段提示詞</h3>
+<p>提交紀錄還留下一個教訓。10 月 13 日的第一版把四個問題濃縮成一段規則，並要求 AI 直接做事。六天後，她恢復成原本的四個問題，只加一句「選擇留給使用者」。<a href="#ref-20" aria-label="參考文獻 20">〔20〕</a> 11 月再加一句，能用實驗決定的事就先做原型。</p>
+<p>10 月 14 日還有另一次修改，標題寫得更直接：<a href="#ref-21" aria-label="參考文獻 21">〔21〕</a></p>
+<blockquote>
+<p>restate four overspecified principles as reasoning, not rules</p>
+</blockquote>
+<p>那次她改掉四條寫得太細的原則，理由是要讓 AI 在文字沒提到的情況下，也能自己推出該怎麼做。所以寫提示詞時，<strong>告訴它為什麼，比多列五條規定有用</strong>。這是她的判斷，提交紀錄沒有附上比較數據。</p>
+<h2 id="part-8">給條件：五格就夠了</h2>
+<p>她的教學文件認為，步驟可以交給技能，提示詞不必寫成規格書：<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<blockquote>
+<p>a few plain sentences beat a spec</p>
+</blockquote>
+<p>一則好的提示詞最多有五項資訊，每一項一句話。<a href="#ref-13" aria-label="參考文獻 13">〔13〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>欄位</th>
+<th>要回答的問題</th>
+<th>太弱</th>
+<th>夠用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目標</td>
+<td>哪裡不對，或想要什麼</td>
+<td>改善匯出功能</td>
+<td>匯出的檔案少了最後一列</td>
+</tr>
+<tr>
+<td>完成條件</td>
+<td>怎樣算通過</td>
+<td>確認沒問題</td>
+<td>用 6 萬列的測試檔，每一列都在</td>
+</tr>
+<tr>
+<td>證據</td>
+<td>要看到什麼</td>
+<td>跟我說結果</td>
+<td>給我修改前後的列數</td>
+</tr>
+<tr>
+<td>已知線索</td>
+<td>能省下哪些搜尋</td>
+<td>最近壞的</td>
+<td>昨天更新後才發生，失敗的工作編號是 4812</td>
+</tr>
+<tr>
+<td>限制</td>
+<td>哪些事不能做</td>
+<td>小心一點</td>
+<td>先重現再修，不要更動資料格式</td>
+</tr>
+</tbody>
+</table></div><p>合起來是這樣，情境改寫自她的教學範例：</p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">五格提示詞</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>匯出的檔案少了最後一列，昨天更新後才發生。失敗的工作編號是 4812。</span></span>
+<span class="line"><span>先重現，再修。不要更動資料格式。</span></span>
+<span class="line"><span>完成條件：用 6 萬列的測試檔，每一列都在。</span></span>
+<span class="line"><span>給我修改前後的列數，以及實際執行的指令。</span></span></code></pre></figure><p>有兩樣東西先不要寫：你想到的做法，還有一長串指定步驟。自己排的順序，常常會漏掉或弄亂原本該做的檢查。<a href="#ref-7" aria-label="參考文獻 7">〔7〕</a></p>
+<h3>開始之後，一句話就能掌舵</h3>
+<p>對話裡已經有脈絡，後續的提示詞可以很短。她給了一個把 AI 拉回來的例子，因為它還沒重現問題就開始改程式：<a href="#ref-22" aria-label="參考文獻 22">〔22〕</a></p>
+<blockquote>
+<p>i did not ask for a fix yet</p>
+</blockquote>
+<p>常見情況可以這樣說。中文由我改寫，做法來自她的指南。<a href="#ref-22" aria-label="參考文獻 22">〔22〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>情況</th>
+<th>一句話</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>脈絡都有了，要它做完</td>
+<td>繼續，直到完成條件通過</td>
+</tr>
+<tr>
+<td>換了題目</td>
+<td>新任務。先查原因，不要改任何東西</td>
+</tr>
+<tr>
+<td>只要調查</td>
+<td>列出已知的事、用了哪些資料、最可能的三個原因</td>
+</tr>
+<tr>
+<td>說完成了，卻沒有證據</td>
+<td>給我實際的輸出，不要建置紀錄</td>
+</tr>
+<tr>
+<td>只給一種設計</td>
+<td>先做三個粗略的版本，讓我比較</td>
+</tr>
+<tr>
+<td>回覆看不懂</td>
+<td>用白話再講一次，短一點</td>
+</tr>
+<tr>
+<td>問它為什麼這樣做</td>
+<td>說服我，這修的是原因，不是症狀</td>
+</tr>
+</tbody>
+</table></div><p>最後一句很好用。「說服我」會讓它提出可以檢查的論點，比摘要更容易看出漏洞。</p>
+<p>比較設計時，她偏好做出來再看，不喜歡在紙上討論。她認為最常見的兩個錯誤，是接受第一個設計，以及在沒有證據時把計畫磨得太細。<a href="#ref-23" aria-label="參考文獻 23">〔23〕</a></p>
+<h2 id="part-9">要證據：別讓它自己說做完了</h2>
+<p>為什麼不能只問「你確定嗎」？Google DeepMind 等單位的研究發現，在沒有外部回饋時，模型很難靠自己修正推理，有時檢查完反而更差。<a href="#ref-24" aria-label="參考文獻 24">〔24〕</a> 有效的是外部回饋，例如執行結果、測試，或真的打開畫面。</p>
+<p>所以證據要配合改動的種類。<a href="#ref-25" aria-label="參考文獻 25">〔25〕</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>改了什麼</th>
+<th>該看什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令列工具</td>
+<td>實際執行的指令和輸出</td>
+</tr>
+<tr>
+<td>畫面</td>
+<td>走一遍流程的影片或截圖</td>
+</tr>
+<tr>
+<td>資料轉換或搬移</td>
+<td>用存下來的輸入重跑，比對結果</td>
+</tr>
+<tr>
+<td>效能</td>
+<td>前後的量測，附次數和範圍</td>
+</tr>
+<tr>
+<td>儲存</td>
+<td>把寫進去的值讀回來</td>
+</tr>
+<tr>
+<td>修錯誤</td>
+<td>先失敗、後通過的同一個測試</td>
+</tr>
+</tbody>
+</table></div><h3>看到漂亮的數字，先問七個問題</h3>
+<p>pstack 有一份量測檢查表。<a href="#ref-9" aria-label="參考文獻 9">〔9〕</a> 我拿它檢查前面的實驗，剛好示範怎麼用。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>問題</th>
+<th>套用到重複扣款的實驗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>什麼限制了這個數字？</td>
+<td>比較的次數。原本約 1,800 萬次，分組後只剩同組的付款</td>
+</tr>
+<tr>
+<td>每個版本都調整到正常狀態嗎？</td>
+<td>四個都用同一個 Python 3.13、同一份資料</td>
+</tr>
+<tr>
+<td>有沒有超過物理上限？</td>
+<td>走捷徑的 0.003 毫秒，連讀完 6,000 筆都不夠</td>
+</tr>
+<tr>
+<td>有沒有出錯或答錯？</td>
+<td>換一份資料後，走捷徑的版本答錯</td>
+</tr>
+<tr>
+<td>重跑會一樣嗎？</td>
+<td>每個跑 7 次，順序交替。換做法是 3.2 到 3.8 毫秒</td>
+</tr>
+<tr>
+<td>對使用者重要嗎？</td>
+<td>不一定。如果匯出要等 8 秒，省下 1 秒感受不大</td>
+</tr>
+<tr>
+<td>計時的範圍真的有做事嗎？</td>
+<td>走捷徑的版本沒有，它只是把答案拿出來</td>
+</tr>
+</tbody>
+</table></div><p>第三題和第七題都指出同一件事：<strong>好到不合理的數字，先當成量錯了。</strong></p>
+<h3>她改變過的想法</h3>
+<p>pstack 一開始就有一項技能，專門讓不同模型互相審查。11 月她說，現在覺得這種做法大多浪費：<a href="#ref-26" aria-label="參考文獻 26">〔26〕</a></p>
+<blockquote>
+<p>mostly a waste of tokens</p>
+</blockquote>
+<p>她認為該把資源改用在實際執行和形式驗證。目前的 <code>/interrogate</code> 也反映了這點，審查者提出的問題要用執行結果證明，不能證明就丟掉。<a href="#ref-27" aria-label="參考文獻 27">〔27〕</a> 你可以直接借用這條規則：</p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">只收有證據的審查</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>試著弄壞這個修改。每一個問題都要附上你實際執行的指令、得到的輸出，以及應該得到的輸出。</span></span>
+<span class="line"><span>沒有執行過的不要列，包括風格、命名和「未來可能」的風險。</span></span>
+<span class="line"><span>找不到問題也是有效的答案。</span></span></code></pre></figure><p>形式驗證同樣有界線。它能證明程式符合規格，不能證明規格符合你的意思。<a href="#ref-28" aria-label="參考文獻 28">〔28〕</a></p>
+<h2 id="part-10">離開座位前，寫一張交班單</h2>
+<p>讓 AI 自己跑幾個小時之前，她列了四個條件：你做過一次，知道好的結果長什麼樣子；AI 有你會用的工具和訊號；每一步都能證明自己，不合格就停；你讀過幾次執行紀錄，把重複的失敗處理掉了。<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a> 少一個，就先坐在旁邊看著它跑。</p>
+<p>常見的錯誤是只給時間：</p>
+<blockquote>
+<p>a duration is not a finish condition</p>
+</blockquote>
+<p>「做四個小時」沒有東西可以檢查，你只會得到四個小時的動作。交班單要寫的是結果：<a href="#ref-10" aria-label="參考文獻 10">〔10〕</a></p>
+<figure class="snippet"><figcaption><span>純文字</span><span class="filename">交班單</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>我要離開了，接下來不用等我回覆。</span></span>
+<span class="line"><span>目標：把所有呼叫舊版解析器的地方，換成新版。</span></span>
+<span class="line"><span>完成條件：舊版呼叫是 0 個，所有解析測試通過，舊版程式已刪除。</span></span>
+<span class="line"><span>在新的分支上做，不要合併，不要動正式環境。</span></span>
+<span class="line"><span>每做一個決定記一行：時間、決定、理由、證據在哪裡。</span></span>
+<span class="line"><span>每次只改一小步。檢查通過就留下，沒有改善就退回。</span></span>
+<span class="line"><span>真的卡住就停下來，寫清楚試過什麼、卡在哪裡。</span></span></code></pre></figure><p>「不要合併，不要動正式環境」很重要。她的主技能會讓 AI 自己處理可以復原的事，但強制覆蓋共用分支、部署、刪除資料和傳訊息給客戶，一定要停下來等人。<a href="#ref-29" aria-label="參考文獻 29">〔29〕</a></p>
+<p>回來之後，先看決定紀錄和它標出的疑點，不用從頭重看一遍。</p>
+<h2 id="part-11">講過兩次的話，不要再寫進提示詞</h2>
+<p>同一件事糾正兩次以上，問題就不在這次的提示詞。她的 <code>/correct</code> 用次數當門檻：<a href="#ref-30" aria-label="參考文獻 30">〔30〕</a></p>
+<blockquote>
+<p>A class counts once it has happened twice.</p>
+</blockquote>
+<p>同一類錯誤出現兩次才算數。算數之後，從最有效的一層開始處理。</p>
+<figure class="diagram pw pw-ladder"><div class="pw-body"><p class="end">先試這裡</p><ol><li><strong>改掉結構</strong><span>錯誤的寫法根本做不出來</span></li><li><strong>交給機器檢查</strong><span>寫錯就擋下，錯誤訊息告訴它該用什麼</span></li><li><strong>寫成測試</strong><span>行為壞掉時會失敗</span></li><li><strong>寫進文件或規則</strong><span>靠它記得。跳過也不會有任何提醒</span></li></ol><p class="end last">最後才用</p></div><figcaption><span>圖 05</span>同一個錯誤出現第二次，就從最上面開始找能用的一層</figcaption></figure>
+<p>文件排在最後，因為 AI 跳過它的時候，什麼都不會發生。不寫程式的工作也能照這個順序想：能改成範本或預設值，就不要靠提醒；能用公式或檢查表擋下，就不要靠記得。</p>
+<h3>她把自己的技能砍掉一半</h3>
+<figure class="diagram pw pw-growth"><div class="pw-body"><div role="img" aria-label="主技能的英文字數，2026 年 5 月到 12 月。5 月 22 日 1,749 字，11 月 14 日最多 3,469 字，11 月 16 日刪減為 1,698 字，之後維持 1,700 字。"><div class="plot"><u style="top:75.0%"><span>1,000</span></u><u style="top:50.0%"><span>2,000</span></u><u style="top:25.0%"><span>3,000</span></u><u style="top:0.0%"><span>4,000</span></u><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0.00,56.27 3.24,55.18 6.94,48.20 10.19,47.32 24.54,43.12 28.24,42.43 32.87,39.55 33.33,33.00 50.00,34.97 57.41,31.73 61.57,26.20 66.67,21.45 73.15,15.58 81.48,13.28 82.41,57.55 83.80,57.50 100.00,57.50" fill="none" stroke="#4a90d9" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i style="left:0.00%;top:56.27%"></i><b class="start" style="left:0.00%;top:56.27%">5/22　1,749 字</b><i style="left:81.48%;top:13.28%"></i><b class="peak" style="left:81.48%;top:13.28%">11/14　3,469 字</b><i style="left:82.41%;top:57.55%"></i><b class="cut" style="left:82.41%;top:57.55%">11/16　1,698 字</b></div><div class="axis"><span style="left:4.63%">6 月</span><span style="left:18.52%">7 月</span><span style="left:32.87%">8 月</span><span style="left:47.22%">9 月</span><span style="left:61.11%">10 月</span><span style="left:75.46%">11 月</span><span style="left:89.35%">12 月</span></div></div></div><figcaption><span>圖 06</span>poteto-mode 的長度變化。字數由我從公開的提交紀錄計算，含檔頭說明</figcaption></figure>
+<p>從 5 月到 11 月，她的主技能幾乎加倍。11 月 16 日的一次修改刪掉一半，保留規則和檢查方式，去掉解釋和細部流程。<a href="#ref-31" aria-label="參考文獻 31">〔31〕</a> 技能的數量沒有減少，前後都是 58 個，減少的是每一個的篇幅。</p>
+<p>12 月她更進一步，公開一段提示詞，要 AI 盤點專案裡所有寫給它看的文字，能改成程式檢查的就改掉，剩下的用實驗決定去留。<a href="#ref-32" aria-label="參考文獻 32">〔32〕</a> 對應的技能裡有一句提醒，專門針對捨不得刪的心情：<a href="#ref-33" aria-label="參考文獻 33">〔33〕</a></p>
+<blockquote>
+<p>Never rationalize keeping prose that missed the bar.</p>
+</blockquote>
+<h3>真的越少越好嗎？</h3>
+<p>蘇黎世聯邦理工學院等單位的研究，測了 AGENTS.md 這類說明檔的效果。整體來說，它沒有明顯提高任務成功率，推論成本卻平均增加超過 20%。<a href="#ref-34" aria-label="參考文獻 34">〔34〕</a> 這支持她的方向。</p>
+<p>另一位作者實測了她那段提示詞，用五個模型跑了 60 次，看到一個例外。有一條偏遠地區加價的規則只寫在文字裡，程式看不出來。有文字的 30 次全部做對，沒有文字的 30 次只有 4 次做對。<a href="#ref-35" aria-label="參考文獻 35">〔35〕</a> 作者自己說明，這只是一個玩具專案和一項任務。</p>
+<p>兩份結果放在一起，可以得到一條實用的界線：<strong>程式已經看得出來的，刪掉。只有人知道的，留下來，寫得越短越好。</strong> 商業規則、例外情況、和客戶談好的條件，都屬於後者。</p>
+<p>如果你還沒有任何規則檔，她的建議更簡單，從零開始：<a href="#ref-36" aria-label="參考文獻 36">〔36〕</a></p>
+<blockquote>
+<p>just prompt and observe the failure modes</p>
+</blockquote>
+<p>先直接用，觀察它在哪裡失敗。同樣的失敗重複了，再加規則。</p>
+<h2 id="part-12">哪些不要照抄</h2>
+<p><strong>用量。</strong> 她 8 月說過，自己平均一天大約用 150 億個 token。有人用每百萬 0.5 美元估算，一天就要 7,500 美元。<a href="#ref-37" aria-label="參考文獻 37">〔37〕</a> 需要多個模型同時跑的技能，像 <code>/arena</code> 和 <code>/swarm</code>，一般人不必從這裡開始。這篇的提示詞都能在一個對話裡用。</p>
+<p><strong>無法驗證的工作。</strong> 她在訪談中也承認，不是每個領域都能驗證。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a> 文章好不好看、策略對不對，沒有一個指令能判定。這時大目標仍然能幫你發想，但不要用同樣的信任度收下結果。</p>
+<p><strong>不能復原的事。</strong> 不要對正式資料庫、已寄出的信或付款許願。先在副本上試。</p>
+<p><strong>工具名稱。</strong> pstack 為 Cursor 設計，也能裝在 Claude Code，指令前面要加 <code>pstack:</code>。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a> 裝之前先讀過技能內容，它們會影響 AI 接下來的所有動作。</p>
+<p>最後把主張和證據並排。證據強度是我的判斷。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>主張</th>
+<th>她的依據</th>
+<th>外部證據</th>
+<th>強度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先複述再動手</td>
+<td>自己的使用經驗</td>
+<td>早期問答研究方向一致</td>
+<td>中</td>
+</tr>
+<tr>
+<td>要外部驗證，不要自我檢查</td>
+<td>長期實務</td>
+<td>推理研究直接支持</td>
+<td>高</td>
+</tr>
+<tr>
+<td>大目標得到更好的做法</td>
+<td>貼文，沒有附數據</td>
+<td>我沒有找到直接比較的研究</td>
+<td>低</td>
+</tr>
+<tr>
+<td>大目標要防走捷徑</td>
+<td>文件強調驗證</td>
+<td>ImpossibleBench 直接支持</td>
+<td>高</td>
+</tr>
+<tr>
+<td>說明檔越精簡越好</td>
+<td>建議自己做盲測</td>
+<td>整體支持，但商業規則例外</td>
+<td>中到高</td>
+</tr>
+<tr>
+<td>互相審查大多浪費</td>
+<td>個人看法，並改了技能</td>
+<td>我沒有找到直接比較的研究</td>
+<td>低</td>
+</tr>
+</tbody>
+</table></div><p>許願這一項的外部證據最少。你自己的測試，就是很好的補充。</p>
+<h2 id="part-13">用一週，找出對你有效的部分</h2>
+<p>一次全用，分不出是哪一項有幫助。一天只加一項。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>天</th>
+<th>練習</th>
+<th>怎麼知道有用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>動手前先請它複述</td>
+<td>記下抓到幾個誤會</td>
+</tr>
+<tr>
+<td>2</td>
+<td>每則提示詞都寫完成條件</td>
+<td>記下來回修改的次數</td>
+</tr>
+<tr>
+<td>3</td>
+<td>要求附上實際輸出</td>
+<td>數一數有幾次「完成了」其實沒完成</td>
+</tr>
+<tr>
+<td>4</td>
+<td>對一件舊工作許一個大願望</td>
+<td>比較它提出的做法和你原本的做法</td>
+</tr>
+<tr>
+<td>5</td>
+<td>用 <code>/sharpen</code> 的四個問題改寫一則提示詞</td>
+<td>新舊各跑一次，遮住來源再選</td>
+</tr>
+<tr>
+<td>6</td>
+<td>找出本週重複糾正的事</td>
+<td>改成範本或檢查，下週不再發生</td>
+</tr>
+<tr>
+<td>7</td>
+<td>刪掉一條你寫過的規則</td>
+<td>同樣的工作跑三次，看結果有沒有變差</td>
+</tr>
+</tbody>
+</table></div><p>第五天和第七天可以做得更準一點。她的評估流程有三個重點：先寫好判斷標準再開始跑，不讓 AI 知道自己正在被比較，評分時遮住版本。<a href="#ref-38" aria-label="參考文獻 38">〔38〕</a> 每個版本至少跑兩三次，因為同一則提示詞每次的結果也會不同。</p>
+<details class="self-check"><summary><span>新提示詞跑一次就成功，舊的跑一次失敗。可以下結論了嗎？</span></summary><div>還不行。各跑一次分不出是提示詞的效果，還是運氣。先寫下判斷標準，用同樣的任務各跑至少三次，遮住版本再評分。如果差距小於每次之間的波動，就當作沒有差別。</div></details><p>想把這些步驟存成自己的技能，可以接著讀 <a href="/blog/ai-tool-playbook/">Claude Code 實戰筆記</a>。還不確定工作適不適合交給 AI 代理，先看<a href="/blog/ai-agent-workflows/">代理和固定流程的差別</a>。</p>
+<p>查核於 2026 年 12 月 28 日。pstack 讀的是 <code>cursor/plugins</code> 公開儲存庫，最後一次相關提交是 12 月 3 日，字數由我用 <code>wc -w</code> 計算。X 不開放我的工具直接讀取，貼文內容以搜尋索引收錄的原文為準，再和兩份獨立整理互相核對。訪談引文來自機器逐字稿，時間約在 16 分鐘處。重複扣款的程式在 Python 3.13 執行，資料由程式產生。</p>
+<details class="term-bank"><summary>名詞解釋 <span>2 則</span></summary><dl><dt>性質測試 <span lang="en">Property-based testing</span></dt><dd id="term-property">寫下一條永遠要成立的規則，由工具自動產生大量輸入，設法找出違反規則的例子。</dd><dt>不變量 <span lang="en">Invariant</span></dt><dd id="term-invariant">程式執行過程中必須一直成立的條件，例如帳戶餘額不能小於零。</dd></dl></details><h2 id="part-14">附錄：公開資料與用途</h2>
+<p>依用途分類，方便你需要時直接找到原文。日期以索引標示為準，因為時區不同，可能和 X 顯示的差一天。貼文、演講和訪談的網址經兩份獨立索引核對一致。只有一則貼文僅出現在其中一份，用星號標出。</p>
+<h3>開源程式</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a></td>
+<td>全部技能、流程和原則。最值得讀的一手資料</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/tree/main/pstack/docs/guide">pstack 使用指南</a></td>
+<td>十章教學，從第一個任務到過夜執行</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md">提示詞怎麼寫</a></td>
+<td>一頁講完該寫什麼、不該寫什麼</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/recipes.md">可複製的提示詞</a></td>
+<td>依情境分類的英文範本</td>
+</tr>
+<tr>
+<td><a href="https://github.com/poteto/how">poteto/how</a></td>
+<td>請 AI 解釋一個不熟悉的系統</td>
+</tr>
+<tr>
+<td><a href="https://github.com/poteto/noodle">poteto/noodle</a></td>
+<td>用技能調度多個 AI 代理的早期專案</td>
+</tr>
+</tbody>
+</table></div><h3>長文</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/22</td>
+<td><a href="https://x.com/poteto/status/2014257661035094246">deepcoding</a></td>
+<td>為什麼要先給足脈絡，再讓 AI 寫程式</td>
+</tr>
+<tr>
+<td>1/23</td>
+<td><a href="https://x.com/poteto/status/2014823103239749881">Coding is Dead, Long Live Engineering</a></td>
+<td>她怎麼看工程師角色的改變</td>
+</tr>
+<tr>
+<td>5/25</td>
+<td><a href="https://x.com/poteto/article/2058975157503570132">How I Use Cursor</a></td>
+<td>pstack 的由來，以及先求深、再求多的理由</td>
+</tr>
+<tr>
+<td>6/24</td>
+<td><a href="https://x.com/poteto/article/2069824386283319343">Loops You Can Trust</a></td>
+<td>自動執行之前，怎麼一步步建立信任</td>
+</tr>
+<tr>
+<td>8/31</td>
+<td><a href="https://x.com/poteto/status/2094457600259842065">The Complete Guide to pstack Pt. 1</a></td>
+<td>驗證的完整教學</td>
+</tr>
+<tr>
+<td>9/9</td>
+<td><a href="https://x.com/poteto/article/2097732320606507506">The Complete Guide to pstack Pt. 2</a></td>
+<td>研究、原型和架構</td>
+</tr>
+<tr>
+<td>9/25</td>
+<td><a href="https://x.com/poteto/status/2103571281014861957">Coding is dead, long live Coding</a></td>
+<td>延續 1 月那篇的想法</td>
+</tr>
+<tr>
+<td>11/18</td>
+<td><a href="https://x.com/poteto/status/2123159537016533493">Automate Anything with Grok Bot</a></td>
+<td>把重複工作交給機器人，從目標開始談</td>
+</tr>
+</tbody>
+</table></div><h3>貼文：提示詞和對焦</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9/29</td>
+<td><a href="https://x.com/poteto/status/2104744961904394699">請它複述目標和問題</a></td>
+<td>動手前抓出誤會</td>
+</tr>
+<tr>
+<td>10/10</td>
+<td><a href="https://x.com/poteto/status/2109024196760305861">補上進度</a></td>
+<td>同時跑很多工作時，快速掌握狀況</td>
+</tr>
+<tr>
+<td>10/13</td>
+<td><a href="https://x.com/poteto/status/2109885001584292091">寫作就是思考</a></td>
+<td>哪些文字不該讓 AI 代筆</td>
+</tr>
+<tr>
+<td>10/14</td>
+<td><a href="https://x.com/poteto/status/2110496830429839869">請它說出用了哪些原則</a></td>
+<td>檢查規則有沒有真的影響決定</td>
+</tr>
+<tr>
+<td>11/8</td>
+<td><a href="https://x.com/poteto/status/2119313623155888626">把成品濃縮成提示詞</a> *</td>
+<td>學習怎麼寫出接近規格的描述</td>
+</tr>
+<tr>
+<td>11/14</td>
+<td><a href="https://x.com/poteto/status/2121417335055831368">先做出來再討論</a></td>
+<td>用原型取代爭論</td>
+</tr>
+<tr>
+<td>11/24</td>
+<td><a href="https://x.com/poteto/status/2125029185379008573">/reframe</a></td>
+<td>知道想要什麼，卻說不出來</td>
+</tr>
+<tr>
+<td>11/28</td>
+<td><a href="https://x.com/poteto/status/2126754224843473374">提示詞要帶一點不切實際</a></td>
+<td>許願式提示詞的出處</td>
+</tr>
+<tr>
+<td>11/29</td>
+<td><a href="https://x.com/poteto/status/2127183911050690606">加上「實證」</a></td>
+<td>許願的另一半</td>
+</tr>
+<tr>
+<td>12/2</td>
+<td><a href="https://x.com/poteto/status/2128224903812006072">學新的詞</a></td>
+<td>十二個跨領域的專業說法</td>
+</tr>
+</tbody>
+</table></div><h3>貼文：驗證</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7/30</td>
+<td><a href="https://x.com/poteto/status/2082874054483255805">驗證技能和功能地圖</a></td>
+<td>讓 AI 知道產品有哪些功能要檢查</td>
+</tr>
+<tr>
+<td>8/13</td>
+<td><a href="https://x.com/poteto/status/2087977008253071816">雲端代理和驗證群</a></td>
+<td>合併之前的大量自動檢查</td>
+</tr>
+<tr>
+<td>9/8</td>
+<td><a href="https://x.com/poteto/status/2097380152703615396">兩個核心原則</a></td>
+<td>質疑前提，測試行為而不是實作</td>
+</tr>
+<tr>
+<td>10/12</td>
+<td><a href="https://x.com/poteto/status/2109436202554372476">驗證是入口</a></td>
+<td>為什麼要先讓 AI 能檢查自己</td>
+</tr>
+<tr>
+<td>10/26</td>
+<td><a href="https://x.com/poteto/status/2114626630429913383">Yaron Minsky 的建議</a></td>
+<td>型別、性質測試和可讀輸出的重點</td>
+</tr>
+<tr>
+<td>10/29</td>
+<td><a href="https://x.com/poteto/status/2115880102601101414">/statechart</a></td>
+<td>把狀態變化畫成圖</td>
+</tr>
+<tr>
+<td>11/3</td>
+<td><a href="https://x.com/poteto/status/2117437607940681849">互相審查大多浪費</a></td>
+<td>她改變想法的紀錄</td>
+</tr>
+<tr>
+<td>11/5</td>
+<td><a href="https://x.com/poteto/status/2118416074601545968">形式方法的限制</a></td>
+<td>哪些事證明不了</td>
+</tr>
+<tr>
+<td>11/8</td>
+<td><a href="https://x.com/poteto/status/2119521036660314339">狀態機加流程圖</a></td>
+<td>建模，再從使用者的角度畫出來</td>
+</tr>
+</tbody>
+</table></div><h3>貼文：把教訓固定下來</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6/12</td>
+<td><a href="https://x.com/poteto/status/2065261102888575028">從零開始</a></td>
+<td>還沒有任何規則時先讀這則</td>
+</tr>
+<tr>
+<td>8/20</td>
+<td><a href="https://x.com/poteto/status/2090546476464451907">每個團隊都需要園丁</a></td>
+<td>持續把問題變成規則</td>
+</tr>
+<tr>
+<td>10/4</td>
+<td><a href="https://x.com/poteto/status/2106542593656111276">/correct</a></td>
+<td>別再逐次糾正，改去修環境</td>
+</tr>
+<tr>
+<td>10/12</td>
+<td><a href="https://x.com/poteto/status/2109699980248408574">程式碼就是記憶</a></td>
+<td>AI 會模仿它看到的寫法</td>
+</tr>
+<tr>
+<td>10/13</td>
+<td><a href="https://x.com/poteto/status/2110149626133438732">禁止多餘的註解</a></td>
+<td>清掉替壞寫法辯護的註解</td>
+</tr>
+<tr>
+<td>10/16</td>
+<td><a href="https://x.com/poteto/status/2111133080526495985">信任的倒金字塔</a></td>
+<td>四個層次，依效果排序</td>
+</tr>
+<tr>
+<td>11/1</td>
+<td><a href="https://x.com/poteto/status/2117043478140276847">用檔名和檢查表達限制</a></td>
+<td>遊戲專案的實際例子</td>
+</tr>
+<tr>
+<td>11/14</td>
+<td><a href="https://x.com/poteto/status/2121646643124809848">快速修補的壞處</a></td>
+<td>臨時補丁會被後來的 AI 照抄</td>
+</tr>
+<tr>
+<td>12/3</td>
+<td><a href="https://x.com/poteto/status/2128593148456898836">文字是負擔</a></td>
+<td>精簡說明檔的理由</td>
+</tr>
+<tr>
+<td>12/3</td>
+<td><a href="https://x.com/poteto/status/2128595523787431957">盤點寫給 AI 的文字</a></td>
+<td>完整的四步驟提示詞</td>
+</tr>
+</tbody>
+</table></div><h3>貼文：機器人和團隊</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10/6</td>
+<td><a href="https://x.com/poteto/status/2107527180263829827">發布和測試機器人</a></td>
+<td>自動化發布前檢查的分工</td>
+</tr>
+<tr>
+<td>10/8</td>
+<td><a href="https://x.com/poteto/status/2108290818746528017">為什麼產量重要</a></td>
+<td>她怎麼解讀送出的數量</td>
+</tr>
+<tr>
+<td>10/15</td>
+<td><a href="https://x.com/poteto/status/2110757066709356851">十秒認識 pstack</a></td>
+<td>最短的入門</td>
+</tr>
+<tr>
+<td>10/27</td>
+<td><a href="https://x.com/poteto/status/2115205951649423585">只讀不發的通知機器人</a></td>
+<td>怎麼替機器人劃界線</td>
+</tr>
+<tr>
+<td>10/31</td>
+<td><a href="https://x.com/poteto/status/2116576229319233596">打造好的機器人</a></td>
+<td>管理一組機器人的完整建議</td>
+</tr>
+<tr>
+<td>11/6</td>
+<td><a href="https://x.com/poteto/status/2118613050462728659">你不需要軟體工廠</a></td>
+<td>先做好基本工程</td>
+</tr>
+<tr>
+<td>11/30</td>
+<td><a href="https://x.com/poteto/status/2127525487660683349">High Output Management</a></td>
+<td>她推薦的管理書，自動執行的想法多由此而來</td>
+</tr>
+<tr>
+<td>12/1</td>
+<td><a href="https://x.com/poteto/status/2127826975704088770">改成事件觸發</a></td>
+<td>有事才啟動，省下輪詢的費用</td>
+</tr>
+<tr>
+<td>12/5</td>
+<td><a href="https://x.com/poteto/status/2129302748898484386">照顧程式碼的機器人</a></td>
+<td>定期整理的實例</td>
+</tr>
+<tr>
+<td>12/6</td>
+<td><a href="https://x.com/poteto/status/2129382835240710394">集中式工廠的問題</a></td>
+<td>她對大型流水線的批評</td>
+</tr>
+</tbody>
+</table></div><h3>演講和訪談</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>日期</th>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8/13</td>
+<td><a href="https://www.youtube.com/watch?v=A63sedG-p5Q">MTS 訪談</a></td>
+<td>AI 代理會不會取代工程師</td>
+</tr>
+<tr>
+<td>8/25</td>
+<td><a href="https://www.youtube.com/watch?v=Cmoh-yR-usA">Grok Bot 演講和示範</a></td>
+<td>看她實際操作</td>
+</tr>
+<tr>
+<td>9/21</td>
+<td><a href="https://x.com/poteto/status/2102050467505430555">38 分鐘演講</a></td>
+<td>一個月 2,500 個變更的做法</td>
+</tr>
+<tr>
+<td>9/26</td>
+<td><a href="https://www.youtube.com/watch?v=7jeWwLvx0F0">Perfology 演講</a></td>
+<td>組織一群 AI 代理</td>
+</tr>
+<tr>
+<td>9/27</td>
+<td><a href="https://www.youtube.com/watch?v=xZ5TEaleUdg">Peter Yang 訪談</a></td>
+<td>14 個機器人的用途</td>
+</tr>
+<tr>
+<td>10/2</td>
+<td><a href="https://www.youtube.com/live/MN9dGgmLyso">Matt Pocock 直播</a></td>
+<td>談驗證和信任最完整的一場</td>
+</tr>
+<tr>
+<td>11/14</td>
+<td><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">AI Engineer 演講</a></td>
+<td>All Code Is Slop，方法總整理</td>
+</tr>
+<tr>
+<td>11/14</td>
+<td><a href="https://www.youtube.com/watch?v=y1-9yeYLJUo">Y Combinator 訪談</a></td>
+<td>AI 同事的想像</td>
+</tr>
+<tr>
+<td>11/20</td>
+<td><a href="https://www.youtube.com/watch?v=doLKqG8TefU">Grok Bot 問答</a></td>
+<td>機器人的實作問題</td>
+</tr>
+<tr>
+<td>12/4</td>
+<td><a href="https://www.youtube.com/watch?v=wyM8cSv85hk">Latent Space 訪談</a></td>
+<td>代理為什麼變成機器人</td>
+</tr>
+<tr>
+<td>12/16</td>
+<td><a href="https://syntax.fm/show/1064">Syntax 第 1064 集</a></td>
+<td>語言選擇和驗證工具</td>
+</tr>
+</tbody>
+</table></div><h3>別人的整理</h3>
+<p>這些不是她本人發表的，適合找線索，引用前請回到原文確認。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>資料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://poteto.fyi/en/prompts/">poteto.fyi</a></td>
+<td>貼文、長文和訪談索引，附原文連結</td>
+</tr>
+<tr>
+<td><a href="https://github.com/miles990/poteto-prompt-skill">poteto-prompt-skill</a></td>
+<td>依症狀找提示詞，有來源清單</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Chee-0806/potato-skills">potato-skills</a></td>
+<td>13 個簡體中文技能</td>
+</tr>
+<tr>
+<td><a href="https://thiesen.dev/posts/you-are-not-google/">You are not Google</a></td>
+<td>小團隊不該照抄哪些做法</td>
+</tr>
+<tr>
+<td><a href="https://news.sulat.com/2026/12/06/agents-md-prompt/">Sulat 的 60 次實測</a></td>
+<td>精簡說明檔的實驗過程</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-15">參考文獻</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2126754224843473374">Lauren Tan · X 貼文，2026 年 11 月 28 日</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2127183911050690606">Lauren Tan · X 貼文，2026 年 11 月 29 日</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/tree/main/pstack">Lauren Tan · pstack README，MIT 授權</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://www.turingpost.com/podcast/s/turing_post/lauren_tan_poteto_your_programming_language_is_an_agent_harness">Turing Post · Your Programming Language Is an Agent Harness，2026 年 12 月 25 日</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/article/2058975157503570132">Lauren Tan · How I Use Cursor，2026 年 5 月 25 日</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://mwolf.dev/library/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex">Matt Pocock · 與 Lauren Tan 的直播訪談逐字稿，2026 年 10 月 2 日</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md">pstack · Word the prompt</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2510.20270">Zhong、Raghunathan 與 Carlini · ImpossibleBench: Measuring LLMs’ Propensity of Exploiting Test Cases</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/benchmark-checklist/SKILL.md">pstack · /benchmark-checklist</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md">pstack 指南第 7 章 · Run work while you sleep</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2104744961904394699">Lauren Tan · X 貼文，2026 年 9 月 28 日</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/602">pstack 提交紀錄 · 新增 /in-your-own-words，第 602 號</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/02-poteto-mode.md">pstack 指南第 2 章 · Route work through /poteto-mode</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2311.04205">Deng 等人 · Rephrase and Respond: Let Large Language Models Ask Better Questions for Themselves</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://poteto.fyi/en/prompts/">poteto.fyi · 貼文索引，第三方整理</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2128224903812006072">Lauren Tan · X 貼文，2026 年 12 月 2 日</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md">pstack · /reframe</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://x.com/dnapway/status/2132274395163066497">Lauren Tan · X 回覆，2026 年 12 月 14 日</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md">pstack · /sharpen</a></li>
+<li id="ref-20" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/729">pstack 提交紀錄 · 恢復 /sharpen 的原始提示詞，第 729 號</a></li>
+<li id="ref-21" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/633">pstack 提交紀錄 · 改寫四條原則，第 633 號</a></li>
+<li id="ref-22" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/10-recipes-and-pitfalls.md">pstack 指南第 10 章 · Recipes and pitfalls</a></li>
+<li id="ref-23" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/article/2097732320606507506">Lauren Tan · The Complete Guide to pstack Pt. 2，2026 年 9 月 9 日</a></li>
+<li id="ref-24" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2310.01798">Huang 等人 · Large Language Models Cannot Self-Correct Reasoning Yet</a></li>
+<li id="ref-25" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md">pstack 指南第 6 章 · Verify the result and open a PR</a></li>
+<li id="ref-26" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2117437607940681849">Lauren Tan · X 貼文，2026 年 11 月 3 日</a></li>
+<li id="ref-27" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/interrogate/SKILL.md">pstack · /interrogate</a></li>
+<li id="ref-28" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2118416074601545968">Lauren Tan · X 貼文，2026 年 11 月 5 日</a></li>
+<li id="ref-29" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md">pstack · /poteto-mode，Autonomy 一節</a></li>
+<li id="ref-30" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md">pstack · /correct</a></li>
+<li id="ref-31" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/1249">pstack 提交紀錄 · 縮短技能文字，第 1249 號</a></li>
+<li id="ref-32" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2128595523787431957">Lauren Tan · X 貼文，2026 年 12 月 3 日</a></li>
+<li id="ref-33" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md">pstack · /no-prose</a></li>
+<li id="ref-34" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2602.11988">Gloaguen 等人 · Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</a></li>
+<li id="ref-35" style="scroll-margin-top:7rem"><a href="https://news.sulat.com/2026/12/06/agents-md-prompt/">Sulat AI &amp; Tech News · poteto 精簡提示詞的 60 次實測，2026 年 12 月 6 日</a></li>
+<li id="ref-36" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2065261102888575028">Lauren Tan · X 貼文，2026 年 6 月 11 日</a></li>
+<li id="ref-37" style="scroll-margin-top:7rem"><a href="https://thiesen.dev/posts/you-are-not-google/">Michael Thiesen · You are not Google，2026 年 12 月</a></li>
+<li id="ref-38" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md">pstack · Eval 流程</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-tool-playbook/">Claude Code 實戰筆記：先問清楚，再把好用的流程留下來<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span></a><a href="/blog/ai-agent-workflows/">AI 代理和固定流程差在哪裡？從替讀書會找教室談起<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 5 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/poteto-prompting/" >許願要大，驗收要嚴：拆解 Lauren Tan（poteto）的提示詞方法</a><a href="/blog/markdown-paste-kit/" >Markdown 貼進 OneNote 為什麼會跑版？我做了一個離線轉換工具</a><a href="/blog/quorum-failure-domains/" >五台伺服器可以壞兩台，Coinbase 為什麼還是停了八小時？</a><a href="/blog/penetration-testing-intro/" >掃描器都說沒問題，為什麼還要找人來攻擊？滲透測試入門</a><a href="/blog/kubernetes-intro/" >報名開放那一刻，誰來把當掉的服務補回來？Kubernetes 入門</a><a href="/blog/n8n-workflow-automation/" >報名之後的雜事，能不能自己跑完？n8n 流程自動化入門</a><a href="/blog/tooljet-internal-tools/" >藏起刪除按鈕，資料就安全了嗎？用 ToolJet 做活動後台</a><a href="/blog/macro-economics/" >總經入門｜從臺灣 GDP 讀懂通膨、利率與股債匯</a><a href="/blog/hashes-hmac-integrity/">檔案的 SHA-256 相同，能證明誰寄的嗎？從雜湊到 HMAC</a><a href="/blog/aead-encrypted-exports/">加密後的檔案可以直接採用嗎？用 AES-GCM 理解機密性與完整性</a><a href="/blog/public-keys-digital-signatures/">要保密給誰，又要證明誰發布？公鑰加密與數位簽章</a><a href="/blog/certificates-trust-paths/">憑證由誰簽發，就該相信誰嗎？從 X.509 到 TLS 身分驗證</a><a href="/blog/key-management-rotation/">換了金鑰，舊備份還能讀嗎？從信封加密到資料銷毀</a><a href="/blog/compilers-runtime-assertions/">同一份程式碼，為什麼正式版少做了一次檢查？從編譯到執行</a><a href="/blog/types-and-invariants/">型別正確就代表資料有效嗎？用頁碼設計程式契約</a><a href="/blog/input-validation-json/">一份 JSON 如何變成可信的匯出請求？從解析、驗證到輸出編碼</a><a href="/blog/transactions-idempotency/">按了兩次匯出，怎麼只建立一份工作？交易、重試與冪等性</a><a href="/blog/code-review-regression-tests/">1,862 組測試都通過，為什麼還會漏掉錯誤？從程式碼審查到回歸測試</a><a href="/blog/processes-system-calls/">程式如何變成行程？從一次檔案讀取看懂作業系統的權限邊界</a><a href="/blog/threads-concurrency/">兩條執行緒為什麼都領到同一份工作？從競爭條件到死結</a><a href="/blog/virtual-memory-page-faults/">虛擬記憶體如何運作？用 16 MiB 實驗看懂頁表與缺頁</a><a href="/blog/memory-safety-lifetimes/">一段資料何時可以讀？從堆疊與堆積理解記憶體安全</a><a href="/blog/linux-memory-pressure/">記憶體用量一直升高，就是洩漏嗎？讀懂 RSS、PSS 與 Linux OOM</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/security-research-mindset/">資安研究員究竟是怎麼發現漏洞的？</a><a href="/blog/xz-utils-backdoor/">XZ Utils 後門事件：PostgreSQL 開發者如何從半秒延遲追到發行檔？</a><a href="/blog/zero-day-cve-cwe-cvss/">什麼是零時差漏洞？用 Log4Shell 讀懂 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/">從輸入網址到網頁出現，瀏覽器經歷了什麼？</a><a href="/blog/google-project-zero/">Google Project Zero 平常在做什麼？從 18 個零時差漏洞看修補品質</a><a href="/blog/tcp-ip-delivery/">TCP/IP 如何傳送資料？從一筆逾時的儲存請求看懂封包與連線</a><a href="/blog/dns-resolution-trust/">DNS 如何找到網站？從快取、委派到 DNSSEC 的信任關係</a><a href="/blog/http-etag-conditional-requests/">HTTP 請求與回應如何運作？用 ETag 避免兩人互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/">HTTPS 怎麼確認網站身分？讀懂 TLS 1.3 交握與憑證鏈</a><a href="/blog/cookies-sessions-jwt/">Cookie、Session 與 JWT 有什麼差別？從登入到撤銷編輯權</a><a href="/blog/questions/" >按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a><a href="/blog/spannercg/" >Google SpannerCG 怎麼用？讓 AI 找出改一個函式會影響哪些程式</a><a href="/blog/immersive-section-skill/" >Immersive Section 怎麼用？讓 AI 做出跟著捲動的網頁動畫</a><a href="/blog/claude-red/" >Claude-Red 是什麼？從 79 份資安技能看懂 AI 代理的權限與風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 導讀：從 329 篇範例與指南，拆解 AI 搜尋的 90.48%</a><a href="/blog/google-research-2026/" >Google Research 2026 年度回顧｜當 AI 開始提出假設、執行實驗，甚至審查論文</a><a href="/blog/google-deep-review/" >Google Deep Review 怎麼審論文？從 29 個已知錯誤看懂 AI 審稿</a><a href="/blog/distributed-graphflow/" >Google GraphFlow 入門｜按時間切分資料，為什麼同一秒會出現在兩邊？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 和 Rust 差在哪？從記憶體安全到程式正確性</a><a href="/blog/openai-skydive/" >OpenAI Skydive 好用嗎？從試算表到《CS 1.6》，看 AI 如何操作電腦</a><a href="/blog/meta-muse-privacy/" >Meta 靠廣告賺錢，Muse 能看見多少？從隱私爭議到權限自查</a><a href="/blog/ai-agent-permissions/" >AI 代理能替你做到哪一步？比較 Muse、Claude Duet、Grok Bot、Antigravity 與 Codex</a><a href="/blog/qa-mfq-ppdcs-sbe/" >海盜派測試分析與實例化需求怎麼搭配？從 MFQ、PPDCS 到 GenAI 驗收</a><a href="/blog/ai-open-source-rebuild/" >AI 真的重寫了 GTA 6 和 Adobe 嗎？拆解開源專案的證據</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 有什麼差別？從關鍵字到 AI 引用</a><a href="/blog/rust-rewrite/" >什麼時候值得用 Rust 重寫？從 Python 實測到漸進遷移</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸：AI 在攻擊中做了什麼？</a><a href="/blog/quant-backtest/" >量化交易入門：回測賺到的錢，當時買得到嗎？</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場入門：Polymarket 的 62% 怎麼來？</span></a><a href="/blog/shioaji-order-agent/" >用 AI 協作做下單助手：從永豐 Shioaji 到委託預檢</a><a href="/blog/temporal-gnn/" >時間 GNN 如何預測走路的下一步？</a><a href="/blog/ai-tool-playbook/" >Claude Code 實戰筆記：先問清楚，再把好用的流程留下來</a><a href="/blog/txo-first-order/" >第一次下臺指選擇權：從報價到平倉</a><a href="/blog/txo-greeks/" >指數上漲，買權為什麼反而跌？</a><a href="/blog/txo-open-interest/" >賣權成交比買權多，市場就看空嗎？</a><a href="/blog/risk-drawdown/" >同樣漲了 10%，哪條路更難抱住？</a><a href="/blog/jobs-vintages/" >非農就業公布後，為什麼同一個月有三個答案？</a><a href="/blog/bitcoin-fees/" >一筆比特幣交易付的費用，最後到哪裡？</a><a href="/blog/ai-agent-workflows/" >AI 代理和固定流程差在哪裡？從替讀書會找教室談起</a><a href="/blog/ai-coding-evidence/" >AI 寫程式解對八成題目，能幫你省幾小時？</a><a href="/blog/ai-inference-cost/" >AI 變便宜了，為什麼做一份報告可能更貴？</a><a href="/blog/architecture-cache/" >快取只留 30 秒，為什麼一分鐘前的名額還在？</a><a href="/blog/architecture-queue/" >報名只按一次，為什麼系統可能發兩張票？</a><a href="/blog/architecture-request-path/" >網頁打開了，為什麼還看不到剩餘名額？</a><a href="/blog/architecture-tail-latency/" >平均只要 59 毫秒，為什麼還是有人等了一秒？</a><a href="/blog/security-cloud-access/" >沒拿到你的密碼，也能讀走客服工單嗎？從 Drift 事件認識 OAuth 授權</a><a href="/blog/security-prompt-injection/" >AI 讀完一封信，為什麼不該照信裡的要求做事？</a><a href="/blog/security-supply-chain/" >我沒改程式，為什麼更新也會出事？從 Axios 事件看軟體供應鏈</a><a href="/blog/system-design-trade-pipeline/" >系統架構設計入門：交易資料抓到一半，怎麼接著跑？</a><a href="/blog/mcp-server-first-tool/" >MCP 是什麼？讓 AI 助理學會使用一個工具</a><a href="/blog/grok-bot-tools/" >做一個 Grok Bot，怎麼讓它知道自己查不到資料？</a><a href="/blog/qa-example-mapping/" >「半小時內算一次」怎麼驗收？用範例釐清需求</a><a href="/blog/qa-pirate-tco/" >收藏按鈕亮了就算成功嗎？從零練習測試分析</a><a href="/blog/ai-sdlc-change/" >AI 參與軟體開發後，誰決定一個功能可以上線？</a><a href="/blog/shared-markets/" >兩個錢包在同一市場交易，就代表有人跟單嗎？</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢變慢，先看資料庫怎麼找資料</a></div></dialog><script type="module" src="/assets/explore.js?v=mobile1"></script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/":"k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling","/blog/n8n-workflow-automation/":"n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code","/blog/tooljet-internal-tools/":"ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收","/blog/penetration-testing-intro/":"滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking","/blog/quorum-failure-domains/":"Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd break-glass 緊急通道 Aeron Istio","/blog/markdown-paste-kit/":"Markdown OneNote Clipboard API JavaScript","/blog/poteto-prompting/":"poteto Lauren Tan 土豆姐 許願式提示詞 delusional prompt 提示工程 prompt engineering pstack poteto-mode sharpen reframe in-your-own-words correct no-prose empirical 實證 複述 驗收條件 Cursor Claude Code Grok Bot AGENTS.md skills 技能 property test 性質測試 invariant 不變量 ImpossibleBench 過夜執行 overnight"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script><script type="module">
+for(const figure of document.querySelectorAll('[data-wish]')){
+  const {ex,tpl,copy,copied,failed}=JSON.parse(figure.dataset.wish)
+  const kinds=[...figure.querySelectorAll('[data-kind]')],inputs=[...figure.querySelectorAll('input')]
+  const out=figure.querySelector('.out'),button=figure.querySelector('[data-copy-wish]')
+  let kind=0,timer
+  const show=()=>{
+    const values=Object.fromEntries(inputs.map((input,i)=>[input.name,input.value.trim()||ex[kind][i]]))
+    out.textContent=tpl[kind].replace(/\{([xnk])\}/g,(_,key)=>values[key])
+  }
+  for(const b of kinds)b.onclick=()=>{
+    const next=+b.dataset.kind
+    // Keep what the reader typed. Only untouched examples change with the wish.
+    inputs.forEach((input,i)=>{if(input.value===ex[kind][i])input.value=ex[next][i]})
+    kind=next
+    for(const other of kinds)other.setAttribute('aria-pressed',String(other===b))
+    show()
+  }
+  for(const input of inputs)input.oninput=show
+  button.onclick=async()=>{
+    let done=true
+    try{await navigator.clipboard.writeText(out.textContent)}catch{done=false}
+    button.textContent=done?copied:failed
+    clearTimeout(timer);timer=setTimeout(()=>{button.textContent=copy},2000)
+  }
+  figure.querySelector('.form').hidden=false;button.hidden=false
+}
+</script></body>
+</html>

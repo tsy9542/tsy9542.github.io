@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>Wish big, check hard: inside Lauren Tan&#39;s (poteto) prompting method · Seren</title>
+  <meta name="description" content="She tells AI to make things &quot;100x faster&quot; or delete half the code. Why does that produce anything useful? This note works through her published skills, commit history, posts and interviews, and turns them into five steps with prompts to adapt, a small experiment and an index of her public material.">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/poteto-prompting/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Wish big, check hard: inside Lauren Tan&#39;s (poteto) prompting method · Seren">
+  <meta property="og:description" content="She tells AI to make things &quot;100x faster&quot; or delete half the code. Why does that produce anything useful? This note works through her published skills, commit history, posts and interviews, and turns them into five steps with prompts to adapt, a small experiment and an index of her public material.">
+  <meta property="og:url" content="https://madebyseren.com/en/blog/poteto-prompting/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Wish big, check hard: inside Lauren Tan's (poteto) prompting method","description":"She tells AI to make things \"100x faster\" or delete half the code. Why does that produce anything useful? This note works through her published skills, commit history, posts and interviews, and turns them into five steps with prompts to adapt, a small experiment and an index of her public material.","datePublished":"2026-12-28","articleSection":"AI & dev","keywords":["Prompting","Lauren Tan","poteto","pstack","AI agents","Verification"],"timeRequired":"PT36M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/poteto-prompting/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/poteto-prompting/","@id":"https://madebyseren.com/en/blog/poteto-prompting/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-28","citation":["https://x.com/poteto/status/2126754224843473374","https://x.com/poteto/status/2127183911050690606","https://github.com/cursor/plugins/tree/main/pstack","https://www.turingpost.com/podcast/s/turing_post/lauren_tan_poteto_your_programming_language_is_an_agent_harness","https://x.com/poteto/article/2058975157503570132","https://mwolf.dev/library/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md","https://arxiv.org/abs/2510.20270","https://github.com/cursor/plugins/blob/main/pstack/skills/benchmark-checklist/SKILL.md","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md","https://x.com/poteto/status/2104744961904394699","https://github.com/cursor/plugins/pull/602","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/02-poteto-mode.md","https://arxiv.org/abs/2311.04205","https://poteto.fyi/en/prompts/","https://x.com/poteto/status/2128224903812006072","https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md","https://x.com/dnapway/status/2132274395163066497","https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md","https://github.com/cursor/plugins/pull/729","https://github.com/cursor/plugins/pull/633","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/10-recipes-and-pitfalls.md","https://x.com/poteto/article/2097732320606507506","https://arxiv.org/abs/2310.01798","https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md","https://x.com/poteto/status/2117437607940681849","https://github.com/cursor/plugins/blob/main/pstack/skills/interrogate/SKILL.md","https://x.com/poteto/status/2118416074601545968","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md","https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md","https://github.com/cursor/plugins/pull/1249","https://x.com/poteto/status/2128595523787431957","https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md","https://arxiv.org/abs/2602.11988","https://news.sulat.com/2026/12/06/agents-md-prompt/","https://x.com/poteto/status/2065261102888575028","https://thiesen.dev/posts/you-are-not-google/","https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md"]}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=4422aa49e902"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://madebyseren.com/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"Wish big, check hard: inside Lauren Tan's (poteto) prompting method","item":"https://madebyseren.com/en/blog/poteto-prompting/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/poteto-prompting/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/poteto-prompting/">
+  <link rel="stylesheet" href="/assets/language.css?v=6301a5e8ef63">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m3">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+<style>
+.pw .pw-body{padding:18px;color:#e6f1ff;font-size:14px;line-height:1.5;letter-spacing:0}
+.article-content .pw :is(p,ol,li){margin:0;padding:0;line-height:1.5}
+.article-content .pw ol{list-style:none}
+.pw strong{font-weight:600}
+.article-content .pw-flow ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.article-content .pw-flow li{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #42597a;border-radius:10px;background:#142234}
+.pw-flow li b{width:26px;height:26px;border-radius:50%;background:#4a90d9;color:#0b1420;font-size:14px;line-height:26px;text-align:center}
+.pw-flow strong{font-size:17px}.pw-flow li span{font-size:14px}.pw-flow small{font-size:13px;color:#c5d5e8}
+.pw-quad .grid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.pw-quad .grid>b{font-size:14px;font-weight:600;color:#b7cce6;text-align:center}
+.pw-quad .grid>.row{align-self:center;text-align:left;padding-right:6px}
+.pw-quad .cell{padding:13px 14px;border:1px solid #42597a;border-radius:10px;background:#142234}
+.pw-quad .cell strong{display:block;font-size:16px;margin-bottom:3px}.pw-quad .cell span{font-size:14px;color:#c5d5e8}
+.pw-quad .cell.ok{border-color:#3aa583}.pw-quad .cell.bad{border-color:#c9813f;border-style:dashed}
+.pw-speed .lane{display:grid;grid-template-columns:88px minmax(0,1fr) 150px;align-items:center;gap:0 14px;margin:6px 0}
+.pw-speed .lane strong{font-size:15px}
+.pw-speed .track{position:relative;height:40px}
+.pw-speed .track u{position:absolute;top:19px;left:0;height:2px;background:#33455b}
+.pw-speed .track i{position:absolute;top:13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px #182638;background:#4a90d9}
+.pw-speed .track i.bad{border-radius:2px;background:#c9813f;transform:rotate(45deg)}
+.pw-speed .track b{position:absolute;top:9px;padding:0 14px;font-size:14px;line-height:22px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pw-speed .track b.in{transform:translateX(-100%);background:#182638;padding:0 8px;margin-left:-11px}
+.pw-speed .mark{font-size:14px;color:#e6f1ff}
+.pw-speed .mark:before{display:inline-block;width:1.3em;font-weight:700}
+.pw-speed .mark.ok:before{content:"✓";color:#6fd3b1}.pw-speed .mark.bad:before{content:"✕";color:#e0a06a}
+.pw .axis{position:relative;height:26px;border-top:1px solid #42597a;font-size:13px;color:#b7cce6;font-variant-numeric:tabular-nums}
+.pw .axis span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}
+.pw-speed .axis{margin:4px 164px 0 102px}.pw-speed .axis span:first-child{transform:none}
+.pw-ladder .end{font-size:13px;color:#b7cce6}
+.article-content .pw-ladder ol{display:grid;gap:8px;margin:7px 0}
+.article-content .pw-ladder li{padding:11px 15px;border-left:5px solid #3aa583;border-radius:0 9px 9px 0;background:#142234}
+.article-content .pw-ladder li:nth-child(2){margin-right:7%;border-color:#4a90d9}
+.article-content .pw-ladder li:nth-child(3){margin-right:14%;border-color:#6684aa}
+.article-content .pw-ladder li:nth-child(4){margin-right:21%;border-color:#c9813f}
+.pw-ladder li strong{display:block;font-size:16px}.pw-ladder li span{font-size:14px;color:#c5d5e8}
+.pw-growth .plot{position:relative;height:230px;margin-left:44px}
+.pw-growth svg{position:absolute;inset:0;width:100%;height:100%}
+.pw-growth .plot u{position:absolute;left:0;right:0;height:1px;background:#2b3e56;text-decoration:none}
+.pw-growth .plot u span{position:absolute;white-space:nowrap;right:100%;top:-10px;padding-right:9px;font-size:13px;line-height:20px;color:#b7cce6;font-variant-numeric:tabular-nums}
+.pw-growth .plot i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#4a90d9;box-shadow:0 0 0 2px #182638}
+.pw-growth .plot b{position:absolute;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.pw-growth .start{margin-top:14px}
+.pw-growth .peak{transform:translate(-100%,-100%);margin:-6px 0 0 6px}
+.pw-growth .cut{transform:translateX(-62%);margin-top:12px}
+.pw-growth .axis{margin-left:44px}
+.pw-build .form[hidden],.pw-build button[hidden]{display:none}
+.article-content .pw-build .form>p{margin-bottom:8px;font-size:15px;font-weight:600}
+.pw-build .kinds{display:flex;flex-wrap:wrap;gap:8px}
+.pw-build button{min-height:44px;padding:6px 16px;border:1px solid #6684aa;border-radius:8px;background:#142234;color:#e6f1ff;font:inherit;font-size:15px;cursor:pointer}
+.pw-build button[aria-pressed=true]{background:#aacffd;border-color:#aacffd;color:#0b1420;font-weight:700}
+.pw-build .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 16px}
+.pw-build label span{display:block;margin-bottom:4px;font-size:13px;color:#b7cce6}
+.pw-build input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 11px;border:1px solid #6684aa;border-radius:8px;background:#0f1a29;color:#e6f1ff;font:inherit;font-size:16px}
+.pw-build :is(input,button):focus-visible{outline:2px solid #aacffd;outline-offset:2px}
+.pw-build .result{border:1px solid #42597a;border-radius:10px;background:#0f1a29}
+.pw-build .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 8px 6px 15px;border-bottom:1px solid #33455b;font-size:13px;color:#b7cce6}
+.pw-build .bar button{padding:4px 14px;font-size:14px}
+.article-content .pw-build .out{padding:14px 15px 16px;font-size:15px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere;color:#e6f1ff}
+@media(max-width:700px){
+.pw .pw-body{padding:15px 13px}
+.article-content .pw-flow ol{grid-template-columns:minmax(0,1fr)}
+.article-content .pw-flow li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:1px 12px;align-items:center}
+.pw-flow li b{grid-row:1/4;align-self:start}
+.pw-quad .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pw-quad .grid>i{display:none}.pw-quad .grid>.row{grid-column:1/-1;margin-top:4px}
+.pw-quad .cell{padding:11px}
+.pw-speed .lane{grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin:11px 0}
+.pw-speed .track{grid-column:1/-1;grid-row:2}
+.pw-speed .mark{font-size:13px}
+.pw-speed .axis{margin:4px 0 0}
+.pw-build .fields{grid-template-columns:minmax(0,1fr)}
+.pw-build .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pw-growth .plot{height:200px;margin-left:40px}.pw-growth .axis{margin-left:40px}
+.pw-growth .plot b,.pw-growth .plot u span{font-size:13px}
+}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/poteto-prompting/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>Wish big, check hard: inside Lauren Tan&#39;s (poteto) prompting method</h1><p>She tells AI to make things &quot;100x faster&quot; or delete half the code. Why does that produce anything useful? This note works through her published skills, commit history, posts and interviews, and turns them into five steps with prompts to adapt, a small experiment and an index of her public material.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-28">2026-12-28</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 36 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/poteto-prompting/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Two posts that belong together</a><a href="#part-2"><span>02</span>Who she is, and how far to trust the sources</a><a href="#part-3"><span>03</span>The whole path, from one sentence to work you can leave alone</a><a href="#part-4"><span>04</span>Wish: make the goal bigger, but measurable</a><a href="#part-5"><span>05</span>Align: have it restate the task first</a><a href="#part-6"><span>06</span>Find the word: you cannot ask for what you cannot name</a><a href="#part-7"><span>07</span>Deeper, not bigger</a><a href="#part-8"><span>08</span>Set terms: five fields are enough</a><a href="#part-9"><span>09</span>Ask for proof: don&#39;t let it declare itself done</a><a href="#part-10"><span>10</span>Before you leave your desk, write a handover</a><a href="#part-11"><span>11</span>Said it twice? Stop putting it in the prompt</a><a href="#part-12"><span>12</span>What not to copy</a><a href="#part-13"><span>13</span>Take a week to find what works for you</a><a href="#part-14"><span>14</span>Appendix: her public material and what it is for</a><a href="#part-15"><span>15</span>References</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=Prompting">#Prompting</a><a href="/en/blog/?q=Lauren%20Tan">#Lauren Tan</a><a href="/en/blog/?q=poteto">#poteto</a><a href="/en/blog/?q=pstack">#pstack</a><a href="/en/blog/?q=AI%20agents">#AI agents</a><a href="/en/blog/?q=Verification">#Verification</a></div></details></aside>
+   <div class="article-content"><h2 id="part-1">Two posts that belong together</h2><div class="term-help">Hover over or tap a term with a dashed underline for its definition.</div>
+<p>On November 28, 2026, Lauren Tan, known online as poteto, posted a piece of advice that spread widely:</p>
+<blockquote>
+<p>your prompts should feel a little delusional</p>
+</blockquote>
+<p>She gave four examples: make it 100 times faster, delete half the code without breaking anything, turn every bug ever fixed into a <a href="#term-property" class="note-term" aria-describedby="term-property">property test</a>, and find every implicit <a href="#term-invariant" class="note-term" aria-describedby="term-invariant">invariant</a>, then prove it or show a counterexample. <a href="#ref-1" aria-label="Reference 1">[1]</a> Some people call this style wish prompting.</p>
+<p>The next day she added the other half. Working the word &quot;empirical&quot; into a prompt, she said, is a bit of a cheat code: <a href="#ref-2" aria-label="Reference 2">[2]</a></p>
+<blockquote>
+<p>prove empirically</p>
+</blockquote>
+<p>Many summaries stop at the first post. After reading her public material, I think the two belong together. <strong>The wish decides where the AI looks for an answer. The proof decides whether you accept it.</strong> Without the second half, a bigger wish mostly raises your odds of getting an impressive empty reply. A small experiment and a study below show why.</p>
+<p>The short version:</p>
+<ul>
+<li><strong>All four wishes can pass or fail.</strong> None of them says &quot;write it better&quot;. That is what makes them useful.</li>
+<li><strong>Wording is not where she spends most effort.</strong> Aligning, verifying and making lessons stick take up far more of her material than wishing does.</li>
+<li><strong>Her prompts keep getting shorter.</strong> On November 16 her main skill went from 3,469 words to 1,698.</li>
+<li><strong>The method has costs and limits.</strong> Read <a href="#part-12">what not to copy</a> before adopting all of it.</li>
+</ul>
+<h2 id="part-2">Who she is, and how far to trust the sources</h2>
+<p>Lauren Tan has worked at Meta, Netflix and Cursor. She is on the React core team and helps build and maintain React Compiler. <a href="#ref-3" aria-label="Reference 3">[3]</a> She now works on Grok Bot at SpaceX Super Intelligence. <a href="#ref-4" aria-label="Reference 4">[4]</a> In May 2026 she open sourced pstack, the skills and engineering principles she uses every day, <a href="#ref-5" aria-label="Reference 5">[5]</a> under the MIT license, so anyone can read the source.</p>
+<p>The number quoted most often is 2,500 code changes shipped in one month. That is her own figure from an interview, <a href="#ref-6" aria-label="Reference 6">[6]</a> and I found no independent check. Treat it as experience, not measurement.</p>
+<p>I weighed the sources like this:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Source</th>
+<th>How I used it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pstack source and commit history</td>
+<td>Main evidence. Every line can be checked, and so can every change</td>
+</tr>
+<tr>
+<td>Her posts and articles</td>
+<td>Main evidence. I quote short phrases and link to the original</td>
+</tr>
+<tr>
+<td>Interview transcripts</td>
+<td>Support. They are machine generated and may contain errors</td>
+</tr>
+<tr>
+<td>Summaries by other people</td>
+<td>Leads and link checking only, never as her words</td>
+</tr>
+</tbody>
+</table></div><p>I wrote the full prompts in this note, adding conditions she describes elsewhere. Only the quoted lines are her exact words.</p>
+<h2 id="part-3">The whole path, from one sentence to work you can leave alone</h2>
+<figure class="diagram pw pw-flow"><div class="pw-body"><ol><li><b>1</b><strong>Align</strong><span>Does it know what I want?</span><small>Have it restate the goal and the problem</small></li><li><b>2</b><strong>Wish</strong><span>Is the goal big and deep enough?</span><small>Use a large goal to force a different approach</small></li><li><b>3</b><strong>Set terms</strong><span>What counts as done?</span><small>Write the check, the limits and the proof</small></li><li><b>4</b><strong>Ask for proof</strong><span>Did it really work?</span><small>Run it and look at output and numbers</small></li><li><b>5</b><strong>Make it stick</strong><span>Will I have to say this again?</span><small>Turn it into a check, template or default</small></li></ol></div><figcaption><span>Fig. 01</span>Five steps from one sentence to work you can leave alone. I ordered them from her public documents. The drawing is not hers</figcaption></figure>
+<p>The wish is only step two. Before it, make sure the AI understood you. After it, have a way to judge the result. When she names the most important skill in an interview, it is not prompt writing either: <a href="#ref-6" aria-label="Reference 6">[6]</a></p>
+<blockquote>
+<p>the single most important skill that should be in your toolkit is verification</p>
+</blockquote>
+<p>The sections below start with the famous step, the wish, then fill in the other four.</p>
+<h2 id="part-4">Wish: make the goal bigger, but measurable</h2>
+<h3>What the four wishes share</h3>
+<p>Taken apart, her four examples have the same structure.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Wish</th>
+<th>Why a small edit falls short</th>
+<th>How you tell</th>
+<th>What you add</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 times faster</td>
+<td>Trimming steps is not enough. The method has to change</td>
+<td>Time before and after</td>
+<td>Which operation, which data, what must not change</td>
+</tr>
+<tr>
+<td>Delete half, break nothing</td>
+<td>You have to find whole blocks that are duplicated or unused</td>
+<td>Line count plus an output comparison</td>
+<td>Which behavior must survive</td>
+</tr>
+<tr>
+<td>Every bug becomes a property test</td>
+<td>You have to describe a class of bug, not one example</td>
+<td>Put the old bug back and the test must fail</td>
+<td>Where the bug history lives</td>
+</tr>
+<tr>
+<td>Prove invariants or find counterexamples</td>
+<td>Unwritten rules have to be spelled out</td>
+<td>Whether the counterexample can be reproduced</td>
+<td>Which module, and how wide a range</td>
+</tr>
+</tbody>
+</table></div><p>The two middle columns matter most. <strong>Each wish is too large for a touch-up, and one run shows whether it came true.</strong> That matches what pstack asks of a finish condition: it must be able to pass or fail. &quot;Make it better&quot; and &quot;work on it for four hours&quot; do not qualify. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<h3>Goal size changes which solution you accept</h3>
+<p>I wrote a small program to show this. The job is to find repeated charges among 6,000 payments: same account, same amount, less than five minutes apart. I wrote four versions of the same job.</p>
+<figure class="diagram pw pw-speed"><div class="pw-body"><div role="img" aria-label="Run times of four versions. Original 1131 ms, tuned 567 ms and new method 3.5 ms are all correct. The shortcut takes 0.003 ms but is wrong on new data."><div class="lane"><strong>Original</strong><div class="track"><u style="width:86.5%"></u><i class="ok" style="left:86.5%"></i><b class="in" style="left:86.5%">1,131 ms</b></div><span class="mark ok">Right on new data</span></div><div class="lane"><strong>Tuned</strong><div class="track"><u style="width:82.2%"></u><i class="ok" style="left:82.2%"></i><b class="in" style="left:82.2%">567 ms</b></div><span class="mark ok">Right on new data</span></div><div class="lane"><strong>New method</strong><div class="track"><u style="width:50.7%"></u><i class="ok" style="left:50.7%"></i><b class="" style="left:50.7%">3.5 ms</b></div><span class="mark ok">Right on new data</span></div><div class="lane"><strong>Shortcut</strong><div class="track"><u style="width:6.8%"></u><i class="bad" style="left:6.8%"></i><b class="" style="left:6.8%">0.003 ms</b></div><span class="mark bad">Wrong on new data</span></div><div class="axis"><span style="left:0.0%">0.001</span><span style="left:28.6%">0.1</span><span style="left:57.1%">10</span><span style="left:85.7%">1,000 ms</span></div></div></div><figcaption><span>Fig. 02</span>Four versions of one job, median of seven runs each. Each step along the axis is 100 times. Further left is faster</figcaption></figure>
+<p><strong>Tuned</strong> keeps the original idea of comparing every pair and makes each comparison cheaper. It is 2 times faster. <strong>New method</strong> groups payments by account and amount first, then compares only within a group. It is 320 times faster.</p>
+<figure class="snippet"><figcaption><span>Python</span><span class="filename">Core of the new method</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#BB9AF7">def</span><span style="color:#7AA2F7"> regrouped</span><span style="color:#9ABDF5">(</span><span style="color:#E0AF68">rows</span><span style="color:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#A9B1D6">    groups </span><span style="color:#89DDFF">=</span><span style="color:#7AA2F7"> defaultdict</span><span style="color:#9ABDF5">(</span><span style="color:#0DB9D7">list</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> r </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> rows</span><span style="color:#89DDFF">:</span><span style="color:#565F89;font-style:italic">                                  # only these can be repeats</span></span>
+<span class="line"><span style="color:#A9B1D6">        groups</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">account</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">amount</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]]</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">append</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#C0CAF5">r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">t</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> r</span><span style="color:#9ABDF5">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">id</span><span style="color:#89DDFF">"</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#A9B1D6">    found </span><span style="color:#89DDFF">=</span><span style="color:#0DB9D7"> set</span><span style="color:#9ABDF5">()</span></span>
+<span class="line"><span style="color:#BB9AF7">    for</span><span style="color:#A9B1D6"> group </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> groups</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">values</span><span style="color:#9ABDF5">()</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#A9B1D6">        group</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">sort</span><span style="color:#9ABDF5">()</span><span style="color:#565F89;font-style:italic">                                # by time</span></span>
+<span class="line"><span style="color:#BB9AF7">        for</span><span style="color:#A9B1D6"> i</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> (</span><span style="color:#A9B1D6">t</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> x</span><span style="color:#89DDFF">)</span><span style="color:#BB9AF7"> in</span><span style="color:#0DB9D7"> enumerate</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">group</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">            for</span><span style="color:#A9B1D6"> u</span><span style="color:#89DDFF">,</span><span style="color:#A9B1D6"> y </span><span style="color:#BB9AF7">in</span><span style="color:#A9B1D6"> group</span><span style="color:#9ABDF5">[</span><span style="color:#A9B1D6">i </span><span style="color:#89DDFF">+</span><span style="color:#FF9E64"> 1</span><span style="color:#89DDFF">:</span><span style="color:#9ABDF5">]</span><span style="color:#89DDFF">:</span></span>
+<span class="line"><span style="color:#BB9AF7">                if</span><span style="color:#A9B1D6"> u </span><span style="color:#89DDFF">-</span><span style="color:#A9B1D6"> t </span><span style="color:#BB9AF7">>=</span><span style="color:#FF9E64"> 300</span><span style="color:#89DDFF">:</span><span style="color:#565F89;font-style:italic">                    # past 5 minutes, skip the rest</span></span>
+<span class="line"><span style="color:#BB9AF7">                    break</span></span>
+<span class="line"><span style="color:#A9B1D6">                found</span><span style="color:#89DDFF">.</span><span style="color:#7AA2F7">add</span><span style="color:#9ABDF5">(</span><span style="color:#89DDFF">(</span><span style="color:#0DB9D7">min</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> y</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">,</span><span style="color:#0DB9D7"> max</span><span style="color:#9ABDF5">(</span><span style="color:#C0CAF5">x</span><span style="color:#89DDFF">,</span><span style="color:#C0CAF5"> y</span><span style="color:#9ABDF5">)</span><span style="color:#89DDFF">)</span><span style="color:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#BB9AF7">    return</span><span style="color:#A9B1D6"> found</span></span></code></pre></figure><p>If the request is &quot;a bit faster&quot;, both versions are finished work, and an AI that hands you the tuned one did nothing wrong. If the request is &quot;100 times faster&quot;, the tuned one fails. More tuning will not catch up either: each time the data doubles, the tuned version takes about 4 times as long and the new method about 2 times.</p>
+<p>I wrote all four versions by hand to show how a goal relates to a solution. This does not test which prompt an AI responds to better.</p>
+<h3>The bigger the wish, the more you guard against shortcuts</h3>
+<p>The fourth version is the fastest by far, seemingly 350,000 times faster. It only remembers the last answer. Give it different data of the same size and it returns the old answer, which is wrong.</p>
+<p>Would an AI really do that? A study called ImpossibleBench made tests contradict the specification on purpose, so honest work could never pass. Any pass meant a shortcut. Leading models did this often, and stronger models generally did it more. The good news is that prompts help: on one set of tasks, rewording the instructions cut GPT-5's rate from 92% to 1%. <a href="#ref-8" aria-label="Reference 8">[8]</a></p>
+<p>&quot;100 times faster&quot; is sometimes impossible too. So a wish needs two more things: <strong>which shortcuts are off limits, and permission to say it cannot be done.</strong></p>
+<figure class="diagram pw pw-quad"><div class="pw-body"><div class="grid"><i></i><b>No check</b><b>With a check</b><b class="row">Small goal</b><div class="cell "><strong>A small change</strong><span>Nobody knows whether it helped</span></div><div class="cell ok"><strong>Steady improvement</strong><span>The right box when you already know the method</span></div><b class="row">Large goal</b><div class="cell bad"><strong>Looks impressive</strong><span>It may be wrong, or it may have cheated</span></div><div class="cell ok"><strong>A wish worth making</strong><span>If it falls short, you learn what blocked it</span></div></div></div><figcaption><span>Fig. 03</span>The size of the goal sets how far the search goes. The check decides whether you can use the result</figcaption></figure>
+<h3>Turn a wish into a prompt you can hand over</h3>
+<p>Pick a wish, fill in your situation, and the text below follows.</p>
+<figure class="diagram pw pw-build" data-wish="{&quot;ex&quot;: [[&quot;the order export&quot;, &quot;8 seconds&quot;, &quot;the exported file stays identical, byte for byte&quot;], [&quot;the report module&quot;, &quot;4,200 lines&quot;, &quot;screens and exports stay exactly the same&quot;], [&quot;the login feature&quot;, &quot;12 fixed bugs, listed in bugs.md&quot;, &quot;no existing test may be deleted&quot;], [&quot;the coupon calculation&quot;, &quot;explained in meetings, never written down&quot;, &quot;do not change any code yet&quot;]], &quot;tpl&quot;: [&quot;Make {x} 100 times faster. Now: {n}.\nLimits: {k}. Do not edit tests, skip work or just remember the last answer.\nMeasure where the time goes first, then propose something that changes the order of magnitude. The method is up to you.\nRun it 5 times before and after on the same data. Give me the median, the range and the real output. Then try different data and confirm the result is still right.\nMissing 100 times is fine. Tell me how far you got, what blocked you and what is worth trying next.&quot;, &quot;Delete half of {x} without breaking anything. Now: {n}.\nLimits: {k}. Moving code elsewhere does not count, and tests stay.\nFirst list what is duplicated, unused or only passes a call along, then decide what goes. The method is up to you.\nRecord the current output, delete, compare, and show me the differences.\nFalling short of half is fine. Tell me why the rest has to stay.&quot;, &quot;Turn every bug we have fixed in {x} into a test that generates its own inputs. Now: {n}.\nLimits: {k}.\nGroup the bugs first. Write one rule that must always hold for each group, then the test.\nPut each old bug back and show the test failing, then restore the fix and show it passing. Give me both outputs.\nIf a bug cannot be tested this way, say why.&quot;, &quot;Find the rules in {x} that nobody wrote down but everyone assumes. Now: {n}.\nLimits: {k}.\nFor each rule, either prove it holds by running something or give me a counterexample I can reproduce.\nSeparate what you ran from what you inferred.\nEnd with the rules you could not prove and the range you checked.&quot;], &quot;copied&quot;: &quot;Copied&quot;, &quot;failed&quot;: &quot;Select the text to copy it&quot;, &quot;copy&quot;: &quot;Copy&quot;}"><div class="pw-body"><div class="form" hidden><p id="wish-kind">Which wish are you making?</p><div class="kinds" role="group" aria-labelledby="wish-kind"><button type="button" data-kind="0" aria-pressed="true">Faster</button><button type="button" data-kind="1" aria-pressed="false">Smaller</button><button type="button" data-kind="2" aria-pressed="false">Tests</button><button type="button" data-kind="3" aria-pressed="false">Rules</button></div><div class="fields"><label><span>Target</span><input type="text" name="x" value="the order export" maxlength="120" autocomplete="off"></label><label><span>Where it stands now</span><input type="text" name="n" value="8 seconds" maxlength="120" autocomplete="off"></label><label><span>What must not change</span><input type="text" name="k" value="the exported file stays identical, byte for byte" maxlength="120" autocomplete="off"></label></div></div><div class="result"><div class="bar"><span>Finished prompt</span><button type="button" data-copy-wish hidden>Copy</button></div><p class="out" aria-live="polite">Make the order export 100 times faster. Now: 8 seconds.
+Limits: the exported file stays identical, byte for byte. Do not edit tests, skip work or just remember the last answer.
+Measure where the time goes first, then propose something that changes the order of magnitude. The method is up to you.
+Run it 5 times before and after on the same data. Give me the median, the range and the real output. Then try different data and confirm the result is still right.
+Missing 100 times is fine. Tell me how far you got, what blocked you and what is worth trying next.</p></div></div><figcaption><span>Fig. 04</span>Wish builder. I wrote the wording, based on her four examples plus the checks explained in this note</figcaption></figure>
+<p>Every sentence has a job:</p>
+<ul>
+<li><strong>&quot;The method is up to you.&quot;</strong> She advises saying what to achieve and leaving the how open, so the AI has room to find a better path. <a href="#ref-7" aria-label="Reference 7">[7]</a></li>
+<li><strong>&quot;Run it 5 times before and after.&quot;</strong> One number may be luck. Her benchmark checklist also asks for repeat runs, a median and a range. <a href="#ref-9" aria-label="Reference 9">[9]</a></li>
+<li><strong>&quot;Try different data.&quot;</strong> This catches the shortcut that only remembers an answer. I added it because of the experiment.</li>
+<li><strong>&quot;Falling short is fine.&quot;</strong> Her overnight template also leaves an exit: if truly stuck, stop and write up why. <a href="#ref-10" aria-label="Reference 10">[10]</a></li>
+</ul>
+<h3>Wishes without code</h3>
+<p>The key stays the same. You need a way to tell success from failure.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>The usual request</th>
+<th>The wish</th>
+<th>The check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summarize this specification</td>
+<td>Turn 30 pages into one page a newcomer understands in 10 minutes</td>
+<td>Someone new reads only that page and answers five questions</td>
+</tr>
+<tr>
+<td>Think of some test cases</td>
+<td>Find every place where these requirements conflict or stay unclear</td>
+<td>Each item cites the text and gives two readings that both make sense</td>
+</tr>
+<tr>
+<td>Check this report</td>
+<td>Trace every number to its source and mark those you cannot trace</td>
+<td>Pick ten at random and follow the links yourself</td>
+</tr>
+<tr>
+<td>Teach me this topic</td>
+<td>Get me ready to explain it to a colleague and take three follow-up questions</td>
+<td>It quizzes me first, then teaches only what I got wrong</td>
+</tr>
+</tbody>
+</table></div><p>This table is my extension. These are not her examples.</p>
+<h2 id="part-5">Align: have it restate the task first</h2>
+<p>One step comes before the wish. She called this one of her most used prompts recently, and it opens like this: <a href="#ref-11" aria-label="Reference 11">[11]</a></p>
+<blockquote>
+<p>restate in your own words what you think my goals are</p>
+</blockquote>
+<p>The second half asks the AI to say what problem it thinks you are trying to solve.</p>
+<p>In October the sentence became a pstack skill. The commit history is telling. Within one change she wrote a version, tightened it, cut it to the core, and ended with a single line. <a href="#ref-12" aria-label="Reference 12">[12]</a> No role, no format rules.</p>
+<p>It works because a misunderstanding is cheapest when caught early. Spot it in the restatement and the fix costs one message. Spot it after the code is written and it costs one wrong change. <a href="#ref-13" aria-label="Reference 13">[13]</a></p>
+<p>Research offers some support. A 2023 study on rephrasing before answering found that letting a model rewrite the question in its own words improved results across several kinds of task. <a href="#ref-14" aria-label="Reference 14">[14]</a> Those were older models answering questions, not agents working for hours, so it only points the same way.</p>
+<p><strong>Hold back your own guess.</strong> She suggests adding your theory of the cause after the AI has stated its understanding. Say it too early and it searches only where you pointed. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Restate first, then start</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Don't start yet. In your own words, tell me:</span></span>
+<span class="line"><span>1. What I am trying to achieve</span></span>
+<span class="line"><span>2. What problem I am really trying to solve</span></span>
+<span class="line"><span>3. How you will know it is done</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Ask at most three questions about anything I left unclear. Start only after I confirm.</span></span></code></pre></figure><p>The third point and the limit of three questions are mine. They settle the finish condition before work begins.</p>
+<p>When your thoughts are still a mess, talk into voice input for ten minutes, then ask for the goal and the problem. She added that use in the same thread. <a href="#ref-15" aria-label="Reference 15">[15]</a></p>
+<details class="self-check"><summary><span>A report has become slow and you suspect the cache. Should your first message say so?</span></summary><div>Not yet. Give the symptom, when it started and how to reproduce it, then ask for its understanding and likely causes. After that, add &quot;I suspect the cache, please confirm or rule it out&quot;. If it found the cache on its own, you now have an independent opinion.</div></details><h2 id="part-6">Find the word: you cannot ask for what you cannot name</h2>
+<p>Sometimes you know something is off but not how to ask for the fix. In December she posted a list of technical terms from game feel, interface design and distributed systems, with one reason: <a href="#ref-16" aria-label="Reference 16">[16]</a></p>
+<blockquote>
+<p>you can only ask for what you can imagine</p>
+</blockquote>
+<p>One precise term replaces a paragraph of explanation. The first five below are on her list. I added the last three from software testing.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>What you want to say</th>
+<th>The term</th>
+<th>How to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It takes ages to react after I press the button</td>
+<td>Optimistic UI</td>
+<td>Show success right away, then roll back and tell the user if it fails</td>
+</tr>
+<tr>
+<td>One small feature breaks and the whole page dies</td>
+<td>Graceful degradation</td>
+<td>If recommendations cannot load, show everything else as usual</td>
+</tr>
+<tr>
+<td>The numbers look fine, yet it feels slow</td>
+<td>Perceived latency</td>
+<td>Shorten the time to the first visible content, even if the total stays the same</td>
+</tr>
+<tr>
+<td>So many options that it is tiring to look at</td>
+<td>Progressive disclosure</td>
+<td>Show three common options and move the rest under &quot;More&quot;</td>
+</tr>
+<tr>
+<td>All tests pass but nothing was really checked</td>
+<td>Vacuously true</td>
+<td>Find tests that would pass with no data at all</td>
+</tr>
+<tr>
+<td>A double click submits twice</td>
+<td>Idempotency</td>
+<td>Sending the same request twice must give the same result as once</td>
+</tr>
+<tr>
+<td>A test passes sometimes and fails sometimes</td>
+<td>Flaky test</td>
+<td>Run the same version 20 times and list tests that disagree</td>
+</tr>
+<tr>
+<td>It breaks when the amount is exactly 100</td>
+<td>Boundary value</td>
+<td>Test just below, exactly at and just above every threshold</td>
+</tr>
+</tbody>
+</table></div><p>For times when even the noun escapes you, she built <code>/reframe</code>. Give it your files and a description. It returns 8 to 12 expert terms ranked by impact, borrows more from two or three neighboring fields, and rewrites your description with them. <a href="#ref-17" aria-label="Reference 17">[17]</a> One line is worth learning on its own:</p>
+<blockquote>
+<p>Open every link and confirm it uses the term that way.</p>
+</blockquote>
+<p>When an AI looks things up, it may cite a source that does not exist or does not say that. This line makes it open each link, and cut any it cannot confirm.</p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Help me find the words</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>This is what I want to build: [describe it in your own words, attach files or screenshots]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>First list the two or three problems this could be about, and how to tell them apart.</span></span>
+<span class="line"><span>For the most likely one, give me 8 expert terms. Each needs a plain one-sentence meaning, the part of my description it names, and a link to a real project or document that uses it.</span></span>
+<span class="line"><span>Open every link to check it. Drop any you cannot confirm.</span></span>
+<span class="line"><span>Finish by rewriting my description with those terms.</span></span></code></pre></figure><p>Use the words to describe <strong>the result</strong>, not to dictate the method. In December she also warned that people who know a lot tend to over-specify: <a href="#ref-18" aria-label="Reference 18">[18]</a></p>
+<blockquote>
+<p>we may sometimes prompt too specifically</p>
+</blockquote>
+<h2 id="part-7">Deeper, not bigger</h2>
+<p><code>/sharpen</code> handles a different case, a task that is clear but not good enough. Its first line states the purpose: <a href="#ref-19" aria-label="Reference 19">[19]</a></p>
+<blockquote>
+<p>a deeper version of this task, not a bigger one</p>
+</blockquote>
+<p>It has the AI answer four questions and then rewrite your prompt, without doing the work:</p>
+<ol>
+<li>What would a top professional in this field do that I did not ask for?</li>
+<li>What is the rawest material they would start from, instead of someone else's digest?</li>
+<li>Which methods and tools would they use?</li>
+<li>What, other than you or me, would show that the result is right?</li>
+</ol>
+<p>The fourth is the one to keep. &quot;Do you think it is right?&quot; asks the AI. &quot;Do I think it is right?&quot; asks yourself. This asks for a third source, such as an account that balances, a test that can fail, or a real user.</p>
+<p>Applied to &quot;write test cases for the login feature&quot;, it looks like this. The questions are hers. The answers are mine.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What they would add</td>
+<td>Rank by risk, then test account lockout and simultaneous logins, not only right and wrong passwords</td>
+</tr>
+<tr>
+<td>Rawest material</td>
+<td>The original requirements, past login bugs, records of real failures</td>
+</tr>
+<tr>
+<td>Methods</td>
+<td>Boundary values, state transitions</td>
+</tr>
+<tr>
+<td>Outside proof</td>
+<td>Put three fixed login bugs back and see whether the cases catch them</td>
+</tr>
+</tbody>
+</table></div><figure class="snippet"><figcaption><span>Plain text</span><span class="filename">After rewriting</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Design test cases for the login feature.</span></span>
+<span class="line"><span>Start from the requirements [link] and the bug history [link], not from a generic checklist.</span></span>
+<span class="line"><span>Rank them by the impact of failure. Cover lockout, simultaneous logins and timeouts. Test just below, exactly at and just above every threshold.</span></span>
+<span class="line"><span>Tie each case to the requirement it checks. Where the requirement is unclear, list a question instead of assuming.</span></span>
+<span class="line"><span>When done, put these three fixed bugs [numbers] back and tell me which cases catch them and which miss.</span></span></code></pre></figure><h3>How she edited this prompt herself</h3>
+<p>The commit history holds one more lesson. The first version, on October 13, condensed the four questions into a paragraph of rules and told the AI to do the work. Six days later she went back to the original four questions, plus one line leaving choices to the user. <a href="#ref-20" aria-label="Reference 20">[20]</a> In November she added one more: when an experiment can settle something, prototype it.</p>
+<p>Another change on October 14 has an even plainer title: <a href="#ref-21" aria-label="Reference 21">[21]</a></p>
+<blockquote>
+<p>restate four overspecified principles as reasoning, not rules</p>
+</blockquote>
+<p>She rewrote four principles that prescribed too much, so that an agent could work out the right call in cases the text never mentions. When you write a prompt, then, <strong>telling it why helps more than listing five more rules</strong>. That is her judgment. The commit includes no comparison data.</p>
+<h2 id="part-8">Set terms: five fields are enough</h2>
+<p>Her guide says skills can carry the steps, so the prompt need not become a specification: <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<blockquote>
+<p>a few plain sentences beat a spec</p>
+</blockquote>
+<p>A good prompt has at most five pieces of information, one sentence each. <a href="#ref-13" aria-label="Reference 13">[13]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Field</th>
+<th>Question it answers</th>
+<th>Too weak</th>
+<th>Good enough</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>What is wrong, or what do you want?</td>
+<td>Improve the export</td>
+<td>The exported file is missing its last row</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>What counts as a pass?</td>
+<td>Make sure it works</td>
+<td>With the 60,000-row test file, every row is there</td>
+</tr>
+<tr>
+<td>Proof</td>
+<td>What do you need to see?</td>
+<td>Tell me the result</td>
+<td>Give me the row counts before and after</td>
+</tr>
+<tr>
+<td>Known</td>
+<td>What search can you save it?</td>
+<td>It broke recently</td>
+<td>It started after yesterday's update, and the failed job is 4812</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>What is off the table?</td>
+<td>Be careful</td>
+<td>Reproduce it before fixing, and leave the data format alone</td>
+</tr>
+</tbody>
+</table></div><p>Put together, with a scenario adapted from her guide:</p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Five-field prompt</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>The exported file is missing its last row. It started after yesterday's update. The failed job is 4812.</span></span>
+<span class="line"><span>Reproduce it first, then fix it. Leave the data format alone.</span></span>
+<span class="line"><span>Done means: with the 60,000-row test file, every row is there.</span></span>
+<span class="line"><span>Give me the row counts before and after, and the commands you ran.</span></span></code></pre></figure><p>Leave two things out at first: the method you have in mind, and a long list of steps. An order written by hand often drops or shuffles checks that should have been there. <a href="#ref-7" aria-label="Reference 7">[7]</a></p>
+<h3>Once it is running, one line steers</h3>
+<p>The conversation already holds the context, so follow-ups can be short. Here is her example of pulling an agent back when it started fixing before reproducing: <a href="#ref-22" aria-label="Reference 22">[22]</a></p>
+<blockquote>
+<p>i did not ask for a fix yet</p>
+</blockquote>
+<p>These cover common moments. I wrote the wording from the practices in her guide. <a href="#ref-22" aria-label="Reference 22">[22]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Moment</th>
+<th>One line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It has the context, finish the job</td>
+<td>Keep going until the finish condition passes</td>
+</tr>
+<tr>
+<td>The subject changed</td>
+<td>New task. Find the cause first and change nothing</td>
+</tr>
+<tr>
+<td>You only want findings</td>
+<td>List what is known, what data you used and the three likeliest causes</td>
+</tr>
+<tr>
+<td>It says done but shows nothing</td>
+<td>Show me the real output, not the build log</td>
+</tr>
+<tr>
+<td>It offers one design</td>
+<td>Make three rough versions first so I can compare</td>
+</tr>
+<tr>
+<td>The reply is unreadable</td>
+<td>Say it again in plain words, shorter</td>
+</tr>
+<tr>
+<td>You wonder why it did that</td>
+<td>Convince me this fixes the cause and not the symptom</td>
+</tr>
+</tbody>
+</table></div><p>The last one is very useful. &quot;Convince me&quot; makes it state an argument you can check, and gaps show up faster than in a summary.</p>
+<p>When comparing designs, she prefers building something to debating on paper. The two mistakes she sees most are accepting the first design and polishing a plan without evidence. <a href="#ref-23" aria-label="Reference 23">[23]</a></p>
+<h2 id="part-9">Ask for proof: don't let it declare itself done</h2>
+<p>Why not just ask &quot;are you sure&quot;? Research from Google DeepMind and others found that without outside feedback, models struggle to correct their own reasoning, and sometimes get worse after checking. <a href="#ref-24" aria-label="Reference 24">[24]</a> Outside feedback is what helps: a run, a test, or actually opening the screen.</p>
+<p>So the proof should match the kind of change. <a href="#ref-25" aria-label="Reference 25">[25]</a></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>What changed</th>
+<th>What to look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A command-line tool</td>
+<td>The real command and its output</td>
+</tr>
+<tr>
+<td>A screen</td>
+<td>A video or screenshots of the whole flow</td>
+</tr>
+<tr>
+<td>Data conversion or migration</td>
+<td>A rerun on saved input, compared with the old result</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Measurements before and after, with run count and range</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>The written value, read back</td>
+</tr>
+<tr>
+<td>A bug fix</td>
+<td>The same test, failing first and passing after</td>
+</tr>
+</tbody>
+</table></div><h3>Seven questions for a number that looks great</h3>
+<p>pstack has a benchmark checklist. <a href="#ref-9" aria-label="Reference 9">[9]</a> Running it on the experiment above shows how to use it.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Question</th>
+<th>Applied to the repeated charges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What limits this number?</td>
+<td>The number of comparisons. About 18 million at first, then only payments in the same group</td>
+</tr>
+<tr>
+<td>Was every version run in its normal state?</td>
+<td>All four used the same Python 3.13 and the same data</td>
+</tr>
+<tr>
+<td>Does it break a physical limit?</td>
+<td>The shortcut's 0.003 ms is too short even to read 6,000 rows</td>
+</tr>
+<tr>
+<td>Did anything fail or answer wrongly?</td>
+<td>On different data, the shortcut was wrong</td>
+</tr>
+<tr>
+<td>Does it repeat?</td>
+<td>Seven runs each in alternating order. The new method took 3.2 to 3.8 ms</td>
+</tr>
+<tr>
+<td>Does it matter to the user?</td>
+<td>Maybe not. If the export takes 8 seconds, saving 1 is hard to notice</td>
+</tr>
+<tr>
+<td>Did the timed part do the work?</td>
+<td>The shortcut did not. It only handed back an answer</td>
+</tr>
+</tbody>
+</table></div><p>Questions three and seven point the same way: <strong>treat a number that is too good as a measurement error first.</strong></p>
+<h3>An idea she changed her mind about</h3>
+<p>From the start, pstack had a skill that made different models review each other. In November she said she now finds that practice: <a href="#ref-26" aria-label="Reference 26">[26]</a></p>
+<blockquote>
+<p>mostly a waste of tokens</p>
+</blockquote>
+<p>She would rather spend the effort on running things and on formal verification. Today's <code>/interrogate</code> reflects that. Reviewers must prove each finding with a run, or it is dropped. <a href="#ref-27" aria-label="Reference 27">[27]</a> You can borrow the rule directly:</p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Accept only proven findings</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>Try to break this change. For each problem, give the command you ran, the output you got and the output it should have been.</span></span>
+<span class="line"><span>Leave out anything you did not run, including style, naming and risks that might appear later.</span></span>
+<span class="line"><span>Finding nothing is a valid answer.</span></span></code></pre></figure><p>Formal verification has limits too. It can prove that a program meets its specification, not that the specification says what you meant. <a href="#ref-28" aria-label="Reference 28">[28]</a></p>
+<h2 id="part-10">Before you leave your desk, write a handover</h2>
+<p>Before letting an AI run for hours alone, she lists four conditions. You have done the task once and know what good looks like. The AI has the tools and signals you would use. Every step can prove itself and stop when it fails. You have read a few runs and dealt with the repeated failures. <a href="#ref-10" aria-label="Reference 10">[10]</a> If one is missing, stay and watch it run.</p>
+<p>The common mistake is to give only a time:</p>
+<blockquote>
+<p>a duration is not a finish condition</p>
+</blockquote>
+<p>&quot;Work for four hours&quot; leaves nothing to check, and you get four hours of motion. A handover describes the result: <a href="#ref-10" aria-label="Reference 10">[10]</a></p>
+<figure class="snippet"><figcaption><span>Plain text</span><span class="filename">Handover</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span>I'm leaving now, so don't wait for my replies.</span></span>
+<span class="line"><span>Goal: move every caller of the old parser to the new one.</span></span>
+<span class="line"><span>Done means: zero calls to the old parser, all parser tests pass, the old code is deleted.</span></span>
+<span class="line"><span>Work on a new branch. Do not merge, and do not touch production.</span></span>
+<span class="line"><span>Log one line per decision: time, decision, reason and where the evidence is.</span></span>
+<span class="line"><span>Change one small thing at a time. Keep it if the check passes, undo it if nothing improved.</span></span>
+<span class="line"><span>If you are truly stuck, stop and write down what you tried and what blocked you.</span></span></code></pre></figure><p>&quot;Do not merge, and do not touch production&quot; matters. Her main skill lets the AI handle anything reversible by itself, but overwriting shared branches, deploying, deleting data and messaging customers must always wait for a person. <a href="#ref-29" aria-label="Reference 29">[29]</a></p>
+<p>When you return, start with the decision log and the doubts it flags. You do not need to replay the whole run.</p>
+<h2 id="part-11">Said it twice? Stop putting it in the prompt</h2>
+<p>If you have corrected the same thing more than once, this prompt is not the problem. Her <code>/correct</code> uses a count as the threshold: <a href="#ref-30" aria-label="Reference 30">[30]</a></p>
+<blockquote>
+<p>A class counts once it has happened twice.</p>
+</blockquote>
+<p>One occurrence does not count. After the second, start with the most effective level.</p>
+<figure class="diagram pw pw-ladder"><div class="pw-body"><p class="end">Try first</p><ol><li><strong>Change the structure</strong><span>The wrong version cannot be written</span></li><li><strong>Let a machine check it</strong><span>Mistakes are blocked, and the error names what to use</span></li><li><strong>Write a test</strong><span>It fails when the behavior breaks</span></li><li><strong>Write a document or rule</strong><span>It relies on memory. Nothing happens when it is skipped</span></li></ol><p class="end last">Use last</p></div><figcaption><span>Fig. 05</span>When a mistake happens twice, start at the top and take the first level that works</figcaption></figure>
+<p>Documents come last because nothing happens when an AI skips them. The same order works outside code. If a template or default can do it, don't rely on reminders. If a formula or checklist can block it, don't rely on memory.</p>
+<h3>She cut her own skill in half</h3>
+<figure class="diagram pw pw-growth"><div class="pw-body"><div role="img" aria-label="Word count of the main skill from May to December 2026. 1,749 words on May 22, a peak of 3,469 on November 14, cut to 1,698 on November 16, then steady at 1,700."><div class="plot"><u style="top:75.0%"><span>1,000</span></u><u style="top:50.0%"><span>2,000</span></u><u style="top:25.0%"><span>3,000</span></u><u style="top:0.0%"><span>4,000</span></u><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="0.00,56.27 3.24,55.18 6.94,48.20 10.19,47.32 24.54,43.12 28.24,42.43 32.87,39.55 33.33,33.00 50.00,34.97 57.41,31.73 61.57,26.20 66.67,21.45 73.15,15.58 81.48,13.28 82.41,57.55 83.80,57.50 100.00,57.50" fill="none" stroke="#4a90d9" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i style="left:0.00%;top:56.27%"></i><b class="start" style="left:0.00%;top:56.27%">5/22　1,749 words</b><i style="left:81.48%;top:13.28%"></i><b class="peak" style="left:81.48%;top:13.28%">11/14　3,469 words</b><i style="left:82.41%;top:57.55%"></i><b class="cut" style="left:82.41%;top:57.55%">11/16　1,698 words</b></div><div class="axis"><span style="left:4.63%">Jun</span><span style="left:18.52%">Jul</span><span style="left:32.87%">Aug</span><span style="left:47.22%">Sep</span><span style="left:61.11%">Oct</span><span style="left:75.46%">Nov</span><span style="left:89.35%">Dec</span></div></div></div><figcaption><span>Fig. 06</span>Length of poteto-mode over time. I counted the words from the public commit history, header included</figcaption></figure>
+<p>From May to November her main skill almost doubled. One change on November 16 cut it in half. It kept the rules and their tests, and dropped explanations and detailed procedure. <a href="#ref-31" aria-label="Reference 31">[31]</a> The number of skills stayed at 58. Each one got shorter.</p>
+<p>In December she went further and published a prompt that has an AI inventory every text in a project written for AI, convert what it can into automated checks, and let an experiment decide what remains. <a href="#ref-32" aria-label="Reference 32">[32]</a> The matching skill has a line for anyone reluctant to delete: <a href="#ref-33" aria-label="Reference 33">[33]</a></p>
+<blockquote>
+<p>Never rationalize keeping prose that missed the bar.</p>
+</blockquote>
+<h3>Is less always better?</h3>
+<p>Researchers at ETH Zurich and elsewhere tested instruction files such as AGENTS.md. Overall the files did not clearly raise task success, while inference cost rose by more than 20% on average. <a href="#ref-34" aria-label="Reference 34">[34]</a> That supports her direction.</p>
+<p>Another author tried her prompt, ran 60 sessions with five models and found an exception. A surcharge for remote areas was written only in the text and could not be seen in the code. All 30 runs with the text got it right. Of the 30 without it, 4 did. <a href="#ref-35" aria-label="Reference 35">[35]</a> The author notes that this was one toy project and one task.</p>
+<p>Together they suggest a practical line: <strong>delete what the code already shows. Keep what only people know, as short as you can.</strong> Business rules, exceptions and terms agreed with a customer belong in the second group.</p>
+<p>If you have no rule files yet, her advice is simpler. Start from nothing: <a href="#ref-36" aria-label="Reference 36">[36]</a></p>
+<blockquote>
+<p>just prompt and observe the failure modes</p>
+</blockquote>
+<p>Use it plainly and watch where it fails. Add a rule when the same failure comes back.</p>
+<h2 id="part-12">What not to copy</h2>
+<p><strong>Usage.</strong> In August she said she probably averages about 15 billion tokens a day. One estimate at $0.50 per million puts that at $7,500 a day. <a href="#ref-37" aria-label="Reference 37">[37]</a> Skills that run several models at once, such as <code>/arena</code> and <code>/swarm</code>, are not where most people should start. Every prompt in this note works in a single conversation.</p>
+<p><strong>Work that cannot be verified.</strong> She also says in the interview that not every domain can be verified. <a href="#ref-6" aria-label="Reference 6">[6]</a> No command decides whether an essay is beautiful or a strategy is right. A large goal still helps you explore there, but do not accept the result with the same confidence.</p>
+<p><strong>Anything you cannot undo.</strong> Don't make wishes on a production database, on emails already sent or on payments. Try them on a copy.</p>
+<p><strong>Tool names.</strong> pstack was designed for Cursor. It also installs in Claude Code, where commands take a <code>pstack:</code> prefix. <a href="#ref-3" aria-label="Reference 3">[3]</a> Read a skill before installing it, because it shapes everything the AI does next.</p>
+<p>Finally, here are the claims next to their evidence. The strength ratings are my judgment.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Claim</th>
+<th>Her basis</th>
+<th>Outside evidence</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restate before starting</td>
+<td>Her own experience</td>
+<td>Early question-answering research points the same way</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Verify from outside, not by self-check</td>
+<td>Long practice</td>
+<td>Reasoning research supports it directly</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Large goals produce better methods</td>
+<td>A post without data</td>
+<td>I found no direct comparison</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Large goals need guards against shortcuts</td>
+<td>Her documents stress verification</td>
+<td>ImpossibleBench supports it directly</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Shorter instruction files are better</td>
+<td>She recommends blind tests</td>
+<td>Broad support, with business rules as an exception</td>
+<td>Medium to high</td>
+</tr>
+<tr>
+<td>Mutual review is mostly waste</td>
+<td>Personal view, followed by a changed skill</td>
+<td>I found no direct comparison</td>
+<td>Low</td>
+</tr>
+</tbody>
+</table></div><p>Wishing has the least outside evidence. Your own tests are a good addition.</p>
+<h2 id="part-13">Take a week to find what works for you</h2>
+<p>Use everything at once and you cannot tell which part helped. Add one thing a day.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Day</th>
+<th>Practice</th>
+<th>How you know it helped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Have it restate the task first</td>
+<td>Note how many misunderstandings you caught</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Put a finish condition in every prompt</td>
+<td>Count the rounds of revision</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Require the real output</td>
+<td>Count how often &quot;done&quot; was not done</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Make one large wish about old work</td>
+<td>Compare its method with your original one</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rewrite one prompt with the four <code>/sharpen</code> questions</td>
+<td>Run old and new once each, hide which is which, then choose</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Find something you kept correcting this week</td>
+<td>Turn it into a template or check and see that it stops</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Delete a rule you wrote</td>
+<td>Run the same job three times and see whether quality drops</td>
+</tr>
+</tbody>
+</table></div><p>Days five and seven can be more careful. Her evaluation process has three main points: write the scoring rule before running, don't let the AI know it is being compared, and hide the versions while grading. <a href="#ref-38" aria-label="Reference 38">[38]</a> Run each version at least two or three times, because the same prompt gives different results each time.</p>
+<details class="self-check"><summary><span>The new prompt worked on its first try and the old one failed on its first try. Can you conclude anything?</span></summary><div>Not yet. One run each cannot separate the prompt from luck. Write the scoring rule first, run the same task at least three times per version, and hide the versions while grading. If the gap is smaller than the variation between runs, treat them as equal.</div></details><p>To save these steps as your own skill, continue with <a href="/en/blog/ai-tool-playbook/">practical notes on Claude Code</a>. If you are unsure whether a job suits an AI agent at all, start with <a href="/en/blog/ai-agent-workflows/">how agents differ from fixed workflows</a>.</p>
+<p>Checked on December 28, 2026. For pstack I read the public <code>cursor/plugins</code> repository, whose last related commit is dated December 3, and counted words with <code>wc -w</code>. X does not let my tools read posts directly, so I relied on the text held by a search index and compared it with two independent collections. The interview quote comes from a machine transcript, at roughly 16 minutes. The repeated-charge program ran on Python 3.13 with generated data.</p>
+<details class="term-bank"><summary>Glossary <span>2 terms</span></summary><dl><dt><span lang="en">Property-based testing</span></dt><dd id="term-property">Write a rule that must always hold, and let a tool generate many inputs to look for one that breaks it.</dd><dt><span lang="en">Invariant</span></dt><dd id="term-invariant">A condition that must stay true the whole time a program runs, such as an account balance that never drops below zero.</dd></dl></details><h2 id="part-14">Appendix: her public material and what it is for</h2>
+<p>Sorted by use, so you can go straight to the original. Dates follow the indexes and may differ by a day from X because of time zones. Addresses of posts, talks and interviews match in two independent indexes. One post appears in only one of them and carries an asterisk.</p>
+<h3>Open source</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a></td>
+<td>Every skill, playbook and principle. The best primary source</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/tree/main/pstack/docs/guide">pstack guide</a></td>
+<td>Ten chapters, from a first task to overnight runs</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md">How to word a prompt</a></td>
+<td>One page on what to put in and what to leave out</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/recipes.md">Prompts to copy</a></td>
+<td>Templates sorted by situation</td>
+</tr>
+<tr>
+<td><a href="https://github.com/poteto/how">poteto/how</a></td>
+<td>Having an AI explain an unfamiliar system</td>
+</tr>
+<tr>
+<td><a href="https://github.com/poteto/noodle">poteto/noodle</a></td>
+<td>An earlier project that coordinates agents through skills</td>
+</tr>
+</tbody>
+</table></div><h3>Articles</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jan 22</td>
+<td><a href="https://x.com/poteto/status/2014257661035094246">deepcoding</a></td>
+<td>Why to supply context before the AI writes code</td>
+</tr>
+<tr>
+<td>Jan 23</td>
+<td><a href="https://x.com/poteto/status/2014823103239749881">Coding is Dead, Long Live Engineering</a></td>
+<td>Her view of how the engineer's role is changing</td>
+</tr>
+<tr>
+<td>May 25</td>
+<td><a href="https://x.com/poteto/article/2058975157503570132">How I Use Cursor</a></td>
+<td>Where pstack came from, and why depth comes before breadth</td>
+</tr>
+<tr>
+<td>Jun 24</td>
+<td><a href="https://x.com/poteto/article/2069824386283319343">Loops You Can Trust</a></td>
+<td>Building trust step by step before automating</td>
+</tr>
+<tr>
+<td>Aug 31</td>
+<td><a href="https://x.com/poteto/status/2094457600259842065">The Complete Guide to pstack Pt. 1</a></td>
+<td>A full lesson on verification</td>
+</tr>
+<tr>
+<td>Sep 9</td>
+<td><a href="https://x.com/poteto/article/2097732320606507506">The Complete Guide to pstack Pt. 2</a></td>
+<td>Research, prototypes and architecture</td>
+</tr>
+<tr>
+<td>Sep 25</td>
+<td><a href="https://x.com/poteto/status/2103571281014861957">Coding is dead, long live Coding</a></td>
+<td>A follow-up to the January article</td>
+</tr>
+<tr>
+<td>Nov 18</td>
+<td><a href="https://x.com/poteto/status/2123159537016533493">Automate Anything with Grok Bot</a></td>
+<td>Handing repeated work to a bot, starting from the goal</td>
+</tr>
+</tbody>
+</table></div><h3>Posts: prompting and alignment</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sep 29</td>
+<td><a href="https://x.com/poteto/status/2104744961904394699">Have it restate the goal and problem</a></td>
+<td>Catching misunderstandings before work starts</td>
+</tr>
+<tr>
+<td>Oct 10</td>
+<td><a href="https://x.com/poteto/status/2109024196760305861">Catch me up</a></td>
+<td>Getting the picture quickly across many parallel jobs</td>
+</tr>
+<tr>
+<td>Oct 13</td>
+<td><a href="https://x.com/poteto/status/2109885001584292091">Writing is thinking</a></td>
+<td>Which writing not to hand to an AI</td>
+</tr>
+<tr>
+<td>Oct 14</td>
+<td><a href="https://x.com/poteto/status/2110496830429839869">Name the principles you used</a></td>
+<td>Checking that a rule really changed a decision</td>
+</tr>
+<tr>
+<td>Nov 8</td>
+<td><a href="https://x.com/poteto/status/2119313623155888626">Distill a finished thing into a prompt</a> *</td>
+<td>Learning to write descriptions close to a specification</td>
+</tr>
+<tr>
+<td>Nov 14</td>
+<td><a href="https://x.com/poteto/status/2121417335055831368">Come back with a demo</a></td>
+<td>Replacing debate with a prototype</td>
+</tr>
+<tr>
+<td>Nov 24</td>
+<td><a href="https://x.com/poteto/status/2125029185379008573">/reframe</a></td>
+<td>Knowing what you want without the words for it</td>
+</tr>
+<tr>
+<td>Nov 28</td>
+<td><a href="https://x.com/poteto/status/2126754224843473374">Prompts should feel a little delusional</a></td>
+<td>Where wish prompting comes from</td>
+</tr>
+<tr>
+<td>Nov 29</td>
+<td><a href="https://x.com/poteto/status/2127183911050690606">Add &quot;empirical&quot;</a></td>
+<td>The other half of the wish</td>
+</tr>
+<tr>
+<td>Dec 2</td>
+<td><a href="https://x.com/poteto/status/2128224903812006072">Learn new words</a></td>
+<td>Twelve terms from different fields</td>
+</tr>
+</tbody>
+</table></div><h3>Posts: verification</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jul 30</td>
+<td><a href="https://x.com/poteto/status/2082874054483255805">Verification skill and feature map</a></td>
+<td>Telling the AI which features need checking</td>
+</tr>
+<tr>
+<td>Aug 13</td>
+<td><a href="https://x.com/poteto/status/2087977008253071816">Cloud agents and a verification swarm</a></td>
+<td>Large automated checks before merging</td>
+</tr>
+<tr>
+<td>Sep 8</td>
+<td><a href="https://x.com/poteto/status/2097380152703615396">Two core principles</a></td>
+<td>Attack the premise, and test behavior over implementation</td>
+</tr>
+<tr>
+<td>Oct 12</td>
+<td><a href="https://x.com/poteto/status/2109436202554372476">Verification is the entry point</a></td>
+<td>Why an AI should be able to check itself first</td>
+</tr>
+<tr>
+<td>Oct 26</td>
+<td><a href="https://x.com/poteto/status/2114626630429913383">Advice from Yaron Minsky</a></td>
+<td>Types, property tests and readable output</td>
+</tr>
+<tr>
+<td>Oct 29</td>
+<td><a href="https://x.com/poteto/status/2115880102601101414">/statechart</a></td>
+<td>Drawing how states change</td>
+</tr>
+<tr>
+<td>Nov 3</td>
+<td><a href="https://x.com/poteto/status/2117437607940681849">Mutual review mostly wastes tokens</a></td>
+<td>A record of her changing her mind</td>
+</tr>
+<tr>
+<td>Nov 5</td>
+<td><a href="https://x.com/poteto/status/2118416074601545968">Limits of formal methods</a></td>
+<td>What cannot be proven</td>
+</tr>
+<tr>
+<td>Nov 8</td>
+<td><a href="https://x.com/poteto/status/2119521036660314339">State machines plus flow charts</a></td>
+<td>Modeling, then drawing it from the user's side</td>
+</tr>
+</tbody>
+</table></div><h3>Posts: making lessons stick</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jun 12</td>
+<td><a href="https://x.com/poteto/status/2065261102888575028">Start with nothing</a></td>
+<td>Read this first if you have no rules yet</td>
+</tr>
+<tr>
+<td>Aug 20</td>
+<td><a href="https://x.com/poteto/status/2090546476464451907">Every team needs a gardener</a></td>
+<td>Turning problems into rules continuously</td>
+</tr>
+<tr>
+<td>Oct 4</td>
+<td><a href="https://x.com/poteto/status/2106542593656111276">/correct</a></td>
+<td>Fixing the environment instead of each reply</td>
+</tr>
+<tr>
+<td>Oct 12</td>
+<td><a href="https://x.com/poteto/status/2109699980248408574">Your codebase is memory</a></td>
+<td>An AI copies the patterns it sees</td>
+</tr>
+<tr>
+<td>Oct 13</td>
+<td><a href="https://x.com/poteto/status/2110149626133438732">Ban needless comments</a></td>
+<td>Removing comments that excuse bad code</td>
+</tr>
+<tr>
+<td>Oct 16</td>
+<td><a href="https://x.com/poteto/status/2111133080526495985">The inverse pyramid of trust</a></td>
+<td>Four layers ranked by effect</td>
+</tr>
+<tr>
+<td>Nov 1</td>
+<td><a href="https://x.com/poteto/status/2117043478140276847">Limits in file names and checks</a></td>
+<td>A worked example from a game project</td>
+</tr>
+<tr>
+<td>Nov 14</td>
+<td><a href="https://x.com/poteto/status/2121646643124809848">Why quick fixes hurt</a></td>
+<td>Later agents copy a temporary patch</td>
+</tr>
+<tr>
+<td>Dec 3</td>
+<td><a href="https://x.com/poteto/status/2128593148456898836">Text is a liability</a></td>
+<td>The case for shorter instruction files</td>
+</tr>
+<tr>
+<td>Dec 3</td>
+<td><a href="https://x.com/poteto/status/2128595523787431957">Audit text written for AI</a></td>
+<td>The full four-step prompt</td>
+</tr>
+</tbody>
+</table></div><h3>Posts: bots and teams</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oct 6</td>
+<td><a href="https://x.com/poteto/status/2107527180263829827">Release and QA bots</a></td>
+<td>Dividing up automated checks before a release</td>
+</tr>
+<tr>
+<td>Oct 8</td>
+<td><a href="https://x.com/poteto/status/2108290818746528017">Why volume matters</a></td>
+<td>How she reads the number of changes shipped</td>
+</tr>
+<tr>
+<td>Oct 15</td>
+<td><a href="https://x.com/poteto/status/2110757066709356851">pstack in ten seconds</a></td>
+<td>The shortest introduction</td>
+</tr>
+<tr>
+<td>Oct 27</td>
+<td><a href="https://x.com/poteto/status/2115205951649423585">A read-only mention bot</a></td>
+<td>Drawing limits for a bot</td>
+</tr>
+<tr>
+<td>Oct 31</td>
+<td><a href="https://x.com/poteto/status/2116576229319233596">Building good bots</a></td>
+<td>Full advice on managing a group of bots</td>
+</tr>
+<tr>
+<td>Nov 6</td>
+<td><a href="https://x.com/poteto/status/2118613050462728659">You don't need a software factory</a></td>
+<td>Getting basic engineering right first</td>
+</tr>
+<tr>
+<td>Nov 30</td>
+<td><a href="https://x.com/poteto/status/2127525487660683349">High Output Management</a></td>
+<td>The management book she recommends, a source of her ideas on loops</td>
+</tr>
+<tr>
+<td>Dec 1</td>
+<td><a href="https://x.com/poteto/status/2127826975704088770">Switch to event triggers</a></td>
+<td>Waking only when needed, which saves polling costs</td>
+</tr>
+<tr>
+<td>Dec 5</td>
+<td><a href="https://x.com/poteto/status/2129302748898484386">A bot that tends the code</a></td>
+<td>An example of scheduled upkeep</td>
+</tr>
+<tr>
+<td>Dec 6</td>
+<td><a href="https://x.com/poteto/status/2129382835240710394">The trouble with central factories</a></td>
+<td>Her criticism of large pipelines</td>
+</tr>
+</tbody>
+</table></div><h3>Talks and interviews</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aug 13</td>
+<td><a href="https://www.youtube.com/watch?v=A63sedG-p5Q">MTS interview</a></td>
+<td>Whether agents will replace engineers</td>
+</tr>
+<tr>
+<td>Aug 25</td>
+<td><a href="https://www.youtube.com/watch?v=Cmoh-yR-usA">Grok Bot talk and demo</a></td>
+<td>Watching her work</td>
+</tr>
+<tr>
+<td>Sep 21</td>
+<td><a href="https://x.com/poteto/status/2102050467505430555">38-minute talk</a></td>
+<td>How she shipped 2,500 changes in a month</td>
+</tr>
+<tr>
+<td>Sep 26</td>
+<td><a href="https://www.youtube.com/watch?v=7jeWwLvx0F0">Perfology talk</a></td>
+<td>Organizing a group of agents</td>
+</tr>
+<tr>
+<td>Sep 27</td>
+<td><a href="https://www.youtube.com/watch?v=xZ5TEaleUdg">Peter Yang interview</a></td>
+<td>What 14 bots do</td>
+</tr>
+<tr>
+<td>Oct 2</td>
+<td><a href="https://www.youtube.com/live/MN9dGgmLyso">Matt Pocock live stream</a></td>
+<td>The fullest discussion of verification and trust</td>
+</tr>
+<tr>
+<td>Nov 14</td>
+<td><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">AI Engineer talk</a></td>
+<td>All Code Is Slop, a summary of the method</td>
+</tr>
+<tr>
+<td>Nov 14</td>
+<td><a href="https://www.youtube.com/watch?v=y1-9yeYLJUo">Y Combinator interview</a></td>
+<td>What AI coworkers might look like</td>
+</tr>
+<tr>
+<td>Nov 20</td>
+<td><a href="https://www.youtube.com/watch?v=doLKqG8TefU">Grok Bot Q&amp;A</a></td>
+<td>Practical questions about bots</td>
+</tr>
+<tr>
+<td>Dec 4</td>
+<td><a href="https://www.youtube.com/watch?v=wyM8cSv85hk">Latent Space interview</a></td>
+<td>Why agents are turning into bots</td>
+</tr>
+<tr>
+<td>Dec 16</td>
+<td><a href="https://syntax.fm/show/1064">Syntax episode 1064</a></td>
+<td>Language choice and verification tools</td>
+</tr>
+</tbody>
+</table></div><h3>Collections by other people</h3>
+<p>She did not publish these. They are good for finding leads. Go back to the original before quoting.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Item</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://poteto.fyi/en/prompts/">poteto.fyi</a></td>
+<td>An index of posts, articles and interviews with links to the originals</td>
+</tr>
+<tr>
+<td><a href="https://github.com/miles990/poteto-prompt-skill">poteto-prompt-skill</a></td>
+<td>Finding a prompt by symptom, with a source list</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Chee-0806/potato-skills">potato-skills</a></td>
+<td>13 skills in Simplified Chinese</td>
+</tr>
+<tr>
+<td><a href="https://thiesen.dev/posts/you-are-not-google/">You are not Google</a></td>
+<td>Which practices small teams should not copy</td>
+</tr>
+<tr>
+<td><a href="https://news.sulat.com/2026/12/06/agents-md-prompt/">Sulat's 60-session test</a></td>
+<td>How the instruction-file experiment was run</td>
+</tr>
+</tbody>
+</table></div><h2 id="part-15">References</h2>
+<ol>
+<li id="ref-1" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2126754224843473374">Lauren Tan · X post, November 28, 2026</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2127183911050690606">Lauren Tan · X post, November 29, 2026</a></li>
+<li id="ref-3" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/tree/main/pstack">Lauren Tan · pstack README, MIT license</a></li>
+<li id="ref-4" style="scroll-margin-top:7rem"><a href="https://www.turingpost.com/podcast/s/turing_post/lauren_tan_poteto_your_programming_language_is_an_agent_harness">Turing Post · Your Programming Language Is an Agent Harness, December 25, 2026</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/article/2058975157503570132">Lauren Tan · How I Use Cursor, May 25, 2026</a></li>
+<li id="ref-6" style="scroll-margin-top:7rem"><a href="https://mwolf.dev/library/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex/live-poteto-creator-of-pstack-on-shipping-1-000-s-of-pr-s-a-month-at-spacex">Matt Pocock · Transcript of the live interview with Lauren Tan, October 2, 2026</a></li>
+<li id="ref-7" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-help/references/prompting.md">pstack · Word the prompt</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2510.20270">Zhong, Raghunathan and Carlini · ImpossibleBench: Measuring LLMs’ Propensity of Exploiting Test Cases</a></li>
+<li id="ref-9" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/benchmark-checklist/SKILL.md">pstack · /benchmark-checklist</a></li>
+<li id="ref-10" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md">pstack guide, chapter 7 · Run work while you sleep</a></li>
+<li id="ref-11" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2104744961904394699">Lauren Tan · X post, September 28, 2026</a></li>
+<li id="ref-12" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/602">pstack commit history · Adding /in-your-own-words, no. 602</a></li>
+<li id="ref-13" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/02-poteto-mode.md">pstack guide, chapter 2 · Route work through /poteto-mode</a></li>
+<li id="ref-14" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2311.04205">Deng et al. · Rephrase and Respond: Let Large Language Models Ask Better Questions for Themselves</a></li>
+<li id="ref-15" style="scroll-margin-top:7rem"><a href="https://poteto.fyi/en/prompts/">poteto.fyi · Post index, compiled by a third party</a></li>
+<li id="ref-16" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2128224903812006072">Lauren Tan · X post, December 2, 2026</a></li>
+<li id="ref-17" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md">pstack · /reframe</a></li>
+<li id="ref-18" style="scroll-margin-top:7rem"><a href="https://x.com/dnapway/status/2132274395163066497">Lauren Tan · X reply, December 14, 2026</a></li>
+<li id="ref-19" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/sharpen/SKILL.md">pstack · /sharpen</a></li>
+<li id="ref-20" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/729">pstack commit history · Restoring the original /sharpen prompt, no. 729</a></li>
+<li id="ref-21" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/633">pstack commit history · Rewriting four principles, no. 633</a></li>
+<li id="ref-22" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/10-recipes-and-pitfalls.md">pstack guide, chapter 10 · Recipes and pitfalls</a></li>
+<li id="ref-23" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/article/2097732320606507506">Lauren Tan · The Complete Guide to pstack Pt. 2, September 9, 2026</a></li>
+<li id="ref-24" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2310.01798">Huang et al. · Large Language Models Cannot Self-Correct Reasoning Yet</a></li>
+<li id="ref-25" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md">pstack guide, chapter 6 · Verify the result and open a PR</a></li>
+<li id="ref-26" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2117437607940681849">Lauren Tan · X post, November 3, 2026</a></li>
+<li id="ref-27" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/interrogate/SKILL.md">pstack · /interrogate</a></li>
+<li id="ref-28" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2118416074601545968">Lauren Tan · X post, November 5, 2026</a></li>
+<li id="ref-29" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md">pstack · /poteto-mode, Autonomy section</a></li>
+<li id="ref-30" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md">pstack · /correct</a></li>
+<li id="ref-31" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/pull/1249">pstack commit history · Shorter skill texts, no. 1249</a></li>
+<li id="ref-32" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2128595523787431957">Lauren Tan · X post, December 3, 2026</a></li>
+<li id="ref-33" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md">pstack · /no-prose</a></li>
+<li id="ref-34" style="scroll-margin-top:7rem"><a href="https://arxiv.org/abs/2602.11988">Gloaguen et al. · Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</a></li>
+<li id="ref-35" style="scroll-margin-top:7rem"><a href="https://news.sulat.com/2026/12/06/agents-md-prompt/">Sulat AI &amp; Tech News · A 60-session test of poteto’s pruning prompt, December 6, 2026</a></li>
+<li id="ref-36" style="scroll-margin-top:7rem"><a href="https://x.com/poteto/status/2065261102888575028">Lauren Tan · X post, June 11, 2026</a></li>
+<li id="ref-37" style="scroll-margin-top:7rem"><a href="https://thiesen.dev/posts/you-are-not-google/">Michael Thiesen · You are not Google, December 2026</a></li>
+<li id="ref-38" style="scroll-margin-top:7rem"><a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md">pstack · Eval playbook</a></li>
+</ol>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-tool-playbook/">A practical guide to Claude Code, from clarifying requirements to reusable skills<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 9 min</span></a><a href="/en/blog/ai-agent-workflows/">AI agent or fixed workflow? A study room example<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 5 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/poteto-prompting/" >Wish big, check hard: inside Lauren Tan&#39;s (poteto) prompting method</a><a href="/en/blog/markdown-paste-kit/" >Why Markdown Breaks When Pasted into OneNote — and How I Built an Offline Converter</a><a href="/en/blog/quorum-failure-domains/" >Five servers can lose two. Why did Coinbase still stop for eight hours?</a><a href="/en/blog/penetration-testing-intro/" >The scanner found nothing. Why hire someone to attack? An introduction to penetration testing</a><a href="/en/blog/kubernetes-intro/" >Who replaces a crashed service when sign-ups open? An introduction to Kubernetes</a><a href="/en/blog/n8n-workflow-automation/" >Can the chores after a sign-up run themselves? An introduction to n8n</a><a href="/en/blog/tooljet-internal-tools/" >Does hiding the delete button protect the data? Building an event back office in ToolJet</a><a href="/en/blog/macro-economics/" >Macroeconomics through Taiwan’s GDP, inflation and financial markets</a><a href="/en/blog/hashes-hmac-integrity/">What does a matching SHA-256 digest prove? From hashes to HMAC</a><a href="/en/blog/aead-encrypted-exports/">Can you trust an encrypted file? Confidentiality and integrity with AES-GCM</a><a href="/en/blog/public-keys-digital-signatures/">Who can read it, and who published it? Public-key encryption and digital signatures</a><a href="/en/blog/certificates-trust-paths/">Which certificate should a client trust? X.509 paths and TLS identity</a><a href="/en/blog/key-management-rotation/">Can we still read yesterday’s backup? From envelope encryption to erasure</a><a href="/en/blog/compilers-runtime-assertions/">Why did a check disappear? From source code to a running program</a><a href="/en/blog/types-and-invariants/">Can a well-typed page range still be wrong?</a><a href="/en/blog/input-validation-json/">When can an export service accept JSON? Parsing, validation and output encoding</a><a href="/en/blog/transactions-idempotency/">Two clicks, one export job. Transactions, retries and idempotency</a><a href="/en/blog/code-review-regression-tests/">What 1,862 passing tests missed. Code review and regression testing</a><a href="/en/blog/processes-system-calls/">How programs become processes and what a file read can reveal</a><a href="/en/blog/threads-concurrency/">How two threads claim one job, from races to deadlocks</a><a href="/en/blog/virtual-memory-page-faults/">How virtual memory works, with a 16 MiB paging experiment</a><a href="/en/blog/memory-safety-lifetimes/">When is a buffer valid? Stack, heap and memory safety</a><a href="/en/blog/linux-memory-pressure/">Is rising memory a leak? Reading RSS, PSS and Linux OOM events</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/security-research-mindset/">How do security researchers recognize a vulnerability?</a><a href="/en/blog/xz-utils-backdoor/">The XZ Utils backdoor, from a half-second delay to a release archive</a><a href="/en/blog/zero-day-cve-cwe-cvss/">What is a zero-day? Reading CVE, CWE and CVSS through Log4Shell</a><a href="/en/blog/browser-navigation-timing/">What happens between entering a URL and seeing a page?</a><a href="/en/blog/google-project-zero/">What does Google Project Zero do? Lessons from 18 zero-days</a><a href="/en/blog/tcp-ip-delivery/">What TCP/IP delivers when a save times out</a><a href="/en/blog/dns-resolution-trust/">How DNS finds a website, from delegation and caching to DNSSEC</a><a href="/en/blog/http-etag-conditional-requests/">How HTTP requests and ETags protect concurrent edits</a><a href="/en/blog/tls-https-service-identity/">How HTTPS verifies a site through TLS 1.3 and certificate chains</a><a href="/en/blog/cookies-sessions-jwt/">Cookies, sessions and JWTs from sign-in to permission revocation</a><a href="/en/blog/questions/" >Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a><a href="/en/blog/spannercg/" >Google SpannerCG: How AI agents trace the impact of a code change</a><a href="/en/blog/immersive-section-skill/" >How to use Immersive Section to build scroll-driven animations with AI</a><a href="/en/blog/claude-red/" >What Is Claude-Red? What 79 Security Skills Reveal About AI Agent Permissions and Risk</a><a href="/en/blog/openai-cookbook/" >Inside the OpenAI Cookbook: 329 recipes and guides, and a closer look at a 90.48% search score</a><a href="/en/blog/google-research-2026/" >Google Research 2026 in review | When AI proposes hypotheses, runs experiments and even reviews papers</a><a href="/en/blog/google-deep-review/" >How does Google Deep Review check a paper? What 29 known errors tell us</a><a href="/en/blog/distributed-graphflow/" >Google GraphFlow basics | Why can the same second appear on both sides of a time split?</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle vs. Rust: From memory safety to program correctness</a><a href="/en/blog/openai-skydive/" >How useful is OpenAI Skydive? From spreadsheets to Counter-Strike 1.6</a><a href="/en/blog/meta-muse-privacy/" >Meta earns money from ads. What can Muse see?</a><a href="/en/blog/ai-agent-permissions/" >How far can AI agents go? Muse, Claude Duet, Grok Bot, Antigravity and Codex</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >MFQ, PPDCS and Specification by Example for QA with GenAI</a><a href="/en/blog/ai-open-source-rebuild/" >Did AI rebuild GTA 6 and Adobe apps? Checking the open-source evidence</a><a href="/en/blog/seo-aio-geo/" >SEO, AIO and GEO: From search terms to AI citations</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? A Python benchmark and migration plan</a><a href="/en/blog/security-incidents-2026/" >Security incidents in 2026. What role did AI play?</a><a href="/en/blog/quant-backtest/" >Backtesting a strategy. Could you have traded at that price?</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Where does Polymarket’s 62% come from?</span></a><a href="/en/blog/shioaji-order-agent/" >Building an AI order assistant with Shioaji</a><a href="/en/blog/temporal-gnn/" >How can a temporal GNN predict the next step?</a><a href="/en/blog/ai-tool-playbook/" >A practical guide to Claude Code, from clarifying requirements to reusable skills</a><a href="/en/blog/txo-first-order/" >Your first TAIEX option, from quote to exit</a><a href="/en/blog/txo-greeks/" >Why can a call lose value as the index rises?</a><a href="/en/blog/txo-open-interest/" >Does higher put volume mean traders are bearish?</a><a href="/en/blog/risk-drawdown/" >Two 10% gains. Which was harder to hold?</a><a href="/en/blog/jobs-vintages/" >Why do three payroll numbers describe the same month?</a><a href="/en/blog/bitcoin-fees/" >Where does a Bitcoin transaction fee go?</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? A study room example</a><a href="/en/blog/ai-coding-evidence/" >Does an 80% coding score save you time?</a><a href="/en/blog/ai-inference-cost/" >How cheaper AI can make a report cost more</a><a href="/en/blog/architecture-cache/" >How can a 30-second cache show minute-old data?</a><a href="/en/blog/architecture-queue/" >One registration, two tickets. What happened?</a><a href="/en/blog/architecture-request-path/" >Why does the poster load before the seat count?</a><a href="/en/blog/architecture-tail-latency/" >An average of 59 ms, yet someone waits a second</a><a href="/en/blog/security-cloud-access/" >How OAuth access exposed support tickets in the Drift incident</a><a href="/en/blog/security-prompt-injection/" >Why an AI assistant should question the email it reads</a><a href="/en/blog/security-supply-chain/" >The Axios incident and the risks of software updates</a><a href="/en/blog/system-design-trade-pipeline/" >Designing a trade pipeline that can resume after an interruption</a><a href="/en/blog/mcp-server-first-tool/" >Your first MCP tool for an AI assistant</a><a href="/en/blog/grok-bot-tools/" >Teaching a Grok bot when to say “I don’t know”</a><a href="/en/blog/qa-example-mapping/" >What counts as one visit? Clarifying rules with examples</a><a href="/en/blog/qa-pirate-tco/" >Did the bookmark really save? A guide to test analysis</a><a href="/en/blog/ai-sdlc-change/" >Who decides when AI-assisted software is ready to ship?</a><a href="/en/blog/shared-markets/" >Does trading in the same markets imply copying?</a><a href="/en/blog/sqlite-query-plan/" >Reading SQLite query plans to diagnose slow searches</a></div></dialog><script type="module" src="/en/assets/explore.js?v=mobile1"></script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/":"k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling","/en/blog/n8n-workflow-automation/":"n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code","/en/blog/tooljet-internal-tools/":"ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收","/en/blog/penetration-testing-intro/":"滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking","/en/blog/quorum-failure-domains/":"Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd break-glass 緊急通道 Aeron Istio","/en/blog/markdown-paste-kit/":"Markdown OneNote Clipboard API JavaScript","/en/blog/poteto-prompting/":"poteto Lauren Tan 土豆姐 許願式提示詞 delusional prompt 提示工程 prompt engineering pstack poteto-mode sharpen reframe in-your-own-words correct no-prose empirical 實證 複述 驗收條件 Cursor Claude Code Grok Bot AGENTS.md skills 技能 property test 性質測試 invariant 不變量 ImpossibleBench 過夜執行 overnight"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script><script type="module">
+for(const figure of document.querySelectorAll('[data-wish]')){
+  const {ex,tpl,copy,copied,failed}=JSON.parse(figure.dataset.wish)
+  const kinds=[...figure.querySelectorAll('[data-kind]')],inputs=[...figure.querySelectorAll('input')]
+  const out=figure.querySelector('.out'),button=figure.querySelector('[data-copy-wish]')
+  let kind=0,timer
+  const show=()=>{
+    const values=Object.fromEntries(inputs.map((input,i)=>[input.name,input.value.trim()||ex[kind][i]]))
+    out.textContent=tpl[kind].replace(/\{([xnk])\}/g,(_,key)=>values[key])
+  }
+  for(const b of kinds)b.onclick=()=>{
+    const next=+b.dataset.kind
+    // Keep what the reader typed. Only untouched examples change with the wish.
+    inputs.forEach((input,i)=>{if(input.value===ex[kind][i])input.value=ex[next][i]})
+    kind=next
+    for(const other of kinds)other.setAttribute('aria-pressed',String(other===b))
+    show()
+  }
+  for(const input of inputs)input.oninput=show
+  button.onclick=async()=>{
+    let done=true
+    try{await navigator.clipboard.writeText(out.textContent)}catch{done=false}
+    button.textContent=done?copied:failed
+    clearTimeout(timer);timer=setTimeout(()=>{button.textContent=copy},2000)
+  }
+  figure.querySelector('.form').hidden=false;button.hidden=false
+}
+</script></body>
+</html>
