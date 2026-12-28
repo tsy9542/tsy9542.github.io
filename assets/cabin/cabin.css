@@ -31,7 +31,7 @@ nav{display:flex;gap:clamp(2px,1.6vw,18px)}nav a{text-decoration:none;padding:9p
 @media(max-aspect-ratio:19/20){#shows{inset:auto 0 0;width:auto;height:50vh;border-radius:14px 14px 0 0}#shows header{padding:16px 20px 10px}#showlist{padding:0 20px 14px}#shows footer{padding:10px 20px max(14px,env(safe-area-inset-bottom))}}
 #wait{position:fixed;z-index:4;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(13,26,52,.86);border-radius:99px;padding:8px 22px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#sorry{position:fixed;z-index:4;left:50%;bottom:8vh;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));background:rgba(13,26,52,.9);border-radius:14px;padding:16px 22px;text-align:center}
+#sorry{pointer-events:none;position:fixed;z-index:4;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);transform:translateX(-50%);width:min(420px,calc(100vw - 32px));background:rgba(13,26,52,.9);border-radius:14px;padding:16px 22px;text-align:center}
 @media(max-width:640px){body>header{flex-direction:column;align-items:stretch;padding:12px 14px 24px;gap:2px}.logo{font-size:28px}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0}nav a{text-align:center;padding:9px 0}#intro{top:122px}}
 #stage:not([data-at=room])~#list{display:none}
 .tongue{font-size:14px!important;color:#c3d0ea}.tongue:hover{color:#fff}
