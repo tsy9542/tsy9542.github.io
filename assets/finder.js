@@ -5,7 +5,7 @@ const openButton=document.querySelector('#search-open')
 const query=finder.querySelector('input')
 const links=[...finder.querySelectorAll('a')]
 const english=document.documentElement.lang.startsWith('en')
-const moduleURL=(english?'/en':'')+'/assets/explore.js?v=20261221cg'
+const moduleURL=english?'/en/assets/explore.js?v=376bb1e977bf':'/assets/explore.js?v=d236bf2fff84'
 let task,frame=0
 
 function titles(){
