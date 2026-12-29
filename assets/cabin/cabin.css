@@ -155,6 +155,7 @@ body:has(:is(#card,#shows,#trips,#work,#slip,#tune,#bar,#scroll):not([hidden]),#
   translate:var(--label-x,0px) var(--label-y,0px);
 }
 #stage .winter-walk { translate:var(--label-x,0px) calc(clamp(14px,2.6vh,26px) + var(--framing,0px)) }
+#stage .winter-ride { translate:0 var(--label-y,0px) }
 #stage .hana-open {
   position:absolute;
   z-index:1;
