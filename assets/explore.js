@@ -2,7 +2,7 @@ const finder=document.querySelector('#finder'), query=finder.querySelector('inpu
 // Article controls and title search work without loading the full-text index.
 let indexTask
 function loadWords(){
- if(!indexTask)indexTask=import('./search-data.js?v=275e9f31560f').then(({default:words})=>{
+ if(!indexTask)indexTask=import('./search-data.js?v=fef1277551ba').then(({default:words})=>{
   for(const a of list){
    const body=words[a.getAttribute('href')]
    if(body)a.dataset.words=[a.dataset.words,body].filter(Boolean).join(' ')
