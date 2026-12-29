@@ -1,4 +1,9 @@
 {
+  "aws-azure-google-cloud": {
+    "output": "31037d908549804081cf8075e9a434505b814ddfe43eb92adc465a5cef15d498",
+    "zh": "ec318fc7af6ccbe1f62464cae353f9ad6bf5ad6dab05a9e8545dc6e99ed6e60d",
+    "en": "aa439300b358d76b5532ffe14f48fb77f2b333dc82e35903f8c67283393aadeb"
+  },
   "backend-engineering-handbook": {
     "output": "f31a972583b4ff12e1ab2f745579abb829272dc705b77669bc1ea947b678acf7",
     "zh": "4b9d8e3b9ed7ebce856e1eaddd29c9b19e08d9fc244ebe01b069dda9dc8b5d0f",
