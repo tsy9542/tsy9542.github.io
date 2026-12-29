@@ -9,7 +9,9 @@
 html,body{margin:0;height:100%;background:var(--night);color:var(--mist);font:16px/1.75 'DM Sans','Noto Sans TC',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-motion=off] :is(*,*::before,*::after){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion=on]) *{animation:none!important;transition:none!important}}
+#still{pointer-events:auto;margin-top:20px;font-size:16px;max-width:17em}#intro #still p{margin:0 0 14px;font-size:16px;color:var(--soft)}#stage:not([data-at=lake]) #still{pointer-events:none}
 
 
 #stage{position:fixed;inset:0;overflow:hidden;background:var(--night) url(/assets/cabin/lakel.webp) 38% 62%/cover}
