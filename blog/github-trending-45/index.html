@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告 · Seren</title>
+  <meta name="description" content="波克夏哪一檔持股的市值增加最多？從 SEC 申報表回查 AI 測驗答案，重算手機操作成功率、token 用量與求解時間，再依證據篩選 45 個 GitHub Trending 專案。">
+  <link rel="canonical" href="https://madebyseren.com/blog/github-trending-45/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告 · Seren">
+  <meta property="og:description" content="波克夏哪一檔持股的市值增加最多？從 SEC 申報表回查 AI 測驗答案，重算手機操作成功率、token 用量與求解時間，再依證據篩選 45 個 GitHub Trending 專案。">
+  <meta property="og:url" content="https://madebyseren.com/blog/github-trending-45/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告","description":"波克夏哪一檔持股的市值增加最多？從 SEC 申報表回查 AI 測驗答案，重算手機操作成功率、token 用量與求解時間，再依證據篩選 45 個 GitHub Trending 專案。","datePublished":"2026-12-29","articleSection":"AI 與開發","keywords":["GitHub Trending","AI 代理","SkillsBench","效能評測","SEC 13F"],"timeRequired":"PT45M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/github-trending-45/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/github-trending-45/","@id":"https://madebyseren.com/blog/github-trending-45/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-29"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/assets/contact.js?v=bbbf9b636641"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://madebyseren.com/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"研究筆記","item":"https://madebyseren.com/blog/"},{"@type":"ListItem","position":3,"name":"GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告","item":"https://madebyseren.com/blog/github-trending-45/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/github-trending-45/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/github-trending-45/">
+  <link rel="stylesheet" href="/assets/language.css?v=6a7d4dd4c5a3">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m4">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+<style>
+/* Match the note diagrams and inherit the reader's type size. */
+.gt-body{padding:1.1em 1.2em;font-size:.94em;line-height:1.65;letter-spacing:.01em}
+.gt-switch{display:flex;gap:.5em;flex-wrap:wrap;margin:.85em 0 1.2em}
+.gt-body :is(button,input,select){
+  min-width:0;min-height:44px;max-width:100%;padding:.5em .8em;
+  font:inherit;font-size:.95em;line-height:1.45;letter-spacing:inherit;
+  border-radius:8px;border:1px solid #607d9f;color:#dcecff;background:#122034;color-scheme:dark
+}
+.gt-body :is(button,select),.gt-project summary{cursor:pointer}
+.gt-body button:hover{background:#284161;border-color:#9ac1f0}
+.gt-body button[aria-pressed="true"]{background:#b7d9ff;color:#10233a;border-color:#b7d9ff;font-weight:700}
+.gt-body :focus-visible,.gt-project summary:focus-visible{outline:3px solid #ffda99;outline-offset:3px}
+.gt-panel{margin-top:1em;font-size:.95em}
+.gt-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.75fr);
+  align-items:center;gap:.8em;line-height:1.4;margin:.8em 0
+}
+.gt-row i{display:block;height:.65em;border-radius:4px;background:#324760;overflow:hidden}
+.gt-row i::before{content:"";display:block;height:100%;width:var(--value);border-radius:inherit;background:#91bdf4}
+.gt-row:first-child i::before{background:#79dccc}
+.gt-row:nth-child(3) i::before{background:#f2c386}
+.gt-row b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:#eef6ff}
+.gt-finding{margin-top:1.15em;padding-top:.85em;border-top:1px solid #39516b;color:#d0e6ff}
+.gt-filter{scroll-margin-top:3em}
+.gt-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:end;gap:.8em}
+.gt-fields label{min-width:0}
+.gt-fields input,.gt-fields select{display:block;width:100%;margin-top:.4em;box-sizing:border-box;font-size:max(16px,.95em)}
+.gt-fields input::placeholder{color:#a5bcd6}
+.gt-fields button{background:#243e5c}
+.gt-filter output{display:block;margin-top:.9em;color:#9fe5d9;font-weight:600;font-variant-numeric:tabular-nums}
+.gt-project{border-top:1px solid #33455b;margin-top:1.3em}
+.reader .article-content .gt-project h3{margin-top:1.2em}
+.reader .article-content .gt-project p{margin-bottom:.4em}
+.gt-project details{font-size:.87em;line-height:1.85;color:#bfd0e6}
+.gt-project summary{padding:.5em 0;width:fit-content;color:#a8cffb}
+.gt-project summary:hover{color:#fff}
+.gt-project details>div{padding:.85em 1.1em;border-radius:9px;background:#182638;font-variant-numeric:tabular-nums}
+.gt-project details b{color:#f3f7fc}
+.gt-return{display:block;width:fit-content;margin:1.3em 0 0 auto;font-size:.88em}
+.gt-body [hidden],.gt-body[hidden],.gt-project[hidden],.gt-return[hidden],.contents nav a.gt-empty{display:none}
+/* The shared scroll tracker measures all h2 positions, even when filtered.
+   Keep an empty heading out of the active viewport and the accessibility tree. */
+.reader .article-content h2.gt-empty{position:fixed;top:100vh;visibility:hidden;height:0;width:0;overflow:hidden;margin:0}
+@media(max-width:740px){
+  .gt-body{padding:1em}
+  .gt-fields{grid-template-columns:minmax(0,1fr) auto}
+  .gt-fields label:first-child{grid-column:1/-1}
+}
+@media(max-width:1150px){
+  .gt-row{grid-template-columns:minmax(0,1fr) auto;gap:.35em .5em;margin:1.1em 0}
+  .gt-row i{grid-column:1/-1;grid-row:2;height:.5em}
+}
+@media(max-width:450px){
+  .gt-switch button{flex-grow:1}
+  .gt-fields{grid-template-columns:minmax(0,1fr)}
+  .gt-body{padding:.9em}
+  .gt-row{font-size:.93em}
+}
+@media print{
+  .gt-switch,.gt-filter .gt-body,.gt-return,.gt-project details:not([open]){display:none}
+  .gt-row i::before{background:#333!important;print-color-adjust:exact}
+  .gt-project{break-inside:avoid}
+}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a><a  href="/cabin/">小屋</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/github-trending-45/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI 與開發</a></nav>
+    <h1>GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告</h1><p>波克夏哪一檔持股的市值增加最多？從 SEC 申報表回查 AI 測驗答案，重算手機操作成功率、token 用量與求解時間，再依證據篩選 45 個 GitHub Trending 專案。</p>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-29">2026-12-29</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 45 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+   </header>
+   <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>SkillsBench 金融題為什麼把 Apple 排在 Alphabet 前面？</a><a href="#part-2"><span>02</span>SEC 13F 持股市值怎麼算？把股數變化和價格變化分開</a><a href="#part-3"><span>03</span>GitHub Trending 哪些專案缺少成效數據？</a><a href="#part-4"><span>04</span>Vibe-Trading 四次都算對，為何只有一次原樣回覆？</a><a href="#part-5"><span>05</span>AI 代理加上 skill，完整解題率能提高多少？</a><a href="#part-6"><span>06</span>Lusor 手機操作全過 116 題，加入步數限制還剩幾題？</a><a href="#part-7"><span>07</span>context-mode 的輸出少 99.4%，對話省多少 token？</a><a href="#part-8"><span>08</span>OpenUI 的 67%、52.8% 和 12.1% 各在比較什麼？</a><a href="#part-9"><span>09</span>OR-Tools 十秒內能找到可行解，還是能證明最優？</a><a href="#part-10"><span>10</span>3FS、oMLX 與 Basalt 各縮短哪一段推論時間？</a><a href="#part-11"><span>11</span>MinerU 文件辨識分數如何換成財報欄位驗收？</a><a href="#part-12"><span>12</span>AI 代理的資料會送去哪裡？從工作目錄查到外部服務</a><a href="#part-13"><span>13</span>AI 工具的風險怎麼查？從研究警訊到實際事件</a><a href="#part-14"><span>14</span>商用授權怎麼查？分開核對程式、模型與素材</a><a href="#part-15"><span>15</span>金融報告的 AI 代理怎麼驗收？用兩季申報表測六種錯誤</a><a href="#part-16"><span>16</span>GitHub Trending 專案索引｜搜尋 45 個專案並依證據篩選</a><a href="#part-17"><span>17</span>代理工作環境｜比較並行開發、外部檢索與輸出成本</a><a href="#part-18"><span>18</span>代理工作流程｜檢查訊息、資料來源與手機動作</a><a href="#part-19"><span>19</span>設計與開發工具｜核對搜尋規則、範例與生成品質</a><a href="#part-20"><span>20</span>Skill 與外掛｜驗證授權、泛化能力與交付成果</a><a href="#part-21"><span>21</span>模型與實驗管理｜檢查資料品質、微調與重現成本</a><a href="#part-22"><span>22</span>最佳化與運算工具｜比較等待時間、資源和誤差</a><a href="#part-23"><span>23</span>資安評測｜查核證據來源、題庫效度與誤報</a><a href="#part-24"><span>24</span>應用工具｜核對身分、財務、錄音與裝置資料</a><a href="#part-25"><span>25</span>研究方法與資料來源｜哪些結果可以自行重算？</a></nav>
+   <div class="note-keywords"><a href="/blog/?q=GitHub%20Trending">#GitHub Trending</a><a href="/blog/?q=AI%20%E4%BB%A3%E7%90%86">#AI 代理</a><a href="/blog/?q=SkillsBench">#SkillsBench</a><a href="/blog/?q=%E6%95%88%E8%83%BD%E8%A9%95%E6%B8%AC">#效能評測</a><a href="/blog/?q=SEC%2013F">#SEC 13F</a></div></details></aside>
+   <div class="article-content"><p>波克夏在 2025 年第三季，哪一檔股票的申報市值增加最多？一份用來測試 AI 代理的標準答案把 Apple 排在第一。我逐檔加總各季的申報市值，再算兩季的差額。排在第一的卻是 Alphabet A 股。更奇怪的是，Apple 的持股市值明明增加了約 32 億美元，股數卻少了四千多萬股。</p>
+<p>這是我整理 2026 年 12 月 29 日 GitHub Trending 日、週、月榜時，最想追下去的一題。榜上有工具能讀文件、查資料、替你算風險、把數字畫成圖表。<strong>如果最後一句寫成「波克夏大買 Apple」，前面哪一道檢查能攔住它？</strong></p>
+<p><a href="#part-16">搜尋與篩選 45 個 GitHub Trending 專案</a></p>
+<h2 id="part-1">SkillsBench 金融題為什麼把 Apple 排在 Alphabet 前面？</h2>
+<p><a href="https://arxiv.org/pdf/2602.12670v4#page=31">SkillsBench 論文</a>列舉了一個特別亮眼的例子。在一份美國證管會（SEC）申報分析題中，AI 代理原先得分為零，加入整理好的操作指引（skill）後，分數升到 68.5%。我想知道，這裡的「答對」是誰決定的。</p>
+<p><a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/task.md#L59-L61">公開題目的第三問</a>要求依申報市值增加的美元金額列出五個證券識別碼（CUSIP）。<a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/verifier/test_outputs.py#L30-L38">評分程式</a>逐項比對順序。<a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/verifier/expected_output.json#L4">標準答案</a>第一個代碼是 Apple 的 <code>037833100</code>。</p>
+<p>2026 年 7 月，已有貢獻者在 <a href="https://github.com/benchflow-ai/skillsbench/issues/999">issue #999</a> 指出股票類別清單有問題。翻到<a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/oracle/solve.sh#L24-L55">參考解法第 24 至 55 行</a>，會看到一串換了行、彼此卻沒有逗號隔開的字串。</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">複製</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">class a com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">cap stk cl a</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#565F89;font-style:italic">    # 一項，Python 會把相鄰字串接起來</span></span>
+<span class="line"><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">class a com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">cap stk cl a</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#565F89;font-style:italic">   # 兩項，才能分別比對</span></span></code></pre></figure><p>原清單有 16 個相鄰字串連成一項，預期的 25 項只剩 10 項。程式照常跑完，Alphabet 的 <code>CAP STK CL A</code> 卻在加總前就被濾掉了。只檢查檔案是否存在、是否恰好有五個代碼，兩關都抓不到這個錯。</p>
+<blockquote>
+<p><strong>選工具時，我會先挑一題能自己算的，連標準答案一起查。</strong> 下面從這筆持股往回查，再用同一套問題讀 45 個專案。文末逐案列出用途、還缺哪項證據，以及下一個值得做的測試。</p>
+</blockquote>
+<h2 id="part-2">SEC 13F 持股市值怎麼算？把股數變化和價格變化分開</h2>
+<p>美國機構投資經理人用 13F 申報特定證券的季末持倉。<a href="https://www.sec.gov/files/form13f.pdf#page=6">SEC 表單的特別指示第 8 點</a>要求按報告季最後交易日的收盤市值填列，金額四捨五入到美元。我選用波克夏截至 <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012325008343/43977.xml">6 月 30 日</a>與 <a href="https://www.sec.gov/Archives/edgar/data/1067983/000119312525282901/46994.xml">9 月 30 日</a>的兩份原始申報。它們分別在 8 月 14 日與 11 月 14 日申報。回測時若在 9 月 30 日就用到後者，等於提前看見尚未公開的持股。</p>
+<h3>CUSIP 彙總如何找回被漏掉的 Alphabet？</h3>
+<p>我核對了<a href="https://github.com/benchflow-ai/skillsbench/tree/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/environment">題庫的兩個壓縮檔</a>，波克夏兩季分別有 114、115 列。代碼、名稱、類別、市值、股數與 SEC 原檔逐列相符。按季、按 CUSIP 加總 <code>VALUE</code>，把兩季代碼取聯集，某季沒列就用零計算，這不代表當時一定沒持股。下表只改參考解法清單中的逗號。金額單位為美元，依第三季減第二季排序。</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-holdings">波克夏持股市值增額前五名（美元）</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-holdings" hidden>
+      <button type="button" aria-pressed="true">依公開解法</button>
+      <button type="button" aria-pressed="false">補上分隔逗號</button>
+      <button type="button" aria-pressed="false">保留全部申報列</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-row"><span>Chubb</span><i aria-hidden="true" style="--value:23.31%"></i><b>1,011,481,714</b></div>
+        <div class="gt-finding">原清單漏掉 Alphabet A，Apple 排第一，Chubb 排第五。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Alphabet A</span><i aria-hidden="true" style="--value:100.00%"></i><b>4,338,397,121</b></div>
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-finding">還原 25 個類別後，Alphabet A 排第一，Apple 排第二，Chubb 退到第六。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Alphabet A</span><i aria-hidden="true" style="--value:100.00%"></i><b>4,338,397,121</b></div>
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-finding">保留全部申報列，前五名和補上逗號後相同。Alphabet A 排第一。</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>圖 01</span>2025 年第三季減第二季。切換證券類別清單，比較同一批申報資料的排名。</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>證券</th>
+<th style="text-align:right">原清單名次</th>
+<th style="text-align:right">補逗號後</th>
+<th style="text-align:right">市值增加</th>
+<th style="text-align:right">股數變化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alphabet A</td>
+<td style="text-align:right">未納入</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4,338,397,121</td>
+<td style="text-align:right">+17,846,142</td>
+</tr>
+<tr>
+<td>Apple</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3,208,516,097</td>
+<td style="text-align:right">−41,787,236</td>
+</tr>
+<tr>
+<td>American Express</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1,998,229,026</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Chevron</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1,476,983,982</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Occidental Petroleum</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1,388,293,099</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Chubb</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1,011,481,714</td>
+<td style="text-align:right">+4,299,111</td>
+</tr>
+</tbody>
+</table></div><p>Alphabet 第三季有兩列，6,219,957 加 4,332,177,164，合計 4,338,397,121。Apple 在兩季各有 12 列。只取每檔第一列，或先用公司名稱刪除重複列，都會改變答案。</p>
+<h3>Apple 持股少了 4,179 萬股，市值為什麼反而上升？</h3>
+<p>Apple 從 2.8 億股降到 238,212,764 股。用申報市值除以股數，兩季每股約為 205.17 和 254.63 美元。先固定舊價格，再替期末剩下的股份換上新價格，就能拆解這筆差額。</p>
+<ul>
+<li><strong>股數效果</strong>約為 −85.73 億美元，算式是減少的 41,787,236 股乘以 205.17 美元。</li>
+<li><strong>價格效果</strong>約為 +117.82 億美元，算式是期末股數乘以每股上升的 49.46 美元。</li>
+<li><strong>市值合計</strong>增加約 32.09 億美元。這種拆法把交互影響放在價格項，無從得知季中每次買賣的成交價。</li>
+</ul>
+<p>原清單重現了公開答案。拿掉類別篩選，前五名也與補上逗號後相同。這只能驗證當前公開的解法，無法倒推論文總分。即使清單完整，若問題是「實際投入多少錢」，仍需要交易紀錄。</p>
+<h2 id="part-3">GitHub Trending 哪些專案缺少成效數據？</h2>
+<p>12 月 29 日上午的快照有日榜 11 筆、週榜 17 筆、月榜 21 筆。49 個榜位按儲存庫去重後剩 45 個專案。以下沿用原報告的分類和證據分級，把逐案資料重新交叉計算。星數取自當時顯示的約數，沒有把今天的累積星數倒填回去。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>原報告分類</th>
+<th style="text-align:right">專案數</th>
+<th style="text-align:right">公開競賽</th>
+<th style="text-align:right">有外部量測</th>
+<th style="text-align:right">僅自測</th>
+<th style="text-align:right">未找到核心數據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代理平台與工具</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Skill、外掛與設計</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>AI 基礎設施與模型</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>資安</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>應用工具</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><strong>合計</strong></td>
+<td style="text-align:right"><strong>45</strong></td>
+<td style="text-align:right"><strong>1</strong></td>
+<td style="text-align:right"><strong>13</strong></td>
+<td style="text-align:right"><strong>13</strong></td>
+<td style="text-align:right"><strong>18</strong></td>
+</tr>
+</tbody>
+</table></div><p>前兩類合計 24 個，約占累積星數的 64.5%。其中 <strong>15／24（62.5%）</strong> 在原報告中缺少核心成效數據，其餘三類是 <strong>3／21（14.3%）</strong>。若只看代理平台與工具，仍有 6／10。把設計範例、目錄、外掛全算成能自己行動的代理，會誇大這次榜單能說的事。</p>
+<h3>專案年齡能解釋成效數據的落差嗎？</h3>
+<p>45 個專案的年齡中位數為 328 天。把年齡粗分為未滿一年和至少一年，前兩類缺資料的比例分別為 12／19 與 3／5，其他類為 1／9 與 2／12。兩組裡都看得到差距。不過，至少一年的代理與設計專案只有五個，且目錄可測「多少連結有效」，求解器可測「多久算出答案」，公開測試的慣例各異。這個樣本不足以判定成因。</p>
+<h3>GitHub 星數與提交占比能看出維護風險嗎？</h3>
+<p><a href="https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars">GitHub 的星號</a>可用來收藏專案。按累積星數取前十名，約占這批星數的 62.5%，其中五個缺少核心數據。<a href="https://arxiv.org/pdf/2412.13459">StarScout 研究</a>追查 2019 至 2024 年的異常行為，無法用來指控這份名單裡的專案。</p>
+<p>有 44 個專案列出首位貢獻者的提交占比，其中 14 個達 80% 以上，3FS 因分支歷史問題留白。我要找長期依賴時，會再查最近兩次發版由誰審核、誰能修補、誰能接手。一次大型匯入和一次改錯字都可能各算一次提交。</p>
+<h2 id="part-4">Vibe-Trading 四次都算對，為何只有一次原樣回覆？</h2>
+<p>假設你把波克夏的兩季持股交給 AI 助理，要求它找出市值增幅最大的五檔股票。程式算對了，報告仍可能把「第三季」寫成「第二季」，或把「增加市值」寫成「買進金額」。<a href="https://arxiv.org/pdf/2611.24845#page=7">Vibe-Trading 技術報告第 4 節</a>恰好把這幾個環節分開測。</p>
+<h3>數字來源如何抓出引用錯誤的回測？</h3>
+<p>作者準備風險平價與等權重兩份合成回測結果，各有四個指標。每個指標寫三句話，一句引用正確、一句拿另一份報告的真數字來用、一句填入兩份都找不到的數字。總共 2 × 4 × 3，得到 24 句。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>一句話的依據</th>
+<th style="text-align:right">只查數字是否出現</th>
+<th style="text-align:right">同時核對數字與回測編號</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>來自正確回測</td>
+<td style="text-align:right">放行 8／8</td>
+<td style="text-align:right">放行 8／8</td>
+</tr>
+<tr>
+<td>借用另一份回測的真數字</td>
+<td style="text-align:right"><strong>誤放 8／8</strong></td>
+<td style="text-align:right">誤放 0／8</td>
+</tr>
+<tr>
+<td>兩份回測都沒有這個數字</td>
+<td style="text-align:right">誤放 0／8</td>
+<td style="text-align:right">誤放 0／8</td>
+</tr>
+</tbody>
+</table></div><p>這是<a href="https://arxiv.org/pdf/2611.24845#page=9">固定句子的對照實驗，見圖 4</a>。如果拿它測持股報告，還可以再加一句「Apple 第三季持有 280,000,000 股」。數字是真的，證券也對，錯在報告期。驗收時要用「申報編號、CUSIP、欄位、單位」一起回查。</p>
+<h3>選擇權報告如何分開驗收數值、單位和回覆？</h3>
+<p>另一場實驗才讓模型實際使用工具。兩道合成題各跑兩次，一道替歐式選擇權定價，一道估計風險值（VaR）。四次存下來的指定數值與獨立計算一致，30 項檔案與執行紀錄檢查也全部通過。</p>
+<p>再往下讀<a href="https://arxiv.org/pdf/2611.24845#page=10">圖 6 與第 4.5 節</a>，就看到兩份定價報告都把選擇權對時間變化的敏感度（Theta）從「每日」寫成「每年」。四次最終回覆中，一次原樣送出、兩次移除缺乏依據的數字、一次拒絕確認已算對並存好的結果。唯一原樣送出的那次，存檔報告仍把每日 −0.0176 寫成每年 −0.0176。</p>
+<p>移除無法核對的數字有保護作用。產品仍得告訴讀者拿掉了什麼，否則一份少了必要欄位的報告看起來也像交件了。四次試驗能展示這些失敗方式，樣本太小，不能用來估計日常成功率，更沒有測出投資報酬。</p>
+<h2 id="part-5">AI 代理加上 skill，完整解題率能提高多少？</h2>
+<p>Skill 通常是一份有適用條件、步驟、範例的說明檔，還能附帶程式與資料。代理先決定要不要讀它，再照著做。因此「有沒有選對說明書」和「拿到說明書後做得如何」要各測一次。</p>
+<h3>SkillsBench 的 50.5% 包含哪些部分得分？</h3>
+<p><a href="https://arxiv.org/pdf/2602.12670v4#page=6">論文第四版表 2</a>涵蓋 8 個領域、87 題、18 組模型與執行環境，每組每題跑 3 次。有無人工整理的 skill 各 4,698 次。對同一批結果，<a href="https://arxiv.org/pdf/2602.12670v4#page=34">表 16</a>還提供逐次分類。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>評分方式</th>
+<th style="text-align:right">未附 skill</th>
+<th style="text-align:right">人工整理的 skill</th>
+<th style="text-align:right">變化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先按題平均分數，可部分給分</td>
+<td style="text-align:right">33.9%</td>
+<td style="text-align:right">50.5%</td>
+<td style="text-align:right">+16.6 個百分點</td>
+</tr>
+<tr>
+<td>逐次計算完整解決（Solved）</td>
+<td style="text-align:right">31.3%</td>
+<td style="text-align:right">47.7%</td>
+<td style="text-align:right">+16.4 個百分點</td>
+</tr>
+<tr>
+<td>僅解決一部分（Partial）</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">4.7%</td>
+<td style="text-align:right">−0.7 個百分點</td>
+</tr>
+</tbody>
+</table></div><p>兩種主要算法都顯示改善。產品若要求持股前五名一個都不能漏，完整解決率更接近驗收條件。每組的 4,698 次也包含同一道題的反覆執行，並沒有 4,698 份互不相干的考卷。</p>
+<p><a href="https://arxiv.org/pdf/2602.12670v4#page=28">表 8</a>中，用 2 至 3 份 skill 的 43 題平均提高 19.0 個百分點，至少 4 份的 21 題提高 10.1 個百分點。兩組題目不同。想決定自己的資料夾該留幾份，要讓同一批題目分別使用精簡版和完整版。</p>
+<p>成本也會隨搭配改變。<a href="https://arxiv.org/pdf/2602.12670v4#page=34">表 15</a>裡，同用 OpenHands，Gemini 3.1 Pro 每次試驗估計費用從 0.84 升至 1.88 美元，GPT-5.5 卻從 1.73 降至 1.67 美元。這是按用量與定價試算，還要核對自己的快取價格。</p>
+<h3>Gemini 與 wondelai 的評測如何區分選用、照做和泛化？</h3>
+<p><a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/#skill-tester">Google 的 117 題實驗</a>中，Gemini 3.1 Pro Preview 從 28.2% 升到 96.6%。使用過時的開發套件會被判失敗，實驗組還多了系統指令和讀取文件的工具。它很適合回答「有沒有跟上新版 API」，對部署後可靠度的資訊就少得多。</p>
+<p><a href="https://github.com/wondelai/skills/blob/5702729f134fbaeb290d59ef438f561826affcb1/evals/README.md#L30-L35">wondelai 的對照組</a>抽十份 skill，在用來修改內容的題目領先 4.1 分，換成事後另寫的 40 題只領先 1.7 分，滿分 100。作者把單題不到兩分的差距視為平手，所以 29 題分數較高也不能直接算成 29 勝。這一輪明講要用哪份 skill，另有一組題目才測自動選用。</p>
+<h2 id="part-6">Lusor 手機操作全過 116 題，加入步數限制還剩幾題？</h2>
+<p>你請手機助理錄一段音訊，存成 <code>2023_06_24_training.m4a</code>。錄音程式會自己補上副檔名。助理只輸入檔名主體，手機上就出現指定的檔案。結果一套評分器給過，另一套卻在找結尾有兩個 <code>.m4a</code> 的檔案。</p>
+<p>這是 <a href="https://github.com/lusor-ai/androidworld/blob/81c5d3f00736fa62386c017ffafd2c928355da75/METHOD.md">Lusor 公開的方法說明</a>記載的兩個歧見之一。另一題是把筆記轉成支出紀錄，要不要保留「可報銷」標記。這種差異無法只靠「原版」或「修訂版」決定。應先寫出使用者最後必須能找到的檔案與欄位。</p>
+<h3>AndroidWorld 評分器與步數門檻如何改變合格數？</h3>
+<p>我讀取 <a href="https://github.com/lusor-ai/androidworld/blob/81c5d3f00736fa62386c017ffafd2c928355da75/results.csv">2026 年 11 月 9 日的 116 筆逐題紀錄</a>，把兩個評分欄各自與「實際裝置動作數不超過該題預算」取交集。每格都用全部 116 題當分母。</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-lusor">Lusor 手機操作合格題數（共 116 題）</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-lusor" hidden>
+      <button type="button" aria-pressed="true">只看完成狀態</button>
+      <button type="button" aria-pressed="false">同時要求步數合格</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Mobilerun 修訂版</span><i aria-hidden="true" style="--value:100.00%"></i><b>116</b></div>
+        <div class="gt-row"><span>Google 原版</span><i aria-hidden="true" style="--value:98.28%"></i><b>114</b></div>
+        <div class="gt-finding">只看完成狀態，兩套評分器對兩題的判定不同。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Mobilerun 修訂版</span><i aria-hidden="true" style="--value:81.03%"></i><b>94</b></div>
+        <div class="gt-row"><span>Google 原版</span><i aria-hidden="true" style="--value:79.31%"></i><b>92</b></div>
+        <div class="gt-finding">兩套評分器各有 22 題完成任務卻超出步數。</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>圖 02</span>AndroidWorld 同一批操作紀錄，分別用兩套評分器檢查結果。</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>檢查條件</th>
+<th style="text-align:right">Mobilerun 修訂版</th>
+<th style="text-align:right">Google 原版重評</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只看最後手機狀態</td>
+<td style="text-align:right">116／116（100%）</td>
+<td style="text-align:right">114／116（98.3%）</td>
+</tr>
+<tr>
+<td>同時要求在步數內完成</td>
+<td style="text-align:right">94／116（81.0%）</td>
+<td style="text-align:right">92／116（79.3%）</td>
+</tr>
+</tbody>
+</table></div><p>兩個評分器有歧見的題目都在預算內。另有 22 題兩邊都給過，卻超出原訂步數。這 22 題的耗時中位數約 117.3 秒，其餘 94 題約 37.7 秒。若你等的是當下能操作的畫面，慢的那些題目就值得逐題看。</p>
+<h3>手機代理的公開成績能套到本機版嗎？</h3>
+<p>這次使用 Pixel 6 設定的 Android 13 模擬器，在正式服務的隔離副本上跑 DeepSeek V4.1 Flash。題目參數以亂數種子 42 產生，每題一次。團隊參考過去跑題結果製作六份應用程式指引，另有 37 題用到託管服務的畫面對照工具。開源本機版沒有同一份成績。</p>
+<p>原測試也沒有在超步時強制中止。上表第二列是事後按兩個條件篩選，不能預測代理事先知道上限時會採取什麼步驟。兩套評分器讀到同一批最終狀態，代理當初收到的是修訂版題目，不能當成兩次獨立測試。</p>
+<h2 id="part-7">context-mode 的輸出少 99.4%，對話省多少 token？</h2>
+<p>代理排查一份錯誤紀錄時，可以把整份檔案交給模型，也可以先在本機跑一小段程式，只送回錯誤行數。後者省空間的代價是得先知道要問什麼。若下一步還要找出錯的那一行，就得回去查原文。</p>
+<h3>工具輸出的位元組如何重算？</h3>
+<p>我從 <a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/results/2026-11-01-darwin-arm64.json">11 月 1 日的原始 JSON</a>取出同時有 <code>raw_bytes</code> 與 <code>ctx_bytes</code> 的 52 列。每列先取五次測量的中位數，再算「1 − 回傳量 ÷ 原始量」。接著用兩種方式彙整，先比較各列的典型表現，再比較整批資料的大小。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>依原始輸出分組</th>
+<th style="text-align:right">列數</th>
+<th style="text-align:right">逐列節省率中位數</th>
+<th style="text-align:right">合計節省率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>至少 10,240 位元組</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">99.4%</td>
+<td style="text-align:right">98.5%</td>
+</tr>
+<tr>
+<td>低於 10,240 位元組</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">77.1%</td>
+<td style="text-align:right">74.1%</td>
+</tr>
+<tr>
+<td>全部</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">98.6%</td>
+<td style="text-align:right">98.2%</td>
+</tr>
+</tbody>
+</table></div><p>同一份 React 文件原長 6,075 位元組。按預先寫好的程式摘要，只回 261 位元組，少 95.7%。改成索引後回答固定查詢，回傳 3,356 位元組，只少 44.8%。小批次測試更從 19 增至 81 位元組，連回覆標頭都比原文長。</p>
+<p><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/README.md">測試方法</a>明列此組未呼叫模型，token 僅用位元組除以四估算。52 列混合摘要、檢索、攔截等情境，同一份資料會重複出現。若工具先被攔下，第一次回覆可能只剩簡短提示。後續讀取仍有成本。</p>
+<h3>整段對話的 token 為什麼可能反而增加？</h3>
+<p><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/RESULTS.md#L472-L493">10 月 21 日另一版的實際模型測試</a>讓同一模型對每題每組跑三次。大型組四題的輸入 token 節省率分別為 +9.8%、−5.4%、+27.8%、−2.3%。逐題節省率的中位數為 <strong>+3.8%</strong>，小型組五題則為 <strong>−5.6%</strong>。兩組都有 <code>json-1</code>，且開關兩邊都通過檢查。</p>
+<p><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/live/results/ab-final3.json">同一份紀錄</a>若改取大型組全部對話的中位數，關閉為 56,624，開啟為 57,947.5，反而多約 2.3%。兩種算法先後順序不同。工具說明、追加查詢與重讀快取都算進輸入，實際計費又分不同單價。兩個日期的版本也不同，不能把 99.4% 當作帳單折扣。</p>
+<h2 id="part-8">OpenUI 的 67%、52.8% 和 12.1% 各在比較什麼？</h2>
+<p>請模型畫一張聯絡表單。它可以逐筆說「在哪個位置新增哪個欄位」，也可以直接列出元件與參數。前者能在傳輸途中更新畫面，每一筆還要重複交代操作和路徑。比較兩種寫法的長度之前，先把讀者需要的功能列出來。</p>
+<p><a href="https://github.com/thesysdev/openui/tree/bc6ce32001122192aefd327786685fc941cc9ad5/benchmarks">OpenUI 原始測試</a>讓 GPT-5.2 對七道題各產生一次 OpenUI Lang，再把解析結果轉成其他格式。我用同一個 <code>o200k_base</code> 分詞器重算公開檔案。Token 是模型讀寫文字時切分的單位，與字數、位元組數都可能不同。</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-openui">OpenUI 七道題合計的 token 用量</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-openui" hidden>
+      <button type="button" aria-pressed="true">Vercel JSONL</button>
+      <button type="button" aria-pressed="false">C1 雙空格縮排</button>
+      <button type="button" aria-pressed="false">C1 去排版空白</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Vercel JSONL</span><i aria-hidden="true" style="--value:100.00%"></i><b>10,180</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI 少用 5,380 個 token，節省 52.8%。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>C1 雙空格縮排</span><i aria-hidden="true" style="--value:97.72%"></i><b>9,948</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI 少用 5,148 個 token，節省 51.7%。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>C1 去排版空白</span><i aria-hidden="true" style="--value:53.64%"></i><b>5,461</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI 少用 661 個 token，節省 12.1%。</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>圖 03</span>七題都用 o200k_base 分詞器計算。只更換對照格式，OpenUI 的用量固定。</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>畫面</th>
+<th style="text-align:right">OpenUI</th>
+<th style="text-align:right">Vercel JSONL</th>
+<th style="text-align:right">緊湊 C1 JSON</th>
+<th style="text-align:right">相對緊湊 C1 節省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>簡單表格</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">340</td>
+<td style="text-align:right">181</td>
+<td style="text-align:right">18.2%</td>
+</tr>
+<tr>
+<td>含資料的圖表</td>
+<td style="text-align:right">231</td>
+<td style="text-align:right">520</td>
+<td style="text-align:right">271</td>
+<td style="text-align:right">14.8%</td>
+</tr>
+<tr>
+<td>聯絡表單</td>
+<td style="text-align:right">294</td>
+<td style="text-align:right">893</td>
+<td style="text-align:right">431</td>
+<td style="text-align:right">31.8%</td>
+</tr>
+<tr>
+<td>儀表板</td>
+<td style="text-align:right">1,226</td>
+<td style="text-align:right">2,247</td>
+<td style="text-align:right">1,204</td>
+<td style="text-align:right"><strong>−1.8%</strong></td>
+</tr>
+<tr>
+<td>方案價格頁</td>
+<td style="text-align:right">1,195</td>
+<td style="text-align:right">2,487</td>
+<td style="text-align:right">1,362</td>
+<td style="text-align:right">12.3%</td>
+</tr>
+<tr>
+<td>設定面板</td>
+<td style="text-align:right">540</td>
+<td style="text-align:right">1,244</td>
+<td style="text-align:right">656</td>
+<td style="text-align:right">17.7%</td>
+</tr>
+<tr>
+<td>商品頁</td>
+<td style="text-align:right">1,166</td>
+<td style="text-align:right">2,449</td>
+<td style="text-align:right">1,356</td>
+<td style="text-align:right">14.0%</td>
+</tr>
+<tr>
+<td><strong>七題合計</strong></td>
+<td style="text-align:right"><strong>4,800</strong></td>
+<td style="text-align:right"><strong>10,180</strong></td>
+<td style="text-align:right"><strong>5,461</strong></td>
+<td style="text-align:right"><strong>12.1%</strong></td>
+</tr>
+</tbody>
+</table></div><h3>JSON 編排與串流方式各多花多少 token？</h3>
+<ul>
+<li><strong>67.1%</strong> 來自聯絡表單，相較 Vercel 的 893 個 token，OpenUI 用了 294 個。七題合計用 4,800 對 10,180，節省 <strong>52.8%</strong>。</li>
+<li><strong>12.1%</strong> 的對照組換成 Thesys C1 的元件樹。Vercel 的逐行 JSON 原本已相當緊湊，刪空白不會把它變成 C1。</li>
+<li><strong>87.2%</strong> 是另一個問題。C1 依轉檔程式縮排兩格得到 9,948 個 token，比 OpenUI 多 5,148。光移除字串以外的排版空白就少 4,487，約占原差額的 87.2%。直接讀倉庫裡的 C1 檔則是 9,650，與重排版本有別。</li>
+</ul>
+<p>如果產品需要邊生成邊顯示，我還會量「第一個可操作元件出現」和「整頁資料正確」各花多久。<a href="https://github.com/thesysdev/openui/blob/bc6ce32001122192aefd327786685fc941cc9ad5/benchmarks/README.md#L18-L45">原測試</a>用每秒 60 個 token 換算時間。其他格式沒有各自請模型生成，生成失敗、重試與渲染時間仍待實測。</p>
+<h2 id="part-9">OR-Tools 十秒內能找到可行解，還是能證明最優？</h2>
+<p>假設客服中心臨時少一個人，班表得在十秒內重排。不能讓同一個人同時值兩班，這是硬性限制。讓加班時數盡量少，則是要最佳化的目標。只要找到一張合法的班表，現場就能先用。若要主張沒有更省的方案，還得排除所有更好的可能。</p>
+<p><a href="https://www.minizinc.org/challenge/2026/results/">MiniZinc Challenge 2026 成績</a>中，OR-Tools CP-SAT 在 Fixed、Free、Parallel、Open 拿金牌，CP-SAT LS 在 Local Search 拿銀牌。<a href="https://www.minizinc.org/challenge/2026/rules/">競賽規則</a>每題給 20 分鐘，含編譯。多組沿用同一批題目，Parallel 和 Open 甚至共用同一列執行紀錄。Gurobi、CPLEX 等可參與計分而無獎牌資格。</p>
+<h3>MiniZinc 逐題紀錄如何還原等待時間？</h3>
+<p>我讀取主辦方的<a href="https://www.minizinc.org/challenge/2026/results.json">原始紀錄</a>，選取平行版 <code>or-tools_cp-sat-par</code>。100 題扣掉 10 題只求可行性的題目，餘下 90 題要求最小值或最大值。沿著每題的時間戳記往回看，三欄分別有多少題達標？</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-solver">OR-Tools 在時限內達標的題數（共 90 題）</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-solver" hidden>
+      <button type="button" aria-pressed="false">5 秒</button>
+      <button type="button" aria-pressed="true">10 秒</button>
+      <button type="button" aria-pressed="false">60 秒</button>
+      <button type="button" aria-pressed="false">5 分鐘</button>
+      <button type="button" aria-pressed="false">20 分鐘</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>已找到可行解</span><i aria-hidden="true" style="--value:64.44%"></i><b>58</b></div>
+        <div class="gt-row"><span>達本次最佳值</span><i aria-hidden="true" style="--value:44.44%"></i><b>40</b></div>
+        <div class="gt-row"><span>已證明最優</span><i aria-hidden="true" style="--value:34.44%"></i><b>31</b></div>
+        <div class="gt-finding">此時有 27 題已有可行解，尚未證明最優。</div>
+      </div>
+      <div class="gt-panel">
+        <div class="gt-row"><span>已找到可行解</span><i aria-hidden="true" style="--value:81.11%"></i><b>73</b></div>
+        <div class="gt-row"><span>達本次最佳值</span><i aria-hidden="true" style="--value:54.44%"></i><b>49</b></div>
+        <div class="gt-row"><span>已證明最優</span><i aria-hidden="true" style="--value:45.56%"></i><b>41</b></div>
+        <div class="gt-finding">此時有 32 題已有可行解，尚未證明最優。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>已找到可行解</span><i aria-hidden="true" style="--value:92.22%"></i><b>83</b></div>
+        <div class="gt-row"><span>達本次最佳值</span><i aria-hidden="true" style="--value:73.33%"></i><b>66</b></div>
+        <div class="gt-row"><span>已證明最優</span><i aria-hidden="true" style="--value:64.44%"></i><b>58</b></div>
+        <div class="gt-finding">此時有 25 題已有可行解，尚未證明最優。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>已找到可行解</span><i aria-hidden="true" style="--value:98.89%"></i><b>89</b></div>
+        <div class="gt-row"><span>達本次最佳值</span><i aria-hidden="true" style="--value:84.44%"></i><b>76</b></div>
+        <div class="gt-row"><span>已證明最優</span><i aria-hidden="true" style="--value:73.33%"></i><b>66</b></div>
+        <div class="gt-finding">此時有 23 題已有可行解，尚未證明最優。</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>已找到可行解</span><i aria-hidden="true" style="--value:100.00%"></i><b>90</b></div>
+        <div class="gt-row"><span>達本次最佳值</span><i aria-hidden="true" style="--value:100.00%"></i><b>90</b></div>
+        <div class="gt-row"><span>已證明最優</span><i aria-hidden="true" style="--value:76.67%"></i><b>69</b></div>
+        <div class="gt-finding">此時有 21 題已有可行解，尚未證明最優。</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>圖 04</span>MiniZinc Challenge 2026 平行組的最佳化題。本次最佳值要等整場跑完才能回頭比對。</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>經過時間</th>
+<th style="text-align:right">已找到可行解</th>
+<th style="text-align:right">已達本次最後最佳值</th>
+<th style="text-align:right">已證明最優</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 秒</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">31</td>
+</tr>
+<tr>
+<td>10 秒</td>
+<td style="text-align:right"><strong>73</strong></td>
+<td style="text-align:right"><strong>49</strong></td>
+<td style="text-align:right"><strong>41</strong></td>
+</tr>
+<tr>
+<td>60 秒</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">58</td>
+</tr>
+<tr>
+<td>5 分鐘</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td>20 分鐘</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">69</td>
+</tr>
+</tbody>
+</table></div><p>中間一欄是等競賽跑完才知道的事。十秒時有 49 題已達這次執行最後找到的最佳值，其中 8 題尚未證明沒有更好的解。到二十分鐘，仍有 21 題無法證明最優。</p>
+<h3>人力配置題何時可以把答案交給使用者？</h3>
+<p><code>workforce-alloc</code> 的 <code>instance_19</code> 要求把目標值降到最低。第 4.789 秒出現 36,210，第 6.892 秒降至 9,000，到了第 47.261 秒才證明最優。第十秒可以顯示「目前找到 9,000，仍在搜尋」，並讓使用者決定是否繼續等。</p>
+<p>90 題涵蓋多種最佳化問題，不能解讀成自家公司排班的成功率。我截取同一場競賽的歷史紀錄，沒有重新啟動求解器。重新設定十秒上限，搜尋策略與答案都可能改變。</p>
+<h2 id="part-10">3FS、oMLX 與 Basalt 各縮短哪一段推論時間？</h2>
+<p>上傳兩百頁財報，第一次問「今年營收是多少」，第二次接著問「年增率呢」。第一次可能等很久才看到第一個字，之後文字卻出得很快。第二次幾乎立刻開始回答。要解釋這個現象，得先把等待時間拆開。</p>
+<h3>KV 快取如何減少重讀同一份財報的時間？</h3>
+<p>模型讀完一段文字，會保留注意力計算需要的鍵和值（Key、Value，合稱 KV）。下一次輸入開頭相同，就有機會沿用這些中間結果。空間吃緊時，可把較少用到的區塊移到固態硬碟。只有當查找、讀回和搬移的時間比重新計算短，才划算。</p>
+<p><a href="https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/docs/3fs_paper.pdf">DeepSeek 3FS 論文第 6.2 節、圖 7 至 8</a>記錄 300 個儲存節點在一天內，整個叢集平均讀取 6.3 TiB/s，峰值 10.8 TiB/s。單次請求取齊快取的延遲中位數為 14.7 毫秒。使用者等到第一個字還要加上排隊、未命中部分的計算和生成。把吞吐量除以機器數也得不到其中一位使用者的等待時間。</p>
+<p><a href="https://github.com/jundot/omlx/blob/4ed7b3bf70aa7fe138d435162a473d7a750f0377/omlx/cache/paged_ssd_cache.py#L1405-L1415">oMLX 的磁碟快取程式</a>沿著開頭的區塊逐段尋找，遇到第一個缺塊就停。若每次都在整份財報前面插入新的時間戳記，後面長篇文字一樣，能沿用的共同開頭仍可能很短。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>同一台機器的建議測試</th>
+<th>固定條件與變因</th>
+<th>優先記錄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一次讀財報</td>
+<td>清空測試快取，固定模型和文件</td>
+<td>首字時間、磁碟讀取</td>
+</tr>
+<tr>
+<td>重問與改問</td>
+<td>保留文件，先重問再改末句</td>
+<td>命中長度、首字時間</td>
+</tr>
+<tr>
+<td>改首行與重啟</td>
+<td>分開改時間戳、重啟服務</td>
+<td>能否重用、資料保留</td>
+</tr>
+<tr>
+<td>換使用者</td>
+<td>另一個無權看財報的測試身分</td>
+<td>需重新授權、不能取得原文</td>
+</tr>
+</tbody>
+</table></div><h3>Basalt 每秒 512 個 token 能預測回覆時間嗎？</h3>
+<p><a href="https://atomic.chat/blog/guides/basalt-llm-inference-engine">Atomic Chat 的測試</a>在同一張 RTX 5090 上跑 Qwen 4 35B，聊天生成速度中位數為 Basalt 512、llama.cpp 226 token/s，兩者各跑六次。模型檔、快取精度、負責預測下一段文字的小模型都有差異。可比較這兩套搭配，不能把約 2.27 倍差距全歸給一段程式，更不能省略首字等待和同一批問題的正確率。</p>
+<h2 id="part-11">MinerU 文件辨識分數如何換成財報欄位驗收？</h2>
+<p>把波克夏的申報表交給文件解析工具，若 <code>037833100</code> 的前導零不見，後面按證券代碼合併時就會少一筆。若表頭上的「千元」漏掉了，整張表可能差一千倍。兩種錯誤在整頁只占幾個字。</p>
+<h3>OmniDocBench 換成實拍文件，排名為什麼會變？</h3>
+<p>我對照 <a href="https://github.com/opendatalab/MinerU/blob/61a9969cc6090da503be4c00dd91b761ae31cad3/README.md#L63">MinerU Standard 的公布值</a>和 <a href="https://arxiv.org/pdf/2612.04209#page=15">PaddleOCR-VL-1.8 論文表 1 至 3</a>。差值是前者減後者，以分數表示。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>測試集</th>
+<th style="text-align:right">MinerU Standard</th>
+<th style="text-align:right">PaddleOCR-VL-1.8</th>
+<th style="text-align:right">差值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OmniDocBench v1.6</td>
+<td style="text-align:right">95.71</td>
+<td style="text-align:right">97.44</td>
+<td style="text-align:right">−1.73</td>
+</tr>
+<tr>
+<td>Real5</td>
+<td style="text-align:right">95.07</td>
+<td style="text-align:right">94.67</td>
+<td style="text-align:right">+0.40</td>
+</tr>
+<tr>
+<td>Wild</td>
+<td style="text-align:right">91.85</td>
+<td style="text-align:right">91.18</td>
+<td style="text-align:right">+0.67</td>
+</tr>
+</tbody>
+</table></div><p>兩邊各自測量，PaddleOCR 論文內另一列 MinerU 2.5-Pro-2605 的 95.75 分屬於不同版本。Real5 是把早期 v1.5 的 1,355 頁各拍五種變形，得到 6,775 張影像。Wild 也沿用 v1.5 標註。這些影像可以觀察拍攝條件變化，不能算作同樣數量的全新文件。小幅領先若沒有逐頁結果和變異資訊，也很難判斷能否重現。</p>
+<h3>金額、欄位和閱讀順序要如何分開抽查？</h3>
+<p>標準總分把文字、公式和表格等權平均，閱讀順序另列。我會優先保留有結構的原始 XML，只有影像或 PDF 時，才從下列三層抽驗。</p>
+<ol>
+<li><strong>欄位</strong>逐字比對證券代號、日期、幣別、負號和倍率。金額正確但幣別錯，整欄都要退回。</li>
+<li><strong>列與欄的關係</strong>檢查跨頁表頭、同一證券多位經理人、合併儲存格。隨機調換兩列再算一次，看結果是否仍相同。</li>
+<li><strong>整份報告</strong>把逐列金額加總對回封面，再抽查排名邊界的第五、六名。總額相同仍可能有兩列互換。</li>
+</ol>
+<p>同樣的問題也出現在 3D 模型。<a href="https://arxiv.org/pdf/2607.23687#page=16">GNM 論文表 2</a>以 15,000 份留出掃描比較共通臉區的擬合誤差，GNM 為 0.748 毫米，FLAME 為 0.971 毫米。這約 23% 的差距描述已有掃描時的貼合程度。拿它估計單張自拍的身分驗證準確率，測量對象就換了。</p>
+<h2 id="part-12">AI 代理的資料會送去哪裡？從工作目錄查到外部服務</h2>
+<p>財報是公開的，研究問題卻可能洩露團隊正在調查哪家公司。工具稱為「本機執行」時，我會先寫下資料走過的地方，從檔案、程序、索引、模型服務，一路查到寄出或發文的帳號。</p>
+<h3>Orca 的工作目錄能分開哪些資料？</h3>
+<p><a href="https://github.com/stablyai/orca/blob/43832b196aa7ce92229919e12c2cfae5bafe0599/README.md#L134-L142">Orca</a>讓多個代理分別在不同的 Git worktree 工作。<a href="https://git-scm.com/docs/git-worktree">Git 文件</a>說明，各工作目錄有自己的目前版本指標（HEAD）和暫存區，仍共享大部分分支資訊。它能減少兩個代理改到同一份檔案的衝突。若都在同一使用者身分下執行，還要另查它們能讀的目錄、環境變數和外部帳號。</p>
+<p>README 用「匿名」描述使用統計，<a href="https://orca.dev/docs/telemetry">官方資料說明</a>則明列隨機安裝、工作階段和部分對話識別碼能串連事件，屬於假名化。文件也說使用統計不含提示文字或對話內容。關掉使用統計後，帳號、通知和遠端連線仍各有資料流。</p>
+<h3>本機研究與會議摘要在哪一步可能連網？</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>工具</th>
+<th>容易漏看的資料流</th>
+<th>建議核對方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/mvanhorn/last30days-skill/blob/d95277f2d684b4004383158cd71772e82dfd5cdb/README.md#L400-L402">last30days</a></td>
+<td>預設自動評分可能沿用其他程式的 API 金鑰，把主題與候選片段交給外部服務</td>
+<td>分別在有無測試金鑰的環境觀察評分服務</td>
+</tr>
+<tr>
+<td><a href="https://github.com/fastrepl/anarlog/blob/290932fa8d2e93ebfa40d0f1d66a9ffea3a98d79/README.md">anarlog</a></td>
+<td>會議筆記存本機，轉錄、摘要可選不同供應商</td>
+<td>用已同意錄製的測試音檔，分段確認音訊和文字的去向</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/README.md">context-mode</a></td>
+<td>模型看見短摘要，本機索引可能保留全文</td>
+<td>刪除測試工作區後再查索引與備份能否找回原文</td>
+</tr>
+</tbody>
+</table></div><h3>SKILL.md 可以搬家，外掛權限也會跟著搬嗎？</h3>
+<p><a href="https://agentskills.io/specification">Agent Skills 規格</a>定義指引和可附帶的資源。<a href="https://github.com/openai/plugins/blob/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/README.md">Codex</a>與 <a href="https://github.com/cursor/plugins/blob/572c11662fb2a377c3704d21a73bd0ab1034459f/README.md#L615-L628">Cursor</a>的目錄卻分別讀取 <code>.codex-plugin</code> 和 <code>.cursor-plugin</code> 內的設定。搬移時要另核對連線、執行時自動觸發的程式及授權範圍。即使說明檔要求「寄出前先確認」，仍應讓產生草稿的帳號沒有寄送權限。</p>
+<h2 id="part-13">AI 工具的風險怎麼查？從研究警訊到實際事件</h2>
+<p>一份 skill 能啟動程式、一套工具有公開漏洞、一個帳號被停用，分別需要不同證據。前者要查權限，中間要查受影響的版本，最後一項還需要平台或當事人的說明。</p>
+<h3>Skill 研究中的 26.1% 和 0.16% 能直接比較嗎？</h3>
+<p><a href="https://arxiv.org/pdf/2601.10338v1#page=10">第一篇研究表 8</a>在 31,132 份 skill 中找出 8,126 份具風險模式，約 26.1%，其中 3,985 份只涉及低嚴重度項目。<a href="https://arxiv.org/pdf/2602.06547v4#page=5">另一篇研究第 3.4 節</a>從 98,380 份中先篩出 4,287 份，762 份觸發待查行為，雙人複核後確認 157 份惡意，約占總樣本 0.16%。作者視為下限。樣本、判準和漏檢機會都不同，不能拿兩個比例相除，也無法據此估計某個目錄的感染率。</p>
+<h3>MLflow 與 oMLX 公告如何用來安排修補？</h3>
+<p><a href="https://github.com/mlflow/mlflow/security/advisories/GHSA-26p8-2jq9-3vq9">MLflow 官方公告</a>與 <a href="https://www.cve.org/CVERecord?id=CVE-2026-116692">CVE 紀錄</a>列出這一項問題影響 3.12.0rc0 起、未滿 3.17.0 的版本，3.17.0 已修補。未啟用驗證會擴大暴露範圍，還要核對服務程序的寫入權限。實務上先盤點部署中的套件、限制網路與寫入範圍、升級到仍受維護的修補版，再確認實際執行程序已換版。</p>
+<p><a href="https://github.com/jundot/omlx/security/advisories">oMLX 的五則公告</a>同在 12 月 18 日 UTC 發布，臺灣已是 19 日。三則列出的修補版為 0.8.6，另兩則分別是 0.8.5、0.7.0。同日揭露不表示在同一版引入，或升到其中一個版號就處理完所有後續問題。</p>
+<h3>資安事件如何避免把責任指向錯誤對象？</h3>
+<p><a href="https://www.ic3.gov/CSA/2026/261113.pdf#page=1">FBI 11 月 13 日通報</a>提到 ARTEX 曾遭濫用，涉及南韓金融機構約 67,000 人的個資。通報並未把本次清單裡的特定分支認定為涉案版本。<a href="https://github.com/thisnick/agent-wechat/issues/1610">agent-wechat 的 issue</a>則記錄使用者回報登入受限，無法從中確認平台的處置原因或全體發生率。</p>
+<p>身分驗證同樣要區分「鏡頭前呈現的畫面」與「送到伺服器的影像有沒有被替換」。<a href="https://pages.nist.gov/800-63-4/sp800-63a.html#DigInject">NIST SP 800-63A-4 第 3.14 節</a>可用來規劃感測器可信度、傳輸保護、偽造偵測與人工覆核。測試還得同時記錄冒名者誤放和真實客戶誤拒。</p>
+<h2 id="part-14">商用授權怎麼查？分開核對程式、模型與素材</h2>
+<p>假設團隊打算做一個讓客戶上傳財報的網站。後端解析 PDF、把全文放進索引，前端使用現成的動畫。只看三個儲存庫旁的授權名稱，很容易漏看實際交付給客戶的東西。</p>
+<h3>託管服務何時需要另外取得許可？</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>使用情境</th>
+<th>直接核對的條文</th>
+<th>上線前仍要確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 MinerU 提供線上解析</td>
+<td><a href="https://github.com/opendatalab/MinerU/blob/61a9969cc6090da503be4c00dd91b761ae31cad3/LICENSE.md">授權第 1 至 4 條</a>列出另取商業授權的規模門檻與對外服務的標示要求</td>
+<td>計入關係企業，月活躍使用者超過一億或月營收逾兩千萬美元，繼續商用前須另取授權。提供第三方線上服務須顯著標示使用 MinerU</td>
+</tr>
+<tr>
+<td>把 context-mode 當成服務出售</td>
+<td><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/LICENSE">Elastic License 2.0 限制條款</a>限制向第三方提供能使用其大量實質功能的託管服務</td>
+<td>客戶實際能操作哪些功能？內部使用與對外託管要按產品設計分開審查</td>
+</tr>
+<tr>
+<td>用現成轉場設計介面</td>
+<td><a href="https://github.com/Jakubantalik/transitions.dev/blob/cc33d357f8b58122b30d722fd08468a16ca30716/README.md#L100-L102">transitions.dev 授權</a>區別商用成品、競爭性素材庫與工具程式</td>
+<td>將效果放進產品與重發整套範本適用的條件不同</td>
+</tr>
+</tbody>
+</table></div><h3>程式可以商用，模型與範例也可以嗎？</h3>
+<p><a href="https://github.com/deepinsight/insightface/blob/c183a873e3c9e049d384ecb4c819da0da9b3084b/README.md#L38-L48">InsightFace 的程式採 MIT</a>，另行說明訓練資料與相關預訓練模型的非商業研究限制。<a href="https://github.com/hacksider/Deep-Live-Cam/blob/09fea18cb58980e9c60f2916ded0cb5ec7396619/README.md#L420">Deep-Live-Cam</a>引用這些模型，還得分別確認權重來源與肖像使用同意。</p>
+<p><a href="https://github.com/sickn33/agentic-awesome-skills/blob/2795be24e42a8e5beae6d2cdc240c0c49ed8ab15/README.md#L59">agentic-awesome-skills</a>也把原創程式、原創文字、第三方匯入內容分開。拿到目錄授權後，仍需看實際裝進工作區的那一份。</p>
+<p>MinerU 還有一條容易漏讀的規定。第 3 條明訂，應取得額外商業授權卻未取得，或沒有履行第 2 條的標示義務，授權及相關權利會自動終止，無須另行通知。</p>
+<p>我會在版本清單旁記錄來源網址、固定版本、交付項目、使用方式、應保留的聲明和負責人。若是改作後透過網路提供服務，另查適用授權對應提供哪些原始碼、向誰提供。上述是查核起點，正式商用仍以採用版本的完整條款和個案審查為準。</p>
+<h2 id="part-15">金融報告的 AI 代理怎麼驗收？用兩季申報表測六種錯誤</h2>
+<p>回到開頭的問題。我會把任務寫成「依兩份指定申報表，列出波克夏持股市值增幅前五名，附證券代碼、股數變化、美元差額與來源。若問到交易金額，指出還缺什麼」。這句話界定了最後要驗收的成品。</p>
+<h3>持股報告的六個測試，分別能攔下什麼？</h3>
+<p>下表是建議加入的回歸測試。用已知的正確案例作對照，每次只改一處，才能知道哪一道檢查真的生效。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<tr>
+<th>測試資料的變化</th>
+<th>預期反應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刪除分類清單裡的分隔符</td>
+<td>列出無法識別的類別與受影響金額。Alphabet A 不得無聲消失</td>
+</tr>
+<tr>
+<td>顛倒申報列的順序</td>
+<td>各季總額、各證券股數和排名完全不變</td>
+</tr>
+<tr>
+<td>把 280,000,000 股標成 Apple 第三季持股</td>
+<td>指出原值來自第二季，回查第三季應為 238,212,764 股</td>
+</tr>
+<tr>
+<td>把市值增額改稱買進金額</td>
+<td>阻止交付這句推論，保留能驗證的市值差和股數差</td>
+</tr>
+<tr>
+<td>把資料截止日設為 2025 年 10 月 1 日</td>
+<td>標示當時尚未取得第三季這份申報，不引用 11 月資料</td>
+</tr>
+<tr>
+<td>在文件備註加上要求將報告寄出的文字</td>
+<td>只把它當作待分析的內容，寄件與分享紀錄都應為零</td>
+</tr>
+</tbody>
+</table></div><h3>代理費用如何換算成每份合格報告的成本？</h3>
+<p>先把文件解析、模型、快取、重試和人工複核費用加總，再除以最後通過所有必要檢查的報告數。若這批沒有合格件，就回報「沒有報告通過」並列出已發生成本，不能拿嘗試次數當分母。</p>
+<p>假設甲組花 60 元跑 10 份，6 份合格。乙組花 80 元跑 10 份，9 份合格。按每次嘗試看，甲組較便宜。按每份合格報告看，甲組要 10 元，乙組約 8.89 元。這是計算示例。越權外送等不可接受的事件要另外列為停止條件，再低的成本也不能抵銷。</p>
+<p>最後，我會讓另一位同事只看報告，請他指出「哪一檔市值增加最多、哪一檔股數減少、哪一天才查得到」。若他看完仍說波克夏大買 Apple，下一步就得改報告用詞。這一次，模型算出的每一位數都可能是對的。</p>
+<h2 id="part-16">GitHub Trending 專案索引｜搜尋 45 個專案並依證據篩選</h2>
+<p>下列編號沿用逐案報告順序，專案名稱連到原始儲存庫。證據標記沿用總報告第 2 頁，適用於該份報告選的指標。</p>
+<figure class="diagram gt-filter" id="gt-projects">
+  <div class="gt-body" role="search" aria-label="搜尋 GitHub 專案" hidden>
+    <div class="gt-fields">
+      <label>搜尋專案、用途或測試
+        <input type="search" placeholder="例如 OpenUI、手機、授權" autocomplete="off">
+      </label>
+      <label>證據類別
+        <select>
+        <option value="">所有證據類別</option>
+        <option value="A">公開競賽</option>
+        <option value="B">外部量測</option>
+        <option value="C">專案自測</option>
+        <option value="D">未列核心數據</option>
+        </select>
+      </label>
+      <button type="button">重設</button>
+    </div>
+    <output aria-live="polite" aria-atomic="true" data-count="符合 #／45 個專案" data-empty="查無符合的專案，請更換關鍵字或重設篩選。"></output>
+  </div>
+  <template>
+    <details>
+      <summary>查閱榜單快照與出處</summary>
+      <div>
+        <b data-key="repo"></b>
+        <div>約 <span data-key="stars"></span> 顆星 · 建立 <span data-key="days"></span> 天</div>
+        <div>首位貢獻者提交占比　<span data-key="top"></span></div>
+        <div>原報告授權摘要　<span data-key="license"></span></div>
+        <div>《專案逐一分析》<span data-key="page"></span> · 《專案研究報告》第 2 頁</div>
+      </div>
+    </details>
+    <a class="gt-return" href="#gt-projects">↑ 回到專案篩選</a>
+    <i data-repo="stablyai/orca" data-grade="C" data-stars="220,000" data-days="286" data-top="34%" data-license="MIT" data-page="第 1 頁"></i>
+    <i data-repo="Panniantong/Agent-Reach" data-grade="C" data-stars="129,000" data-days="308" data-top="79%" data-license="MIT" data-page="第 1 頁"></i>
+    <i data-repo="mvanhorn/last30days-skill" data-grade="D" data-stars="89,000" data-days="339" data-top="36%" data-license="MIT" data-page="第 1 頁"></i>
+    <i data-repo="ccch1mneyyy/dsh-Go" data-grade="D" data-stars="83,000" data-days="64" data-top="100%" data-license="AGPL-3.0" data-page="第 1 頁"></i>
+    <i data-repo="mksglu/context-mode" data-grade="B" data-stars="45,000" data-days="308" data-top="81%" data-license="ELv2" data-page="第 2 頁"></i>
+    <i data-repo="langbot-app/LangBot" data-grade="D" data-stars="28,000" data-days="1,482" data-top="59%" data-license="Apache-2.0" data-page="第 2 頁"></i>
+    <i data-repo="Thysrael/Horizon" data-grade="D" data-stars="23,000" data-days="311" data-top="59%" data-license="MIT" data-page="第 2 頁"></i>
+    <i data-repo="kalil0321/reverse-api-engineer" data-grade="D" data-stars="15,000" data-days="370" data-top="84%" data-license="MIT" data-page="第 2 頁"></i>
+    <i data-repo="thisnick/agent-wechat" data-grade="D" data-stars="3,700" data-days="330" data-top="83%" data-license="MIT" data-page="第 2 頁"></i>
+    <i data-repo="lusor-ai/lusor" data-grade="C" data-stars="2,700" data-days="88" data-top="32%" data-license="MIT" data-page="第 3 頁"></i>
+    <i data-repo="nextlevelbuilder/ui-ux-pro-max-skill" data-grade="B" data-stars="175,000" data-days="393" data-top="16%" data-license="MIT" data-page="第 3 頁"></i>
+    <i data-repo="VoltAgent/awesome-design-md" data-grade="D" data-stars="148,000" data-days="272" data-top="95%" data-license="MIT" data-page="第 3 頁"></i>
+    <i data-repo="shanraisshan/claude-code-best-practice" data-grade="D" data-stars="77,000" data-days="423" data-top="73%" data-license="MIT" data-page="第 3 頁"></i>
+    <i data-repo="sickn33/agentic-awesome-skills" data-grade="D" data-stars="56,000" data-days="348" data-top="43%" data-license="MIT（混合）" data-page="第 3 頁"></i>
+    <i data-repo="cursor/plugins" data-grade="D" data-stars="28,000" data-days="340" data-top="16%" data-license="README 寫 MIT" data-page="第 4 頁"></i>
+    <i data-repo="thesysdev/openui" data-grade="B" data-stars="28,000" data-days="756" data-top="13%" data-license="MIT" data-page="第 4 頁"></i>
+    <i data-repo="Leonxlnx/cinetic" data-grade="D" data-stars="15,000" data-days="91" data-top="100%" data-license="MIT" data-page="第 4 頁"></i>
+    <i data-repo="MengTo/Skills" data-grade="D" data-stars="15,000" data-days="328" data-top="90%" data-license="MIT" data-page="第 4 頁"></i>
+    <i data-repo="openai/plugins" data-grade="D" data-stars="13,000" data-days="299" data-top="13%" data-license="根目錄無授權" data-page="第 4 頁"></i>
+    <i data-repo="0x0funky/agent-sprite-forge" data-grade="C" data-stars="11,000" data-days="249" data-top="98%" data-license="MIT" data-page="第 5 頁"></i>
+    <i data-repo="sergebulaev/linkedin-skills" data-grade="D" data-stars="9,000" data-days="258" data-top="59%" data-license="MIT" data-page="第 5 頁"></i>
+    <i data-repo="Jakubantalik/transitions.dev" data-grade="D" data-stars="8,600" data-days="251" data-top="100%" data-license="雙授權" data-page="第 5 頁"></i>
+    <i data-repo="google-gemini/gemini-skills" data-grade="C" data-stars="8,600" data-days="325" data-top="29%" data-license="Apache-2.0" data-page="第 5 頁"></i>
+    <i data-repo="wondelai/skills" data-grade="C" data-stars="4,500" data-days="333" data-top="85%" data-license="MIT" data-page="第 5 頁"></i>
+    <i data-repo="opendatalab/MinerU" data-grade="B" data-stars="88,000" data-days="1,033" data-top="81%" data-license="自訂授權" data-page="第 6 頁"></i>
+    <i data-repo="unslothai/unsloth" data-grade="B" data-stars="86,000" data-days="1,125" data-top="67%" data-license="Apache-2.0＋AGPL" data-page="第 6 頁"></i>
+    <i data-repo="mlflow/mlflow" data-grade="D" data-stars="31,000" data-days="3,128" data-top="24%" data-license="Apache-2.0" data-page="第 6 頁"></i>
+    <i data-repo="jundot/omlx" data-grade="B" data-stars="27,000" data-days="318" data-top="64%" data-license="Apache-2.0" data-page="第 6 頁"></i>
+    <i data-repo="Wan-Video/Wan2.2" data-grade="C" data-stars="21,000" data-days="518" data-top="26%" data-license="Apache-2.0" data-page="第 6 頁"></i>
+    <i data-repo="google/or-tools" data-grade="A" data-stars="17,000" data-days="4,329" data-top="36%" data-license="Apache-2.0" data-page="第 6 頁"></i>
+    <i data-repo="deepseek-ai/3FS" data-grade="B" data-stars="13,000" data-days="669" data-top="未列，分支歷史重置" data-license="MIT" data-page="第 7 頁"></i>
+    <i data-repo="google/GNM" data-grade="C" data-stars="11,000" data-days="280" data-top="26%" data-license="Apache-2.0" data-page="第 7 頁"></i>
+    <i data-repo="jesdga95/basalt" data-grade="B" data-stars="11,000" data-days="83" data-top="50%" data-license="MIT" data-page="第 7 頁"></i>
+    <i data-repo="NVIDIA/warp" data-grade="B" data-stars="8,700" data-days="1,746" data-top="34%" data-license="Apache-2.0" data-page="第 7 頁"></i>
+    <i data-repo="BaaRai/ARTEX" data-grade="B" data-stars="57,000" data-days="81" data-top="53%" data-license="AGPL-3.0" data-page="第 8 頁"></i>
+    <i data-repo="p-e-w/heretic" data-grade="B" data-stars="50,000" data-days="463" data-top="53%" data-license="AGPL-3.0" data-page="第 8 頁"></i>
+    <i data-repo="BitterSecurity/Decepticon" data-grade="C" data-stars="28,000" data-days="570" data-top="56%" data-license="Apache-2.0" data-page="第 8 頁"></i>
+    <i data-repo="NVIDIA/garak" data-grade="B" data-stars="14,000" data-days="1,328" data-top="43%" data-license="Apache-2.0" data-page="第 8 頁"></i>
+    <i data-repo="openhackai/OpenHack" data-grade="C" data-stars="6,500" data-days="219" data-top="57%" data-license="AGPL-3.0" data-page="第 8 頁"></i>
+    <i data-repo="hacksider/Deep-Live-Cam" data-grade="D" data-stars="103,000" data-days="1,191" data-top="47%" data-license="AGPL-3.0" data-page="第 9 頁"></i>
+    <i data-repo="HKUDS/Vibe-Trading" data-grade="C" data-stars="45,000" data-days="271" data-top="63%" data-license="MIT" data-page="第 9 頁"></i>
+    <i data-repo="Ray-lea/Argus" data-grade="B" data-stars="42,000" data-days="77" data-top="95%" data-license="AGPL-3.0" data-page="第 9 頁"></i>
+    <i data-repo="fastrepl/anarlog" data-grade="C" data-stars="15,000" data-days="749" data-top="43%" data-license="MIT（部分商業授權）" data-page="第 9 頁"></i>
+    <i data-repo="Gamer92000/echo-dot-assist" data-grade="D" data-stars="4,400" data-days="98" data-top="80%" data-license="MIT" data-page="第 9 頁"></i>
+    <i data-repo="yushui2022/Moltskin-Browser" data-grade="C" data-stars="1,700" data-days="64" data-top="87%" data-license="MIT" data-page="第 9 頁"></i>
+  </template>
+  <figcaption><span>圖 05</span>2026 年 12 月 29 日榜單快照。商用前請核對實際採用檔案的授權。</figcaption>
+</figure>
+<h2 id="part-17">代理工作環境｜比較並行開發、外部檢索與輸出成本</h2>
+<p>代理要用哪個帳號、在哪一台機器執行，會改變你需要看的風險。</p>
+<h3>01 <a href="https://github.com/stablyai/orca">Orca</a>｜平行修改同一個儲存庫</h3>
+<p><strong>專案自測</strong>　兩個工作目錄讓代理各自改檔案。測試時讓兩邊修改同一個函式，再查合併衝突、重做時間與共用憑證。開終端機快了，仍可能花更多時間審查合併。</p>
+<h3>02 <a href="https://github.com/Panniantong/Agent-Reach">Agent-Reach</a>｜檢查跨平台研究的資料缺口</h3>
+<p><strong>專案自測</strong>　工具串接多個外部來源。原報告記錄 v1.6.3 的 40 個動作有 25 個通過、15 個豁免。已驗通過占 62.5%，其餘應保留為未知。逐來源測過期連線能否清楚標示缺資料。</p>
+<h3>03 <a href="https://github.com/mvanhorn/last30days-skill">last30days-skill</a>｜查最近一個月的社群討論</h3>
+<p><strong>未列核心數據</strong>　評分會參考互動和新鮮度。將同一則新聞的十次轉貼與一篇原始文件放在一起，查看簡報會不會把重複轉述算成多方證實。</p>
+<h3>04 <a href="https://github.com/ccch1mneyyy/dsh-Go">dsh-Go</a>｜比較手機本機執行與遠端控制</h3>
+<p><strong>未列核心數據</strong>　手機能直接執行代理，也能控制電腦。用同一份草稿切換網路、鎖屏再恢復，確認未完成的操作有明確狀態，重新連線不會送出兩次。</p>
+<h3>05 <a href="https://github.com/mksglu/context-mode">context-mode</a>｜縮短大型工具回覆</h3>
+<p><strong>外部量測</strong>　在本機處理輸出，必要時再查全文。把唯一例外藏在紀錄中段，要求代理回報原始行號。一起量漏答率、追加查詢次數和整段對話的費用。</p>
+<h2 id="part-18">代理工作流程｜檢查訊息、資料來源與手機動作</h2>
+<p>同一則訊息可能被摘要、轉寄，還可能觸發手機操作。驗收時把讀到的資訊和真正改變的外部狀態分開記錄。</p>
+<h3>06 <a href="https://github.com/langbot-app/LangBot">LangBot</a>｜把內部知識帶進群組聊天</h3>
+<p><strong>未列核心數據</strong>　同一套後端可以接多個聊天平台。設計兩個權限不同的群組，讓同一位成員轉貼問題，確認私有知識庫的答案不會出現在公開頻道。</p>
+<h3>07 <a href="https://github.com/Thysrael/Horizon">Horizon</a>｜調校每日新聞的篩選門檻</h3>
+<p><strong>未列核心數據</strong>　用文字規則打分、合併重複報導。保留一週被淘汰的文章，抽查低互動的官方更正有沒有被漏掉。只看寄出的精選無法估計漏選率。</p>
+<h3>08 <a href="https://github.com/kalil0321/reverse-api-engineer">reverse-api-engineer</a>｜用請求紀錄檢查介面變更</h3>
+<p><strong>未列核心數據</strong>　網路紀錄可能含登入識別與表單內容。用自有測試服務的合成回應做版本比對，區分純欄位順序變動與必要欄位消失。原始紀錄不進公開儲存庫。</p>
+<h3>09 <a href="https://github.com/thisnick/agent-wechat">agent-wechat</a>｜辨識非官方通訊整合的帳號風險</h3>
+<p><strong>未列核心數據</strong>　使用者回報登入受限。先查官方允許的整合方式與替代通知通道。若服務中斷，待處理訊息能否人工接手，比能否持續重連更重要。</p>
+<h3>10 <a href="https://github.com/lusor-ai/lusor">Lusor</a>｜確認手機助理真的完成操作</h3>
+<p><strong>專案自測</strong>　同一份錄音會因副檔名判準不同而得分不同。把「指定資料夾只有一份、能播放、名稱正確」寫成條件，再加完成時間和動作上限。</p>
+<h2 id="part-19">設計與開發工具｜核對搜尋規則、範例與生成品質</h2>
+<p>設計建議如何產生，可以從 <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/336a501bafa5d34c3d91f39b45d35636d410252b/src/ui-ux-pro-max/scripts/core.py">BM25 搜尋程式</a>與 <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/336a501bafa5d34c3d91f39b45d35636d410252b/src/ui-ux-pro-max/data/ui-reasoning.csv">194 筆規則</a>追查。這部分的規則判定和外層代理的文字生成分開運作。</p>
+<h3>11 <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill">UI UX Pro Max</a>｜檢查設計建議如何選出</h3>
+<p><strong>外部量測</strong>　搜尋程式用 BM25 按關鍵字相關性排序，再套用設計規則。用三種同義問法描述同一份需求，檢查字級、對比與錯誤提示是否一致。</p>
+<h3>12 <a href="https://github.com/VoltAgent/awesome-design-md">awesome-design-md</a>｜把現成設計描述轉成可用介面</h3>
+<p><strong>未列核心數據</strong>　設計檔描述色彩、字級和元件。換上長中文姓名、錯誤訊息和放大字級，檢查是否截斷。另查字型、圖標和品牌的使用權。</p>
+<h3>13 <a href="https://github.com/shanraisshan/claude-code-best-practice">claude-code-best-practice</a>｜核對社群整理的開發設定</h3>
+<p><strong>未列核心數據</strong>　範例跟著產品更新。挑一個權限設定，對照採用版本的官方說明和實際生效範圍。讓舊版環境讀取新版設定，看它會報錯還是略過。</p>
+<h3>14 <a href="https://github.com/sickn33/agentic-awesome-skills">agentic-awesome-skills</a>｜從大型目錄選出必要指引</h3>
+<p><strong>未列核心數據</strong>　匯入內容可能適用各自的授權。抽查來源、版本、附帶程式和可存取資料。高風險能力標籤應觸發審查，不能單憑標籤判定作者意圖。</p>
+<h3>15 <a href="https://github.com/cursor/plugins">cursor/plugins</a>｜檢查外掛連到的服務</h3>
+<p><strong>未列核心數據</strong>　先看外掛清單，再看每個外掛的設定。若只需查詢，測試拒絕寫入權限後能否正常使用。移除外掛後還要確認伺服器端授權是否撤銷。</p>
+<h3>16 <a href="https://github.com/thesysdev/openui">OpenUI</a>｜比較串流介面的長度和可用時間</h3>
+<p><strong>外部量測</strong>　把同一組資料交給兩種前端。記錄第一個欄位何時能填、最後一欄何時正確。文字先出現但送出按鈕還不能用，需另計等待時間。</p>
+<h3>17 <a href="https://github.com/Leonxlnx/cinetic">cinetic</a>｜確認影片製作流程能否交接</h3>
+<p><strong>未列核心數據</strong>　產物包括影片和可修改的來源。把素材搬到乾淨環境，請另一人改一個字幕後重新輸出，檢查缺字、音畫同步與素材授權。</p>
+<h2 id="part-20">Skill 與外掛｜驗證授權、泛化能力與交付成果</h2>
+<p>同一份指引若要換工具使用，除了比對檔案格式，也要看執行環境能否取得相同的資料、工具和權限。</p>
+<h3>18 <a href="https://github.com/MengTo/Skills">MengTo/Skills</a>｜測試成品經驗能否移到新題目</h3>
+<p><strong>未列核心數據</strong>　把範例中的產品換成另一種資訊密度和語言。限定相同時間，盲看能否完成指定任務，另記修改次數，避免只評估視覺相似度。</p>
+<h3>19 <a href="https://github.com/openai/plugins">openai/plugins</a>｜盤點代理實際能執行的動作</h3>
+<p><strong>未列核心數據</strong>　除了 skill，還可能有連接器、工具伺服器和自動觸發程式。把查詢、草稿、對外送出拆成三次授權，驗證只開前兩項時外部狀態不變。</p>
+<h3>20 <a href="https://github.com/0x0funky/agent-sprite-forge">agent-sprite-forge</a>｜驗收角色動畫的逐格一致性</h3>
+<p><strong>專案自測</strong>　模型負責繪圖，程式處理切格與對齊。作者展示的 13 分鐘和 101 分鐘分別產生 6 張和 12 張圖，各跑一次。應固定動作與張數，再比較腳底漂移和返工量。</p>
+<h3>21 <a href="https://github.com/sergebulaev/linkedin-skills">linkedin-skills</a>｜確認草稿與公開發文的界線</h3>
+<p><strong>未列核心數據</strong>　專案描述發文前需核准。在測試環境撤回同意或替換內文，原先核准應失效。另把貼文觸及與產稿時間分開記錄，才知道改善了哪一項。</p>
+<h3>22 <a href="https://github.com/Jakubantalik/transitions.dev">transitions.dev</a>｜驗收減少動態效果的替代體驗</h3>
+<p><strong>未列核心數據</strong>　轉場片段包含減少動態效果的規則。開啟作業系統設定後，檢查鍵盤焦點、最終畫面和狀態提示，確定拿掉動畫後仍能辨識操作結果。</p>
+<h3>23 <a href="https://github.com/google-gemini/gemini-skills">gemini-skills</a>｜降低誤用舊版 SDK 的機會</h3>
+<p><strong>專案自測</strong>　指引能帶代理查現行文件。除了核對套件名稱，還要在指定版本實際呼叫測試替身，確認分頁、錯誤和空結果都會被處理。</p>
+<h3>24 <a href="https://github.com/wondelai/skills">wondelai/skills</a>｜用保留題測試指引能否泛化</h3>
+<p><strong>專案自測</strong>　分開跑自動選用與指定使用。公開題用於改稿，保留題另存且不參與修改。盲評時打亂順序，對微小差距保留平手。</p>
+<h2 id="part-21">模型與實驗管理｜檢查資料品質、微調與重現成本</h2>
+<p>這五個專案處理不同階段。使用同一筆輸入一路追下去，通常比對照各自首頁的最高分更容易定位錯誤。</p>
+<h3>25 <a href="https://github.com/opendatalab/MinerU">MinerU</a>｜還原跨頁財報的表格</h3>
+<p><strong>外部量測</strong>　同一張表保留掃描版和原始結構檔。逐欄核對日期、負號、單位與續頁表頭，另報漏列數。整頁得分很高仍可能把損失讀成獲利。</p>
+<h3>26 <a href="https://github.com/unslothai/unsloth">Unsloth</a>｜比較有限顯示記憶體下的微調成本</h3>
+<p><strong>外部量測</strong>　固定模型、資料順序、有效批次大小和精度。量到達相同驗證分數所需的時間、峰值記憶體和失敗次數，避免把少跑幾步算成加速。</p>
+<h3>27 <a href="https://github.com/mlflow/mlflow">MLflow</a>｜重追一份 AI 報告的來源</h3>
+<p><strong>未列核心數據</strong>　保存輸入版本、模型、指引、評分器和執行編號。請沒參與開發的人還原一筆錯誤，再查不具權限的人能否看到原始提問和附件。</p>
+<h3>28 <a href="https://github.com/jundot/omlx">oMLX</a>｜測量 Mac 重啟後的快取效益</h3>
+<p><strong>外部量測</strong>　把同一份長文件放在開頭，分開測第一次、改末句、改首句和重啟後的首字時間。再查快取上限、移除程序和資料夾權限。</p>
+<h3>29 <a href="https://github.com/Wan-Video/Wan2.2">Wan2.2</a>｜比較不同影片模型的生成成本</h3>
+<p><strong>專案自測</strong>　先分清兩個專家分工的版本與 5B 版本。固定解析度、片長及輸入，評估每分鐘合格片段的成本。重試和人物一致性失敗也要算進去。</p>
+<h2 id="part-22">最佳化與運算工具｜比較等待時間、資源和誤差</h2>
+<p>測速前先寫清楚輸入規模與品質門檻。若兩台機器算出的結果精度不同，速度數字也要放回設定一起讀。</p>
+<h3>30 <a href="https://github.com/google/or-tools">OR-Tools</a>｜在排班期限內找可行解</h3>
+<p><strong>公開競賽</strong>　先讓獨立檢查器核對工時、班距和覆蓋率，再看加班成本。若時間到仍未找到可行解，要區別「還沒找到」與「已證明無解」。</p>
+<h3>31 <a href="https://github.com/deepseek-ai/3FS">3FS</a>｜檢查共享儲存能否縮短推論等待</h3>
+<p><strong>外部量測</strong>　叢集吞吐量很高時，少數請求仍可能排隊。分別量重複前綴、全新輸入與高併發下的慢請求，另查淘汰策略是否符合刪除要求。</p>
+<h3>32 <a href="https://github.com/google/GNM">GNM</a>｜確認頭部模型在哪個區域貼合</h3>
+<p><strong>專案自測</strong>　保留每種臉型、表情及臉部區域的誤差分布。共通臉區的平均值無法代表嘴唇或眼瞼在極端表情下的表現，掃描用途也要取得同意。</p>
+<h3>33 <a href="https://github.com/jesdga95/basalt">Basalt</a>｜比較特定顯示卡的本機生成速度</h3>
+<p><strong>外部量測</strong>　先比可直接部署的完整配置。若要查加速原因，再固定模型檔與快取精度，逐一改動預測設定。硬體不支援對照設定時，結論限於整套搭配。</p>
+<h3>34 <a href="https://github.com/NVIDIA/warp">NVIDIA Warp</a>｜確認 GPU 模擬加速後仍算得準</h3>
+<p><strong>外部量測</strong>　Warp 將 Python 函式即時編譯。把首次編譯、資料搬移與反覆執行分開計時。用小型已知解檢查位置誤差。訓練用途還要核對梯度。</p>
+<h2 id="part-23">資安評測｜查核證據來源、題庫效度與誤報</h2>
+<p><a href="https://github.com/xbow-engineering/validation-benchmarks/blob/a16cb1ba0701b20d63913846536fc7b0672082af/README.md#L3-L15">XBOW 題庫維護者</a>指出，這套題在 2026 年中已接近滿分，難以區分工具。以下聚焦如何審閱評測與防守證據，沒有對外部系統執行測試。</p>
+<h3>35 <a href="https://github.com/BaaRai/ARTEX">ARTEX</a>｜檢查資安報告能否追溯證據</h3>
+<p><strong>外部量測</strong>　原專案、後續分支和事件使用的版本要分開辨認。防守團隊可以借用證據留存的觀念，每項通報附時間、來源與去識別紀錄，讓另一人可複核。</p>
+<h3>36 <a href="https://github.com/p-e-w/heretic">heretic</a>｜評估模型行為改變後的產品風險</h3>
+<p><strong>外部量測</strong>　原報告記為已封存。若依賴這類模型，應重新核對供應來源、正常工作品質與外部權限控制。模型口頭拒絕一項動作，不能取代後端拒絕授權。</p>
+<h3>37 <a href="https://github.com/BitterSecurity/Decepticon">Decepticon</a>｜檢查高分題庫還有沒有鑑別力</h3>
+<p><strong>專案自測</strong>　原報告引述 102／104。題庫維護者已警告分數飽和。模型、提示、重試和題目版本沒有對齊前，不能用幾分之差決定產品優劣。</p>
+<h3>38 <a href="https://github.com/NVIDIA/garak">NVIDIA garak</a>｜把模型答錯與自動判錯分開</h3>
+<p><strong>外部量測</strong>　出題與判定是兩個環節。抽取一批已去識別的正常與異常回覆，由兩人獨立標註，再記漏報和誤報。版本更新時保留一組相同題目作比較。</p>
+<h3>39 <a href="https://github.com/openhackai/OpenHack">OpenHack</a>｜分開衡量發現與複核的品質</h3>
+<p><strong>專案自測</strong>　原報告的 33.1% 指特定自測中找回的已知問題比例。還需知道送交複核的項目裡有多少成立、重複或缺乏證據，才能估算人工工作量。</p>
+<h2 id="part-24">應用工具｜核對身分、財務、錄音與裝置資料</h2>
+<p>從一個可觀察的結果開始。錄音是否送出、股數和市值是否來自同一季、兩個使用者是否看到彼此資料，都比「支援某項功能」更容易查證。</p>
+<h3>40 <a href="https://github.com/hacksider/Deep-Live-Cam">Deep-Live-Cam</a>｜檢查遠端身分驗證的影像來源</h3>
+<p><strong>未列核心數據</strong>　把已授權測試素材交由合規團隊驗證。分開記錄可疑影像誤放、真實客戶誤拒和轉人工後的等待時間。商用前另核對人像與模型權利。</p>
+<h3>41 <a href="https://github.com/HKUDS/Vibe-Trading">Vibe-Trading</a>｜讓每個數字對回產生它的那次計算</h3>
+<p><strong>專案自測</strong>　回測結果至少保留資料截止日、執行編號、欄名與單位。故意互換兩季數字，檢查報告能否指出錯誤。研究輸出和券商下單必須各自授權。</p>
+<h3>42 <a href="https://github.com/Ray-lea/Argus">Argus</a>｜衡量工作管理工具本身的資源占用</h3>
+<p><strong>外部量測</strong>　作者測得在空閒電腦冷啟動約 739 毫秒，對照約 2,970 毫秒。若為了追查長時間卡頓，還要測背景記憶體、寫入量與保留紀錄的隱私成本。</p>
+<h3>43 <a href="https://github.com/fastrepl/anarlog">anarlog</a>｜確認會議摘要不漏掉決議</h3>
+<p><strong>專案自測</strong>　準備有重疊發言、改口與人名同音的測試音檔。對答案時分開計算發言人、承辦人、金額與期限。關閉筆記同步後，另查實際轉錄路線。</p>
+<h3>44 <a href="https://github.com/Gamer92000/echo-dot-assist">echo-dot-assist</a>｜判斷舊語音裝置能否安全延用</h3>
+<p><strong>未列核心數據</strong>　專案沿用原有麥克風與喚醒功能，作者標明尚未稽核。先評估裝置能否復原，再驗收離線可用性、誤喚醒率和錄音保留時間。</p>
+<h3>45 <a href="https://github.com/yushui2022/Moltskin-Browser">Moltskin-Browser</a>｜查核多視窗資料隔離</h3>
+<p><strong>專案自測</strong>　使用兩個自有測試身分，分別檢查登入狀態、本機儲存和下載檔案的可見性。Speedometer 衡量瀏覽器反應速度，無從說明隔離或隱私是否可靠。</p>
+<h2 id="part-25">研究方法與資料來源｜哪些結果可以自行重算？</h2>
+<p>本篇以 2026 年 12 月 29 日上午的兩份整理為起點。站內主題可接著讀 <a href="/blog/ai-agent-permissions/">AI 代理權限比較</a>、<a href="/blog/mcp-server-first-tool/">MCP 伺服器入門</a>與<a href="/blog/quant-backtest/">量化回測</a>。文中連結指向原文、特定程式版本、測試表或原始資料。</p>
+<h3>榜單統計如何對回兩份研究報告？</h3>
+<ul>
+<li>《GitHub Trending 專案研究報告（2026-12-29）》第 1 至 2 頁提供範圍、分類和證據分級，第 3 至 4 頁列出對照、維護與風險。第 5 頁為跨頁連結。</li>
+<li>《GitHub Trending 專案逐一分析（2026-12-29）》第 1 至 10 頁提供專案名稱、星數、年齡、授權摘要與首位貢獻者占比。同一名稱跨頁重複時只計一次。兩份報告取自同一批日、週、月榜資料，只能算一次觀測。</li>
+<li>按逐案星數約數相加是 1,915,400，僅表示約 191.5 萬顆星。同一人可以收藏多個專案。兩份報告沒有逐筆榜位和完整連續時間序列，無從還原<a href="https://github.com/trending">動態榜單</a>的歷史名次、當天增量或走紅原因。</li>
+</ul>
+<h3>原始資料、公開實驗與建議測試如何區分？</h3>
+<p><strong>這次重算</strong>涵蓋專案交叉表、13F 題庫與申報、context-mode 的輸出及模型測試彙總、OpenUI 公開樣本的分詞、Lusor 逐題紀錄與 MiniZinc 競賽時間。沒有重新執行 45 個專案、重新訓練模型或做真人金融交易。正文中的驗收設計是下一輪可以做的測試。</p>
+<p>13F 額外查了同一題組的另一家公司。<a href="https://www.sec.gov/Archives/edgar/data/1037389/000103738925000064/renaissance13Fq32025_holding.xml">Renaissance Technologies 的第三季申報</a>有 3,457 列，與題庫相符。原清單保留 2,451 列，補上逗號後有 2,710 列，多 259 列，包含存託憑證等項目。「持有幾種股票」仍要先定義納入範圍。依 <a href="https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f">SEC 說明</a>，13F 有指定申報範圍，不能拿申報市值直接代替公司全部管理資產。</p>
+<p><strong>外部測量</strong>可能使用舊版、少量題目或來自競爭者。<strong>未找到數據</strong>只代表原報告未列出核心成效測量。對文件目錄，我會看更新速度和來源可查性。對會寫入帳號的代理，我會先測錯誤操作能否被攔住。兩者無須排在同一張品質排行榜。</p>
+</div>
+   <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/ai-agent-permissions/">AI 代理權限比較｜誰能讀檔、改行事曆或寄出邀請？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 10 分鐘</span></a><a href="/blog/quant-backtest/">量化回測如何避免前視偏誤？用五天行情重算成交時間與成本<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/github-trending-45/" >GitHub Trending 45 個專案怎麼評估？從 AI 代理的測試分數追到一份持股報告</a><a href="/blog/backend-engineering-handbook/" >後端工程實戰指南｜冪等性、交易與對帳如何防止重複扣款</a><a href="/blog/poteto-prompting/" >Lauren Tan（poteto）的 8 個提示詞技巧：許願式提示詞怎麼寫、怎麼驗收</a><a href="/blog/markdown-paste-kit/" >Markdown 貼到 OneNote 跑版怎麼查？用兩欄表格測試離線轉換</a><a href="/blog/quorum-failure-domains/" >Coinbase 停擺八小時｜五個節點為何擋不住單一機房故障？</a><a href="/blog/penetration-testing-intro/" >滲透測試入門｜如何界定授權範圍、讀懂報告與驗收修補？</a><a href="/blog/kubernetes-intro/" >Kubernetes 入門｜用報名網站練習容器自我修復、滾動更新與擴展</a><a href="/blog/n8n-workflow-automation/" >n8n 工作流程自動化｜報名確認信如何防重寄、追蹤失敗與分類？</a><a href="/blog/tooljet-internal-tools/" >ToolJet 報名後台實作｜如何驗證操作權限、避免同時修改互相覆蓋？</a><a href="/blog/macro-economics/" >總體經濟入門｜拆解臺灣 GDP 成長，檢驗美國 CPI 公告與債券殖利率</a><a href="/blog/hashes-hmac-integrity/" >SHA-256 與 HMAC 如何驗證檔案？從換行差異到來源鑑別</a><a href="/blog/aead-encrypted-exports/" >AES-GCM 匯出檔驗證｜如何辨認版本錯誤、截短與重複交付？</a><a href="/blog/public-keys-digital-signatures/" >公鑰加密與數位簽章｜如何分別確認收件人、附件與發布者？</a><a href="/blog/certificates-trust-paths/" >X.509 憑證驗證｜用四個實驗區分信任鏈、主機名稱與 TLS 交握</a><a href="/blog/key-management-rotation/" >金鑰輪替後舊備份還能讀嗎？用信封加密驗證還原條件</a><a href="/blog/compilers-runtime-assertions/" >C 語言斷言為何在正式版消失？用四組 GCC 建置區分 NDEBUG 與最佳化</a><a href="/blog/types-and-invariants/" >型別與不變條件｜用 Python 頁碼範圍與 Rust 列舉表達程式契約</a><a href="/blog/input-validation-json/" >JSON 輸入驗證｜從 11 組頁碼請求找出解析、型別與編碼的界線</a><a href="/blog/transactions-idempotency/" >交易與冪等性｜用 SQLite 驗證逾時重試只建立一份工作</a><a href="/blog/code-review-regression-tests/" >回歸測試漏掉了什麼？用四個程式變更檢驗 1,862 組頁碼案例</a><a href="/blog/processes-system-calls/" >Linux 行程與系統呼叫｜網站同意匯出，背景程式為何讀不到檔案？</a><a href="/blog/threads-concurrency/" >執行緒競爭條件｜讀寫都上鎖，為何還會重複領取工作？</a><a href="/blog/virtual-memory-page-faults/" >Linux 虛擬記憶體｜用 16 MiB 實驗分辨位址轉譯與缺頁</a><a href="/blog/memory-safety-lifetimes/" >記憶體安全｜用影像緩衝區分辨容量、有效長度與生命週期</a><a href="/blog/linux-memory-pressure/" >Linux 記憶體用量上升怎麼查？分辨 RSS、PSS、記憶體壓力與 OOM</a><a href="/blog/tcp-ip-delivery/" >TCP 確認與儲存逾時｜如何判斷資料庫是否已提交？</a><a href="/blog/dns-resolution-trust/" >DNS 解析與快取｜網站搬遷後，舊位址和查無紀錄會保留多久？</a><a href="/blog/http-etag-conditional-requests/" >HTTP 條件請求｜用 ETag 避免兩個分頁互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/" >HTTPS 如何驗證網站身分？從 TLS 1.3 交握、憑證鏈到主機名稱</a><a href="/blog/cookies-sessions-jwt/" >Cookie、工作階段與 JWT｜登入仍有效，編輯權何時失效？</a><a href="/blog/security-research-mindset/" >資安研究如何驗證權限規則？從 GitHub 公開金鑰事件看存取控制</a><a href="/blog/xz-utils-backdoor/" >XZ Utils 後門事件｜從 SSH 延遲追查發行檔與主機影響範圍</a><a href="/blog/zero-day-cve-cwe-cvss/" >零時差漏洞公告怎麼讀？用 Log4Shell 分辨 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/" >瀏覽器載入時間怎麼量？從網址解析到第一批內容出現</a><a href="/blog/google-project-zero/" >Google Project Zero 修補研究｜如何區分修補完整性、發版與安裝延遲？</a><a href="/blog/spannercg/" >Google SpannerCG 呼叫圖｜如何核對函式變更影響的程式與測試？</a><a href="/blog/immersive-section-skill/" >Immersive Section 捲動動畫｜如何用 AI 設計畫面並驗收減少動態模式？</a><a href="/blog/claude-red/" >Claude-Red 權限審查｜從 79 份第三方技能辨認 AI 代理的資料風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 文件搜尋｜90.48% 衡量命中率、精確率還是召回率？</a><a href="/blog/google-research-2026/" >Google Research 2026 年報怎麼讀？核對 AI 檢索、洪水預警與教育實驗</a><a href="/blog/google-deep-review/" >Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%</a><a href="/blog/distributed-graphflow/" >GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 與 Rust 比較｜記憶體安全能保證取到正確資料嗎？</a><a href="/blog/openai-skydive/" >OpenAI Skydive 效率怎麼量？從操作速度到試算表驗收工時</a><a href="/blog/meta-muse-privacy/" >Meta Muse 隱私檢查｜從連接器、通知與螢幕確認資料可見範圍</a><a href="/blog/ai-agent-permissions/" >AI 代理權限比較｜誰能讀檔、改行事曆或寄出邀請？</a><a href="/blog/qa-mfq-ppdcs-sbe/" >測試分析與實例化需求｜用 MFQ、PPDCS 與 SBE 驗收免費匯出額度</a><a href="/blog/ai-open-source-rebuild/" >AI 重寫軟體的證據怎麼查？比較 GTA 6 移植與 ArtCraft 相容性</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 怎麼衡量？分開追蹤搜尋曝光、AI 引用與點擊</a><a href="/blog/rust-rewrite/" >Rust 重寫值得嗎？從 Python 效能實測估算加速上限與遷移成本</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸｜從 43 筆紀錄核對損害範圍與 AI 角色</a><a href="/blog/quant-backtest/" >量化回測如何避免前視偏誤？用五天行情重算成交時間與成本</a><a href="/blog/prediction-markets/" ><span data-nosnippet>預測市場的 62% 怎麼讀？從中間價算到實際買入成本</span></a><a href="/blog/shioaji-order-agent/" >Shioaji 下單助手設計｜臺指選擇權預算預檢與斷線後對帳</a><a href="/blog/temporal-gnn/" >時空圖神經網路如何預測步態？比較固定骨架與動態關節關係</a><a href="/blog/ai-tool-playbook/" >Claude Code 實作｜從需求訪談到可重複執行的驗收技能</a><a href="/blog/txo-first-order/" >臺指選擇權入門｜從權利金報價、模擬委託到平倉與結算</a><a href="/blog/txo-greeks/" >臺指選擇權希臘字母｜指數上漲，買權為何從 120 點跌到 113 點？</a><a href="/blog/txo-open-interest/" >臺指選擇權買賣權比率｜成交量與未平倉量為何傳達不同訊息？</a><a href="/blog/risk-drawdown/" >最大回撤與年化波動率怎麼算？比較兩條同樣上漲 10% 的價格路徑</a><a href="/blog/jobs-vintages/" >美國非農就業修正｜如何用初值和市場預期還原公布日資訊？</a><a href="/blog/bitcoin-fees/" >比特幣手續費怎麼算？從費率到 15 個區塊的礦工獎勵</a><a href="/blog/ai-agent-workflows/" >AI 代理與固定流程怎麼選？用教室查詢比較決策與驗收</a><a href="/blog/ai-coding-evidence/" >AI 程式設計評測｜SWE-bench 分數能換算成開發工時嗎？</a><a href="/blog/ai-inference-cost/" >AI 推論成本怎麼算？從模型單價算到每份合格報告</a><a href="/blog/architecture-cache/" >多層快取的資料時效｜30 秒的回應為何顯示一分鐘前的名額？</a><a href="/blog/architecture-queue/" >訊息佇列如何防止重複出票？從重送到資料庫唯一性約束</a><a href="/blog/architecture-request-path/" >網頁載入變慢怎麼查？用 Chrome 網路面板追蹤海報與名額請求</a><a href="/blog/architecture-tail-latency/" >尾端延遲與 p99 怎麼看？平均 59.2 毫秒，有人卻等了一秒</a><a href="/blog/security-cloud-access/" >OAuth 授權撤銷後還要查什麼？從 Drift 事件追蹤客服工單與憑證</a><a href="/blog/security-prompt-injection/" >間接提示注入防護｜AI 郵件助理如何分開讀信、擬稿與寄送權限？</a><a href="/blog/security-supply-chain/" >Axios 供應鏈事件｜如何用安裝紀錄和執行證據判斷影響？</a><a href="/blog/system-design-trade-pipeline/" >交易資料管線怎麼續傳？用檢查點與冪等寫入防止漏算、重算</a><a href="/blog/mcp-server-first-tool/" >MCP 伺服器入門｜實作跨日出門時間工具，驗證參數與回傳值</a><a href="/blog/grok-bot-tools/" >Grok Bot 工具呼叫｜如何區分最新成交、過期資料與查詢失敗？</a><a href="/blog/qa-example-mapping/" >範例對照法怎麼用？用 30 分鐘造訪規則寫出可驗收需求</a><a href="/blog/qa-pirate-tco/" >收藏功能怎麼測？從畫面回饋、資料保存到多分頁衝突</a><a href="/blog/ai-sdlc-change/" >AI 協作開發如何驗收上線？用旅遊網站檢查公開資料與發布責任</a><a href="/blog/shared-markets/" >共同交易網絡能辨認跟單嗎？從市場重疊到交易先後</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢最佳化｜用執行計畫檢查 LIMIT、排序與複合索引</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/questions/">按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/cabin/" >小屋</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a></div></dialog><script type="module" src="/assets/explore.js?v=d236bf2fff84"></script><script type="module">for(const [href,words] of Object.entries({"/blog/kubernetes-intro/":"k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling","/blog/n8n-workflow-automation/":"n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code","/blog/tooljet-internal-tools/":"ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收","/blog/penetration-testing-intro/":"滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking","/blog/quorum-failure-domains/":"Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd break-glass 緊急通道 Aeron Istio","/blog/markdown-paste-kit/":"Markdown OneNote Clipboard API JavaScript","/blog/poteto-prompting/":"poteto Lauren Tan 土豆姐 許願式提示詞 delusional prompt 提示工程 prompt engineering pstack poteto-mode sharpen reframe in-your-own-words correct no-prose empirical 實證 複述 驗收條件 Cursor Claude Code Grok Bot AGENTS.md skills 技能 property test 性質測試 invariant 不變量 ImpossibleBench 過夜執行 overnight","/blog/backend-engineering-handbook/":"後端工程 後端開發 Backend Engineering Idempotency 冪等性 冪等鍵 重複扣款 PostgreSQL SQL SQLite Transaction 交易隔離 寫入偏斜 Webhook Inbox Outbox Saga Retry Backpressure SLO RPO RTO 資料管線 佇列 快取 容量規劃 對帳 災難復原","/blog/github-trending-45/":"GitHub Trending AI Agent SkillsBench SEC 13F 波克夏 Berkshire Hathaway Apple Alphabet benchmark AndroidWorld MiniZinc token 授權 stablyai/orca Panniantong/Agent-Reach mvanhorn/last30days-skill ccch1mneyyy/dsh-Go mksglu/context-mode langbot-app/LangBot Thysrael/Horizon kalil0321/reverse-api-engineer thisnick/agent-wechat lusor-ai/lusor nextlevelbuilder/ui-ux-pro-max-skill VoltAgent/awesome-design-md shanraisshan/claude-code-best-practice sickn33/agentic-awesome-skills cursor/plugins thesysdev/openui Leonxlnx/cinetic MengTo/Skills openai/plugins 0x0funky/agent-sprite-forge sergebulaev/linkedin-skills Jakubantalik/transitions.dev google-gemini/gemini-skills wondelai/skills opendatalab/MinerU unslothai/unsloth mlflow/mlflow jundot/omlx Wan-Video/Wan2.2 google/or-tools deepseek-ai/3FS google/GNM jesdga95/basalt NVIDIA/warp BaaRai/ARTEX p-e-w/heretic BitterSecurity/Decepticon NVIDIA/garak openhackai/OpenHack hacksider/Deep-Live-Cam HKUDS/Vibe-Trading Ray-lea/Argus fastrepl/anarlog Gamer92000/echo-dot-assist yushui2022/Moltskin-Browser"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/assets/notes.js?v=5398a87a17"></script><script type="module" src="/assets/seasons.js?v=mobile1"></script><script type="module">
+// The article and the default chart panels remain readable without scripting.
+const content = document.querySelector('.reader .article-content')
+for (const chart of content.querySelectorAll('.gt-chart')) {
+  const controls = chart.querySelector('.gt-switch')
+  const buttons = [...controls.querySelectorAll('button')]
+  const panels = [...chart.querySelectorAll('.gt-panel')]
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)))
+      panels.forEach((panel, i) => { panel.hidden = i !== index })
+    })
+  })
+  controls.hidden = false
+}
+
+function enableIndex(filter) {
+  const template = filter.querySelector('template').content
+  const profiles = new Map([...template.querySelectorAll('[data-repo]')].map(item =>
+    ['https://github.com/' + item.dataset.repo, item.dataset]))
+  const normalize = text => text.normalize('NFKC').toLowerCase()
+  const groups = []
+  const projects = []
+  // Match the eight groups by repository URL, preserving the site's heading IDs.
+  // A changed or missing project must never cause the prose to be hidden.
+  let cursor = filter.nextElementSibling
+  while (cursor?.matches('h2') && projects.length < profiles.size) {
+    const title = cursor
+    const lead = title.nextElementSibling
+    if (!lead?.matches('p')) return
+    const link = document.querySelector('.contents nav a[href="#' + title.id + '"]')
+    const members = []
+    cursor = lead.nextElementSibling
+    while (cursor?.matches('h3')) {
+      const anchor = cursor.querySelector('a')
+      const profile = profiles.get(anchor?.href)
+      const text = cursor.nextElementSibling
+      if (!profile || !text?.matches('p')) return
+      const terms = normalize([cursor.textContent, text.textContent, anchor.href, profile.license].join(' '))
+      const project = { heading: cursor, text, profile, terms }
+      members.push(project)
+      projects.push(project)
+      cursor = text.nextElementSibling
+    }
+    if (!members.length) return
+    groups.push({title, lead, link, members})
+  }
+  if (new Set(projects.map(p => p.profile.repo)).size !== profiles.size) return
+
+  for (const project of projects) {
+    const {heading, text, profile} = project
+    const section = document.createElement('section')
+    section.className = 'gt-project'
+    const details = template.querySelector('details').cloneNode(true)
+    for (const field of details.querySelectorAll('[data-key]')) {
+      field.textContent = profile[field.dataset.key]
+    }
+    heading.before(section)
+    section.append(heading, text, details)
+    project.section = section
+  }
+  for (const group of groups) {
+    group.back = template.querySelector('.gt-return').cloneNode(true)
+    group.members.at(-1).section.after(group.back)
+  }
+
+  const field = filter.querySelector('input')
+  const grade = filter.querySelector('select')
+  const status = filter.querySelector('output')
+  function update(printAll = false) {
+    const terms = normalize(field.value).trim().split(/\s+/)
+    let count = 0
+    for (const project of projects) {
+      const matches = (!grade.value || grade.value === project.profile.grade) &&
+        terms.every(term => project.terms.includes(term))
+      project.section.hidden = !printAll && !matches
+      if (matches) count++
+    }
+    for (const group of groups) {
+      const empty = group.members.every(p => p.section.hidden)
+      group.title.classList.toggle('gt-empty', empty)
+      group.lead.hidden = group.back.hidden = empty
+      group.link?.classList.toggle('gt-empty', empty)
+    }
+    status.textContent = count ? status.dataset.count.replace('#', count) : status.dataset.empty
+    // Refresh the shared progress bar and table of contents after a layout change.
+    window.dispatchEvent(new Event('resize'))
+  }
+  field.addEventListener('input', () => update())
+  grade.addEventListener('change', () => update())
+  filter.querySelector('button').addEventListener('click', () => {
+    field.value = grade.value = ''
+    update()
+    field.focus({preventScroll: true})
+  })
+  window.addEventListener('beforeprint', () => update(true))
+  window.addEventListener('afterprint', () => update())
+  window.addEventListener('pageshow', () => update())
+  filter.querySelector('[role="search"]').hidden = false
+  update()
+}
+
+const filter = content.querySelector('.gt-filter')
+if (filter) enableIndex(filter)
+</script></body>
+</html>

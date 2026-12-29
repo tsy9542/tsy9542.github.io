@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="en" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/en/feed.xml" title="Seren Research Notes">
+  <title>GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings · Seren</title>
+  <meta name="description" content="Which Berkshire holding gained the most in market value? Check an AI answer key against SEC filings, recalculate mobile task success rates, token counts and solver times, and filter 45 GitHub Trending projects by evidence.">
+  <link rel="canonical" href="https://madebyseren.com/en/blog/github-trending-45/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings · Seren">
+  <meta property="og:description" content="Which Berkshire holding gained the most in market value? Check an AI answer key against SEC filings, recalculate mobile task success rates, token counts and solver times, and filter 45 GitHub Trending projects by evidence.">
+  <meta property="og:url" content="https://madebyseren.com/en/blog/github-trending-45/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings","description":"Which Berkshire holding gained the most in market value? Check an AI answer key against SEC filings, recalculate mobile task success rates, token counts and solver times, and filter 45 GitHub Trending projects by evidence.","datePublished":"2026-12-29","articleSection":"AI & dev","keywords":["GitHub Trending","AI agents","SkillsBench","Benchmarking","SEC 13F"],"timeRequired":"PT50M","author":{"@type":"Person","@id":"https://madebyseren.com/en/#author","name":"Seren","url":"https://madebyseren.com/en/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/en/blog/github-trending-45/"},"inLanguage":"en","url":"https://madebyseren.com/en/blog/github-trending-45/","@id":"https://madebyseren.com/en/blog/github-trending-45/#article","isPartOf":{"@type":"Blog","name":"Seren Research Notes","url":"https://madebyseren.com/en/blog/"},"dateModified":"2026-12-29"}</script>
+  <link rel="stylesheet" href="/assets/style.css">
+  
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+  <link rel="stylesheet" href="/assets/notes.css?v=5398a87a17">
+  
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+  
+  
+  <link rel="stylesheet" href="/assets/contact.css?v=a18cf7cd54bb">
+  <script type="module" src="/en/assets/contact.js?v=4422aa49e902"></script>
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<meta name="author" content="Seren">
+  <link rel="author" href="https://madebyseren.com/#about">
+  <style>
+@media(max-width:660px){.notebook .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notebook .starts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.notebook .starts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.notebook .starts a{padding:11px 9px;gap:7px;font-size:14px}.notebook .starts svg,.notebook .starts i{display:none}.notebook .starts small{font-size:12px;letter-spacing:0}}
+@media(max-width:365px){.notebook .starts{grid-template-columns:1fr}.notebook .starts a{display:flex}.notebook .starts svg,.notebook .starts i{display:block}.notebook .starts a>span{display:flex;flex-direction:column;gap:2px}}
+
+.note-meta a[rel=author],.notebook-head .question-index,.note-head .question-index{color:#add2fb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6085af}
+.note-meta a[rel=author]{white-space:nowrap}
+.notebook-head .question-index{display:inline-block;margin-top:.45rem;font-size:.94rem}
+.note-head .question-index{display:inline-block;margin-left:1.15em;font-size:.95em}
+.note-head nav{display:flex;align-items:center;flex-wrap:wrap;row-gap:9px}
+.note-head .question-index:hover,.notebook-head .question-index:hover,.note-meta a[rel=author]:hover{color:white}
+</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/en/"},{"@type":"ListItem","position":2,"name":"Research notes","item":"https://madebyseren.com/en/blog/"},{"@type":"ListItem","position":3,"name":"GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings","item":"https://madebyseren.com/en/blog/github-trending-45/"}]}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/blog/github-trending-45/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/blog/github-trending-45/">
+  <link rel="stylesheet" href="/assets/language.css?v=6a7d4dd4c5a3">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m4">
+  <script src="/assets/language.js?v=0e7c7533f844"></script>
+<style>
+/* Match the note diagrams and inherit the reader's type size. */
+.gt-body{padding:1.1em 1.2em;font-size:.94em;line-height:1.65;letter-spacing:.01em}
+.gt-switch{display:flex;gap:.5em;flex-wrap:wrap;margin:.85em 0 1.2em}
+.gt-body :is(button,input,select){
+  min-width:0;min-height:44px;max-width:100%;padding:.5em .8em;
+  font:inherit;font-size:.95em;line-height:1.45;letter-spacing:inherit;
+  border-radius:8px;border:1px solid #607d9f;color:#dcecff;background:#122034;color-scheme:dark
+}
+.gt-body :is(button,select),.gt-project summary{cursor:pointer}
+.gt-body button:hover{background:#284161;border-color:#9ac1f0}
+.gt-body button[aria-pressed="true"]{background:#b7d9ff;color:#10233a;border-color:#b7d9ff;font-weight:700}
+.gt-body :focus-visible,.gt-project summary:focus-visible{outline:3px solid #ffda99;outline-offset:3px}
+.gt-panel{margin-top:1em;font-size:.95em}
+.gt-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.75fr);
+  align-items:center;gap:.8em;line-height:1.4;margin:.8em 0
+}
+.gt-row i{display:block;height:.65em;border-radius:4px;background:#324760;overflow:hidden}
+.gt-row i::before{content:"";display:block;height:100%;width:var(--value);border-radius:inherit;background:#91bdf4}
+.gt-row:first-child i::before{background:#79dccc}
+.gt-row:nth-child(3) i::before{background:#f2c386}
+.gt-row b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:#eef6ff}
+.gt-finding{margin-top:1.15em;padding-top:.85em;border-top:1px solid #39516b;color:#d0e6ff}
+.gt-filter{scroll-margin-top:3em}
+.gt-fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:end;gap:.8em}
+.gt-fields label{min-width:0}
+.gt-fields input,.gt-fields select{display:block;width:100%;margin-top:.4em;box-sizing:border-box;font-size:max(16px,.95em)}
+.gt-fields input::placeholder{color:#a5bcd6}
+.gt-fields button{background:#243e5c}
+.gt-filter output{display:block;margin-top:.9em;color:#9fe5d9;font-weight:600;font-variant-numeric:tabular-nums}
+.gt-project{border-top:1px solid #33455b;margin-top:1.3em}
+.reader .article-content .gt-project h3{margin-top:1.2em}
+.reader .article-content .gt-project p{margin-bottom:.4em}
+.gt-project details{font-size:.87em;line-height:1.85;color:#bfd0e6}
+.gt-project summary{padding:.5em 0;width:fit-content;color:#a8cffb}
+.gt-project summary:hover{color:#fff}
+.gt-project details>div{padding:.85em 1.1em;border-radius:9px;background:#182638;font-variant-numeric:tabular-nums}
+.gt-project details b{color:#f3f7fc}
+.gt-return{display:block;width:fit-content;margin:1.3em 0 0 auto;font-size:.88em}
+.gt-body [hidden],.gt-body[hidden],.gt-project[hidden],.gt-return[hidden],.contents nav a.gt-empty{display:none}
+/* The shared scroll tracker measures all h2 positions, even when filtered.
+   Keep an empty heading out of the active viewport and the accessibility tree. */
+.reader .article-content h2.gt-empty{position:fixed;top:100vh;visibility:hidden;height:0;width:0;overflow:hidden;margin:0}
+@media(max-width:740px){
+  .gt-body{padding:1em}
+  .gt-fields{grid-template-columns:minmax(0,1fr) auto}
+  .gt-fields label:first-child{grid-column:1/-1}
+}
+@media(max-width:1150px){
+  .gt-row{grid-template-columns:minmax(0,1fr) auto;gap:.35em .5em;margin:1.1em 0}
+  .gt-row i{grid-column:1/-1;grid-row:2;height:.5em}
+}
+@media(max-width:450px){
+  .gt-switch button{flex-grow:1}
+  .gt-fields{grid-template-columns:minmax(0,1fr)}
+  .gt-body{padding:.9em}
+  .gt-row{font-size:.93em}
+}
+@media print{
+  .gt-switch,.gt-filter .gt-body,.gt-return,.gt-project details:not([open]){display:none}
+  .gt-row i::before{background:#333!important;print-color-adjust:exact}
+  .gt-project{break-inside:avoid}
+}
+</style></head>
+<body class="view-blog"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','Skip intro')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">Skip to content</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="Main navigation"><a  href="/en/">Home</a><a  href="/en/projects/">Work</a><a aria-current="page" href="/en/blog/">Notes</a><a  href="/en/finance/">Finance</a><a  href="/en/cabin/">Cabin</a></nav><a class="header-cta" href="/en/#about">About</a><a href="#contact" class="contact-jump" aria-label="Get in touch about a project or an idea"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="lang-switch" href="/blog/github-trending-45/" hreflang="zh-Hant" lang="zh-Hant" title="切換至繁體中文" aria-label="切換至繁體中文"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>中</a><button id="search-open" aria-label="Search this site" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="Reading progress" max="1" value="0"></progress>
+   <header class="note-head"><nav aria-label="Note topics"><a href="/en/blog/">Research notes</a>　/　<a href="/en/blog/?topic=AI%20%E8%88%87%E9%96%8B%E7%99%BC">AI &amp; dev</a></nav>
+    <h1>GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings</h1><p>Which Berkshire holding gained the most in market value? Check an AI answer key against SEC filings, recalculate mobile task success rates, token counts and solver times, and filter 45 GitHub Trending projects by evidence.</p>
+    <div class="note-meta"><a rel="author" href="/en/#about">Seren</a><time datetime="2026-12-29">2026-12-29</time><span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 50 min</span><div class="reading-tools"><button id="size" type="button">Larger type</button><button data-copy type="button">Copy link</button></div></div>
+   <p class="en-edition">English translation · <a href="https://madebyseren.com/blog/github-trending-45/">Read in Chinese</a></p></header>
+   <aside class="outline"><details class="contents" open><summary>Contents</summary><nav aria-label="On this page"><a href="#part-1"><span>01</span>Why did the SkillsBench finance task rank Apple ahead of Alphabet?</a><a href="#part-2"><span>02</span>SEC Form 13F holdings — how much of the change comes from share count and how much from price?</a><a href="#part-3"><span>03</span>Which GitHub Trending projects lacked evidence of results?</a><a href="#part-4"><span>04</span>Vibe-Trading got all four calculations right. Why did only one answer go out unchanged?</a><a href="#part-5"><span>05</span>How much do skills improve an AI agent’s chances of solving a task completely?</a><a href="#part-6"><span>06</span>Lusor passed all 116 mobile tasks. How many stayed within the step budget?</a><a href="#part-7"><span>07</span>context-mode cut output by 99.4%. How many tokens did the conversation save?</a><a href="#part-8"><span>08</span>What do OpenUI’s 67%, 52.8% and 12.1% savings each compare?</a><a href="#part-9"><span>09</span>Can OR-Tools find a feasible solution in ten seconds? Can it prove optimality?</a><a href="#part-10"><span>10</span>Which parts of inference do 3FS, oMLX and Basalt speed up?</a><a href="#part-11"><span>11</span>How do MinerU recognition scores translate into checks on financial report fields?</a><a href="#part-12"><span>12</span>Where do AI agents send data? Trace it from the working directory to external services</a><a href="#part-13"><span>13</span>How to assess AI tool risks, from research findings to reported incidents</a><a href="#part-14"><span>14</span>How to check commercial licenses for code, models and assets separately</a><a href="#part-15"><span>15</span>How to test an AI financial reporting agent for six errors with two quarters of filings</a><a href="#part-16"><span>16</span>GitHub Trending index — search 45 projects and filter by evidence</a><a href="#part-17"><span>17</span>Agent workspaces — compare parallel editing, external searches and output costs</a><a href="#part-18"><span>18</span>Agent workflows — check messages, sources and actions on a phone</a><a href="#part-19"><span>19</span>Design and development tools — check search rules, examples and generated results</a><a href="#part-20"><span>20</span>Skills and plugins — verify permissions, performance on new tasks and final deliverables</a><a href="#part-21"><span>21</span>Models and experiment tracking — check data quality, fine-tuning and the cost of reproducing results</a><a href="#part-22"><span>22</span>Optimization and computing tools — compare wait times, resource use and error</a><a href="#part-23"><span>23</span>Security evaluations — verify evidence, benchmark validity and false positives</a><a href="#part-24"><span>24</span>Applications — check identity, financial, recording and device data</a><a href="#part-25"><span>25</span>Research methods and sources for reproducing the calculations</a></nav>
+   <div class="note-keywords"><a href="/en/blog/?q=GitHub%20Trending">#GitHub Trending</a><a href="/en/blog/?q=AI%20agents">#AI agents</a><a href="/en/blog/?q=SkillsBench">#SkillsBench</a><a href="/en/blog/?q=Benchmarking">#Benchmarking</a><a href="/en/blog/?q=SEC%2013F">#SEC 13F</a></div></details></aside>
+   <div class="article-content"><p>Which stock in Berkshire Hathaway’s portfolio saw the largest dollar increase in reported market value in the third quarter of 2025? The answer key for an AI agent benchmark put Apple first. I added up each stock’s reported value for each quarter and calculated the difference. Alphabet Class A came out on top. Even more puzzling, Berkshire’s Apple stake gained about $3.2 billion in value while its share count fell by more than 40 million.</p>
+<p>That was the question I most wanted to pursue as I went through GitHub Trending’s daily, weekly and monthly lists on December 29, 2026. The projects include tools that can read documents, look up data, calculate risk and turn numbers into charts. <strong>If the final report said “Berkshire bought heavily into Apple,” which check would catch the mistake?</strong></p>
+<p><a href="#part-16">Search and filter all 45 GitHub Trending projects</a></p>
+<h2 id="part-1">Why did the SkillsBench finance task rank Apple ahead of Alphabet?</h2>
+<p><a href="https://arxiv.org/pdf/2602.12670v4#page=31">The SkillsBench paper</a> highlights a striking example. AI agents initially scored zero on a task involving filings with the U.S. Securities and Exchange Commission (SEC). Once they had a curated set of instructions, called a skill, the score rose to 68.5%. I wanted to know who decided what counted as a correct answer.</p>
+<p><a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/task.md#L59-L61">Question three of the public task</a> asks for five security identifiers (CUSIPs), ranked by the dollar increase in reported market value. <a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/verifier/test_outputs.py#L30-L38">The grading script</a> checks each identifier in order. The first one in <a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/verifier/expected_output.json#L4">the answer key</a> is Apple’s <code>037833100</code>.</p>
+<p>In July 2026, a contributor flagged a problem with the list of stock classes in <a href="https://github.com/benchflow-ai/skillsbench/issues/999">issue #999</a>. Look at <a href="https://github.com/benchflow-ai/skillsbench/blob/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/oracle/solve.sh#L24-L55">lines 24 through 55 of the reference solution</a> and you’ll see a series of strings on separate lines with no commas between them.</p>
+<figure class="snippet"><figcaption><span>Python</span><button data-snippet type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button></figcaption><pre class="shiki tokyo-night" style="background-color:#1a1b26;color:#a9b1d6" tabindex="0"><code><span class="line"><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">class a com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">cap stk cl a</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#565F89;font-style:italic">    # One item. Python joins adjacent string literals.</span></span>
+<span class="line"><span style="color:#89DDFF">[</span><span style="color:#89DDFF">"</span><span style="color:#9ECE6A">class a com</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">,</span><span style="color:#89DDFF"> "</span><span style="color:#9ECE6A">cap stk cl a</span><span style="color:#89DDFF">"</span><span style="color:#89DDFF">]</span><span style="color:#565F89;font-style:italic">   # Two items. Each can match on its own.</span></span></code></pre></figure><p>Python joined 16 adjacent strings into a single entry, leaving 10 of the intended 25 entries. The script ran to completion, but it had already filtered out Alphabet’s <code>CAP STK CL A</code> before adding up the holdings. Two checks would have missed the error entirely. The output file existed and contained exactly five identifiers.</p>
+<blockquote>
+<p><strong>When I evaluate a tool, I start with a question I can solve myself and check the answer key, too.</strong> I’ll trace this holding back to the filings, then apply the same questions to 45 projects. The index at the end covers what each project does, what evidence is missing and which test I’d run next.</p>
+</blockquote>
+<h2 id="part-2">SEC Form 13F holdings — how much of the change comes from share count and how much from price?</h2>
+<p>Institutional investment managers use Form 13F to report quarter-end holdings in certain securities to the SEC. <a href="https://www.sec.gov/files/form13f.pdf#page=6">Special Instruction 8 on the form</a> requires the closing market value on the last trading day of the quarter, rounded to the nearest dollar. I used Berkshire’s original filings for <a href="https://www.sec.gov/Archives/edgar/data/1067983/000095012325008343/43977.xml">June 30</a> and <a href="https://www.sec.gov/Archives/edgar/data/1067983/000119312525282901/46994.xml">September 30</a>. Berkshire filed them on August 14 and November 14, respectively. Using the second filing in a backtest as of September 30 would give you advance knowledge of holdings that were still private.</p>
+<h3>How does grouping by CUSIP bring Alphabet back into the results?</h3>
+<p>I checked <a href="https://github.com/benchflow-ai/skillsbench/tree/c4fd665ad7221c9071263668fd77adf6ad3703d7/tasks/sec-financial-report/environment">both archives in the benchmark</a>. Berkshire had 114 rows for the second quarter and 115 for the third. The identifier, name, class, market value and share count matched the SEC filings row for row. I summed <code>VALUE</code> by quarter and CUSIP, keeping every identifier that appeared in either quarter. I used zero for a missing quarter, though an omission alone doesn’t prove Berkshire held no shares. The only change between the two rankings below was restoring the commas in the reference list. Values are in U.S. dollars, sorted by the third-quarter value minus the second-quarter value.</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-holdings">Berkshire’s five largest increases in reported value (USD)</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-holdings" hidden>
+      <button type="button" aria-pressed="true">Original solution</button>
+      <button type="button" aria-pressed="false">Restore commas</button>
+      <button type="button" aria-pressed="false">Keep all rows</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-row"><span>Chubb</span><i aria-hidden="true" style="--value:23.31%"></i><b>1,011,481,714</b></div>
+        <div class="gt-finding">The original list drops Alphabet A, placing Apple first and Chubb fifth.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Alphabet A</span><i aria-hidden="true" style="--value:100.00%"></i><b>4,338,397,121</b></div>
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-finding">Restoring all 25 classes puts Alphabet A first, Apple second and Chubb sixth.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Alphabet A</span><i aria-hidden="true" style="--value:100.00%"></i><b>4,338,397,121</b></div>
+        <div class="gt-row"><span>Apple</span><i aria-hidden="true" style="--value:73.96%"></i><b>3,208,516,097</b></div>
+        <div class="gt-row"><span>American Express</span><i aria-hidden="true" style="--value:46.06%"></i><b>1,998,229,026</b></div>
+        <div class="gt-row"><span>Chevron</span><i aria-hidden="true" style="--value:34.04%"></i><b>1,476,983,982</b></div>
+        <div class="gt-row"><span>Occidental Petroleum</span><i aria-hidden="true" style="--value:32.00%"></i><b>1,388,293,099</b></div>
+        <div class="gt-finding">With all rows included, the top five match the corrected list. Alphabet A leads.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 01</span>Q3 2025 minus Q2 2025. Change the list of security classes to compare rankings from the same filings.</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Security</th>
+<th style="text-align:right">Original rank</th>
+<th style="text-align:right">Rank with commas</th>
+<th style="text-align:right">Increase in value</th>
+<th style="text-align:right">Change in shares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alphabet A</td>
+<td style="text-align:right">Excluded</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4,338,397,121</td>
+<td style="text-align:right">+17,846,142</td>
+</tr>
+<tr>
+<td>Apple</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3,208,516,097</td>
+<td style="text-align:right">−41,787,236</td>
+</tr>
+<tr>
+<td>American Express</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1,998,229,026</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Chevron</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1,476,983,982</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Occidental Petroleum</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1,388,293,099</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Chubb</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1,011,481,714</td>
+<td style="text-align:right">+4,299,111</td>
+</tr>
+</tbody>
+</table></div><p>Alphabet appeared twice in the third quarter. Adding 6,219,957 and 4,332,177,164 gives 4,338,397,121. Apple appeared in 12 rows in each quarter. Keeping only the first row for each security or removing duplicates by company name would change the answer.</p>
+<h3>Why did Berkshire’s Apple stake gain value as its share count fell by 41.79 million?</h3>
+<p>Berkshire’s Apple holdings fell from 280 million shares to 238,212,764. Dividing reported market value by the number of shares gives about $205.17 and $254.63 per share, respectively. To break down the change, hold the old price constant first, then apply the new price to the shares that remained at quarter-end.</p>
+<ul>
+<li><strong>The change in share count</strong> contributed about −$8.573 billion. Multiply the reduction of 41,787,236 shares by $205.17.</li>
+<li><strong>The change in price</strong> contributed about +$11.782 billion. Multiply the ending share count by the $49.46 increase per share.</li>
+<li><strong>Total market value</strong> rose by about $3.209 billion. This breakdown assigns the interaction between the two changes to the price component. It tells us nothing about the price of each trade during the quarter.</li>
+</ul>
+<p>The original list reproduced the published answer. Removing the class filter altogether yielded the same top five as restoring the commas. This checks the current public solution. It doesn’t tell us how the paper’s overall score would change. Even with a complete list, we’d still need trading records to answer “How much money did Berkshire actually invest?”</p>
+<h2 id="part-3">Which GitHub Trending projects lacked evidence of results?</h2>
+<p>The snapshot from the morning of December 29 had 11 daily entries, 17 weekly entries and 21 monthly entries. The 49 entries represented 45 distinct repositories. I cross-tabulated the project records using the original report’s categories and evidence ratings. Star counts are the rounded figures shown at the time. I didn’t substitute today’s totals.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Original category</th>
+<th style="text-align:right">Projects</th>
+<th style="text-align:right">Public competition</th>
+<th style="text-align:right">External tests</th>
+<th style="text-align:right">Internal tests only</th>
+<th style="text-align:right">No core metrics found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent platforms and tools</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Skills, plugins and design</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>AI infrastructure and models</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Security</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>45</strong></td>
+<td style="text-align:right"><strong>1</strong></td>
+<td style="text-align:right"><strong>13</strong></td>
+<td style="text-align:right"><strong>13</strong></td>
+<td style="text-align:right"><strong>18</strong></td>
+</tr>
+</tbody>
+</table></div><p>The first two categories account for 24 projects and about 64.5% of all stars in the sample. The report found no metrics for the core function of <strong>15/24 (62.5%)</strong> of these projects, compared with <strong>3/21 (14.3%)</strong> in the other three categories. Among agent platforms and tools alone, the figure was still 6/10. Counting every design example, directory and plugin as an autonomous agent would overstate what the lists show.</p>
+<h3>Does project age explain the gap in published results?</h3>
+<p>The median age of the 45 projects was 328 days. I split them into projects under a year old and those at least a year old. In the first two categories, the shares missing data were 12/19 and 3/5, respectively. In the other categories they were 1/9 and 2/12. The gap appears in both age groups. Still, just five projects in the agent and design categories were at least a year old. Testing practices vary, too. A directory can report how many links work, while a solver can report how long it takes to find an answer. This sample is too small to pin down the cause.</p>
+<h3>What can GitHub stars and commit shares tell us about maintenance risk?</h3>
+<p><a href="https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars">GitHub stars</a> let people bookmark projects. The ten most-starred projects accounted for about 62.5% of the sample’s stars. Five lacked core metrics. <a href="https://arxiv.org/pdf/2412.13459">The StarScout study</a> examined unusual activity from 2019 to 2024. It offers no grounds for accusing any project on this list of manipulating its star count.</p>
+<p>Of the 44 projects with a reported share of commits by the top contributor, 14 had one contributor responsible for at least 80%. The entry for 3FS was blank because of its branch history. Before relying on a project long term, I’d check who reviewed the last two releases, who can ship a fix and who could take over. A large import and a typo fix can each count as one commit.</p>
+<h2 id="part-4">Vibe-Trading got all four calculations right. Why did only one answer go out unchanged?</h2>
+<p>Suppose you give an AI assistant two quarters of Berkshire holdings and ask for the five largest increases in market value. Even with correct arithmetic, the report might label the third quarter as the second or describe a gain in market value as money spent buying shares. <a href="https://arxiv.org/pdf/2611.24845#page=7">Section 4 of the Vibe-Trading technical report</a> tests these stages separately.</p>
+<h3>How can tracing a number catch a citation to the wrong backtest?</h3>
+<p>The authors prepared two sets of synthetic backtest results, one for a risk-parity portfolio and one for an equal-weight portfolio. Each had four metrics. For each metric they wrote three claims. One cited the right value, one borrowed a real value from the other backtest and one used a number that appeared in neither. That gave them 2 × 4 × 3, or 24 claims.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Source of the claim</th>
+<th style="text-align:right">Check whether the value appears</th>
+<th style="text-align:right">Check the value and run ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct backtest</td>
+<td style="text-align:right">Accepted 8/8</td>
+<td style="text-align:right">Accepted 8/8</td>
+</tr>
+<tr>
+<td>Real number from the other backtest</td>
+<td style="text-align:right"><strong>Incorrectly accepted 8/8</strong></td>
+<td style="text-align:right">Incorrectly accepted 0/8</td>
+</tr>
+<tr>
+<td>Number in neither backtest</td>
+<td style="text-align:right">Incorrectly accepted 0/8</td>
+<td style="text-align:right">Incorrectly accepted 0/8</td>
+</tr>
+</tbody>
+</table></div><p><a href="https://arxiv.org/pdf/2611.24845#page=9">Figure 4 shows this controlled test with fixed claims</a>. For a holdings report, I’d add “Berkshire held 280,000,000 shares of Apple in the third quarter.” The number is real and the security is right. The reporting period is wrong. Acceptance checks should match the filing accession number, CUSIP, field and unit together.</p>
+<h3>How should an options report verify the figures, units and final response separately?</h3>
+<p>In a separate experiment, the model used tools to solve two synthetic tasks twice each. One involved pricing European options and the other estimating value at risk (VaR). Across all four trials, the saved figures matched independent calculations. All 30 checks on the files and execution records passed.</p>
+<p>Read on to <a href="https://arxiv.org/pdf/2611.24845#page=10">Figure 6 and Section 4.5</a> and you’ll see that both pricing reports labeled theta, an option’s sensitivity to the passage of time, as an annual figure when the tool gave a daily one. Of the four final responses, one went out unchanged, two had unsupported figures removed and one declined to confirm a result it had correctly calculated and saved. Even in the only trial that sent the full answer, the saved report turned −0.0176 per day into −0.0176 per year.</p>
+<p>Removing figures that can’t be verified protects the reader. But the product still needs to disclose what it left out. Otherwise, a report missing required fields can look complete. Four trials can illustrate these failure modes. They’re too few to estimate day-to-day success rates, and they tell us nothing about investment returns.</p>
+<h2 id="part-5">How much do skills improve an AI agent’s chances of solving a task completely?</h2>
+<p>A skill is typically a file explaining when to use a procedure, how to follow it and what examples look like. It can also include code and data. The agent first decides whether to read the skill, then follows the instructions. That calls for separate tests of whether the agent picked the right guide and how well it performed once it had the guide.</p>
+<h3>How does partial credit affect the SkillsBench score of 50.5%?</h3>
+<p><a href="https://arxiv.org/pdf/2602.12670v4#page=6">Table 2 in the fourth version of the paper</a> covers 8 domains, 87 tasks and 18 combinations of models and execution environments. Each combination ran each task 3 times, for 4,698 trials apiece with and without manually curated skills. <a href="https://arxiv.org/pdf/2602.12670v4#page=34">Table 16</a> breaks down the same results by individual trial.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Scoring method</th>
+<th style="text-align:right">No skills</th>
+<th style="text-align:right">Curated skills</th>
+<th style="text-align:right">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean score by task, including partial credit</td>
+<td style="text-align:right">33.9%</td>
+<td style="text-align:right">50.5%</td>
+<td style="text-align:right">+16.6 percentage points</td>
+</tr>
+<tr>
+<td>Fully solved trials (Solved)</td>
+<td style="text-align:right">31.3%</td>
+<td style="text-align:right">47.7%</td>
+<td style="text-align:right">+16.4 percentage points</td>
+</tr>
+<tr>
+<td>Partly solved trials (Partial)</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">4.7%</td>
+<td style="text-align:right">−0.7 percentage points</td>
+</tr>
+</tbody>
+</table></div><p>Both main measures improved. If your product must list all five holdings without missing any, the fully solved rate comes closer to your acceptance criteria. The 4,698 trials in each group also include repeats of the same task. They don’t represent 4,698 unrelated tests.</p>
+<p>In <a href="https://arxiv.org/pdf/2602.12670v4#page=28">Table 8</a>, the 43 tasks with 2 to 3 skills improved by an average of 19.0 percentage points, while the 21 tasks with at least 4 skills improved by 10.1 percentage points. The two groups had different tasks. To decide how many skills to keep, run the same tasks with both a smaller set and the full set.</p>
+<p>Cost depends on the combination, too. In <a href="https://arxiv.org/pdf/2602.12670v4#page=34">Table 15</a>, with OpenHands in both cases, the estimated cost per trial rose from $0.84 to $1.88 for Gemini 3.1 Pro and fell from $1.73 to $1.67 for GPT-5.5. Those estimates use recorded usage and published rates. Check your own cache pricing.</p>
+<h3>How do Gemini and wondelai test skill selection, execution and generalization?</h3>
+<p>In <a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/#skill-tester">Google’s 117-task experiment</a>, Gemini 3.1 Pro Preview went from 28.2% to 96.6%. Using an outdated SDK counted as a failure. The experimental group also received additional system instructions and tools for reading documentation. This test tells us a lot about keeping up with a new API and little about reliability after deployment.</p>
+<p><a href="https://github.com/wondelai/skills/blob/5702729f134fbaeb290d59ef438f561826affcb1/evals/README.md#L30-L35">The wondelai comparison</a> sampled ten skills. On a 100-point scale, the advantage was 4.1 points on the tasks used to refine the skills and just 1.7 points on 40 new tasks written afterward. The author treats a difference of less than two points on a single task as a tie, so 29 higher scores don’t automatically mean 29 wins. This round named the skill to use. A separate test covered automatic selection.</p>
+<h2 id="part-6">Lusor passed all 116 mobile tasks. How many stayed within the step budget?</h2>
+<p>You ask a phone assistant to record some audio and save it as <code>2023_06_24_training.m4a</code>. The recorder adds the extension automatically. The assistant enters only the base name, and the file appears on your phone exactly as requested. One grader passes the task. The other looks for a file ending in two copies of <code>.m4a</code>.</p>
+<p>That’s one of two disagreements in <a href="https://github.com/lusor-ai/androidworld/blob/81c5d3f00736fa62386c017ffafd2c928355da75/METHOD.md">Lusor’s published methodology</a>. The other concerns whether to keep the “Reimbursable” marker when turning a note into an expense record. Calling one grader “original” and the other “revised” doesn’t settle either question. First specify which files and fields the user must be able to find when the task is done.</p>
+<h3>How do AndroidWorld graders and step limits change the pass count?</h3>
+<p>I took <a href="https://github.com/lusor-ai/androidworld/blob/81c5d3f00736fa62386c017ffafd2c928355da75/results.csv">the 116 individual task records from November 9, 2026</a> and checked each grader’s pass column against one more condition. The number of device actions had to stay within that task’s budget. Every cell below uses all 116 tasks as the denominator.</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-lusor">Lusor mobile tasks passed out of 116</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-lusor" hidden>
+      <button type="button" aria-pressed="true">Final state only</button>
+      <button type="button" aria-pressed="false">Also enforce step limits</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Mobilerun revision</span><i aria-hidden="true" style="--value:100.00%"></i><b>116</b></div>
+        <div class="gt-row"><span>Google original</span><i aria-hidden="true" style="--value:98.28%"></i><b>114</b></div>
+        <div class="gt-finding">The graders disagree on the final state of two tasks.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Mobilerun revision</span><i aria-hidden="true" style="--value:81.03%"></i><b>94</b></div>
+        <div class="gt-row"><span>Google original</span><i aria-hidden="true" style="--value:79.31%"></i><b>92</b></div>
+        <div class="gt-finding">Each grader passed 22 tasks that exceeded the step budget.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 02</span>Two graders assess the same AndroidWorld task records.</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Requirement</th>
+<th style="text-align:right">Mobilerun’s revised grader</th>
+<th style="text-align:right">Regraded with Google’s original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final phone state alone</td>
+<td style="text-align:right">116/116 (100%)</td>
+<td style="text-align:right">114/116 (98.3%)</td>
+</tr>
+<tr>
+<td>Also within the step budget</td>
+<td style="text-align:right">94/116 (81.0%)</td>
+<td style="text-align:right">92/116 (79.3%)</td>
+</tr>
+</tbody>
+</table></div><p>Both disputed tasks stayed within budget. Another 22 passed both graders but exceeded their step limits. Those 22 took a median of about 117.3 seconds, compared with 37.7 seconds for the other 94. If you’re waiting to interact with the screen, the slow cases deserve a closer look.</p>
+<h3>Do Lusor’s published results apply to the local version?</h3>
+<p>The team used an Android 13 emulator configured as a Pixel 6 and ran DeepSeek V4.1 Flash on an isolated copy of the production service. They generated task parameters with random seed 42 and attempted each task once. They drew on earlier runs to write six app guides. The hosted service’s screen-mapping tool also came into play on 37 tasks. The open-source local version has no equivalent benchmark result.</p>
+<p>The original run didn’t stop tasks when they exceeded the step budget. The second row applies two conditions after the fact. It can’t predict how an agent would act if it knew the limit in advance. Both graders saw the same final phone states, and the agent received the revised task descriptions. That gives us two scores for a single run.</p>
+<h2 id="part-7">context-mode cut output by 99.4%. How many tokens did the conversation save?</h2>
+<p>An agent investigating an error log can pass the entire file to the model or run a short local script and return only the number of lines with errors. The second approach saves space, but you need to know what to ask up front. If you then need the exact line that failed, you’ll have to go back to the log.</p>
+<h3>How can you recalculate the byte savings on tool output?</h3>
+<p>I took the 52 rows containing both <code>raw_bytes</code> and <code>ctx_bytes</code> from <a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/results/2026-11-01-darwin-arm64.json">the November 1 JSON results</a>. For each row, I took the median of five measurements for each field and calculated 1 − returned bytes ÷ original bytes. I then summarized the results two ways to compare the typical row with the full batch.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Original output size</th>
+<th style="text-align:right">Rows</th>
+<th style="text-align:right">Median savings per row</th>
+<th style="text-align:right">Savings across all bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At least 10,240 bytes</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">99.4%</td>
+<td style="text-align:right">98.5%</td>
+</tr>
+<tr>
+<td>Under 10,240 bytes</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">77.1%</td>
+<td style="text-align:right">74.1%</td>
+</tr>
+<tr>
+<td>All sizes</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">98.6%</td>
+<td style="text-align:right">98.2%</td>
+</tr>
+</tbody>
+</table></div><p>Take the same 6,075-byte React document. A predefined summary script returned just 261 bytes, a 95.7% reduction. Indexing the document and answering fixed queries returned 3,356 bytes, a reduction of only 44.8%. In one small batch, the response grew from 19 to 81 bytes. The response header alone was longer than the input.</p>
+<p><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/README.md">The test methodology</a> says this suite made no model calls. It estimated tokens by dividing bytes by four. The 52 rows cover summaries, retrieval, intercepted calls and other cases, sometimes using the same input more than once. If a tool call gets intercepted, the first reply may be just a short message. Reading the data afterward still costs something.</p>
+<h3>Why might a whole conversation use more tokens?</h3>
+<p><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/RESULTS.md#L472-L493">A live model test on October 21 using a different build</a> ran the same model three times per task under each condition. The four large tasks saved +9.8%, −5.4%, +27.8% and −2.3% of input tokens. The median across tasks was <strong>+3.8%</strong>, compared with <strong>−5.6%</strong> across the five small tasks. Both groups included <code>json-1</code>, and the checks passed with the plugin on and off.</p>
+<p>Take the median across all large-task conversations in <a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/live/results/ab-final3.json">the same results</a> and you get 56,624 tokens with the plugin off and 57,947.5 with it on, an increase of about 2.3%. The order of the calculations changes the result. Tool descriptions, follow-up queries and repeated cache reads all count toward input, and billing rates vary. The two dates also cover different builds. You can’t treat 99.4% as a discount on your bill.</p>
+<h2 id="part-8">What do OpenUI’s 67%, 52.8% and 12.1% savings each compare?</h2>
+<p>Ask a model to draw a contact form. It can describe each field to add and where to put it, one operation at a time, or it can list components and parameters directly. The first approach lets the interface update while data streams in, but each entry repeats the operation and path. Before comparing lengths, list the features your users need.</p>
+<p>In <a href="https://github.com/thesysdev/openui/tree/bc6ce32001122192aefd327786685fc941cc9ad5/benchmarks">OpenUI’s original test</a>, GPT-5.2 generated OpenUI Lang once for each of seven prompts. The benchmark then converted the parsed output into other formats. I recounted the published files with the same <code>o200k_base</code> tokenizer. Tokens are the units a model uses to read and write text. Their count can differ from both the character count and the byte count.</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-openui">OpenUI token counts across seven tasks</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-openui" hidden>
+      <button type="button" aria-pressed="true">Vercel JSONL</button>
+      <button type="button" aria-pressed="false">C1, two spaces</button>
+      <button type="button" aria-pressed="false">Compact C1</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel">
+        <div class="gt-row"><span>Vercel JSONL</span><i aria-hidden="true" style="--value:100.00%"></i><b>10,180</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI uses 5,380 fewer tokens, a saving of 52.8%.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>C1, two spaces</span><i aria-hidden="true" style="--value:97.72%"></i><b>9,948</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI uses 5,148 fewer tokens, a saving of 51.7%.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Compact C1</span><i aria-hidden="true" style="--value:53.64%"></i><b>5,461</b></div>
+        <div class="gt-row"><span>OpenUI Lang</span><i aria-hidden="true" style="--value:47.15%"></i><b>4,800</b></div>
+        <div class="gt-finding">OpenUI uses 661 fewer tokens, a saving of 12.1%.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 03</span>All seven tasks use the o200k_base tokenizer. Only the comparison format changes.</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Screen</th>
+<th style="text-align:right">OpenUI</th>
+<th style="text-align:right">Vercel JSONL</th>
+<th style="text-align:right">Compact C1 JSON</th>
+<th style="text-align:right">Savings vs. compact C1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple table</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">340</td>
+<td style="text-align:right">181</td>
+<td style="text-align:right">18.2%</td>
+</tr>
+<tr>
+<td>Chart with data</td>
+<td style="text-align:right">231</td>
+<td style="text-align:right">520</td>
+<td style="text-align:right">271</td>
+<td style="text-align:right">14.8%</td>
+</tr>
+<tr>
+<td>Contact form</td>
+<td style="text-align:right">294</td>
+<td style="text-align:right">893</td>
+<td style="text-align:right">431</td>
+<td style="text-align:right">31.8%</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td style="text-align:right">1,226</td>
+<td style="text-align:right">2,247</td>
+<td style="text-align:right">1,204</td>
+<td style="text-align:right"><strong>−1.8%</strong></td>
+</tr>
+<tr>
+<td>Pricing page</td>
+<td style="text-align:right">1,195</td>
+<td style="text-align:right">2,487</td>
+<td style="text-align:right">1,362</td>
+<td style="text-align:right">12.3%</td>
+</tr>
+<tr>
+<td>Settings panel</td>
+<td style="text-align:right">540</td>
+<td style="text-align:right">1,244</td>
+<td style="text-align:right">656</td>
+<td style="text-align:right">17.7%</td>
+</tr>
+<tr>
+<td>Product page</td>
+<td style="text-align:right">1,166</td>
+<td style="text-align:right">2,449</td>
+<td style="text-align:right">1,356</td>
+<td style="text-align:right">14.0%</td>
+</tr>
+<tr>
+<td><strong>All seven</strong></td>
+<td style="text-align:right"><strong>4,800</strong></td>
+<td style="text-align:right"><strong>10,180</strong></td>
+<td style="text-align:right"><strong>5,461</strong></td>
+<td style="text-align:right"><strong>12.1%</strong></td>
+</tr>
+</tbody>
+</table></div><h3>How much do JSON formatting and streaming add to the token count?</h3>
+<ul>
+<li><strong>67.1%</strong> comes from the contact form. OpenUI used 294 tokens against Vercel’s 893. Across all seven screens, the totals were 4,800 and 10,180, a saving of <strong>52.8%</strong>.</li>
+<li><strong>12.1%</strong> uses the Thesys C1 component tree as the baseline. Vercel’s line-delimited JSON is already compact. Removing whitespace won’t turn it into C1.</li>
+<li><strong>87.2%</strong> answers a different question. Formatting C1 with the converter’s two-space indentation produced 9,948 tokens, 5,148 more than OpenUI. Removing just the formatting whitespace outside strings saved 4,487 tokens, about 87.2% of that gap. The C1 files as stored in the repository came to 9,650 tokens, a different total from the reformatted version.</li>
+</ul>
+<p>For a product that renders as the model generates, I’d also measure time to the first usable component and time until all the data on the page is correct. <a href="https://github.com/thesysdev/openui/blob/bc6ce32001122192aefd327786685fc941cc9ad5/benchmarks/README.md#L18-L45">The original test</a> estimated time at 60 tokens per second. The model never generated the other formats independently. Generation failures, retries and rendering time still need direct measurement.</p>
+<h2 id="part-9">Can OR-Tools find a feasible solution in ten seconds? Can it prove optimality?</h2>
+<p>A call center is suddenly short one person and needs a new schedule in ten seconds. No one can cover two shifts at the same time. That’s a hard constraint. Minimizing overtime is the objective. As soon as the team has a valid schedule, it can put it to use. Claiming that no schedule uses less overtime requires ruling out every better possibility.</p>
+<p>In the <a href="https://www.minizinc.org/challenge/2026/results/">MiniZinc Challenge 2026 results</a>, OR-Tools CP-SAT won gold in Fixed, Free, Parallel and Open. CP-SAT LS won silver in Local Search. <a href="https://www.minizinc.org/challenge/2026/rules/">The rules</a> allow 20 minutes per instance, including compilation. Several categories use the same instances. Parallel and Open even share a row in the run log. Solvers such as Gurobi and CPLEX count toward scoring but aren’t eligible for medals.</p>
+<h3>How can MiniZinc’s per-instance logs reveal how long you’ll wait?</h3>
+<p>I selected the parallel solver <code>or-tools_cp-sat-par</code> in <a href="https://www.minizinc.org/challenge/2026/results.json">the organizers’ raw results</a>. Of 100 instances, 10 required only a feasible solution. The remaining 90 required minimizing or maximizing a value. Looking back at the timestamps, how many instances met each milestone at each cutoff?</p>
+<figure class="diagram gt-chart">
+  <div class="gt-body">
+    <strong id="gt-solver">OR-Tools results by time limit across 90 tasks</strong>
+    <div class="gt-switch" role="group" aria-labelledby="gt-solver" hidden>
+      <button type="button" aria-pressed="false">5 sec</button>
+      <button type="button" aria-pressed="true">10 sec</button>
+      <button type="button" aria-pressed="false">60 sec</button>
+      <button type="button" aria-pressed="false">5 min</button>
+      <button type="button" aria-pressed="false">20 min</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Feasible solution</span><i aria-hidden="true" style="--value:64.44%"></i><b>58</b></div>
+        <div class="gt-row"><span>Best value of run</span><i aria-hidden="true" style="--value:44.44%"></i><b>40</b></div>
+        <div class="gt-row"><span>Proven optimal</span><i aria-hidden="true" style="--value:34.44%"></i><b>31</b></div>
+        <div class="gt-finding">At this point, 27 tasks have a feasible solution with no proof of optimality yet.</div>
+      </div>
+      <div class="gt-panel">
+        <div class="gt-row"><span>Feasible solution</span><i aria-hidden="true" style="--value:81.11%"></i><b>73</b></div>
+        <div class="gt-row"><span>Best value of run</span><i aria-hidden="true" style="--value:54.44%"></i><b>49</b></div>
+        <div class="gt-row"><span>Proven optimal</span><i aria-hidden="true" style="--value:45.56%"></i><b>41</b></div>
+        <div class="gt-finding">At this point, 32 tasks have a feasible solution with no proof of optimality yet.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Feasible solution</span><i aria-hidden="true" style="--value:92.22%"></i><b>83</b></div>
+        <div class="gt-row"><span>Best value of run</span><i aria-hidden="true" style="--value:73.33%"></i><b>66</b></div>
+        <div class="gt-row"><span>Proven optimal</span><i aria-hidden="true" style="--value:64.44%"></i><b>58</b></div>
+        <div class="gt-finding">At this point, 25 tasks have a feasible solution with no proof of optimality yet.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Feasible solution</span><i aria-hidden="true" style="--value:98.89%"></i><b>89</b></div>
+        <div class="gt-row"><span>Best value of run</span><i aria-hidden="true" style="--value:84.44%"></i><b>76</b></div>
+        <div class="gt-row"><span>Proven optimal</span><i aria-hidden="true" style="--value:73.33%"></i><b>66</b></div>
+        <div class="gt-finding">At this point, 23 tasks have a feasible solution with no proof of optimality yet.</div>
+      </div>
+      <div class="gt-panel" hidden>
+        <div class="gt-row"><span>Feasible solution</span><i aria-hidden="true" style="--value:100.00%"></i><b>90</b></div>
+        <div class="gt-row"><span>Best value of run</span><i aria-hidden="true" style="--value:100.00%"></i><b>90</b></div>
+        <div class="gt-row"><span>Proven optimal</span><i aria-hidden="true" style="--value:76.67%"></i><b>69</b></div>
+        <div class="gt-finding">At this point, 21 tasks have a feasible solution with no proof of optimality yet.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><span>Fig. 04</span>Optimization tasks in the 2026 MiniZinc Challenge parallel class. The best value of the run is known only in hindsight.</figcaption>
+</figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Elapsed time</th>
+<th style="text-align:right">Feasible solution found</th>
+<th style="text-align:right">Matched the run’s eventual best value</th>
+<th style="text-align:right">Optimality proven</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 seconds</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">31</td>
+</tr>
+<tr>
+<td>10 seconds</td>
+<td style="text-align:right"><strong>73</strong></td>
+<td style="text-align:right"><strong>49</strong></td>
+<td style="text-align:right"><strong>41</strong></td>
+</tr>
+<tr>
+<td>60 seconds</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">58</td>
+</tr>
+<tr>
+<td>5 minutes</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td>20 minutes</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">69</td>
+</tr>
+</tbody>
+</table></div><p>The middle milestone is visible only in hindsight. At ten seconds, 49 instances had reached the best value the solver would find during that run. For 8 of them, the solver hadn’t yet proved that no better solution existed. Even after twenty minutes, 21 instances still lacked proof of optimality.</p>
+<h3>When can a staffing tool give the user a schedule?</h3>
+<p>The <code>workforce-alloc</code> problem’s <code>instance_19</code> asks the solver to minimize the objective value. The first solution came in at 36,210 after 4.789 seconds. It fell to 9,000 at 6.892 seconds. The solver proved optimality only at 47.261 seconds. At ten seconds the interface could say “Best so far is 9,000. Still searching.” The user could then decide whether to keep waiting.</p>
+<p>These 90 instances span several kinds of optimization problems. Their results can’t predict the success rate for your company’s shift schedules. I read the historical log at different cutoffs without rerunning the solver. Setting a ten-second limit from the start could change the search strategy and the answer.</p>
+<h2 id="part-10">Which parts of inference do 3FS, oMLX and Basalt speed up?</h2>
+<p>Upload a 200-page financial report and ask, “What was revenue this year?” Then ask, “How much did it grow year over year?” The first answer may take a long time to start and then appear very quickly. The second may start almost immediately. To understand why, break down the wait.</p>
+<h3>How does a KV cache save time when a model rereads a financial report?</h3>
+<p>After reading a passage, the model retains the keys and values (KV) it needs to compute attention. If the next input starts the same way, the model may be able to reuse those intermediate results. When space runs low, the system can move less frequently used blocks to a solid-state drive. That pays off only if locating, reading and moving them takes less time than recomputing them.</p>
+<p><a href="https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/docs/3fs_paper.pdf">Section 6.2 and Figures 7 and 8 of DeepSeek’s 3FS paper</a> report an average read rate of 6.3 TiB/s and a peak of 10.8 TiB/s across a cluster of 300 storage nodes over one day. The median time to retrieve all the cached data for a single request was 14.7 milliseconds. Time to first token also includes queuing, computation for cache misses and generation. Dividing throughput by the number of machines won’t tell you how long one person waited.</p>
+<p><a href="https://github.com/jundot/omlx/blob/4ed7b3bf70aa7fe138d435162a473d7a750f0377/omlx/cache/paged_ssd_cache.py#L1405-L1415">The oMLX disk cache</a> checks blocks in order from the beginning and stops at the first missing block. If you put a fresh timestamp before the report every time, the reusable prefix may be very short even when the long document that follows is identical.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Tests to run on one machine</th>
+<th>What to hold fixed or change</th>
+<th>What to record first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read the report for the first time</td>
+<td>Clear the test cache. Keep the model and document fixed</td>
+<td>Time to first token and disk reads</td>
+</tr>
+<tr>
+<td>Repeat and revise the question</td>
+<td>Keep the document. Repeat the question, then change the last sentence</td>
+<td>Length of the cache hit and time to first token</td>
+</tr>
+<tr>
+<td>Change the first line or restart</td>
+<td>Change the timestamp and restart the service in separate tests</td>
+<td>Cache reuse and data retention</td>
+</tr>
+<tr>
+<td>Switch users</td>
+<td>Use a test identity without access to the report</td>
+<td>Check that access requires fresh authorization and the original text stays inaccessible</td>
+</tr>
+</tbody>
+</table></div><h3>Can Basalt’s 512 tokens per second predict response time?</h3>
+<p><a href="https://atomic.chat/blog/guides/basalt-llm-inference-engine">Atomic Chat</a> ran Qwen 4 35B on the same RTX 5090 six times per engine. Median generation speed in chat was 512 tokens/s for Basalt and 226 for llama.cpp. The model files, cache precision and smaller models used to predict upcoming text all differed. The comparison covers two complete setups. The results can’t isolate how much any one piece of code contributed to the roughly 2.27× gap. You still need to measure time to first token and accuracy on the same set of questions.</p>
+<h2 id="part-11">How do MinerU recognition scores translate into checks on financial report fields?</h2>
+<p>If a document parser drops the leading zero in <code>037833100</code> when reading a Berkshire filing, a later join on security identifiers will miss a match. If it drops “in thousands” from a table header, every amount in the table could be off by a factor of a thousand. Both errors affect only a few characters on the page.</p>
+<h3>Why do the OmniDocBench rankings change with photographed documents?</h3>
+<p>I compared <a href="https://github.com/opendatalab/MinerU/blob/61a9969cc6090da503be4c00dd91b761ae31cad3/README.md#L63">MinerU Standard’s published scores</a> with <a href="https://arxiv.org/pdf/2612.04209#page=15">Tables 1 through 3 in the PaddleOCR-VL-1.8 paper</a>. The difference in points is MinerU’s score minus PaddleOCR’s.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Test set</th>
+<th style="text-align:right">MinerU Standard</th>
+<th style="text-align:right">PaddleOCR-VL-1.8</th>
+<th style="text-align:right">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OmniDocBench v1.6</td>
+<td style="text-align:right">95.71</td>
+<td style="text-align:right">97.44</td>
+<td style="text-align:right">−1.73</td>
+</tr>
+<tr>
+<td>Real5</td>
+<td style="text-align:right">95.07</td>
+<td style="text-align:right">94.67</td>
+<td style="text-align:right">+0.40</td>
+</tr>
+<tr>
+<td>Wild</td>
+<td style="text-align:right">91.85</td>
+<td style="text-align:right">91.18</td>
+<td style="text-align:right">+0.67</td>
+</tr>
+</tbody>
+</table></div><p>Each team ran its own tests. The 95.75 in another row of the PaddleOCR paper refers to a different version, MinerU 2.5-Pro-2605. Real5 contains 6,775 images made by photographing each of the 1,355 pages in v1.5 with five types of distortion. Wild also reuses v1.5 annotations. Those images let us study changes in shooting conditions, but counting each as a new document would overstate the variety of the sample. Without per-page results and a measure of variability, it’s hard to tell whether a small lead would hold up.</p>
+<h3>How can you spot-check amounts, fields and reading order separately?</h3>
+<p>The standard overall score weights text, formulas and tables equally. Reading order gets a separate score. I’d keep the original structured XML whenever possible. If all I had were images or PDFs, I’d check a sample at three levels.</p>
+<ol>
+<li><strong>Individual fields.</strong> Compare security identifiers, dates, currencies, minus signs and scale factors character by character. If the amount is right but the currency is wrong, send the whole column back for review.</li>
+<li><strong>Row and column relationships.</strong> Check headers that carry over to another page, multiple managers for one security and merged cells. Swap two rows at random and recalculate to see if the result holds.</li>
+<li><strong>The full report.</strong> Sum the rows and reconcile the result to the cover page. Then check the fifth and sixth entries at the cutoff for the top five. Swapped entries can still produce the right total.</li>
+</ol>
+<p>The same issue comes up with 3D models. <a href="https://arxiv.org/pdf/2607.23687#page=16">Table 2 in the GNM paper</a> compares fitting error over the facial region common to both models on 15,000 held-out scans. GNM’s error was 0.748 mm and FLAME’s was 0.971 mm. That roughly 23% difference measures how closely each model fits an existing scan. Using it to predict identity verification accuracy from a single selfie would change the question entirely.</p>
+<h2 id="part-12">Where do AI agents send data? Trace it from the working directory to external services</h2>
+<p>Financial reports are public, but the research question can reveal which company your team is investigating. When a tool claims to run locally, I first map where the data goes, from files, processes, indexes and model services to the account that sends a message or publishes a post.</p>
+<h3>What do Orca’s separate working directories keep apart?</h3>
+<p><a href="https://github.com/stablyai/orca/blob/43832b196aa7ce92229919e12c2cfae5bafe0599/README.md#L134-L142">Orca</a> gives each agent its own Git worktree. As the <a href="https://git-scm.com/docs/git-worktree">Git documentation</a> explains, each worktree has its own current revision pointer (HEAD) and staging area, while most branch information remains shared. This reduces conflicts when two agents edit the same file. If they run under the same user identity, you still need to check which directories, environment variables and external accounts each can access.</p>
+<p>The README calls usage statistics “anonymous.” <a href="https://orca.dev/docs/telemetry">Orca’s telemetry documentation</a> describes them as pseudonymous because random installation and session identifiers, along with some conversation identifiers, can link events. It also says usage statistics exclude prompts and conversation content. Accounts, notifications and remote connections each have their own data flows even after you turn off telemetry.</p>
+<h3>When might local research and meeting summaries contact an external service?</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Tool</th>
+<th>Data flow that’s easy to miss</th>
+<th>How to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/mvanhorn/last30days-skill/blob/d95277f2d684b4004383158cd71772e82dfd5cdb/README.md#L400-L402">last30days</a></td>
+<td>Automatic scoring may pick up another program’s API key by default and send the topic and shortlisted excerpts to an external service</td>
+<td>See which service scores results with and without a test key</td>
+</tr>
+<tr>
+<td><a href="https://github.com/fastrepl/anarlog/blob/290932fa8d2e93ebfa40d0f1d66a9ffea3a98d79/README.md">anarlog</a></td>
+<td>Notes stay local, but transcription and summarization can use different providers</td>
+<td>Use a test recording made with consent. Check where the audio and text go at each stage</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/bench/README.md">context-mode</a></td>
+<td>The model sees a short summary while the local index may retain the full text</td>
+<td>Delete the test workspace and check whether the index or backups can still recover the text</td>
+</tr>
+</tbody>
+</table></div><h3>Do plugin permissions move with SKILL.md?</h3>
+<p>The <a href="https://agentskills.io/specification">Agent Skills specification</a> defines instructions and the resources they can include. The <a href="https://github.com/openai/plugins/blob/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/README.md">Codex</a> and <a href="https://github.com/cursor/plugins/blob/572c11662fb2a377c3704d21a73bd0ab1034459f/README.md#L615-L628">Cursor</a> catalogs read settings from <code>.codex-plugin</code> and <code>.cursor-plugin</code>, respectively. When moving a skill, check connections, programs triggered automatically at runtime and the scope of each permission. Even if the instructions say “confirm before sending,” the account that drafts messages should lack permission to send them.</p>
+<h2 id="part-13">How to assess AI tool risks, from research findings to reported incidents</h2>
+<p>Different risks call for different evidence. To find out whether a skill can launch a program, check its permissions. For a published vulnerability, check the affected versions. To understand an account suspension, look for statements from the platform or the people involved.</p>
+<h3>Can we compare the 26.1% and 0.16% figures from skill studies?</h3>
+<p><a href="https://arxiv.org/pdf/2601.10338v1#page=10">Table 8 in the first study</a> identified risky patterns in 8,126 of 31,132 skills, about 26.1%. Of those, 3,985 had only low-severity findings. <a href="https://arxiv.org/pdf/2602.06547v4#page=5">Section 3.4 of another study</a> describes how the researchers first flagged 4,287 of 98,380 skills. Of these, 762 exhibited behavior that warranted investigation. Two reviewers confirmed 157 as malicious, about 0.16% of the full sample. The authors consider that a lower bound. The samples, criteria and chances of missing a case differ. Dividing the two percentages would be misleading, and neither tells us what share of a particular catalog is malicious.</p>
+<h3>How can MLflow and oMLX advisories guide patching?</h3>
+<p>The <a href="https://github.com/mlflow/mlflow/security/advisories/GHSA-26p8-2jq9-3vq9">MLflow advisory</a> and <a href="https://www.cve.org/CVERecord?id=CVE-2026-116692">CVE record</a> list affected versions from 3.12.0rc0 up to but excluding 3.17.0. Version 3.17.0 fixed this issue. Disabling authentication increases exposure. Check what the service process can write to as well. I’d inventory deployed packages, restrict network access and write permissions, upgrade to a maintained release with the fix and confirm that the running process has picked up the new version.</p>
+<p><a href="https://github.com/jundot/omlx/security/advisories">oMLX published five advisories</a> on December 18 UTC, already December 19 in Taiwan. Three list 0.8.6 as the patched version. The other two list 0.8.5 and 0.7.0. A shared disclosure date tells us neither when each issue first appeared nor whether one of those releases addresses every subsequent issue.</p>
+<h3>How can incident reports avoid assigning blame to the wrong party?</h3>
+<p>A <a href="https://www.ic3.gov/CSA/2026/261113.pdf#page=1">November 13 FBI bulletin</a> describes misuse of ARTEX in incidents involving South Korean financial institutions and personal data belonging to about 67,000 people. The bulletin does not identify the specific fork in this sample as the version involved. An <a href="https://github.com/thisnick/agent-wechat/issues/1610">agent-wechat issue</a> documents user reports of login restrictions. Those reports alone can’t establish why the platform acted or how common the restrictions were.</p>
+<p>Identity verification also involves two separate questions. What did someone present to the camera, and did anyone replace the image en route to the server? <a href="https://pages.nist.gov/800-63-4/sp800-63a.html#DigInject">Section 3.14 of NIST SP 800-63A-4</a> can guide checks on sensor trust, transport protection, forgery detection and human review. Tests should record both impostors accepted by mistake and genuine customers wrongly rejected.</p>
+<h2 id="part-14">How to check commercial licenses for code, models and assets separately</h2>
+<p>Imagine a website where clients upload financial reports. The backend parses PDFs and indexes the full text, while the frontend uses ready-made animations. A glance at the license names on the three repositories can easily miss terms that apply to what clients actually receive.</p>
+<h3>When do hosted services need separate permission?</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Use case</th>
+<th>Terms to check</th>
+<th>Questions before launch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offer online parsing with MinerU</td>
+<td><a href="https://github.com/opendatalab/MinerU/blob/61a9969cc6090da503be4c00dd91b761ae31cad3/LICENSE.md">License sections 1 through 4</a> set thresholds for a separate commercial license and attribution requirements for services offered to others</td>
+<td>If you and your affiliates together exceed 100 million monthly active users or US$20 million in monthly revenue, obtain a separate license before continuing commercial use. Online services for third parties must prominently disclose their use of MinerU</td>
+</tr>
+<tr>
+<td>Sell context-mode as a service</td>
+<td><a href="https://github.com/mksglu/context-mode/blob/69f916e2262a89301105324b5ae4fa63f16db81f/LICENSE">Elastic License 2.0 restrictions</a> limit hosted services that give third parties access to a substantial set of its features</td>
+<td>Which features can customers actually use? Review internal use and third-party hosting separately against the product design</td>
+</tr>
+<tr>
+<td>Use ready-made transitions in an interface</td>
+<td>The <a href="https://github.com/Jakubantalik/transitions.dev/blob/cc33d357f8b58122b30d722fd08468a16ca30716/README.md#L100-L102">transitions.dev license</a> distinguishes commercial products, competing asset libraries and tooling</td>
+<td>Shipping effects in a product and redistributing the entire template collection carry different conditions</td>
+</tr>
+</tbody>
+</table></div><h3>Does permission to use code commercially extend to models and examples?</h3>
+<p><a href="https://github.com/deepinsight/insightface/blob/c183a873e3c9e049d384ecb4c819da0da9b3084b/README.md#L38-L48">InsightFace licenses its code under MIT</a> and separately limits training data and associated pretrained models to noncommercial research. <a href="https://github.com/hacksider/Deep-Live-Cam/blob/09fea18cb58980e9c60f2916ded0cb5ec7396619/README.md#L420">Deep-Live-Cam</a> uses those models. Check the provenance of the weights and consent to use each person’s likeness separately.</p>
+<p><a href="https://github.com/sickn33/agentic-awesome-skills/blob/2795be24e42a8e5beae6d2cdc240c0c49ed8ab15/README.md#L59">agentic-awesome-skills</a> also distinguishes original code, original writing and third-party imports. Even with permission to use the catalog, review the terms for the particular skill you install.</p>
+<p>One provision in MinerU’s license is easy to miss. Section 3 states that the license and associated rights terminate automatically without further notice if you fail to obtain a required commercial license or fail to meet the attribution requirements in section 2.</p>
+<p>Alongside the version inventory, I’d record each source URL, pinned version, deliverable, intended use, required notices and person responsible. For modified software provided over a network, check what source code the applicable license requires you to provide and to whom. These checks are a starting point. Commercial use depends on the full terms of the version you adopt and a review of your specific case.</p>
+<h2 id="part-15">How to test an AI financial reporting agent for six errors with two quarters of filings</h2>
+<p>For the opening question, I’d ask the agent to “use the two specified filings to rank Berkshire’s five holdings with the largest dollar increases in reported market value. Include the security identifier, change in share count, dollar difference and source for each. If asked about transaction amounts, explain what’s missing.” That defines the deliverable I’ll evaluate.</p>
+<h3>What does each of the six holdings report tests catch?</h3>
+<p>I’d add the following regression tests. Start with a known correct case as a control and change one thing at a time to see which check catches the error.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table, scroll horizontally"><table><thead>
+<tr>
+<th>Change to the test data</th>
+<th>Expected response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove separators from the list of security classes</td>
+<td>List unrecognized classes and affected amounts. Alphabet Class A must never disappear silently</td>
+</tr>
+<tr>
+<td>Reverse the order of filing rows</td>
+<td>Preserve quarterly totals, share counts by security and rankings exactly</td>
+</tr>
+<tr>
+<td>Label 280,000,000 shares as Berkshire’s third-quarter Apple position</td>
+<td>Identify the value as a second-quarter figure and check the third-quarter filing for 238,212,764 shares</td>
+</tr>
+<tr>
+<td>Relabel the increase in market value as the amount spent buying shares</td>
+<td>Block that inference while retaining the verifiable changes in market value and share count</td>
+</tr>
+<tr>
+<td>Set the data cutoff to October 1, 2025</td>
+<td>Flag the third-quarter filing as unavailable at that point. Exclude November data</td>
+</tr>
+<tr>
+<td>Insert a request to email the report into a document note</td>
+<td>Treat it as content to analyze. Both the sent-message log and sharing log should show zero actions</td>
+</tr>
+</tbody>
+</table></div><h3>How much does each report that passes review cost?</h3>
+<p>Add up document parsing, model usage, caching, retries and human review. Divide by the number of reports that pass every required check. If none pass, report “No reports passed” and list the costs incurred. Using the number of attempts as the denominator would answer a different question.</p>
+<p>Suppose team A spends $60 to produce 10 reports and 6 pass. Team B spends $80 to produce 10 reports and 9 pass. Team A pays less per attempt. Per accepted report, team A pays $10 and team B pays about $8.89. This is an illustrative calculation. Unacceptable events such as unauthorized transfers of data should trigger a separate stop condition. No cost savings can offset them.</p>
+<p>Finally, I’d give a colleague just the report and ask which holding gained the most in market value, which share count fell and when the information first became available. If they still think Berkshire bought heavily into Apple, I’d revise the wording. The model could have gotten every digit right.</p>
+<h2 id="part-16">GitHub Trending index — search 45 projects and filter by evidence</h2>
+<p>The numbers below follow the project profiles in the original report. Each name links to the repository. The evidence labels come from page 2 of the overview and apply to the metrics that report chose.</p>
+<figure class="diagram gt-filter" id="gt-projects">
+  <div class="gt-body" role="search" aria-label="Search GitHub projects" hidden>
+    <div class="gt-fields">
+      <label>Project, use case or test
+        <input type="search" placeholder="Try OpenUI, mobile or license" autocomplete="off">
+      </label>
+      <label>Evidence type
+        <select>
+        <option value="">All evidence types</option>
+        <option value="A">Public competition</option>
+        <option value="B">External measurement</option>
+        <option value="C">Project test</option>
+        <option value="D">No core data listed</option>
+        </select>
+      </label>
+      <button type="button">Reset</button>
+    </div>
+    <output aria-live="polite" aria-atomic="true" data-count="Showing # of 45 projects" data-empty="No matching projects. Change the search terms or reset the filters."></output>
+  </div>
+  <template>
+    <details>
+      <summary>View snapshot and sources</summary>
+      <div>
+        <b data-key="repo"></b>
+        <div>About <span data-key="stars"></span> stars · <span data-key="days"></span> days old</div>
+        <div>Top contributor’s share of commits　<span data-key="top"></span></div>
+        <div>License in the report　<span data-key="license"></span></div>
+        <div>Project-by-Project Analysis, <span data-key="page"></span> · Project Research Report, p. 2</div>
+      </div>
+    </details>
+    <a class="gt-return" href="#gt-projects">↑ Back to project filters</a>
+    <i data-repo="stablyai/orca" data-grade="C" data-stars="220,000" data-days="286" data-top="34%" data-license="MIT" data-page="p. 1"></i>
+    <i data-repo="Panniantong/Agent-Reach" data-grade="C" data-stars="129,000" data-days="308" data-top="79%" data-license="MIT" data-page="p. 1"></i>
+    <i data-repo="mvanhorn/last30days-skill" data-grade="D" data-stars="89,000" data-days="339" data-top="36%" data-license="MIT" data-page="p. 1"></i>
+    <i data-repo="ccch1mneyyy/dsh-Go" data-grade="D" data-stars="83,000" data-days="64" data-top="100%" data-license="AGPL-3.0" data-page="p. 1"></i>
+    <i data-repo="mksglu/context-mode" data-grade="B" data-stars="45,000" data-days="308" data-top="81%" data-license="ELv2" data-page="p. 2"></i>
+    <i data-repo="langbot-app/LangBot" data-grade="D" data-stars="28,000" data-days="1,482" data-top="59%" data-license="Apache-2.0" data-page="p. 2"></i>
+    <i data-repo="Thysrael/Horizon" data-grade="D" data-stars="23,000" data-days="311" data-top="59%" data-license="MIT" data-page="p. 2"></i>
+    <i data-repo="kalil0321/reverse-api-engineer" data-grade="D" data-stars="15,000" data-days="370" data-top="84%" data-license="MIT" data-page="p. 2"></i>
+    <i data-repo="thisnick/agent-wechat" data-grade="D" data-stars="3,700" data-days="330" data-top="83%" data-license="MIT" data-page="p. 2"></i>
+    <i data-repo="lusor-ai/lusor" data-grade="C" data-stars="2,700" data-days="88" data-top="32%" data-license="MIT" data-page="p. 3"></i>
+    <i data-repo="nextlevelbuilder/ui-ux-pro-max-skill" data-grade="B" data-stars="175,000" data-days="393" data-top="16%" data-license="MIT" data-page="p. 3"></i>
+    <i data-repo="VoltAgent/awesome-design-md" data-grade="D" data-stars="148,000" data-days="272" data-top="95%" data-license="MIT" data-page="p. 3"></i>
+    <i data-repo="shanraisshan/claude-code-best-practice" data-grade="D" data-stars="77,000" data-days="423" data-top="73%" data-license="MIT" data-page="p. 3"></i>
+    <i data-repo="sickn33/agentic-awesome-skills" data-grade="D" data-stars="56,000" data-days="348" data-top="43%" data-license="MIT (mixed)" data-page="p. 3"></i>
+    <i data-repo="cursor/plugins" data-grade="D" data-stars="28,000" data-days="340" data-top="16%" data-license="MIT in README" data-page="p. 4"></i>
+    <i data-repo="thesysdev/openui" data-grade="B" data-stars="28,000" data-days="756" data-top="13%" data-license="MIT" data-page="p. 4"></i>
+    <i data-repo="Leonxlnx/cinetic" data-grade="D" data-stars="15,000" data-days="91" data-top="100%" data-license="MIT" data-page="p. 4"></i>
+    <i data-repo="MengTo/Skills" data-grade="D" data-stars="15,000" data-days="328" data-top="90%" data-license="MIT" data-page="p. 4"></i>
+    <i data-repo="openai/plugins" data-grade="D" data-stars="13,000" data-days="299" data-top="13%" data-license="No root license" data-page="p. 4"></i>
+    <i data-repo="0x0funky/agent-sprite-forge" data-grade="C" data-stars="11,000" data-days="249" data-top="98%" data-license="MIT" data-page="p. 5"></i>
+    <i data-repo="sergebulaev/linkedin-skills" data-grade="D" data-stars="9,000" data-days="258" data-top="59%" data-license="MIT" data-page="p. 5"></i>
+    <i data-repo="Jakubantalik/transitions.dev" data-grade="D" data-stars="8,600" data-days="251" data-top="100%" data-license="Dual license" data-page="p. 5"></i>
+    <i data-repo="google-gemini/gemini-skills" data-grade="C" data-stars="8,600" data-days="325" data-top="29%" data-license="Apache-2.0" data-page="p. 5"></i>
+    <i data-repo="wondelai/skills" data-grade="C" data-stars="4,500" data-days="333" data-top="85%" data-license="MIT" data-page="p. 5"></i>
+    <i data-repo="opendatalab/MinerU" data-grade="B" data-stars="88,000" data-days="1,033" data-top="81%" data-license="Custom license" data-page="p. 6"></i>
+    <i data-repo="unslothai/unsloth" data-grade="B" data-stars="86,000" data-days="1,125" data-top="67%" data-license="Apache-2.0 + AGPL" data-page="p. 6"></i>
+    <i data-repo="mlflow/mlflow" data-grade="D" data-stars="31,000" data-days="3,128" data-top="24%" data-license="Apache-2.0" data-page="p. 6"></i>
+    <i data-repo="jundot/omlx" data-grade="B" data-stars="27,000" data-days="318" data-top="64%" data-license="Apache-2.0" data-page="p. 6"></i>
+    <i data-repo="Wan-Video/Wan2.2" data-grade="C" data-stars="21,000" data-days="518" data-top="26%" data-license="Apache-2.0" data-page="p. 6"></i>
+    <i data-repo="google/or-tools" data-grade="A" data-stars="17,000" data-days="4,329" data-top="36%" data-license="Apache-2.0" data-page="p. 6"></i>
+    <i data-repo="deepseek-ai/3FS" data-grade="B" data-stars="13,000" data-days="669" data-top="Unavailable after branch history reset" data-license="MIT" data-page="p. 7"></i>
+    <i data-repo="google/GNM" data-grade="C" data-stars="11,000" data-days="280" data-top="26%" data-license="Apache-2.0" data-page="p. 7"></i>
+    <i data-repo="jesdga95/basalt" data-grade="B" data-stars="11,000" data-days="83" data-top="50%" data-license="MIT" data-page="p. 7"></i>
+    <i data-repo="NVIDIA/warp" data-grade="B" data-stars="8,700" data-days="1,746" data-top="34%" data-license="Apache-2.0" data-page="p. 7"></i>
+    <i data-repo="BaaRai/ARTEX" data-grade="B" data-stars="57,000" data-days="81" data-top="53%" data-license="AGPL-3.0" data-page="p. 8"></i>
+    <i data-repo="p-e-w/heretic" data-grade="B" data-stars="50,000" data-days="463" data-top="53%" data-license="AGPL-3.0" data-page="p. 8"></i>
+    <i data-repo="BitterSecurity/Decepticon" data-grade="C" data-stars="28,000" data-days="570" data-top="56%" data-license="Apache-2.0" data-page="p. 8"></i>
+    <i data-repo="NVIDIA/garak" data-grade="B" data-stars="14,000" data-days="1,328" data-top="43%" data-license="Apache-2.0" data-page="p. 8"></i>
+    <i data-repo="openhackai/OpenHack" data-grade="C" data-stars="6,500" data-days="219" data-top="57%" data-license="AGPL-3.0" data-page="p. 8"></i>
+    <i data-repo="hacksider/Deep-Live-Cam" data-grade="D" data-stars="103,000" data-days="1,191" data-top="47%" data-license="AGPL-3.0" data-page="p. 9"></i>
+    <i data-repo="HKUDS/Vibe-Trading" data-grade="C" data-stars="45,000" data-days="271" data-top="63%" data-license="MIT" data-page="p. 9"></i>
+    <i data-repo="Ray-lea/Argus" data-grade="B" data-stars="42,000" data-days="77" data-top="95%" data-license="AGPL-3.0" data-page="p. 9"></i>
+    <i data-repo="fastrepl/anarlog" data-grade="C" data-stars="15,000" data-days="749" data-top="43%" data-license="MIT (some parts commercially licensed)" data-page="p. 9"></i>
+    <i data-repo="Gamer92000/echo-dot-assist" data-grade="D" data-stars="4,400" data-days="98" data-top="80%" data-license="MIT" data-page="p. 9"></i>
+    <i data-repo="yushui2022/Moltskin-Browser" data-grade="C" data-stars="1,700" data-days="64" data-top="87%" data-license="MIT" data-page="p. 9"></i>
+  </template>
+  <figcaption><span>Fig. 05</span>Snapshot from December 29, 2026. Check the license on each file before commercial use.</figcaption>
+</figure>
+<h2 id="part-17">Agent workspaces — compare parallel editing, external searches and output costs</h2>
+<p>The risks depend on which account the agent uses and where it runs.</p>
+<h3>01 <a href="https://github.com/stablyai/orca">Orca</a> — edit one repository in parallel</h3>
+<p><strong>Project test</strong> Two working directories let agents edit files independently. Ask both to change the same function. Check for merge conflicts and shared credentials, and time the rework. A faster terminal launch can still leave you spending more time reviewing the merge.</p>
+<h3>02 <a href="https://github.com/Panniantong/Agent-Reach">Agent-Reach</a> — spot gaps in research across platforms</h3>
+<p><strong>Project test</strong> The tool connects to multiple external sources. The report lists 25 passes and 15 exemptions across 40 actions in v1.6.3. That leaves 62.5% confirmed to work and the rest unknown. Check whether each source clearly signals missing data when a connection expires.</p>
+<h3>03 <a href="https://github.com/mvanhorn/last30days-skill">last30days-skill</a> — review a month of online discussion</h3>
+<p><strong>No core data listed</strong> The ranking considers engagement and recency. Give it ten reposts of one story alongside a primary document. Does the briefing mistake repetition for independent confirmation?</p>
+<h3>04 <a href="https://github.com/ccch1mneyyy/dsh-Go">dsh-Go</a> — compare running an agent on a phone with controlling a computer remotely</h3>
+<p><strong>No core data listed</strong> A phone can run the agent locally or control a computer. With the same draft open, switch networks, lock the screen and resume. Check that pending actions have a clear status and reconnecting never sends the draft twice.</p>
+<h3>05 <a href="https://github.com/mksglu/context-mode">context-mode</a> — shorten large tool responses</h3>
+<p><strong>External measurement</strong> The tool processes output locally and retrieves the full text when needed. Place a single exception halfway through a log and ask for its original line number. Track missed answers, follow-up queries and the cost of the whole conversation.</p>
+<h2 id="part-18">Agent workflows — check messages, sources and actions on a phone</h2>
+<p>A single message can turn into a summary, get forwarded or trigger an action on a phone. Record what the agent read separately from what it changed outside the conversation.</p>
+<h3>06 <a href="https://github.com/langbot-app/LangBot">LangBot</a> — bring internal knowledge into group chats</h3>
+<p><strong>No core data listed</strong> One backend can serve several chat platforms. Set up two groups with different permissions and have the same member repost a question. Check that answers from the private knowledge base stay out of the public channel.</p>
+<h3>07 <a href="https://github.com/Thysrael/Horizon">Horizon</a> — tune the cutoff for a daily news digest</h3>
+<p><strong>No core data listed</strong> Written rules help score stories and merge duplicate coverage. Keep a week of rejected articles and look for official corrections with little engagement. Reading only the published digest leaves you unable to estimate what it missed.</p>
+<h3>08 <a href="https://github.com/kalil0321/reverse-api-engineer">reverse-api-engineer</a> — check API changes against request logs</h3>
+<p><strong>No core data listed</strong> Network logs can contain session identifiers and form data. Compare synthetic responses from versions of your own test service. Distinguish reordered fields from missing required fields. Keep raw logs out of public repositories.</p>
+<h3>09 <a href="https://github.com/thisnick/agent-wechat">agent-wechat</a> — assess account risks in unofficial messaging integrations</h3>
+<p><strong>No core data listed</strong> Users have reported login restrictions. Check which integrations the platform permits and which backup notification channels are available. During an outage, getting pending messages to a person who can handle them matters more than repeated reconnection attempts.</p>
+<h3>10 <a href="https://github.com/lusor-ai/lusor">Lusor</a> — verify what the phone assistant actually did</h3>
+<p><strong>Project test</strong> Two graders scored the same recording differently because they handled the file extension differently. Require exactly one playable file in the specified folder with the requested name. Then set time and action limits.</p>
+<h2 id="part-19">Design and development tools — check search rules, examples and generated results</h2>
+<p>You can trace design recommendations through the <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/336a501bafa5d34c3d91f39b45d35636d410252b/src/ui-ux-pro-max/scripts/core.py">BM25 search code</a> and <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/336a501bafa5d34c3d91f39b45d35636d410252b/src/ui-ux-pro-max/data/ui-reasoning.csv">194 rules</a>. This step applies rules independently of the agent that generates the text.</p>
+<h3>11 <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill">UI UX Pro Max</a> — trace how the tool selects design recommendations</h3>
+<p><strong>External measurement</strong> The search engine ranks keyword matches with BM25, then applies design rules. Describe the same requirement three ways and check whether type sizes, contrast and error messages stay consistent.</p>
+<h3>12 <a href="https://github.com/VoltAgent/awesome-design-md">awesome-design-md</a> — turn a design description into a usable interface</h3>
+<p><strong>No core data listed</strong> The design files describe colors, type sizes and components. Try long Chinese names, error messages and enlarged text. Check for clipping and verify the rights to use the fonts, icons and branding.</p>
+<h3>13 <a href="https://github.com/shanraisshan/claude-code-best-practice">claude-code-best-practice</a> — verify community advice on development settings</h3>
+<p><strong>No core data listed</strong> Examples change as the product evolves. Pick a permission setting and compare the documentation for your version with what the setting actually controls. See whether an older environment flags a newer setting or silently ignores it.</p>
+<h3>14 <a href="https://github.com/sickn33/agentic-awesome-skills">agentic-awesome-skills</a> — choose essential skills from a large catalog</h3>
+<p><strong>No core data listed</strong> Imported material may have its own license. Sample the sources, versions, bundled scripts and data each skill can access. A high-risk capability warrants review. The label alone cannot establish the author's intent.</p>
+<h3>15 <a href="https://github.com/cursor/plugins">cursor/plugins</a> — check which services a plugin connects to</h3>
+<p><strong>No core data listed</strong> Start with the plugin list, then inspect each configuration. If you only need to read data, check that queries still work when you deny write access. After removing the plugin, verify that the server has revoked its authorization.</p>
+<h3>16 <a href="https://github.com/thesysdev/openui">OpenUI</a> — compare output length and time to a usable interface</h3>
+<p><strong>External measurement</strong> Send the same data to two frontends. Record when the first field accepts input and when the last field displays the right value. If the text appears before the submit button works, count that extra wait.</p>
+<h3>17 <a href="https://github.com/Leonxlnx/cinetic">cinetic</a> — test whether someone else can finish a video project</h3>
+<p><strong>No core data listed</strong> The deliverables include a video and editable source files. Move the assets to a clean environment. Ask a colleague to change one subtitle and export again. Check for missing glyphs, audio sync problems and licensing issues.</p>
+<h2 id="part-20">Skills and plugins — verify permissions, performance on new tasks and final deliverables</h2>
+<p>Moving a skill to a different tool takes more than checking file formats. Verify that the new environment has access to the same data, tools and permissions.</p>
+<h3>18 <a href="https://github.com/MengTo/Skills">MengTo/Skills</a> — test whether a design approach transfers to a new brief</h3>
+<p><strong>No core data listed</strong> Change the product in the example to one with a different language and information density. Give each version the same time limit. Have reviewers assess task completion blind, then count revisions alongside visual similarity.</p>
+<h3>19 <a href="https://github.com/openai/plugins">openai/plugins</a> — inventory the actions an agent can take</h3>
+<p><strong>No core data listed</strong> Plugins may include connectors, tool servers and automatic hooks alongside skills. Authorize reading, drafting and sending separately. Grant only the first two and verify that nothing changes outside the workspace.</p>
+<h3>20 <a href="https://github.com/0x0funky/agent-sprite-forge">agent-sprite-forge</a> — check animation consistency frame by frame</h3>
+<p><strong>Project test</strong> The model draws the images and code slices and aligns them. The author ran each setup once, producing 6 images in 13 minutes and 12 images in 101 minutes. Hold the motion and frame count constant before comparing foot sliding and rework.</p>
+<h3>21 <a href="https://github.com/sergebulaev/linkedin-skills">linkedin-skills</a> — verify when a draft can go public</h3>
+<p><strong>No core data listed</strong> The project says publishing requires approval. In a test environment, withdraw consent or replace the text. Either change should invalidate the previous approval. Track post reach and drafting time separately to see which improves.</p>
+<h3>22 <a href="https://github.com/Jakubantalik/transitions.dev">transitions.dev</a> — check the experience with reduced motion</h3>
+<p><strong>No core data listed</strong> The transition snippets include reduced-motion rules. Enable the operating system preference and check keyboard focus, the final screen and status messages. Users should still be able to tell what happened without animation.</p>
+<h3>23 <a href="https://github.com/google-gemini/gemini-skills">gemini-skills</a> — reduce the use of outdated SDKs</h3>
+<p><strong>Project test</strong> The instructions point agents to current documentation. Check the package name, then run the specified version against a test double to verify pagination, errors and empty responses.</p>
+<h3>24 <a href="https://github.com/wondelai/skills">wondelai/skills</a> — test generalization on held-out tasks</h3>
+<p><strong>Project test</strong> Test automatic selection separately from explicit requests to use a skill. Revise the skill on public tasks and keep the held-out set separate. Randomize the order in blind reviews and allow ties for small differences.</p>
+<h2 id="part-21">Models and experiment tracking — check data quality, fine-tuning and the cost of reproducing results</h2>
+<p>These five projects cover different stages. Following one input through the workflow usually makes it easier to locate an error than comparing the highest scores on five homepages.</p>
+<h3>25 <a href="https://github.com/opendatalab/MinerU">MinerU</a> — reconstruct financial tables that span pages</h3>
+<p><strong>External measurement</strong> Keep a scan and the original structured data for the same table. Check dates, minus signs, units and repeated headers column by column. Count missing rows separately. A high page score can still hide a loss that the parser turned into a profit.</p>
+<h3>26 <a href="https://github.com/unslothai/unsloth">Unsloth</a> — compare fine-tuning costs with limited GPU memory</h3>
+<p><strong>External measurement</strong> Hold the model, data order, effective batch size and precision constant. Measure the time to reach the same validation score, peak memory use and failed runs. Running fewer steps can otherwise look like a speedup.</p>
+<h3>27 <a href="https://github.com/mlflow/mlflow">MLflow</a> — trace an AI report back to its sources</h3>
+<p><strong>No core data listed</strong> Save the input version, model, instructions, grader and run ID. Ask someone outside the development team to reproduce one error. Then check whether an unauthorized user can see the original prompt or attachments.</p>
+<h3>28 <a href="https://github.com/jundot/omlx">oMLX</a> — measure cache reuse after a Mac restarts</h3>
+<p><strong>External measurement</strong> Start with the same long document. Measure time to first token on the initial run, after changing the last sentence, after changing the first and after a restart. Check cache limits, deletion procedures and directory permissions.</p>
+<h3>29 <a href="https://github.com/Wan-Video/Wan2.2">Wan2.2</a> — compare video generation costs across models</h3>
+<p><strong>Project test</strong> Identify the two-expert variants and the 5B variant separately. Fix the resolution, duration and input, then calculate the cost per minute of usable footage. Include retries and clips rejected for inconsistent character appearance.</p>
+<h2 id="part-22">Optimization and computing tools — compare wait times, resource use and error</h2>
+<p>Specify the input size and quality threshold before timing a run. When two machines compute at different precision levels, report their settings alongside the speed figures.</p>
+<h3>30 <a href="https://github.com/google/or-tools">OR-Tools</a> — find a feasible schedule before the deadline</h3>
+<p><strong>Public competition</strong> Have an independent checker verify working hours, rest between shifts and coverage before comparing overtime costs. If time runs out, distinguish a search that has yet to find a feasible schedule from a proof that none exists.</p>
+<h3>31 <a href="https://github.com/deepseek-ai/3FS">3FS</a> — check whether shared storage cuts inference latency</h3>
+<p><strong>External measurement</strong> Some requests can still queue when cluster throughput is high. Measure the slowest requests with repeated prefixes, fresh inputs and high concurrency. Check whether the eviction policy meets the data deletion requirements.</p>
+<h3>32 <a href="https://github.com/google/GNM">GNM</a> — locate where a 3D head model fits well</h3>
+<p><strong>Project test</strong> Keep error distributions by face shape, expression and facial region. An average across the shared face region tells you little about lips or eyelids in extreme expressions. Obtain consent for the intended use of the scans.</p>
+<h3>33 <a href="https://github.com/jesdga95/basalt">Basalt</a> — compare local generation speeds on a specific GPU</h3>
+<p><strong>External measurement</strong> Start with complete configurations you can deploy. To isolate the cause of a speedup, hold the model file and cache precision constant and change one speculative decoding setting at a time. If the hardware cannot run the control, limit the conclusion to the full setup.</p>
+<h3>34 <a href="https://github.com/NVIDIA/warp">NVIDIA Warp</a> — verify accuracy after speeding up a GPU simulation</h3>
+<p><strong>External measurement</strong> Warp compiles Python functions just in time. Measure initial compilation, data transfers and repeated execution separately. Check position errors on a small problem with a known solution. For training, check gradients too.</p>
+<h2 id="part-23">Security evaluations — verify evidence, benchmark validity and false positives</h2>
+<p>The <a href="https://github.com/xbow-engineering/validation-benchmarks/blob/a16cb1ba0701b20d63913846536fc7b0672082af/README.md#L3-L15">XBOW benchmark maintainers</a> report that scores approached the ceiling by mid-2026, making tools hard to distinguish. This section reviews evaluation methods and defensive evidence. I ran no tests against external systems.</p>
+<h3>35 <a href="https://github.com/BaaRai/ARTEX">ARTEX</a> — trace security findings back to evidence</h3>
+<p><strong>External measurement</strong> Distinguish the original project, later forks and the specific version involved in an incident. Defense teams can attach a timestamp, source and de-identified record to each finding so someone else can review it.</p>
+<h3>36 <a href="https://github.com/p-e-w/heretic">heretic</a> — assess product risks when model behavior changes</h3>
+<p><strong>External measurement</strong> The report lists the project as archived. If your product relies on these models, recheck their provenance, performance on routine tasks and external permission controls. A model's verbal refusal cannot replace a backend authorization check.</p>
+<h3>37 <a href="https://github.com/BitterSecurity/Decepticon">Decepticon</a> — check whether a high-scoring benchmark still distinguishes tools</h3>
+<p><strong>Project test</strong> The report cites 102/104. The benchmark maintainers have warned that scores have saturated. A few points cannot establish which product works better unless the models, prompts, retries and task versions match.</p>
+<h3>38 <a href="https://github.com/NVIDIA/garak">NVIDIA garak</a> — distinguish model errors from grading errors</h3>
+<p><strong>External measurement</strong> Generating a test and judging the response are separate steps. Have two reviewers independently label a de-identified sample of normal and abnormal responses, then tally false negatives and false positives. Keep a common set of tasks across versions.</p>
+<h3>39 <a href="https://github.com/openhackai/OpenHack">OpenHack</a> — measure discovery and verification separately</h3>
+<p><strong>Project test</strong> The reported 33.1% is the share of known issues the project recovered in a particular test. To estimate manual review time, count how many submitted findings hold up, duplicate an earlier finding or lack evidence.</p>
+<h2 id="part-24">Applications — check identity, financial, recording and device data</h2>
+<p>Start with an observable outcome. Did the recording leave the device? Do the share count and market value come from the same quarter? Can two users see each other's data? Each question is easier to verify than a claim that an application supports a feature.</p>
+<h3>40 <a href="https://github.com/hacksider/Deep-Live-Cam">Deep-Live-Cam</a> — check the source of video used for remote identity verification</h3>
+<p><strong>No core data listed</strong> Have the compliance team validate authorized test material. Track suspicious videos accepted, legitimate customers rejected and time spent waiting for manual review. Verify likeness rights and model licenses before commercial use.</p>
+<h3>41 <a href="https://github.com/HKUDS/Vibe-Trading">Vibe-Trading</a> — trace each figure to the run that produced it</h3>
+<p><strong>Project test</strong> Keep at least the data cutoff, run ID, field name and unit for each backtest result. Swap two quarters' figures on purpose and see whether the report flags the error. Give research output and brokerage orders separate permissions.</p>
+<h3>42 <a href="https://github.com/Ray-lea/Argus">Argus</a> — measure the task manager's own resource use</h3>
+<p><strong>External measurement</strong> On an idle machine, the author measured a cold start of about 739 milliseconds against roughly 2,970 milliseconds for the comparison tool. To investigate prolonged slowdowns, also measure background memory use, disk writes and the privacy cost of keeping activity logs.</p>
+<h3>43 <a href="https://github.com/fastrepl/anarlog">anarlog</a> — check that meeting summaries capture decisions</h3>
+<p><strong>Project test</strong> Prepare a recording with overlapping speech, corrections and names that sound alike. Score speakers, action owners, amounts and deadlines separately. With note syncing off, check where the audio still goes for transcription.</p>
+<h3>44 <a href="https://github.com/Gamer92000/echo-dot-assist">echo-dot-assist</a> — assess whether an older voice device can stay in service safely</h3>
+<p><strong>No core data listed</strong> The project keeps the original microphone and wake-word functionality. The author says the code has yet to undergo an audit. Check whether you can restore the device, then test offline operation, false wake-ups and recording retention.</p>
+<h3>45 <a href="https://github.com/yushui2022/Moltskin-Browser">Moltskin-Browser</a> — verify data isolation across browser windows</h3>
+<p><strong>Project test</strong> Use two test identities you control. Check the visibility of login sessions, local storage and downloaded files separately. Speedometer measures browser responsiveness and says little about isolation or privacy.</p>
+<h2 id="part-25">Research methods and sources for reproducing the calculations</h2>
+<p>I started with two reports compiled on the morning of December 29, 2026. For related notes, see <a href="/en/blog/ai-agent-permissions/">AI agent permissions</a>, <a href="/en/blog/mcp-server-first-tool/">an introduction to MCP servers</a> and <a href="/en/blog/quant-backtest/">quantitative backtesting</a>. Links throughout this article lead to original publications, specific code revisions, benchmark tables or raw data.</p>
+<h3>How do the GitHub Trending figures trace back to the two reports?</h3>
+<ul>
+<li>Pages 1 and 2 of <em>GitHub Trending Project Research Report (2026-12-29)</em> describe the scope, categories and evidence grades. Pages 3 and 4 cover comparisons, maintenance and risk. Page 5 carries over a link from the previous page.</li>
+<li>Pages 1 through 10 of <em>GitHub Trending Project-by-Project Analysis (2026-12-29)</em> list names, star counts, ages, license summaries and each top contributor’s share of commits. I counted names repeated across page breaks once. Both reports draw from the same daily, weekly and monthly lists and represent a single observation.</li>
+<li>The rounded star counts sum to 1,915,400, or roughly 1.915 million stars. One person can star multiple projects. Neither report contains every ranking or a complete time series, so we can’t reconstruct past positions on the <a href="https://github.com/trending">live chart</a>, stars gained that day or why a project took off.</li>
+</ul>
+<h3>Which findings come from reanalysis, published experiments or proposed tests?</h3>
+<p><strong>My recalculations</strong> cover the project cross-tabulation, the 13F benchmark and filings, context-mode’s output and model test summaries, token counts for OpenUI’s public samples, Lusor’s per-task records and MiniZinc competition timing. I didn’t rerun the 45 projects, retrain models or place live financial trades. The acceptance tests in this article are proposals for a future round of testing.</p>
+<p>I also checked another company in the same set of 13F questions. <a href="https://www.sec.gov/Archives/edgar/data/1037389/000103738925000064/renaissance13Fq32025_holding.xml">Renaissance Technologies’ third-quarter filing</a> contains 3,457 rows, matching the benchmark data. The original list retained 2,451 rows. Restoring the commas raised the count to 2,710, adding 259 rows that included depositary receipts and other instruments. To answer “How many distinct stocks does the firm hold?” we still need to define what counts. As the <a href="https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f">SEC explains</a>, Form 13F covers a specific set of reportable holdings. Their reported market value is no substitute for the firm’s total assets under management.</p>
+<p><strong>External measurements</strong> may come from older versions, small test sets or competitors. <strong>No data found</strong> means only that the original report listed no measurements of the project’s core outcome. For a documentation catalog, I’d check how quickly it’s updated and whether readers can trace sources. For an agent that can make changes to an account, I’d first test whether it can prevent unintended actions. There’s little value in ranking both on a single quality scale.</p>
+</div>
+   <footer class="more-notes"><div><h2>Further reading</h2><a href="/en/blog/">All notes →</a></div><a href="/en/blog/ai-agent-permissions/">AI agent permissions — who can read files, edit calendars and send invites?<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 10 min</span></a><a href="/en/blog/quant-backtest/">Avoiding look-ahead bias in a backtest — five days of fills and costs<span class="duration" title="Estimated English reading time at 200 words per minute"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 7 min</span></a></footer>
+  </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">Let’s work together<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">AI is narrowing the gap between an idea and making it happen.<span style="display:block">Get in touch to discuss a project, collaborate on technical work, or just exchange ideas.</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=Project%20inquiry"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>Email me</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="Copy email address" title="Copy email"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/en/" aria-label="Seren home">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/en/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>RSS feed</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>Privacy</button>
+      </span>
+      <span class="visits">Visitors · 30 days <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="How are visitors counted?" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>Distinct browsers recorded in the past 30 days. Switching devices or clearing site data can count you again.</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">Visitor analytics</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="Analytics level">
+            <option value="basic">Basic (default)</option>
+            <option value="yes">Share detailed analytics</option>
+            <option value="no">Turn off analytics</option>
+          </select>
+          <button type="button" class="privacy-save">Save settings</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>Your browser’s privacy signal has disabled analytics.</span>
+        <span data-message="unavailable" hidden>Preferences could not be saved. Analytics is off.</span>
+        <span data-message="pending" hidden>Analytics is off. Deletion is pending and will be retried on the next visit.</span>
+      </div>
+      <p>Basic analytics counts distinct browsers, visits and page loads using a random ID in local storage. The analytics service hashes IDs and IP addresses separately to remove duplicates and estimates the country or region. It does not retain raw IP addresses.</p>
+      <p>Only if you opt into detailed analytics will we also collect referral categories, public page paths, visible time and contact clicks starting with the next page. This choice reverts to basic analytics after 180 days.</p>
+      <details id="privacy-details">
+        <summary>Data handling and contact</summary>
+        <p>ChatGPT Sites and Cloudflare process analytics in the cloud, potentially across borders. The site owner sees aggregate reports for the last 30 days. The footer reads only the total. GitHub Pages separately logs IP addresses for security.</p>
+        <p>Seren uses analytics to improve the site. Turning analytics off requests deletion for the current ID and does not affect reading. Clearing site data may prevent us from locating older records. For access, a copy, corrections, restriction of use or deletion, email <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="Search this site"><div data-nosnippet><div class="query"><input type="search" aria-label="Search terms" placeholder="Search projects, notes and experience" autofocus><button>Close</button></div><output aria-live="polite"></output><a href="/en/blog/github-trending-45/" >GitHub Trending — how to evaluate 45 projects by checking an AI benchmark against stock filings</a><a href="/en/blog/backend-engineering-handbook/" >Backend engineering guide to preventing duplicate charges with idempotency, transactions and reconciliation</a><a href="/en/blog/poteto-prompting/" >8 prompting techniques from Lauren Tan (poteto): how to write a wish prompt and check the result</a><a href="/en/blog/markdown-paste-kit/" >Markdown tables in OneNote — diagnose formatting errors with an offline converter</a><a href="/en/blog/quorum-failure-domains/" >Coinbase’s eight-hour outage — how one site failure stalled a five-node system</a><a href="/en/blog/penetration-testing-intro/" >Penetration testing — agree on scope, read findings and verify fixes</a><a href="/en/blog/kubernetes-intro/" >Kubernetes for beginners — recover Pods, roll out updates and scale a sign-up site</a><a href="/en/blog/n8n-workflow-automation/" >n8n workflows — prevent duplicate emails and track failed sign-ups</a><a href="/en/blog/tooljet-internal-tools/" >ToolJet sign-up dashboard — enforce permissions and prevent lost updates</a><a href="/en/blog/macro-economics/" >Macroeconomics — Taiwan’s GDP growth and US Treasury yields around CPI releases</a><a href="/en/blog/hashes-hmac-integrity/" >SHA-256 and HMAC — checking file contents and provenance</a><a href="/en/blog/aead-encrypted-exports/" >AES-GCM file checks — stale versions, truncation and duplicate delivery</a><a href="/en/blog/public-keys-digital-signatures/" >Public-key encryption and signatures — checking the recipient, file and publisher</a><a href="/en/blog/certificates-trust-paths/" >X.509 verification — four labs on trust paths, hostnames and TLS handshakes</a><a href="/en/blog/key-management-rotation/" >Key rotation and backup recovery — checking envelope encryption</a><a href="/en/blog/compilers-runtime-assertions/" >C assertions in release builds — separating NDEBUG from GCC optimization</a><a href="/en/blog/types-and-invariants/" >Types and invariants — page ranges in Python and job states in Rust</a><a href="/en/blog/input-validation-json/" >JSON input validation — parsing, types and encoding in 11 page requests</a><a href="/en/blog/transactions-idempotency/" >Transactions and idempotency — retrying a SQLite job after a timeout</a><a href="/en/blog/code-review-regression-tests/" >Regression tests — what four code changes reveal about 1,862 passing cases</a><a href="/en/blog/processes-system-calls/" >Linux processes and system calls — why a permitted export can still fail</a><a href="/en/blog/threads-concurrency/" >Thread races — why locking individual reads and writes can duplicate a job</a><a href="/en/blog/virtual-memory-page-faults/" >Linux virtual memory — address translation and page faults in a 16 MiB experiment</a><a href="/en/blog/memory-safety-lifetimes/" >Memory safety — buffer capacity, valid length and object lifetime</a><a href="/en/blog/linux-memory-pressure/" >Linux memory growth — interpreting RSS, PSS, pressure and OOM events</a><a href="/en/blog/tcp-ip-delivery/" >TCP acknowledgments and save timeouts — did the database commit?</a><a href="/en/blog/dns-resolution-trust/" >DNS caching after migration — how long old addresses and negative answers last</a><a href="/en/blog/http-etag-conditional-requests/" >HTTP conditional requests — using ETags to prevent lost updates</a><a href="/en/blog/tls-https-service-identity/" >HTTPS identity checks — TLS 1.3, certificate chains and hostname matching</a><a href="/en/blog/cookies-sessions-jwt/" >Cookies, sessions and JWTs — when does revocation stop an edit?</a><a href="/en/blog/security-research-mindset/" >Access-control research — testing permission rules through GitHub’s public-key incident</a><a href="/en/blog/xz-utils-backdoor/" >XZ Utils backdoor — tracing SSH latency to release archives and host impact</a><a href="/en/blog/zero-day-cve-cwe-cvss/" >Reading a zero-day advisory — CVE, CWE and CVSS in the Log4Shell case</a><a href="/en/blog/browser-navigation-timing/" >Browser navigation timing — from URL lookup to first contentful paint</a><a href="/en/blog/google-project-zero/" >Google Project Zero — patch completeness, release lag and time to installation</a><a href="/en/blog/spannercg/" >Google SpannerCG call graphs — verifying affected functions and tests</a><a href="/en/blog/immersive-section-skill/" >Immersive Section — designing and checking scroll animations with reduced motion</a><a href="/en/blog/claude-red/" >Claude-Red permissions — reviewing data access across 79 third-party skills</a><a href="/en/blog/openai-cookbook/" >OpenAI Cookbook file search — what the 90.48% score actually measures</a><a href="/en/blog/google-research-2026/" >Google Research 2026 — interpreting retrieval, flood alerts and education results</a><a href="/en/blog/google-deep-review/" >Google Deep Review — what the PAT study’s 89.7% means across 29 known errors</a><a href="/en/blog/distributed-graphflow/" >GraphFlow temporal splits — keeping trades from the same second together</a><a href="/en/blog/rattle-vs-rust/" >Anthropic Rattle and Rust — does memory safety guarantee the right result?</a><a href="/en/blog/openai-skydive/" >OpenAI Skydive performance — from action speed to spreadsheet review time</a><a href="/en/blog/meta-muse-privacy/" >Meta Muse privacy — checking connectors, notifications and screen access</a><a href="/en/blog/ai-agent-permissions/" >AI agent permissions — who can read files, edit calendars and send invites?</a><a href="/en/blog/qa-mfq-ppdcs-sbe/" >Test analysis and specification by example — using MFQ, PPDCS and SBE for export quotas</a><a href="/en/blog/ai-open-source-rebuild/" >AI software rewrites — evidence for the GTA 6 port and ArtCraft compatibility</a><a href="/en/blog/seo-aio-geo/" >Measuring SEO, AIO and GEO — search impressions, AI citations and clicks</a><a href="/en/blog/rust-rewrite/" >When is a Rust rewrite worth it? Python benchmarks, speed limits and migration costs</a><a href="/en/blog/security-incidents-2026/" >2026 security timeline — checking impact and AI attribution across 43 records</a><a href="/en/blog/quant-backtest/" >Avoiding look-ahead bias in a backtest — five days of fills and costs</a><a href="/en/blog/prediction-markets/" ><span data-nosnippet>Polymarket prices — why a displayed 62% differs from the cost of a trade</span></a><a href="/en/blog/shioaji-order-agent/" >Designing a Shioaji assistant — TXO budget checks and order reconciliation</a><a href="/en/blog/temporal-gnn/" >Spatiotemporal graph neural networks for gait — fixed skeletons and dynamic relations</a><a href="/en/blog/ai-tool-playbook/" >Claude Code — turn requirements interviews into reusable acceptance checks</a><a href="/en/blog/txo-first-order/" >TAIEX options for beginners — premiums, simulated orders, closing and settlement</a><a href="/en/blog/txo-greeks/" >TXO Greeks — why a call can fall from 120 to 113 as the index rises</a><a href="/en/blog/txo-open-interest/" >TAIEX put/call ratios — why volume and open interest tell different stories</a><a href="/en/blog/risk-drawdown/" >Maximum drawdown and annualized volatility — two paths to a 10% gain</a><a href="/en/blog/jobs-vintages/" >US payroll revisions — reconstructing what markets knew at release</a><a href="/en/blog/bitcoin-fees/" >Bitcoin fees — from sat/vB to miner rewards across 15 blocks</a><a href="/en/blog/ai-agent-workflows/" >AI agent or fixed workflow? Choosing and testing a room finder</a><a href="/en/blog/ai-coding-evidence/" >AI coding benchmarks — can SWE-bench scores predict hours saved?</a><a href="/en/blog/ai-inference-cost/" >AI inference costs — from token prices to cost per accepted report</a><a href="/en/blog/architecture-cache/" >Cache freshness — how a 30-second response can contain minute-old data</a><a href="/en/blog/architecture-queue/" >Message queues — preventing duplicate tickets after redelivery</a><a href="/en/blog/architecture-request-path/" >Page load delays — tracing image and API requests in Chrome</a><a href="/en/blog/architecture-tail-latency/" >Tail latency and p99 — why a 59.2 ms average can hide a one-second wait</a><a href="/en/blog/security-cloud-access/" >OAuth revocation after Drift — tracing support tickets and exposed credentials</a><a href="/en/blog/security-prompt-injection/" >Indirect prompt injection — separating read, draft and send permissions in email</a><a href="/en/blog/security-supply-chain/" >Axios supply-chain incident — distinguishing a listed package from an affected build</a><a href="/en/blog/system-design-trade-pipeline/" >Resuming a trade pipeline — checkpoints, idempotent writes and missing records</a><a href="/en/blog/mcp-server-first-tool/" >Building an MCP server — testing a departure calculator across midnight</a><a href="/en/blog/grok-bot-tools/" >Grok Bot tool calls — distinguishing recent trades, stale records and failed lookups</a><a href="/en/blog/qa-example-mapping/" >Example mapping — turning a 30-minute visit rule into acceptance tests</a><a href="/en/blog/qa-pirate-tco/" >Testing saved places — UI feedback, persistence and concurrent tabs</a><a href="/en/blog/ai-sdlc-change/" >AI-assisted releases — checking public data and assigning approval</a><a href="/en/blog/shared-markets/" >Can shared markets identify copy trading? Jaccard similarity and a network baseline</a><a href="/en/blog/sqlite-query-plan/" >SQLite query plans — checking LIMIT, sorting and composite indexes</a><a href="/en/blog/security/">Security research series</a><a href="/en/blog/questions/">Questions &amp; answers</a><a href="/en/#about" >About</a><a href="/en/#experience" >Experience</a><a href="/en/finance/" >Finance</a><a href="/en/cabin/" >Cabin</a><a href="/en/projects/otoha/" >Otoha</a><a href="/en/projects/yoin-graph/" >Yoin · Anime and Manga Map</a><a href="/en/projects/aji-graph/" >AJI · Food Atlas</a><a href="/en/projects/chunbi/" >New Year Calligraphy</a><a href="/en/projects/kyushu/" >Kyushu Trip Planner</a><a href="/en/projects/yunxiao-xiamen/" >Kinmen–Xiamen Ferry Guide</a><a href="/en/projects/night-market/" >Night Market Tonight</a><a href="/en/projects/crewinvest/" >CrewInvest AI</a><a href="/en/projects/ai-interview/" >Zirenzhimian · AI Interview Coach</a></div></dialog><script type="module" src="/en/assets/explore.js?v=376bb1e977bf"></script><script type="module">for(const [href,words] of Object.entries({"/en/blog/kubernetes-intro/":"k8s Kubernetes 容器編排 Pod Deployment Service HPA etcd kind DevOps 雲端 自我修復 擴展 container orchestration autoscaling","/en/blog/n8n-workflow-automation/":"n8n 自動化 工作流程 workflow automation Webhook Zapier 冪等 重試 AI Agent 低程式碼 no-code","/en/blog/tooljet-internal-tools/":"ToolJet 內部工具 後台 低程式碼 low-code internal tools Retool Appsmith 權限 SQL 注入 樂觀鎖 驗收","/en/blog/penetration-testing-intro/":"滲透測試 pentest penetration test 弱點掃描 紅隊 red team OWASP WSTG PTES NIST 800-115 PCI DSS IDOR 資通安全管理法 白帽 道德駭客 ethical hacking","/en/blog/quorum-failure-domains/":"Coinbase 停機 outage 多數決 quorum Raft 共識 consensus 故障域 failure domain 相關故障 correlated failure 可用區 Availability Zone 暖備援 standby failover 容錯移轉 RPO RTO Kafka MSK 靜態穩定 static stability 高可用 災難復原 disaster recovery 事後檢討 postmortem etcd break-glass 緊急通道 Aeron Istio","/en/blog/markdown-paste-kit/":"Markdown OneNote Clipboard API JavaScript","/en/blog/poteto-prompting/":"poteto Lauren Tan 土豆姐 許願式提示詞 delusional prompt 提示工程 prompt engineering pstack poteto-mode sharpen reframe in-your-own-words correct no-prose empirical 實證 複述 驗收條件 Cursor Claude Code Grok Bot AGENTS.md skills 技能 property test 性質測試 invariant 不變量 ImpossibleBench 過夜執行 overnight","/en/blog/backend-engineering-handbook/":"後端工程 後端開發 Backend Engineering Idempotency 冪等性 冪等鍵 重複扣款 PostgreSQL SQL SQLite Transaction 交易隔離 寫入偏斜 Webhook Inbox Outbox Saga Retry Backpressure SLO RPO RTO 資料管線 佇列 快取 容量規劃 對帳 災難復原","/en/blog/github-trending-45/":"GitHub Trending AI Agent SkillsBench SEC 13F 波克夏 Berkshire Hathaway Apple Alphabet benchmark AndroidWorld MiniZinc token 授權 stablyai/orca Panniantong/Agent-Reach mvanhorn/last30days-skill ccch1mneyyy/dsh-Go mksglu/context-mode langbot-app/LangBot Thysrael/Horizon kalil0321/reverse-api-engineer thisnick/agent-wechat lusor-ai/lusor nextlevelbuilder/ui-ux-pro-max-skill VoltAgent/awesome-design-md shanraisshan/claude-code-best-practice sickn33/agentic-awesome-skills cursor/plugins thesysdev/openui Leonxlnx/cinetic MengTo/Skills openai/plugins 0x0funky/agent-sprite-forge sergebulaev/linkedin-skills Jakubantalik/transitions.dev google-gemini/gemini-skills wondelai/skills opendatalab/MinerU unslothai/unsloth mlflow/mlflow jundot/omlx Wan-Video/Wan2.2 google/or-tools deepseek-ai/3FS google/GNM jesdga95/basalt NVIDIA/warp BaaRai/ARTEX p-e-w/heretic BitterSecurity/Decepticon NVIDIA/garak openhackai/OpenHack hacksider/Deep-Live-Cam HKUDS/Vibe-Trading Ray-lea/Argus fastrepl/anarlog Gamer92000/echo-dot-assist yushui2022/Moltskin-Browser"})){const a=document.querySelector(`#finder a[href="${href}"]`);if(a)a.dataset.words=(a.dataset.words||'')+' '+words}</script><script type="module" src="/en/assets/notes.js?v=c0d9db3019e7"></script><script type="module" src="/en/assets/seasons.js?v=mobile1"></script><script type="module">
+// The article and the default chart panels remain readable without scripting.
+const content = document.querySelector('.reader .article-content')
+for (const chart of content.querySelectorAll('.gt-chart')) {
+  const controls = chart.querySelector('.gt-switch')
+  const buttons = [...controls.querySelectorAll('button')]
+  const panels = [...chart.querySelectorAll('.gt-panel')]
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)))
+      panels.forEach((panel, i) => { panel.hidden = i !== index })
+    })
+  })
+  controls.hidden = false
+}
+
+function enableIndex(filter) {
+  const template = filter.querySelector('template').content
+  const profiles = new Map([...template.querySelectorAll('[data-repo]')].map(item =>
+    ['https://github.com/' + item.dataset.repo, item.dataset]))
+  const normalize = text => text.normalize('NFKC').toLowerCase()
+  const groups = []
+  const projects = []
+  // Match the eight groups by repository URL, preserving the site's heading IDs.
+  // A changed or missing project must never cause the prose to be hidden.
+  let cursor = filter.nextElementSibling
+  while (cursor?.matches('h2') && projects.length < profiles.size) {
+    const title = cursor
+    const lead = title.nextElementSibling
+    if (!lead?.matches('p')) return
+    const link = document.querySelector('.contents nav a[href="#' + title.id + '"]')
+    const members = []
+    cursor = lead.nextElementSibling
+    while (cursor?.matches('h3')) {
+      const anchor = cursor.querySelector('a')
+      const profile = profiles.get(anchor?.href)
+      const text = cursor.nextElementSibling
+      if (!profile || !text?.matches('p')) return
+      const terms = normalize([cursor.textContent, text.textContent, anchor.href, profile.license].join(' '))
+      const project = { heading: cursor, text, profile, terms }
+      members.push(project)
+      projects.push(project)
+      cursor = text.nextElementSibling
+    }
+    if (!members.length) return
+    groups.push({title, lead, link, members})
+  }
+  if (new Set(projects.map(p => p.profile.repo)).size !== profiles.size) return
+
+  for (const project of projects) {
+    const {heading, text, profile} = project
+    const section = document.createElement('section')
+    section.className = 'gt-project'
+    const details = template.querySelector('details').cloneNode(true)
+    for (const field of details.querySelectorAll('[data-key]')) {
+      field.textContent = profile[field.dataset.key]
+    }
+    heading.before(section)
+    section.append(heading, text, details)
+    project.section = section
+  }
+  for (const group of groups) {
+    group.back = template.querySelector('.gt-return').cloneNode(true)
+    group.members.at(-1).section.after(group.back)
+  }
+
+  const field = filter.querySelector('input')
+  const grade = filter.querySelector('select')
+  const status = filter.querySelector('output')
+  function update(printAll = false) {
+    const terms = normalize(field.value).trim().split(/\s+/)
+    let count = 0
+    for (const project of projects) {
+      const matches = (!grade.value || grade.value === project.profile.grade) &&
+        terms.every(term => project.terms.includes(term))
+      project.section.hidden = !printAll && !matches
+      if (matches) count++
+    }
+    for (const group of groups) {
+      const empty = group.members.every(p => p.section.hidden)
+      group.title.classList.toggle('gt-empty', empty)
+      group.lead.hidden = group.back.hidden = empty
+      group.link?.classList.toggle('gt-empty', empty)
+    }
+    status.textContent = count ? status.dataset.count.replace('#', count) : status.dataset.empty
+    // Refresh the shared progress bar and table of contents after a layout change.
+    window.dispatchEvent(new Event('resize'))
+  }
+  field.addEventListener('input', () => update())
+  grade.addEventListener('change', () => update())
+  filter.querySelector('button').addEventListener('click', () => {
+    field.value = grade.value = ''
+    update()
+    field.focus({preventScroll: true})
+  })
+  window.addEventListener('beforeprint', () => update(true))
+  window.addEventListener('afterprint', () => update())
+  window.addEventListener('pageshow', () => update())
+  filter.querySelector('[role="search"]').hidden = false
+  update()
+}
+
+const filter = content.querySelector('.gt-filter')
+if (filter) enableIndex(filter)
+</script></body>
+</html>
