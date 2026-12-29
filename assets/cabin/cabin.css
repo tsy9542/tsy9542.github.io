@@ -113,3 +113,260 @@ body:has(:is(#card,#shows,#trips,#work,#slip,#tune,#bar,#scroll):not([hidden]),#
 .f1{display:flex;justify-content:space-between;align-items:center;border-top-width:2px!important;padding-block:14px 12px!important;font:700 17px/1.4 var(--serif);color:#a8322a}.f2{display:flex;align-items:center;justify-content:center;gap:18px;padding-block:6px 14px!important}.f2 i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,var(--ball) 46%);box-shadow:inset 0 0 0 1px rgba(70,45,30,.35)}#slip h2{margin:0;font:700 58px/1.15 var(--serif);color:#a8322a}:lang(en) #slip h2{font-size:34px}.f3{text-align:center}.f3 p{margin:0;font:700 17px/1.8 var(--serif);text-wrap:balance}
 .f4>div{display:grid;grid-template-columns:5em 1fr;gap:10px;padding:5px 0;font-size:16px;line-height:1.55;border-bottom:1px solid rgba(168,50,42,.18)}.f4>div:last-child{border:0}.f4 dt{color:#a8322a;font-weight:500}.f4 dd{margin:0}.f5{display:flex;justify-content:space-between;gap:12px;border-bottom-width:2px!important;padding-block:12px 16px!important;font-size:16px;color:#7a5a49}.f5 b{color:#3a2a22}
 @media(max-height:680px){#slip h2{font-size:44px}.pane{padding-block:8px}.f3 p{line-height:1.6}}
+
+#stage > canvas.winter-air {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  transition: none;
+}
+/* The original button nodes still track the 3D camera. Only their lettering
+   floats, so a moving glow never moves a tap target. */
+@font-face {
+  font-family:"Cabin Porch";
+  src:url("./porch.woff") format("woff");
+  font-display:swap;
+}
+#stage .winter-porch, #stage .hana-open {
+  --ivory:#fff6d9;
+  --ray:#ffdf99;
+  appearance:none;
+  border:0;
+  background:none;
+  box-shadow:none;
+  color:var(--ivory);
+  isolation:isolate;
+  text-align:center;
+  white-space:nowrap;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  font:400 clamp(19px,1.72vw,23px)/1.45 "Cabin Porch","Songti TC","Noto Serif CJK TC",serif;
+  letter-spacing:.19em;
+}
+#stage .winter-porch {
+  min-width:96px;
+  min-height:56px;
+  padding:12px 20px 12px calc(20px + .19em);
+  border-radius:8px;
+  translate:var(--label-x,0px) var(--label-y,0px);
+}
+#stage .winter-walk { translate:var(--label-x,0px) calc(clamp(14px,2.6vh,26px) + var(--framing,0px)) }
+#stage .hana-open {
+  position:absolute;
+  z-index:1;
+  transform:translate(-50%,-50%);
+  min-width:48px;
+  min-height:48px;
+  border-radius:40%;
+  padding:0;
+  font-size:clamp(14px,1.19vw,17px);
+  letter-spacing:.15em;
+}
+#stage .winter-porch:lang(en), #stage .hana-open:lang(en) {
+  font:500 clamp(22px,1.95vw,26px)/1.18 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:.035em;
+}
+#stage .winter-porch:lang(en){padding-inline:16px}
+#stage .hana-open:lang(en){font-size:clamp(17px,1.5vw,20px);letter-spacing:.02em}
+#stage .winter-porch:not(:has(.porch-type)) {text-shadow:0 1px 3px #11192d,0 0 8px #11192d}
+/* Preserve the dark edge on snow. Only the light on the glyphs changes. */
+#stage .porch-type {
+  --shade:0 1px 2px #110f20,0 0 4px #101832,0 1px 9px #101c37;
+  pointer-events:none;
+  display:inline-block;
+  position:relative;
+  text-shadow:var(--shade),0 0 .34em #ffdc9770,0 0 .78em #ffbc633d;
+  transition:color .32s,filter .32s;
+}
+#stage .porch-type::before {
+  position:absolute;
+  content:"";
+  z-index:-1;
+  inset:-1em -1.52em;
+  background:radial-gradient(ellipse,#10193195 4%,#10183263 31%,#0a15291c 55%,transparent 72%);
+  pointer-events:none;
+}
+@keyframes porch-breathe {
+  0%,100% {text-shadow:var(--shade),0 0 .26em #ffe0a844,0 0 .58em #ffbd681c}
+  50% {text-shadow:var(--shade),0 0 .38em #ffe2a6b0,0 0 .94em #ffc46e70}
+}
+#stage .winter-porch .porch-type {
+  animation:porch-arrival .92s cubic-bezier(.23,.75,.23,1) both,
+            porch-breathe 4.8s ease-in-out infinite;
+}
+#stage .hana-open:is([data-invite],:hover,:focus-visible) .porch-type {
+  animation:porch-breathe 4.8s ease-in-out .42s infinite backwards;
+}
+#stage .winter-porch:focus-visible, #stage .hana-open:focus-visible {outline:2px solid var(--ray);outline-offset:2px}
+#stage :is(.winter-porch,.hana-open):focus-visible .porch-type {color:white}
+@media (hover:hover) {
+  #stage :is(.winter-porch,.hana-open):hover .porch-type {color:#fffef3;filter:brightness(1.1)}
+}
+#stage :is(.winter-porch,.hana-open):active .porch-type {color:var(--ray)}
+#stage .hana-caption {
+  position:absolute;
+  top:var(--cue-y,74%);
+  left:var(--cue-x,50%);
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  min-width:70px;
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+}
+#stage .hana-caption .porch-type::before {inset:-.8em -1.12em}
+#stage .hana-open[data-invite] .hana-caption {
+  animation:porch-invite 6.3s both;
+  pointer-events:auto;
+}
+#stage .hana-open:focus-visible .hana-caption {animation:none;opacity:1;pointer-events:auto}
+@media (hover:hover) {
+  #stage .hana-open:hover .hana-caption {animation:none;opacity:1;pointer-events:auto}
+}
+@keyframes porch-arrival{
+  0% {opacity:0;transform:translateY(4px)}
+  100% {opacity:1;transform:translateY(0)}
+}
+@keyframes porch-invite{
+  0%,7%,100% {opacity:0}
+  22%,78% {opacity:1}
+}
+@media (max-width:540px) {
+  #stage .winter-walk{translate:var(--label-x,0px) calc(18px + var(--framing,0px))}
+  #stage .winter-porch{min-width:78px;padding-inline:12px;padding-inline-start:calc(12px + .19em)}
+  #stage .winter-porch:lang(en){font-size:20px;padding-inline:8px}
+  #stage .hana-open:lang(en){font-size:16px}
+}
+@media (max-height:580px) {
+  #stage .winter-porch:lang(en){font-size:18px}
+  #stage .winter-porch{min-height:48px;font-size:17px}
+  #stage .hana-open:lang(en){font-size:15px}
+}
+:root[data-motion=off] #stage .hana-open[data-invite] .hana-caption{opacity:1}
+.hana-detail[open] {
+  position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;
+  max-height:none;border:none;padding:0;color:#fff;background:transparent;
+  cursor:zoom-out;
+}
+.hana-detail::backdrop {background:transparent}
+.hana-detail button {
+  position:absolute;width:44px;height:44px;top:max(12px,env(safe-area-inset-top));
+  right:14px;border:0;background:transparent;opacity:.78;
+}
+.hana-detail button::before,.hana-detail button::after {
+  content:"";position:absolute;width:19px;height:1.5px;
+  background:#fff;top:21px;left:12px;transform:rotate(45deg);box-shadow:0 1px 4px #08203d;
+}
+.hana-detail button::after {transform:rotate(-45deg)}
+.hana-detail button:hover {opacity:1}
+/* Reduced motion can change the stop before the next animation frame. */
+#stage[data-at=room] .winter-air,
+#stage:not([data-at=lake]) :is(.stroll-open,.stream-open),
+#stage:not([data-at=yard]) .hana-open,
+body:has(#card:not([hidden])) #stage .hana-open{visibility:hidden}
+
+/* Outdoor navigation stays attached to the introduction and to the span
+   of the bridge. Only the optional stroll opens a full-viewport dialog. */
+#stage .stream-open,#stage .stroll-open,.garden-stroll button{
+  background:transparent;border:0;box-shadow:none;touch-action:manipulation;
+  min-height:44px;color:#fff2ce;cursor:pointer;pointer-events:auto;
+  font:400 clamp(16px,1.3vw,19px)/1.4 "Cabin Porch","Noto Serif CJK TC",serif;
+  text-shadow:0 1px 3px #10132a,0 0 10px #0b162e;letter-spacing:.15em
+}
+#stage .stroll-open{margin-top:18px;padding:0 20px;border:1px solid var(--brass);border-radius:99px;background:rgba(13,22,46,.72);color:var(--mist);font:16px/1.75 'DM Sans','Noto Sans TC',system-ui,sans-serif;letter-spacing:0;text-shadow:none;transition:background .2s,border-color .2s}
+#stage .stroll-open:hover{background:#24365f;border-color:var(--lamp)}
+#stage #still:not([hidden])~.stroll-open{margin-top:12px}
+#intro p{text-shadow:0 1px 8px rgba(9,18,42,.75)}
+#stage .stream-open{position:absolute;z-index:2;transform:translate(-50%,-50%);padding:0;font-size:clamp(14px,1.16vw,17px)}
+#stage .stream-open .porch-type{
+  pointer-events:auto;padding:7px 8px;
+  position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+  animation:porch-breathe 4.8s ease-in-out infinite,stream-welcome 8s 1s both
+}
+@keyframes stream-welcome{0%,100%{opacity:0}18%,76%{opacity:1}}
+#stage .stream-open:is(:hover,:focus-visible) .porch-type{animation:porch-breathe 4.8s ease-in-out infinite}
+#stage .stream-open:hover .porch-type{color:#fff}
+body:has(.garden-stroll[open],.hana-detail[open]) :is(header,#intro,#walk,#door,#ride,.hana-open,.stream-open){visibility:hidden}
+dialog.garden-stroll[open]{
+  display:block;position:fixed;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;
+  color:#fff6e0;max-width:none;max-height:none;overflow:hidden;touch-action:none;
+  background:linear-gradient(180deg,#050f2338,transparent 15%,transparent 73%,#040b1ecf);
+  text-shadow:0 1px 5px #07152e;user-select:none
+}
+dialog.garden-stroll::backdrop{background:none}
+.garden-stroll .stroll-exit{
+  position:absolute;right:clamp(14px,3vw,52px);top:max(16px,env(safe-area-inset-top));
+  color:#eef3ff;font-size:15px;opacity:.91
+}
+.stroll-foot{position:absolute;bottom:max(17px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.stroll-name{font:400 clamp(20px,1.88vw,26px)/1.35 "Cabin Porch","Noto Serif CJK TC",serif;letter-spacing:.21em;padding-left:.21em}
+.stroll-steps,.stroll-controls{display:flex;align-items:center;justify-content:center}
+.stroll-steps{height:21px;gap:6px}
+.stroll-steps i{display:block;width:13px;height:1px;background:#fff3ce61;transition:width .5s}
+.stroll-steps .here{background:#ffe7af;width:30px;box-shadow:0 0 6px #ffcb7d8c}
+.stroll-controls{gap:clamp(4px,1vw,18px)}
+.stroll-controls button{font:400 14px/1.5 "Noto Serif CJK TC",serif;min-width:74px;letter-spacing:.11em;padding:7px 9px;color:#f4f5ff}
+.stroll-controls .stroll-play{min-width:89px;color:#ffe4ac}
+.garden-stroll button:hover{color:white;text-shadow:0 0 9px #ffc16d}
+.garden-stroll button:disabled{opacity:.36;cursor:default}
+.stroll-place,.stroll-foot,.stroll-exit{transition:opacity .48s}
+.travelling .stroll-place{opacity:.3}
+.leaving :is(.stroll-foot,.stroll-exit){opacity:0;pointer-events:none}
+:lang(en):is(.stream-open,.garden-stroll button,.stroll-name){letter-spacing:.02em!important;font-family:Georgia,serif!important}
+@media(max-height:520px){
+  .stroll-foot{bottom:3px}.stroll-name{font-size:16px}.stroll-steps{height:12px}
+  .garden-stroll .stroll-exit{top:5px}.stroll-controls button{font-size:13px}
+  #stage .stroll-open{margin-top:8px}
+}
+.garden-stroll button:focus-visible{outline:1px solid #ffeda7ba;outline-offset:-2px;border-radius:8px}
+.garden-stroll.lookout{cursor:grab}
+.garden-stroll.lookout:active{cursor:grabbing}
+.garden-stroll.resting .stroll-place{opacity:.68}
+.garden-stroll.resting .stroll-play{color:#ffefc8}
+.travelling:not(.resting) .stroll-place{opacity:0}
+@media(max-width:370px){
+  .stroll-controls button{min-width:57px;padding-inline:5px}
+  .stroll-controls .stroll-play{min-width:83px}
+}
+
+/* At rest leave the water itself as the affordance. The labels return on
+   pointer activity near the controls, a tap on shore, or keyboard focus. */
+dialog.garden-stroll[open]{background:transparent;-webkit-tap-highlight-color:transparent}
+.garden-stroll::before{
+  content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .85s;
+  background:linear-gradient(180deg,#050f232f,transparent 14%,transparent 74%,#040b1ebf)
+}
+.garden-stroll .stroll-place,.garden-stroll .stroll-foot,.garden-stroll .stroll-controls{pointer-events:none}
+.garden-stroll .stroll-touch{
+  position:absolute;top:max(16px,env(safe-area-inset-top));left:clamp(14px,3vw,52px);
+  font-size:15px;padding:5px;color:#fff4d7;letter-spacing:.16em;
+  opacity:.88;transition:opacity .68s;text-shadow:0 0 3px #0d1229,0 1px 6px #0d1229,0 0 12px #f9d69278
+}
+.garden-stroll[data-stop="2"] .stroll-touch:not(:focus-visible),
+.garden-stroll.inspecting .stroll-touch:not(:focus-visible),
+.garden-stroll.touched .stroll-touch:not(:focus-visible){opacity:0;pointer-events:none}
+.garden-stroll.over-water:not(:active){cursor:pointer}
+.garden-stroll.quiet:not(:focus-within) .stroll-place,
+.garden-stroll.quiet:not(:has(:focus-visible)) .stroll-place{opacity:0}
+.garden-stroll.quiet:not(:has(:focus-visible))::before{opacity:.28}
+.garden-stroll.quiet:not(.inspecting):not(:has(:focus-visible)) .stroll-foot{opacity:.58}
+.garden-stroll.quiet:not(:has(:focus-visible)) .stroll-exit{opacity:.65}
+.garden-stroll.quiet:not(:has(:focus-visible)) .stroll-touch{opacity:0;pointer-events:none}
+.garden-stroll.quiet:not(.inspecting) .stroll-foot:has(button:hover){opacity:1}
+.garden-stroll[open]{outline:none}
+@media(max-height:520px){ .garden-stroll .stroll-touch{top:5px;font-size:14px} }
+
+/* Leave just the return label above the snow while watching the bird. */
+dialog.garden-stroll.inspecting .stroll-foot{opacity:0;pointer-events:none}
+dialog.garden-stroll.inspecting .stroll-foot button{pointer-events:none}
+dialog.garden-stroll.inspecting::before{opacity:.13}
+.garden-stroll.inspecting .stroll-exit{
+  min-height:44px;letter-spacing:.15em;
+  text-shadow:0 1px 6px #0e1931,0 0 11px #122345,0 0 18px #f9d69265
+}
