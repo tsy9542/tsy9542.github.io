@@ -1,7 +1,7 @@
-import * as lab from '/assets/lab.js?v=finance4'
-import {combine} from '/assets/feeds.js'
-import {research} from '/assets/research.js?v=finance4'
-import {mountDesk, refreshOptions} from './desk.js?v=finance4'
+import * as lab from '/assets/lab.js?v=4059414d81f5'
+import {combine} from '/assets/feeds.js?v=4059414d81f5'
+import {research} from '/assets/research.js?v=4059414d81f5'
+import {mountDesk, refreshOptions} from './desk.js?v=4059414d81f5'
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeURL = value => { try {const url=new URL(value);return ['https:','http:'].includes(url.protocol)?escape(url.href):'#';}catch{return '#'}};
@@ -41,7 +41,14 @@ function openDialog(kicker,html){dialogVersion++;$('#dialog-kicker').textContent
 function download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([text],{type}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function eventDay(event){return event.date?dateKey(new Date(event.date),state.zone):event.day}
 const regionLabel = value => ({USD:'United States',JPY:'Japan',TWD:'Taiwan',KRW:'South Korea','\u7f8e\u80a1':'US market'}[value]||value);
-function eventTime(event){return event.date?new Date(event.date).toLocaleTimeString('en-US',{timeZone:state.zone,hour:'2-digit',minute:'2-digit',hourCycle:"h23"}):event.kind==='earnings'?'US Eastern date':'Time pending'}
+const timeFormatters=new Map()
+function eventTime(event){
+  if(!event.date)return event.kind==='earnings'?'US Eastern date':'Time pending'
+  const date=new Date(event.date),zone=state.zone
+  if(Number.isNaN(date.getTime()))return date.toString()
+  if(!timeFormatters.has(zone))timeFormatters.set(zone,new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
+  return timeFormatters.get(zone).format(date)
+}
 function filteredEvents(){return [...state.economic,...state.earnings.values()].filter(study.match).filter(e=>['USD','JPY','TWD','KRW','\u7f8e\u80a1'].includes(e.region)&&(state.region==='all'||e.region===state.region||(state.region==='USD'&&e.region==='\u7f8e\u80a1'))&&(state.kind==='all'||e.kind===state.kind||(state.kind==='saved'&&state.saved.has(e.id))))}
 const study=research({state,escape,safeURL,dateKey,dayDate,addDays,calendarRange,renderCalendar,loadCalendarPeriod,eventDay,eventTime,regionLabel,showEvent,showEarningsDay,earningsCompany,openDialog,download});
 const eventMap = () => new Map(filteredEvents().map(e=>[e.id,e]));
@@ -117,15 +124,31 @@ function showEarningsDay(day,query=''){
 }
 function renderCalendar(){
   const {from,to}=calendarRange(),events=filteredEvents();
-  const grouped=new Map();for(const event of events){const day=eventDay(event);if(!grouped.has(day))grouped.set(day,[]);grouped.get(day).push(event)}
+  // Rebuild the groups for each render so filters, time zones and refreshed dates stay in sync.
+  const grouped=new Map()
+  for(const event of events){
+    const day=eventDay(event)
+    if(!grouped.has(day))grouped.set(day,[])
+    grouped.get(day).push(event)
+  }
   const grid=$('#calendar-grid');grid.className='calendar-grid '+state.view;
   const year=dayDate(state.anchor).getUTCFullYear(),month=dayDate(state.anchor).getUTCMonth();
   $('#calendar-title').textContent=state.view==='year'?`${year}` : state.view==='month'?`${year} / ${month+1}`:`${from.replaceAll('-',' / ')} — ${to.slice(5).replace('-',' / ')}`;
   $('#calendar-date').value=state.anchor;
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
-  study.update(events,from,to);
+  study.update(grouped,from,to);
   if(state.view==='year'){
-    grid.innerHTML=Array.from({length:12},(_,m)=>{const start=new Date(Date.UTC(year,m,1)),total=new Date(Date.UTC(year,m+1,0)).getUTCDate(),prefix=start.toISOString().slice(0,7);let cells='<span></span>'.repeat((start.getUTCDay()+6)%7);for(let d=1;d<=total;d++){const key=`${prefix}-${String(d).padStart(2,'0')}`;cells+=`<span class="${grouped.has(key)?'has-events':''}">${d}</span>`}const count=events.filter(e=>eventDay(e).startsWith(prefix)).length;return `<button class="mini-month" data-month="${prefix}-01"><h3>${start.toLocaleDateString('en-US',{month:'long',timeZone:'UTC'})}</h3><div class="mini-grid">${cells}</div><p>${count?`${count} events loaded`:'No events available for this month'}</p></button>`}).join('');
+    grid.innerHTML=Array.from({length:12},(_,m)=>{
+      const start=new Date(Date.UTC(year,m,1)),total=new Date(Date.UTC(year,m+1,0)).getUTCDate(),prefix=start.toISOString().slice(0,7)
+      let cells='<span></span>'.repeat((start.getUTCDay()+6)%7),count=0
+      for(let d=1;d<=total;d++){
+        const key=`${prefix}-${String(d).padStart(2,'0')}`
+        const rows=grouped.get(key)
+        count+=rows?.length ?? 0
+        cells+=`<span class="${rows?'has-events':''}">${d}</span>`
+      }
+      return `<button class="mini-month" data-month="${prefix}-01"><h3>${start.toLocaleDateString('en-US',{month:'long',timeZone:'UTC'})}</h3><div class="mini-grid">${cells}</div><p>${count?`${count} events loaded`:'No events available for this month'}</p></button>`
+    }).join('');
   }else if(state.view==='month'){
     let begin=from,finish=to;
     if(state.view==='month'){begin=addDays(from,-((dayDate(from).getUTCDay()+6)%7));finish=addDays(to,6-((dayDate(to).getUTCDay()+6)%7))}
@@ -225,7 +248,8 @@ lab.refresh(()=>{
 const tabButtons=[...document.querySelectorAll('[data-tab]')];
 function selectTab(button){state.tab=button.dataset.tab;const u=new URL(location.href);u.searchParams.set('tab',state.tab);u.hash='';history.replaceState(null,'',u);tabButtons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$(`#panel-${b.dataset.tab}`).hidden=!selected});if(state.tab==='macro'&&!$('#lab-nav'))loadMacro();if(state.tab==='signals'&&!state.screen)loadSignals();if(state.tab==='bitcoin'&&!$('#bitcoin-grid').children.length)loadBitcoin()}
 tabButtons.forEach((button,index)=>{button.addEventListener('click',()=>selectTab(button));button.addEventListener('keydown',event=>{let target=index;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index-1+tabButtons.length)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();selectTab(tabButtons[target]);tabButtons[target].focus()})});
-renderCalendar();loadMarkets();loadEconomic();loadCalendarPeriod();
+// loadCalendarPeriod renders synchronously before requesting earnings.
+loadMarkets();loadEconomic();loadCalendarPeriod();
 
 mountDesk()
 const active=tabButtons.find(b=>b.dataset.tab===new URLSearchParams(location.search).get('tab'))

@@ -1,4 +1,4 @@
-import { enrich, seriesOf } from './releases.js?v=dec20'
+import { enrich, seriesOf, orderedDays } from './releases.js?v=4059414d81f5'
 const en = document.documentElement.lang.startsWith('en')
 const t = (zh, english) => (en ? english : zh)
 const $ = (s) => document.querySelector(s)
@@ -383,18 +383,13 @@ export function research({
     ready = loaded
   }
   setData([], false)
-  function update(events, from, to) {
+  function update(grouped, from, to) {
     const key = [from, to, state.kind, state.region, state.zone, state.view].join()
     if (period !== key) selected = ''
     period = key
-    const list = events
-      .filter((e) => eventDay(e) >= from && eventDay(e) <= to)
-      .sort(
-        (a, b) =>
-          eventDay(a).localeCompare(eventDay(b)) ||
-          (Date.parse(a.date) || Infinity) - (Date.parse(b.date) || Infinity),
-      )
-    results = selected ? list.filter((e) => eventDay(e) === selected) : list
+    const days = orderedDays(grouped, from, to)
+    const list = [...days.values()].flat()
+    results = selected ? days.get(selected) || [] : list
     $('#study-csv').disabled = !results.length
     const next = state.economic
       .filter((e) => e.date && Date.parse(e.date) > Date.now() && e.impact === 'High')
@@ -451,7 +446,7 @@ export function research({
     for (let i = 0; i < 7; i++) {
       const day = addDays(from, i),
         d = dayDate(day),
-        items = list.filter((e) => eventDay(e) === day)
+        items = days.get(day) || []
       const name = d.toLocaleDateString(en ? 'en-US' : 'zh-TW', { timeZone: 'UTC', weekday: 'short' })
       html +=
         '<button data-pick="' +
@@ -480,9 +475,9 @@ export function research({
           'No matching data. Change the filters or check source coverage.',
         ) +
         '</p>'
-    for (const day of new Set(results.map(eventDay))) {
-      const items = results.filter((e) => eventDay(e) === day),
-        earn = items.filter((e) => e.kind === 'earnings')
+    for (const [day, items] of days) {
+      if (selected && day !== selected) continue
+      const earn = items.filter((e) => e.kind === 'earnings')
       html +=
         '<div class="release-date"><strong>' +
         day.slice(5).replace('-', ' / ') +
@@ -557,7 +552,7 @@ export function research({
     }
     grid.innerHTML = html
     for(const b of grid.querySelectorAll('[data-calls]'))b.onclick=()=>{
-     const items=results.filter(e=>e.kind==='call'&&eventDay(e)===b.dataset.calls)
+     const items=days.get(b.dataset.calls).filter(e=>e.kind==='call')
      openDialog('TDCC', '<h2 id="dialog-title">'+b.dataset.calls+' · '+t('法人說明會','Investor conferences')+'</h2><div class="review-list">'+items.map(e=>'<button data-history="'+h(e.id)+'"><small>'+h(local(e))+'</small><span>'+h(label(e))+'</span><strong>›</strong></button>').join('')+'</div>')
     }
     grid.querySelectorAll('[data-pick]').forEach(
