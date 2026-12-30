@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080c0e">
+  <meta name="robots" content="noindex">
+  <title>The Unpublished · Seren</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/cabin/voyage-screen.css?v=17b1ce4a79d8">
+  <script src="/assets/cabin/voyage-entry.js?v=ec49cc80ce82" type="module"></script>
+</head>
+<body>
+<main aria-labelledby="name">
+  <canvas id="scene" aria-label="Explore The Unpublished in third person" aria-describedby="controls"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+  <header>
+    <a id="returnCabin" href="/en/cabin/#from-unpublished" aria-keyshortcuts="Escape" title="Return to the cabin" aria-label="Return to the cabin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12 H4 M11 5l-7 7 7 7"/></svg><span>Cabin</span></a>
+    <h1 id="name">The Unpublished</h1><span id="place" hidden aria-live="polite"></span>
+  </header>
+  <nav id="actions" aria-label="Exploration controls" hidden>
+    <button id="issue" hidden aria-haspopup="dialog" aria-controls="panel" title="Read issue No. 0" aria-label="Read issue No. 0"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/><path d="m7 8 1 2 1 1-1 1-1 2-1-2-1-1 1-1Z"/></svg></button>
+    <button id="orbit" aria-keyshortcuts="V" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 15 9-3 9 3-3 5H6ZM12 2v10M12 3l7 8-7-2ZM10 5v5l-5 2Z"/></svg><span id="orbitText">View ship</span></button>
+    <button id="portrait" title="View the spirit" aria-label="View the spirit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12 12 2l5 10c3 5 2 9-5 9s-8-4-5-9ZM7 12q5 2 10 0M12 2 6 9l-2 6"/><path d="M10.5 16v1m3-1v1" stroke-width="1.8"/></svg></button>
+    <button id="sound" title="Ambient sound" aria-label="Ambient sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4Z"/><path id="audioIcon" d="m16 10 5 5m0-5-5 5"/></svg></button>
+    <button id="help" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="H" title="Voyage guide" aria-label="Voyage guide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m7 17 3.4-6.6L17 7l-3.4 6.6Z"/><circle cx="12" cy="12" r=".7"/></svg></button>
+  </nav>
+  <div id="stick" aria-hidden="true" hidden><div id="thumb"></div></div>
+  <p id="controls" class="sr">Move with WASD or the arrow keys. Turn with Q and R. Press H for the guide or Escape to return to the cabin.</p>
+  <div id="discovery" role="status" hidden></div>
+  <div id="hint" role="status"></div>
+  <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="panel" hidden></button>
+  <dialog id="panel" aria-labelledby="heading" aria-describedby="text">
+    <div id="mark"></div><h2 id="heading"></h2>
+    <div id="leaves" tabindex="0" role="region" aria-labelledby="heading">
+      <figure id="chart" hidden>
+    <svg viewBox="-56 -13.5 106 30" aria-hidden="true">
+      <g stroke="#947754" stroke-width=".19">
+        <path d="M-52-8h11M-42 6.6h-10m5 1.4h10M37-8h11M41 7h6m-9 1.4h6"/>
+        <path d="M-54 0Q-43-9-21-10.3Q9-11.5 28-10.1Q46-8.8 48 0Q46 8.8 28 10.1Q9 11.5-21 10.3Q-43 9-54 0Z" fill="#101d21" stroke="#d8ba84" stroke-width=".31"/>
+        <path d="M-52 0Q-40-8.8-20-9.6Q9-10.8 28-9.4Q45-8.1 47 0Q45 8.1 28 9.4Q9 10.8-20 9.6Q-40 8.8-52 0Z"/>
+        <path d="M-55 0H49" stroke-dasharray="2 .94"/>
+        <g id="lowerPlan">
+          <path d="M-38-3L-33-4.5H-20V4.5H-33L-38 3ZM25-4.5H33L39-3V3L33 4.5H25Z" fill="#2b2926"/>
+          <path d="M-34-4V4M-30-4V4M-25-4V4M29-4V4M33-4V4M36-3V3"/>
+          <rect x="-7.3" y="-5.9" width="7.7" height="11.8" fill="#68352e"/>
+          <rect x=".4" y="-5.9" width="7.7" height="11.8" fill="#264962"/>
+          <rect x="8.1" y="-5.9" width="7.7" height="11.8" fill="#265347"/>
+          <path d="M-6-1H-1V1H-6ZM10-1H14V1H10ZM-15-6.5H-11V-4.7H-15ZM18 4.6H21.4V6.5H18Z"/>
+          <circle cx="4.25" r="2"/>
+          <path d="M-3.45-6.7V6.7M4.25-6.7V6.7M11.95-6.7V6.7" stroke-dasharray=".7 .65" stroke="#e9c58d"/>
+          <path d="M2 10L-4 15M6 10L-.5 15"/>
+        </g>
+        <g id="upperPlan" stroke="#dbb77b">
+          <rect x="-7.3" y="-8.19" width="23.1" height="16.38" fill="#213239"/>
+          <path d="M-7.3-3.1H1.2V3.1H-7.3ZM7.3-3.1H15.8V3.1H7.3Z" fill="#284540"/>
+          <circle cx="-3.15" r="1.21"/><circle cx="4.25" r="2"/><circle cx="11.65" r="1.21"/>
+          <path d="M-1-5H13M-4 5H10M4.25-5V5" stroke-dasharray=".73 .64"/>
+        </g>
+        <g stroke="#f2bd73" stroke-width=".17"><g transform="translate(4.25 0) scale(1) translate(2.1 7.34)">
+      <rect y="-.85" width="6.24" height="1.7" fill="#9c4e35"/>
+      <path d="M.6-.65V.65M1.35-.65V.65M2.1-.65V.65M2.85-.65V.65M3.6-.65V.65M4.35-.65V.65M5.1-.65V.65M5.85-.65V.65"/>
+    </g><g transform="translate(4.25 0) scale(-1) translate(2.1 7.34)">
+      <rect y="-.85" width="6.24" height="1.7" fill="#9c4e35"/>
+      <path d="M.6-.65V.65M1.35-.65V.65M2.1-.65V.65M2.85-.65V.65M3.6-.65V.65M4.35-.65V.65M5.1-.65V.65M5.85-.65V.65"/>
+    </g></g>
+      </g>
+      <g fill="#d3b785" stroke="none" font-size="3.3" text-anchor="middle" letter-spacing=".36">
+        <text x="-46.5" y="-9.4">BOW</text><text x="42.5" y="-9.4">STERN</text>
+      </g>
+      <g id="chartPoint" stroke="#191615" stroke-width=".37" fill="#fff3bd">
+        <circle r="2.9" opacity=".28"/><circle r="1.32" fill="#fffbe5"/>
+        <path d="M-1.42-1.91L0-4.87L1.42-1.91L0-2.46Z"/>
+      </g>
+    </svg>
+    <figcaption id="where"></figcaption>
+  </figure>
+      <div id="text"></div>
+    </div>
+    <footer>
+      <button id="restart">Back to the steps</button>
+      <button id="board">Go to the deck</button>
+      <button id="stairs">Find the stairs</button>
+      <button id="close" autofocus>Resume</button>
+    </footer>
+  </dialog>
+  <div id="curtain">
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1C11 9 9 11 1 12c8 1 10 3 11 11 1-8 3-10 11-11-8-1-10-3-11-11Z"/><circle cx="12" cy="12" r="2"/></svg>
+      <div id="loading" role="status">Loading The Unpublished…</div>
+      <noscript>Enable JavaScript and reload the page.</noscript>
+      <a id="retry" href="/en/cabin/unpublished/">Reload</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
