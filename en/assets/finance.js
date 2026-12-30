@@ -260,3 +260,6 @@ if(active){
   const details=node.closest('details');if(details)details.open=true
   if(anchor)requestAnimationFrame(()=>node.scrollIntoView({block:'start'}))
 }
+
+// Independent of reading, search and financial calculations.
+void import('/assets/research-placement.js').catch(() => {})
