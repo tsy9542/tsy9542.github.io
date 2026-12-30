@@ -1,0 +1,178 @@
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+html,body,:host { padding:0; margin:0; width:100%; height:100%; overflow:hidden; overscroll-behavior:none; background:#080c0e; color:#f5e8d4; font:15px/1.7 "Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif; -webkit-tap-highlight-color:transparent }
+body,:host {
+  --pad:clamp(16px,3vw,54px);
+  --left:max(var(--pad),calc(env(safe-area-inset-left) + 8px));
+  --right:max(var(--pad),calc(env(safe-area-inset-right) + 8px));
+  --top:max(3vh,calc(env(safe-area-inset-top) + 8px));
+  --bottom:max(4vh,calc(env(safe-area-inset-bottom) + 12px));
+  --gilt:#ffda94;
+  --tracking:.13em
+}
+body:lang(en),:host(:lang(en)) { --tracking:.035em; font-family:Georgia,"Times New Roman",serif }
+.sr { position:absolute; width:1px; height:1px; clip-path:inset(50%); white-space:nowrap; overflow:hidden }
+main,canvas,#veil,#curtain { position:absolute; inset:0; width:100%; height:100% }
+main { user-select:none; -webkit-user-select:none; isolation:isolate }
+canvas { display:block; cursor:grab; touch-action:none }
+canvas:active { cursor:grabbing }
+#veil { pointer-events:none; background:linear-gradient(#020709b5,transparent max(16%,110px),transparent 77%,#02070997) }
+button,a {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  background:none; border:none; font:inherit; letter-spacing:var(--tracking);
+  color:inherit; text-decoration:none; padding:0; min-height:44px; min-width:44px; cursor:pointer;
+  text-shadow:0 1px 4px #000,0 0 12px #000a; transition:color .2s;
+  touch-action:manipulation
+}
+button:disabled { opacity:.5; cursor:default }
+button:hover:not(:disabled),a:hover,button[aria-pressed="true"],:focus-visible { color:var(--gilt) }
+button:focus-visible,a:focus-visible { outline:1px solid var(--gilt); outline-offset:1px }
+svg { width:20px; height:20px; flex:none; overflow:visible; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 3px #0008) }
+header,nav { position:absolute; top:var(--top); display:flex; align-items:center; text-shadow:0 2px 6px #000; font-size:14px }
+header { left:var(--left); z-index:3; gap:18px; pointer-events:none }
+#returnCabin { pointer-events:auto; gap:5px }
+h1 { margin:0; font-size:19px; font-weight:normal; letter-spacing:.24em }
+h1:lang(en) { letter-spacing:.07em }
+h1::before,#place::before { display:inline-block; content:""; height:1px; width:23px; background:#ddc9a89c; vertical-align:middle; margin-right:17px }
+#place { font-size:13px; letter-spacing:var(--tracking); color:#eee0c7 }
+nav { right:var(--right); gap:clamp(0px,1vw,14px) }
+#orbit { margin-right:6px }
+#hint,#act {
+  position:absolute; bottom:var(--bottom); left:50%; transform:translateX(-50%);
+  max-width:calc(100vw - var(--left) - var(--right)); width:max-content;
+  text-align:center; text-wrap:balance; text-shadow:0 2px 5px #000,0 0 15px #000
+}
+#hint { font-family:"PingFang TC",system-ui,sans-serif; pointer-events:none; letter-spacing:var(--tracking); font-size:13px; transition:opacity .55s }
+#act { display:flex; gap:15px; font-size:17px; letter-spacing:var(--tracking); padding:8px 12px; background:radial-gradient(ellipse,#080f13bd,transparent 75%) }
+#act::before,#act::after { content:""; height:1px; width:clamp(20px,5vw,80px); background:linear-gradient(90deg,transparent,#e4bd81) }
+#act::after { transform:scaleX(-1) }
+#stick { position:absolute; pointer-events:none; width:104px; height:104px; bottom:var(--bottom); left:var(--left); background:#16181a26; border:1px solid #f7dfb562; border-radius:50% }
+#thumb { width:42px; height:42px; position:absolute; top:calc(50% - 21px); left:calc(50% - 21px); border-radius:50%; background:#f4e4c355; box-shadow:inset 0 0 0 1px #fff7d850 }
+dialog { color:#f2e3cb; border:1px solid #937d59ba; padding:clamp(22px,4.5vw,45px); width:min(480px,89vw); max-height:88%; overflow:hidden; background:radial-gradient(ellipse at 50% 0%,#222b2d,#0c1215); box-shadow:0 15px 80px #0008,inset 0 0 0 5px #0b1013,inset 0 0 0 6px #90724655; text-align:center }
+dialog[open] { display:flex; flex-direction:column }
+dialog::backdrop { background:#05090b9e; backdrop-filter:blur(6px) }
+#mark { color:#c6a36d; font:11px/1.5 Georgia,serif; letter-spacing:.28em }
+#mark::before,#mark::after{content:"";display:inline-block;width:2.2em;height:1px;vertical-align:middle;background:#c6a36d8a;margin:0 1em}
+h2 { font-size:24px; letter-spacing:var(--tracking); font-weight:normal; margin:.65em 0 1em; text-wrap:balance }
+#leaves { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#a27f4f55 transparent; padding:2px 6px }
+#leaves:focus-visible{outline:1px solid #c6a36d88;outline-offset:2px}
+#panel[data-guide]{width:min(598px,92vw);padding:clamp(20px,3.2vw,34px)}
+#panel[data-guide] h2{margin:.25em 0}
+#chart{margin:0 0 .85em}
+#chart svg{width:100%;height:auto;display:block;stroke-linecap:round;filter:none;overflow:hidden}
+#chart:not([data-upper]) #upperPlan,#chart[data-upper] #lowerPlan{display:none}
+#where{color:#d9ba83;letter-spacing:var(--tracking);font-size:13px}
+#text { white-space:pre-line; text-align:left; line-height:1.9; letter-spacing:.075em; font-size:16px; user-select:text; -webkit-user-select:text }
+#text:lang(en) { line-height:1.65; letter-spacing:.015em }
+#panel[data-guide] #text { line-height:1.68;letter-spacing:.035em }
+#panel[data-guide] #text:lang(en) { line-height:1.55;letter-spacing:.01em }
+#text p { margin:0 }
+#text p+p { margin-top:.9em }
+footer { display:flex; flex-wrap:wrap; flex-shrink:0; justify-content:center; gap:0 22px; margin-top:1.2em; border-top:1px solid #c2a78340; padding-top:8px; color:#e8c38c }
+#panel[data-guide] footer{justify-content:space-around;gap:0 10px;margin-top:.85em}
+#curtain {
+  z-index:2; background:radial-gradient(ellipse at 50% 0%,#182227,#080c0e 70%);
+  display:grid; place-items:center; letter-spacing:var(--tracking); color:#ead5b5; text-align:center; padding:30px
+}
+#curtain svg { color:#c6a36d; width:28px; height:28px; stroke-width:1; margin-bottom:20px }
+#curtain>div { max-width:28em }
+#retry { font-size:14px; color:#ebbe76; text-decoration:underline; text-underline-offset:5px; margin-top:14px }
+@media(max-width:815px) { #place { display:none } nav { gap:0 } }
+@media(max-width:660px) {
+  body,:host { --pad:12px }
+  h1 { display:none }
+  #hint { font-size:12px; letter-spacing:.05em }
+  #hint:lang(en) { letter-spacing:.01em }
+  #stick { width:94px; height:94px }
+  #stick:not([hidden]) ~ #hint { left:auto; right:var(--right); transform:none; max-width:calc(100vw - var(--left) - var(--right) - 100px) }
+  #stick:not([hidden]) ~ #act { bottom:calc(var(--bottom) + 98px) }
+}
+@media(max-width:360px) {
+  #returnCabin span { display:none }
+  #orbit { margin-right:2px }
+}
+@media(max-height:500px) {
+  body,:host { --bottom:max(10px,env(safe-area-inset-bottom)); --top:max(4px,env(safe-area-inset-top)) }
+  #hint { font-size:11px }
+  #stick { width:84px; height:84px }
+  dialog,#panel[data-guide] { padding:14px 24px; max-height:94% }
+  #text { font-size:14px }
+  h2,footer { margin:8px 0 }
+  #mark { display:none }
+  #heading { font-size:19px; margin:.2em 0 }
+  footer { padding:2px 0; font-size:13px }
+}
+/* The same controls live inside a shadow root when the room opens the hatch.
+   The cabin owns the portal animation and keeps its dialog in the top layer. */
+:host { display:block; position:absolute; inset:0; text-align:left }
+:host main > :not(canvas) { transition:opacity .36s ease }
+:host([data-entering]) main > :not(canvas) { opacity:0!important; pointer-events:none }
+:host([data-entering]) #returnCabin { pointer-events:none }
+:host #curtain { display:none!important }
+[data-motion="off"] *, :host([data-motion="off"]) * { transition:none!important }
+
+#issue{color:var(--gilt)}
+#discovery{
+  position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 56px);
+  width:max-content;max-width:80%;color:#ffe2a9;text-align:center;
+  letter-spacing:.1em;font-size:15px;text-shadow:0 1px 5px #000,0 0 14px #000;
+  pointer-events:none;padding:.55em 2em;
+  background:linear-gradient(90deg,transparent,#100f11cc 22% 78%,transparent)
+}
+@media(max-width:815px){
+  main:is([data-inside],[data-stop]) #place{display:block;font-size:13px}
+  main:is([data-inside],[data-stop]) :is(h1,#returnCabin span){display:none}
+  #discovery{font-size:13px;max-width:92%;padding:.55em 1em}
+  #place::before{display:none}
+  header{gap:8px}
+}
+@media(max-width:510px){
+  #orbitText{display:none}
+  #orbit{margin:0}
+  #returnCabin span{display:none}
+  nav{gap:0}
+}
+@media(max-width:376px){
+  nav button{min-width:40px}
+  header{gap:1px}
+  #place{letter-spacing:.03em}
+}
+@media(max-width:347px){
+  nav button{min-width:38px}
+  header:has(+ nav #issue:not([hidden])) #place{
+    position:absolute; top:38px; left:8px; line-height:1.1; white-space:nowrap
+  }
+}
+/* Brass field stop and etched reticle. The view through it is live water. */
+main[data-scope] #veil {
+  background:radial-gradient(circle at center, transparent 23vmin, #22160636 33vmin,
+    #100b07be 38.3vmin, #a57b47 38.55vmin, #181412 38.9vmin 39.8vmin,
+    #62472d 40vmin, #0a0909 40.5vmin, #030608 55vmin)
+}
+main[data-scope] #veil::after {
+  content:"";position:absolute;inset:12vmin;margin:auto;width:72vmin;height:72vmin;
+  border-radius:50%;background:repeating-conic-gradient(#f4dcb970 0 .23deg,transparent .23deg 6deg);
+  mask-image:radial-gradient(circle,transparent 34.5vmin,#000 34.6vmin)
+}
+@media(max-width:510px) {
+  footer button { flex:1 1 40% }
+  #panel[data-guide] footer{font-size:14px}
+  #text { font-size:15px }
+  #mark::before,#mark::after{width:1.5em;margin:0 .55em}
+  main:is([data-inside],[data-stop]):lang(en) #place { font-size:12px; letter-spacing:.01em }
+}
+@media(max-height:700px) and (max-width:660px), (max-width:370px) {
+  #stick:not([hidden]) ~ #act {
+    bottom:calc(var(--bottom) + 16px); left:calc(var(--left) + 100px); right:var(--right);
+    transform:none; max-width:none; width:auto; padding:4px; gap:6px; font-size:15px; line-height:1.36
+  }
+}
+@media(max-height:440px) {
+  #discovery{top:calc(var(--top) + 43px);font-size:13px;line-height:1.45}
+}
+@media(max-height:500px) and (min-width:511px) {
+  #panel[data-guide] {width:min(780px,95vw)}
+  #panel[data-guide] #leaves {display:grid;grid-template-columns:42% 1fr;gap:16px}
+  #chart {position:sticky;top:4px;align-self:start;margin:0}
+  #where {font-size:12px}
+}
