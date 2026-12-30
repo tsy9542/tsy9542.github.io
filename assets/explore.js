@@ -1,4 +1,14 @@
-const finder=document.querySelector('#finder'), query=finder.querySelector('input'), list=[...finder.querySelectorAll('a')]
+const finder=document.querySelector('#finder'), query=finder.querySelector('input')
+// Older notes ship a static list of projects. Reuse this link on updated pages.
+const firstProject=finder.querySelector('a[href="/projects/otoha/"]')
+if(firstProject && !finder.querySelector('a[href="/projects/encore/"]')){
+ const link=document.createElement('a')
+ link.href='/projects/encore/'
+ link.textContent='Encore｜演出手帳'
+ link.dataset.words='Flutter PWA IndexedDB 演唱會 演出 票根 限時動態 限動工坊 海報原色 歌單 安可 場館 座位 視野 TICC 本機 免費 免登入'
+ firstProject.after(link)
+}
+const list=[...finder.querySelectorAll('a')]
 // Article controls and title search work without loading the full-text index.
 let indexTask
 function loadWords(){
