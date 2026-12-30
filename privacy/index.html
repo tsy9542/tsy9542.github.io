@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱私權與廣告設定 · Privacy and ads · Seren</title>
+<meta name="description" content="瞭解 Seren 的研究筆記和金融研究如何顯示廣告，管理 Google 廣告與訪客統計偏好。">
+<link rel="canonical" href="https://madebyseren.com/privacy/">
+
+<style>
+@font-face{font-family:"GenSen Rounded TW";src:url(/assets/R.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#101725;--fg:#e2ebf8;--minor:#b6c8de;--accent:#b2d5fd;--line:#374b65}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f9fafb;--fg:#223249;--minor:#526580;--accent:#245988;--line:#c7d4e1}}
+body{margin:auto;width:min(46rem,89%);background:var(--bg);color:var(--fg);font:1.0625rem/1.9 "GenSen Rounded TW",system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.3rem 0;font-size:1rem;color:var(--minor)}
+header{border-bottom:1px solid var(--line)}header a:first-child{font:2rem Georgia,serif;text-decoration:none;letter-spacing:.04em}
+footer{border-top:1px solid var(--line);margin-top:3rem;flex-wrap:wrap}
+a{color:var(--accent);text-underline-offset:.23em}a:hover{color:var(--fg)}
+h1,h2{line-height:1.45;text-wrap:balance;color:var(--fg)}h1{font-size:clamp(1.9rem,5vw,2.6rem);margin:.4rem 0 1.1rem}
+h2{font-size:1.24rem;margin:2.35rem 0 .45rem}p{margin:.5rem 0}
+small{display:block;font-size:.875rem;color:var(--minor);margin-top:2.35rem;letter-spacing:.075em}
+section{margin:2rem 0;padding:1.25rem 0;border-block:1px solid var(--line)}
+section h2{margin:0}button{font:inherit;background:transparent;color:var(--accent);border:1px solid currentColor;min-height:44px;padding:.36rem 1rem;border-radius:2rem;margin:.7rem 0;cursor:pointer}
+button:disabled{opacity:.6;cursor:auto}output{display:block;font-size:1rem;color:var(--minor)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+#en:not(:target),body:has(#en:target) #zh,[hidden]{display:none}
+@media print{button,header a:last-child{display:none}body{color:#111;background:white}}
+</style>
+<script type="module" src="/privacy/choices.js"></script>
+</head>
+<body>
+<main id="zh">
+<header><a href="/">Seren</a><a lang="en" href="#en">English</a></header>
+<small>MADEBYSEREN.COM　／　2026.12.30</small>
+<h1>隱私權與廣告設定</h1>
+<p>研究筆記和金融研究頁設有標示「廣告」的獨立版位。廣告由 Google AdSense 提供，與研究內容及試算結果分開。廣告不代表 Seren 推薦相關產品，也不構成投資建議。</p>
+<section aria-labelledby="choice-zh">
+<h2 id="choice-zh">在這台裝置上管理廣告</h2>
+<p>你可以停止本站向 Google 請求廣告。選擇存在目前瀏覽器，重新載入已開啟的研究頁後生效。清除網站資料會重設偏好，不會刪除 Google 已有的資料。</p>
+<output data-status aria-live="polite"></output>
+<button type="button" data-choice hidden>停用本站的 Google 廣告</button>
+<noscript>關閉 JavaScript 時，本站不會載入廣告。</noscript>
+<p>瀏覽器送出全球隱私控制（GPC）或請勿追蹤（DNT）訊號、停用本站訪客統計或無法讀取本機偏好時，本站會略過廣告請求。</p>
+</section>
+<h2>Google 和廣告合作夥伴如何使用資料</h2>
+<p>載入廣告時，Google 和其他第三方廣告供應商及聯播網可能收到 IP 位址、網頁網址、瀏覽器和裝置資訊，並使用 Cookie 或類似技術來放送及衡量廣告、防範無效流量。在適用的同意設定下，Google 及其合作夥伴可依你先前瀏覽本站或其他網站的紀錄，透過廣告 Cookie 提供個人化廣告。</p>
+<p>你可以查閱 <a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW">Google 資料用途</a>與<a href="https://support.google.com/adsense/answer/9012903?hl=zh-Hant">廣告技術供應商</a>，到 <a href="https://myadcenter.google.com/">我的廣告中心</a>關閉個人化功能，或透過 <a href="https://optout.aboutads.info/">AdChoices</a> 選擇退出參與業者的個人化廣告。若頁尾顯示 Google 的隱私權與 Cookie 設定，可在該處變更或撤回同意。拒絕不影響閱讀與試算。</p>
+<h2>訪客統計如何運作</h2>
+<p>基本統計使用瀏覽器中的隨機代碼，統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區。只有主動選擇分享詳細統計後，才會額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊，選擇有效 180 天。廣告和訪客統計分開管理。</p>
+<p>統計服務使用 ChatGPT Sites 和 Cloudflare，可能跨境處理資料。GitHub Pages 也會基於網站安全記錄連線 IP。到<a href="/blog/#traffic-settings">訪客統計設定</a>可變更偏好，關閉時會要求移除目前代碼的紀錄。</p>
+<footer><a href="/blog/">研究筆記</a><a href="/finance/">金融研究</a><a href="mailto:iy920516@gmail.com">聯絡 Seren 處理資料請求</a></footer>
+</main>
+<main id="en" lang="en">
+<header><a href="/en/">Seren</a><a lang="zh-Hant-TW" href="#zh">繁體中文</a></header>
+<small>MADEBYSEREN.COM　／　2026.12.30</small>
+<h1>Privacy and ad settings</h1>
+<p>Research Notes and Finance pages have dedicated placements marked “Advertisements”. Google AdSense supplies these ads independently of the research and calculator results. Ads carry no endorsement by Seren and do not constitute investment advice.</p>
+<section aria-labelledby="choice-en">
+<h2 id="choice-en">Manage ads on this device</h2>
+<p>You can stop this site from requesting Google ads. Your preference is saved in this browser. Reload any open research pages to apply it. Clearing site data resets this choice and does not erase data already held by Google.</p>
+<output data-status aria-live="polite"></output>
+<button type="button" data-choice hidden>Disable Google ads on this site</button>
+<noscript>This site does not load ads when JavaScript is off.</noscript>
+<p>We skip ad requests when your browser sends Global Privacy Control (GPC) or Do Not Track (DNT), you turn off site statistics, or your local settings are unavailable.</p>
+</section>
+<h2>How Google and advertising partners use data</h2>
+<p>When ads load, Google and other third-party vendors and ad networks may receive your IP address, page URL, browser and device details. They may use cookies or similar technologies to deliver and measure ads and prevent invalid traffic. Subject to applicable consent settings, Google and its partners may use advertising cookies to personalize ads based on past visits to this and other websites.</p>
+<p>Read about <a href="https://policies.google.com/technologies/partner-sites?hl=en">Google’s use of data</a> and <a href="https://support.google.com/adsense/answer/9012903?hl=en">ad technology providers</a>. Turn off personalization in <a href="https://myadcenter.google.com/">My Ad Center</a> or opt out with participating vendors at <a href="https://optout.aboutads.info/">AdChoices</a>. Where Google shows a privacy and cookie settings link in the footer, you can change or withdraw consent there. Declining does not limit reading or calculators.</p>
+<h2>Site statistics</h2>
+<p>Basic counts use a random browser identifier. The statistics service hashes the identifier and IP address separately to remove duplicates and estimates country or region. If you choose detailed statistics, it also records traffic source category, public page path, time visible and clicks on contact buttons for up to 180 days of opt-in. Ad controls are separate.</p>
+<p>ChatGPT Sites and Cloudflare may process statistics across borders. GitHub Pages logs IP addresses for security. Open <a href="/en/blog/#traffic-settings">visitor settings</a> to change your choice. Switching statistics off requests removal of records linked to the current identifier.</p>
+<footer><a href="/en/blog/">Research Notes</a><a href="/en/finance/">Finance</a><a href="mailto:iy920516@gmail.com">Contact Seren about your data</a></footer>
+</main>
+</body>
+</html>

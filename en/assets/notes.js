@@ -261,3 +261,6 @@ if (terms.length) {
   addEventListener('pagehide',closeTip)
   document.querySelector('#size')?.addEventListener('click',schedule)
 }
+
+// Independent of reading, search and financial calculations.
+void import('/assets/research-placement.js').catch(() => {})
