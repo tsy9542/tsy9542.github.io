@@ -1,5 +1,5 @@
-import { feed, invalidate } from './feeds.js'
-import { metrics, returns, corr, eventStudy, avg } from './analytics.js'
+import { feed, invalidate } from './feeds.js?v=4059414d81f5'
+import { metrics, returns, corr, eventStudy, avg } from './analytics.js?v=4059414d81f5'
 const en = document.documentElement.lang.startsWith('en')
 const t = (zh, us) => (en ? us : zh)
 const $ = (id) => document.getElementById(id)
@@ -133,6 +133,9 @@ export async function stocks({ showStock, openDialog }) {
   const [tw, us, local, indices] = await Promise.all(['taiwan', 'us', 'tw', 'assets'].map((k) => feed(k)))
   const rows = []
   const bars = { ...us.bars, ...local.bars }
+  // Index each benchmark once per snapshot, never across feed refreshes.
+  const twIndex = new Map(indices.bars['^TWII'])
+  const usIndex = new Map(indices.bars['^GSPC'])
   for (const symbol of new Set([...Object.keys(bars), ...Object.keys(tw.twd).map((c) => c + '.TW')])) {
     const c = symbol.split('.')[0],
       isTW = symbol.endsWith('.TW'),
@@ -168,7 +171,7 @@ export async function stocks({ showStock, openDialog }) {
       yoy,
       mom,
       margin: sales && op != null ? (100 * op) / sales : null,
-      ...metrics(arr, indices.bars[isTW ? '^TWII' : '^GSPC']),
+      ...metrics(arr, isTW ? twIndex : usIndex),
     }
     if (s.price > 0) rows.push(s)
   }

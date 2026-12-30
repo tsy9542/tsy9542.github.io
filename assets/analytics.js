@@ -35,7 +35,7 @@ export function metrics(rows, bench = []) {
       down = (down * 13 + Math.max(0, -diff)) / 14
     }
   }
-  const bb = new Map(bench),
+  const bb = bench instanceof Map ? bench : new Map(bench),
     b = rows.length > 20 ? pct(bb.get(rows.at(-1)[0]), bb.get(rows.at(-21)[0])) : null
   return {
     price: last,

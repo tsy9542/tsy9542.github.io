@@ -257,6 +257,17 @@ export function seriesOf(e) {
     )
   return o.replace(/ (in|for) [A-Z][a-z]+ 20\d\d.*$/, '')
 }
+// The week view and CSV share chronological order. Month cells sort their own arrays separately.
+export function orderedDays(grouped, from, to) {
+  const days = new Map()
+  const keys = [...grouped.keys()].filter((day) => day >= from && day <= to).sort()
+  for (const day of keys) {
+    const items = [...grouped.get(day)]
+    items.sort((a, b) => (Date.parse(a.date) || Infinity) - (Date.parse(b.date) || Infinity))
+    days.set(day, items)
+  }
+  return days
+}
 export function enrich(events) {
   const key = (e) => [e.region, e.day, seriesOf(e)].join('|')
   const merged = new Map(rows.map((e) => [key(e), { ...e }]))

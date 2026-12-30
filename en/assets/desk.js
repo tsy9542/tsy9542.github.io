@@ -1,6 +1,6 @@
-import {feed} from '/assets/feeds.js'
-import {txo,chainRank} from '/assets/lab.js'
-import {point, validPrice, match, payoff, risk} from './math.js'
+import {feed} from '/assets/feeds.js?v=4059414d81f5'
+import {txo,chainRank} from '/assets/lab.js?v=4059414d81f5'
+import {point, validPrice, match, payoff, risk} from './math.js?v=4059414d81f5'
 const el=id=>document.getElementById(id)
 const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2})
 const cash=n=>`${fmt(n)} TWD`
