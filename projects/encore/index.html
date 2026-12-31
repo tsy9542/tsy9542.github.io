@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-season="moon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <style>html{background:#101725;color-scheme:dark}</style>
+  <meta name="theme-color" content="#101725">
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Seren 技術筆記">
+  <title>Encore｜演出手帳 · Seren</title>
+  <meta name="description" content="用演唱會海報的顏色做一張票根。翻到背面，找回那晚的歌單，再把喜歡的片段和票根排成限時動態。">
+  <link rel="canonical" href="https://madebyseren.com/projects/encore/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Seren">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Encore｜演出手帳 · Seren">
+  <meta property="og:description" content="用演唱會海報的顏色做一張票根。翻到背面，找回那晚的歌單，再把喜歡的片段和票根排成限時動態。">
+  <meta property="og:url" content="https://madebyseren.com/projects/encore/">
+
+  <link rel="stylesheet" href="/assets/style.css">
+
+  <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
+  <link rel="stylesheet" href="/assets/print.css?v=75b328a4369c">
+
+
+  <link rel="stylesheet" href="/assets/extra.css?v=5398a87a17">
+
+  <link rel="stylesheet" href="/assets/project-detail.css?v=3b8cb177bc04">
+  <link rel="stylesheet" href="/assets/contact.css?v=seren-support1">
+  <script type="module" src="/assets/contact.js?v=bbbf9b636641"></script>
+
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/CormorantBrand.woff2">
+  <link rel="stylesheet" href="/assets/seren.css?v=75b328a4369c">
+  <link rel="icon" href="/assets/mark.svg?v=75b328a4369c" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Seren","item":"https://madebyseren.com/"},{"@type":"ListItem","position":2,"name":"作品集","item":"https://madebyseren.com/projects/"},{"@type":"ListItem","position":3,"name":"Encore｜演出手帳","item":"https://madebyseren.com/projects/encore/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://madebyseren.com/projects/encore/#webpage","name":"Encore｜演出手帳","url":"https://madebyseren.com/projects/encore/","inLanguage":"zh-TW","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"isPartOf":{"@type":"WebSite","@id":"https://madebyseren.com/#website","url":"https://madebyseren.com/","name":"Seren","inLanguage":"zh-TW"},"description":"用演唱會海報的顏色做一張票根。翻到背面，找回那晚的歌單，再把喜歡的片段和票根排成限時動態。","about":{"@type":"WebApplication","@id":"https://encore-production-63a474e7.up.railway.app/#app","url":"https://encore-production-63a474e7.up.railway.app/","name":"Encore","isAccessibleForFree":true},"dateModified":"2026-12-30"}</script>
+  <link rel="alternate" hreflang="zh-Hant" href="https://madebyseren.com/projects/encore/">
+  <link rel="alternate" hreflang="en" href="https://madebyseren.com/en/projects/encore/">
+  <link rel="stylesheet" href="/assets/language.css?v=6a7d4dd4c5a3">
+  <link rel="stylesheet" href="/assets/mobile.css?v=m4">
+  <script src="/assets/language.js?v=3b505e31c0a5"></script>
+</head>
+<body class="view-projects"><script>
+// Set the theme before the first frame. Storage is optional, so
+// privacy settings must not suppress the intro or the animation controls.
+window.tsyMotion = (() => {
+  const root = document.documentElement
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  const home = document.body.classList.contains('view-home')
+  const read = key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  // Retain existing keys so a new site name never resets personal settings.
+  const saved = read('tsy-season')
+  root.dataset.season = ['spring','summer','autumn','winter','moon','off'].includes(saved)
+    ? saved : read('tsy-winter') === 'off' ? 'off' : 'moon'
+  const preference = read('tsy-motion')
+  let mode = ['on','off'].includes(preference) ? preference : 'auto'
+  let dismiss = null
+  function update(){
+    const enabled = mode === 'on' || (mode === 'auto' && !system.matches)
+    root.dataset.motion = enabled ? 'on' : 'off'
+    if (!enabled) dismiss?.()
+    window.dispatchEvent(new Event('tsy-motion'))
+  }
+  function select(value){
+    if (!['auto','on','off'].includes(value)) return
+    mode = value
+    try { localStorage.setItem('tsy-motion', mode) } catch {}
+    update()
+  }
+  // Measure the rendered four-point mark after the doors start opening.
+  // The light and its smaller glints follow the same quadratic arc.
+  function fly(gate){
+    const logo = document.querySelector('.hero-signature')
+    const star = gate.querySelector('.shoji-star')
+    if (!logo || !star.animate) return
+    const panel = gate.getBoundingClientRect()
+    const mark = logo.getBoundingClientRect()
+    const tip = getComputedStyle(logo, '::after')
+    const width = parseFloat(tip.width), height = parseFloat(tip.height)
+    const dx = mark.right - parseFloat(tip.right) - width/2 - panel.width/2
+    const dy = mark.top + parseFloat(tip.top) + height/2 - panel.height/2
+    if (![dx,dy,width,height].every(Number.isFinite)) return
+    const arc = Math.min(panel.width*.30, panel.height*.19)
+    const size = star.getBoundingClientRect()
+    const sx = width/size.width, sy = height/size.height
+    const points = Array.from({length:33},(_,i)=>{
+      const t = i/32, u = 1-t
+      const x = dx*t + 2*t*u*arc
+      const y = dy*t - 2*t*u*arc
+      return {transform:`translate(${x}px,${y}px) scale(${u+sx*t},${u+sy*t})`}
+    })
+    const timing = {duration:850,easing:'cubic-bezier(.42,0,.19,1)',fill:'forwards'}
+    star.animate(points,timing)
+    gate.querySelectorAll('.shoji-dust').forEach((glint,i)=>{
+      glint.animate(points.map(({transform},j)=>({
+        transform,opacity:Math.sin(Math.PI*j/32)*(.85-i*.22)
+      })),{...timing,delay:32*(i+1)})
+    })
+  }
+  function play(){
+    if (!home || root.dataset.motion !== 'on' || dismiss) return
+    if (window.scrollY > 0) window.scrollTo({top:0,behavior:'instant'})
+    const gate = document.createElement('button')
+    gate.type = 'button'
+    gate.className = 'shoji'
+    gate.setAttribute('aria-label','略過拉門動畫')
+    const tall = matchMedia('(max-width:800px), (max-width:1024px) and (max-aspect-ratio:4/5)').matches
+    const season = root.dataset.season
+    const scene = ['spring','summer','autumn'].includes(season) ? season : 'winter'
+    gate.style.setProperty('--land', `url(/assets/scenes/${scene}-${tall ? 'tall' : 'wide'}.webp)`)
+    gate.innerHTML = '<i><b></b><span></span><em></em></i>'.repeat(2) + '<span class="shoji-ray"></span>' +
+      '<span class="shoji-dust"></span>'.repeat(3) + '<span class="shoji-star"></span>'
+    function skipOnScroll(){
+      if (window.scrollY > 0) close()
+    }
+    function close(){
+      gate.remove()
+      root.classList.remove('intro-active')
+      window.removeEventListener('keydown',close)
+      window.removeEventListener('scroll',skipOnScroll)
+      window.removeEventListener('pagehide',close)
+      window.removeEventListener('resize',close)
+      clearTimeout(launch)
+      clearTimeout(timeout)
+      dismiss = null
+    }
+    const launch = setTimeout(()=>fly(gate),540)
+    const timeout = setTimeout(close,1850)
+    dismiss = close
+    gate.onclick = close
+    window.addEventListener('keydown',close)
+    window.addEventListener('scroll',skipOnScroll,{passive:true})
+    window.addEventListener('pagehide',close)
+    window.addEventListener('resize',close)
+    gate.addEventListener('animationend',e => { if (e.target === gate) close() })
+    root.classList.add('intro-active')
+    document.body.append(gate)
+  }
+  if (system.addEventListener) system.addEventListener('change',update)
+  else system.addListener(update)
+  update()
+  // Returning to a reading position must not put a door over the article.
+  const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type
+  function welcome(){
+    if (document.hidden || location.hash || scrollY || root.dataset.motion !== 'on') return
+    // The language switcher redirects this visit to the English homepage.
+    if (location.pathname === '/' && !location.search && read('tsy-language') === 'en') return
+    const key = 'seren-intro-seen'
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key,'1')
+    } catch { /* A blocked store must not prevent the page from opening. */ }
+    play()
+  }
+  if (home && !document.wasDiscarded && navigation !== 'back_forward') {
+    if (!document.hidden) welcome()
+    else document.addEventListener('visibilitychange',welcome,{once:true})
+  }
+  return {
+    get reduced(){ return root.dataset.motion === 'off' },
+    get mode(){ return mode },
+    select, play, home
+  }
+})()
+</script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a aria-current="page" href="/projects/">作品</a><a  href="/blog/">筆記</a><a  href="/finance/">金融研究</a><a  href="/cabin/">小屋</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/projects/encore/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="article-body project-detail shell">
+   <a class="back-link" href="/projects/"><span aria-hidden="true">←</span> 所有作品</a>
+   <p class="section-kicker">互動作品　/　2026</p>
+   <h1>Encore｜演出手帳</h1>
+   <p class="article-summary">用演唱會海報的顏色做一張票根。翻到背面，找回那晚的歌單，再把喜歡的片段和票根排成限時動態。</p>
+   <div class="project-actions"><a class="launch" href="https://encore-production-63a474e7.up.railway.app/">開啟 Encore <span aria-hidden="true">↗</span></a><small style="display:inline">免費 · 免登入</small></div>
+   <div class="project-art art-encore" aria-hidden="true" style="background:radial-gradient(ellipse at 64% 60%,#bb7882,#664a76 42%,#262749 78%,#1a2138)">
+    <svg viewBox="0 0 560 300" style="display:block;width:100%;height:100%;max-width:none;margin:0" fill="none" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="encore-disc" x1=".12" y1=".2" x2=".86" y2=".91"><stop stop-color="#0c102a"/><stop offset=".33" stop-color="#63537e"/><stop offset=".54" stop-color="#191b3c"/><stop offset=".8" stop-color="#0e1230"/><stop offset="1" stop-color="#59405d"/></linearGradient>
+        <linearGradient id="encore-stage" x2="0" y2="1"><stop stop-color="#1f2048"/><stop offset=".49" stop-color="#774c88"/><stop offset=".83" stop-color="#eb846d"/><stop offset="1" stop-color="#ffcb89"/></linearGradient>
+        <linearGradient id="encore-ray" x2="0" y2="1"><stop stop-color="#fffbe0" stop-opacity=".7"/><stop offset="1" stop-color="#fffddb" stop-opacity="0"/></linearGradient>
+        <path id="encore-paper" d="M91 64H380a7 7 0 0 0 14 0h61a8 8 0 0 1 8 8v68a10 10 0 0 0 0 20v68a8 8 0 0 1-8 8h-61a7 7 0 0 0-14 0H91a8 8 0 0 1-8-8v-68a10 10 0 0 0 0-20V72a8 8 0 0 1 8-8Z"/>
+      </defs>
+      <circle cx="49" cy="64" r="2" fill="#f4c896"/><circle cx="91" cy="234" r="1" fill="#f4c896"/><circle cx="85" cy="101" r="1" fill="#f4c896"/><circle cx="168" cy="47" r="1" fill="#f4c896"/><circle cx="402" cy="43" r="2" fill="#f4c896"/><circle cx="507" cy="214" r="2" fill="#f4c896"/><circle cx="527" cy="103" r="1" fill="#f4c896"/><circle cx="369" cy="268" r="1" fill="#f4c896"/><circle cx="202" cy="274" r="2" fill="#f4c896"/><circle cx="29" cy="193" r="1" fill="#f4c896"/><circle cx="310" cy="38" r="1" fill="#f4c896"/>
+      <g transform="translate(395 150) rotate(-18)"><circle r="108" fill="url(#encore-disc)" stroke="#b296ae"/><circle r="52" stroke="#ece6fa" opacity=".16"/><circle r="56.2" stroke="#ece6fa" opacity=".16"/><circle r="60.4" stroke="#ece6fa" opacity=".16"/><circle r="64.6" stroke="#ece6fa" opacity=".16"/><circle r="68.8" stroke="#ece6fa" opacity=".16"/><circle r="73" stroke="#ece6fa" opacity=".16"/><circle r="77.2" stroke="#ece6fa" opacity=".16"/><circle r="81.4" stroke="#ece6fa" opacity=".16"/><circle r="85.6" stroke="#ece6fa" opacity=".16"/><circle r="89.80000000000001" stroke="#ece6fa" opacity=".16"/><circle r="94" stroke="#ece6fa" opacity=".16"/><circle r="98.2" stroke="#ece6fa" opacity=".16"/><circle r="102.4" stroke="#ece6fa" opacity=".16"/><circle r="47" fill="#ed8e78"/></g>
+      <g transform="rotate(-10 272 150)">
+        <use href="#encore-paper" transform="translate(0 8)" fill="#170f2e" opacity=".38"/>
+        <use href="#encore-paper" fill="#ffe8c8"/>
+        <rect x="104" y="74" width="267" height="152" rx="2" fill="url(#encore-stage)"/>
+        <path fill="url(#encore-ray)" d="M129 78h5l173 143H184zM159 78h4l158 145H224zM345 78h-5L181 222h108zM315 78h-4L166 225h80z" opacity=".53"/>
+        <path stroke="#ffe1b2" stroke-width="3" stroke-linecap="round" d="M128 78h6m23 0h6m149 0h6m23 0h6"/>
+        <g text-anchor="middle" fill="#fff6db">
+          <text x="237" y="113" font-family="sans-serif" font-size="10" letter-spacing="4">LIVE ARCHIVE</text>
+          <text x="235" y="178" font-family="Georgia,serif" font-size="73" font-style="italic" letter-spacing="-3">Encore</text>
+        </g>
+        <g fill="#292042">
+          <path d="M104 211q18-7 32 2t40-2t44 0t49-2t45 0t57-1v18H104Z"/>
+          <circle cx="112" cy="210" r="6" fill="#292042"/><circle cx="127.6" cy="205" r="7" fill="#292042"/><circle cx="143.2" cy="209" r="8" fill="#292042"/><circle cx="158.8" cy="204" r="6" fill="#292042"/><circle cx="174.4" cy="208" r="7" fill="#292042"/><circle cx="190" cy="203" r="8" fill="#292042"/><circle cx="205.6" cy="207" r="6" fill="#292042"/><circle cx="221.2" cy="202" r="7" fill="#292042"/><circle cx="236.8" cy="206" r="8" fill="#292042"/><circle cx="252.4" cy="210" r="6" fill="#292042"/><circle cx="268" cy="205" r="7" fill="#292042"/><circle cx="283.6" cy="209" r="8" fill="#292042"/><circle cx="299.2" cy="204" r="6" fill="#292042"/><circle cx="314.79999999999995" cy="208" r="7" fill="#292042"/><circle cx="330.4" cy="203" r="8" fill="#292042"/><circle cx="346" cy="207" r="6" fill="#292042"/><circle cx="361.6" cy="202" r="7" fill="#292042"/>
+          <path d="M143 216l3-17-2-10 2-1 4 7 3-9 2 1-1 12-2 17m102 0 11-14 2-12h3l1 15-7 11m53 1-9-11-1-16h3l3 12 12 15"/>
+          <rect transform="rotate(-10 210 196)" x="205" y="187" width="11" height="25" rx="2"/>
+          <rect transform="rotate(-10 210 196)" x="207" y="189" width="7" height="11" rx="1" fill="#ffcc95"/>
+          <path d="M348 210l-4-13 3-1 7 13"/>
+          <rect transform="rotate(-21 343 190)" x="341" y="184" width="4" height="14" rx="2" fill="#ffd39d"/>
+        </g>
+        <circle cx="387" cy="81" r="1.9" fill="#9c6573"/><circle cx="387" cy="96" r="1.9" fill="#9c6573"/><circle cx="387" cy="111" r="1.9" fill="#9c6573"/><circle cx="387" cy="126" r="1.9" fill="#9c6573"/><circle cx="387" cy="141" r="1.9" fill="#9c6573"/><circle cx="387" cy="156" r="1.9" fill="#9c6573"/><circle cx="387" cy="171" r="1.9" fill="#9c6573"/><circle cx="387" cy="186" r="1.9" fill="#9c6573"/><circle cx="387" cy="201" r="1.9" fill="#9c6573"/><circle cx="387" cy="216" r="1.9" fill="#9c6573"/>
+        <g transform="translate(424 150)" fill="#623850">
+          <path d="M0-69Q2-52 17-51Q2-49 0-33Q-2-49-17-51Q-2-52 0-69"/>
+          <text y="14" text-anchor="middle" font-family="Georgia,serif" font-size="40">02</text>
+          <text y="39" text-anchor="middle" font-family="sans-serif" font-size="9" letter-spacing="2">ADMIT</text>
+          <text y="54" text-anchor="middle" font-family="sans-serif" font-size="9" letter-spacing="2">ONE</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+   <div class="article-content"><h2>進場前，先看看座位視野</h2><p>選好場次，記下座位，再從場館分區找參考視角。像是在台北國際會議中心（TICC），可以先看看從樓上望向舞台的距離。每一場的舞台位置都可能不同。</p><h2>散場後，找回安可的第一首歌</h2><p>同一趟巡演，連唱兩晚的曲目也可能不同。把票根翻到背面，照場館和日期核對歌單，標出喜歡的歌。下次想重看那段安可，就能從歌名找到自己拍的片段。</p><h2>用海報的顏色，做一張紀念票根</h2><p>選「海報原色 II」，票面底色就會跟著海報變化。打開限動工坊，排好票根、相片和文字。分享前請逐一檢查條碼、座位與姓名有沒有遮好，原始票券另行保管。</p></div>
+   <section class="project-implementation" aria-labelledby="implementation-heading">
+   <div class="code-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></svg>實作筆記</div>
+   <h2 id="implementation-heading">免登入的收藏存在哪裡？</h2>
+   <div class="implementation-rows">
+     <h3>技術與架構</h3><p>我用 Flutter 做成漸進式網頁應用程式（PWA），用手機瀏覽器就能免費開始記錄，也可以把 Encore 加到主畫面。</p>
+     <h3>實作方式</h3><p>訪客的票根和工坊草稿分開存在瀏覽器的本機資料庫（IndexedDB）。回到同一個瀏覽器，就能接著整理收藏。</p>
+     <h3>設計取捨</h3><p>換裝置或清除網站資料前，先匯出手帳備份，並另外保存工坊工程檔與原始照片、影片。iPhone 的主畫面版本和 Safari 可能各有一份收藏。</p>
+   </div>
+
+ </section>
+   <div class="tags"><span class="tag">Flutter</span><span class="tag">PWA</span><span class="tag">IndexedDB</span></div>
+ </article></main><footer class="footer site-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="shell">
+    <div class="contact-main">
+      <div class="contact-text">
+        <h2 id="contact-title">專案合作與交流<span aria-hidden="true">.</span></h2>
+        <p class="contact-intro">在 AI 時代，想法與實現之間的距離正在縮短。<span style="display:block">無論是專案委託、技術合作，或單純交流，</span><span style="display:block">都歡迎隨時與我聯繫。</span></p>
+        <div class="contact-actions">
+          <a class="contact-write" href="mailto:iy920516@gmail.com?subject=%E5%B0%88%E6%A1%88%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2&amp;body=Seren%20%E4%BD%A0%E5%A5%BD%EF%BC%8C%0D%0A%0D%0A%E6%88%91%E6%83%B3%E8%AB%8B%E4%BD%A0%E5%8D%94%E5%8A%A9%E7%9A%84%E9%A0%85%E7%9B%AE%E6%98%AF%E2%80%A6%0D%0A%E5%B8%8C%E6%9C%9B%E8%A7%A3%E6%B1%BA%E7%9A%84%E5%95%8F%E9%A1%8C%E6%98%AF%E2%80%A6%0D%0A%E9%A0%90%E8%A8%88%E6%99%82%E7%A8%8B%EF%BC%88%E9%81%B8%E5%A1%AB%EF%BC%89%E2%80%A6%0D%0A"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg>寫信談合作</a>
+          <a href="https://www.linkedin.com/in/shan-ying-tsai-000227299" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a href="https://github.com/tsy9542" target="_blank" rel="noopener noreferrer">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+          <a class="seren-support" href="https://sponsor.madebyseren.com/support?project=yoin" rel="noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5 3.9 12.6A5.45 5.45 0 0 1 12 5.3a5.45 5.45 0 0 1 8.1 7.3Z"/></svg>贊助這個作品</a>
+        </div>
+        <div class="contact-address">
+          <a href="mailto:iy920516@gmail.com" dir="ltr">iy920516@gmail.com</a>
+          <button type="button" class="copy-address" hidden aria-label="複製電子郵件地址" title="複製信箱"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+          <span class="copy-result" role="status"></span>
+        </div>
+      </div>
+      <div class="contact-view" aria-hidden="true">
+        <img src="/assets/taipei.svg?v=a18cf7cd54bb" width="680" height="336" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="contact-rail">
+      <a class="contact-mark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a>
+      <span class="contact-year">© 2026</span>
+      <span class="contact-links-inline">
+        <a class="contact-rss" href="/rss/"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M6.5 18.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0"/></svg>訂閱筆記 RSS</a>
+        <button type="button" class="privacy-open" aria-expanded="false" aria-controls="traffic-settings" hidden>隱私設定</button>
+      </span>
+      <span class="visits">近 30 天訪客 <b id="visit-total">—</b>
+        <span class="visit-help">
+          <button type="button" class="visit-info" aria-label="訪客數怎麼算？" aria-describedby="visit-tip"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.6v.45"/></svg></button>
+          <span role="tooltip" id="visit-tip" hidden>近 30 天有紀錄的瀏覽器數。換裝置或清除網站資料，可能重複計入。</span>
+        </span>
+      </span>
+      <a class="contact-top" href="#top">回到頂部 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
+    </div>
+  </div>
+</footer>
+  <section id="traffic-settings" aria-labelledby="privacy-title" tabindex="-1" data-nosnippet hidden>
+    <div class="shell privacy-inner">
+      <div class="privacy-line">
+        <strong id="privacy-title">訪客統計設定</strong>
+        <div class="privacy-actions">
+          <select id="stats-mode" aria-label="統計範圍">
+            <option value="basic">基本統計（預設）</option>
+            <option value="yes">分享詳細統計</option>
+            <option value="no">關閉統計</option>
+          </select>
+          <button type="button" class="privacy-save">儲存設定</button>
+        </div>
+      </div>
+      <div class="privacy-messages" role="status">
+        <span data-message="signal" hidden>已依瀏覽器的隱私訊號停用統計。</span>
+        <span data-message="unavailable" hidden>無法儲存偏好，訪客統計已關閉。</span>
+        <span data-message="pending" hidden>已停止統計。舊紀錄尚未移除，下次瀏覽時會重試。</span>
+      </div>
+      <p>基本統計以瀏覽器本機儲存的隨機代碼計算不重複訪客、造訪與瀏覽次數。統計服務將代碼和 IP 分別雜湊後去重，並估計國家或地區，不保存原始 IP。</p>
+      <p>只有選擇分享詳細統計，才會從下一次瀏覽起額外記錄來源類別、公開頁面路徑、頁面可見時間及聯絡按鈕點擊。此選擇有效 180 天，期滿回到基本統計。</p>
+      <details id="privacy-details">
+        <summary>資料處理與聯絡方式</summary>
+        <p>統計由 ChatGPT Sites 與 Cloudflare 在雲端處理，可能跨境。站主查看近 30 天彙總報表，公開頁尾只讀取總數。GitHub Pages 另為網站安全記錄連線 IP。</p>
+        <p>Seren 使用統計資料改善內容。關閉統計不影響閱讀，並會要求移除目前代碼的紀錄。清除網站資料後可能無法對應舊紀錄。如需查詢、閱覽、複製、更正、停止使用或刪除資料，請來信 <a href="mailto:iy920516@gmail.com">iy920516@gmail.com</a>。</p>
+      </details>
+    </div>
+  </section><dialog id="finder" aria-label="站內搜尋"><div data-nosnippet><div class="query"><input type="search" aria-label="搜尋關鍵字" placeholder="搜尋作品、筆記與經歷" autofocus><button>關閉</button></div><output aria-live="polite"></output><a href="/blog/poteto-prompting/" >Lauren Tan（poteto）的 8 個提示詞技巧：許願式提示詞怎麼寫、怎麼驗收</a><a href="/blog/markdown-paste-kit/" >Markdown 貼到 OneNote 跑版怎麼查？用兩欄表格測試離線轉換</a><a href="/blog/quorum-failure-domains/" >Coinbase 停擺八小時｜五個節點為何擋不住單一機房故障？</a><a href="/blog/penetration-testing-intro/" >滲透測試入門｜如何界定授權範圍、讀懂報告與驗收修補？</a><a href="/blog/kubernetes-intro/" >Kubernetes 入門｜用報名網站練習容器自我修復、滾動更新與擴展</a><a href="/blog/n8n-workflow-automation/" >n8n 工作流程自動化｜報名確認信如何防重寄、追蹤失敗與分類？</a><a href="/blog/tooljet-internal-tools/" >ToolJet 報名後台實作｜如何驗證操作權限、避免同時修改互相覆蓋？</a><a href="/blog/macro-economics/" >總體經濟入門｜拆解臺灣 GDP 成長，檢驗美國 CPI 公告與債券殖利率</a><a href="/blog/hashes-hmac-integrity/" >SHA-256 與 HMAC 如何驗證檔案？從換行差異到來源鑑別</a><a href="/blog/aead-encrypted-exports/" >AES-GCM 匯出檔驗證｜如何辨認版本錯誤、截短與重複交付？</a><a href="/blog/public-keys-digital-signatures/" >公鑰加密與數位簽章｜如何分別確認收件人、附件與發布者？</a><a href="/blog/certificates-trust-paths/" >X.509 憑證驗證｜用四個實驗區分信任鏈、主機名稱與 TLS 交握</a><a href="/blog/key-management-rotation/" >金鑰輪替後舊備份還能讀嗎？用信封加密驗證還原條件</a><a href="/blog/compilers-runtime-assertions/" >C 語言斷言為何在正式版消失？用四組 GCC 建置區分 NDEBUG 與最佳化</a><a href="/blog/types-and-invariants/" >型別與不變條件｜用 Python 頁碼範圍與 Rust 列舉表達程式契約</a><a href="/blog/input-validation-json/" >JSON 輸入驗證｜從 11 組頁碼請求找出解析、型別與編碼的界線</a><a href="/blog/transactions-idempotency/" >交易與冪等性｜用 SQLite 驗證逾時重試只建立一份工作</a><a href="/blog/code-review-regression-tests/" >回歸測試漏掉了什麼？用四個程式變更檢驗 1,862 組頁碼案例</a><a href="/blog/processes-system-calls/" >Linux 行程與系統呼叫｜網站同意匯出，背景程式為何讀不到檔案？</a><a href="/blog/threads-concurrency/" >執行緒競爭條件｜讀寫都上鎖，為何還會重複領取工作？</a><a href="/blog/virtual-memory-page-faults/" >Linux 虛擬記憶體｜用 16 MiB 實驗分辨位址轉譯與缺頁</a><a href="/blog/memory-safety-lifetimes/" >記憶體安全｜用影像緩衝區分辨容量、有效長度與生命週期</a><a href="/blog/linux-memory-pressure/" >Linux 記憶體用量上升怎麼查？分辨 RSS、PSS、記憶體壓力與 OOM</a><a href="/blog/tcp-ip-delivery/" >TCP 確認與儲存逾時｜如何判斷資料庫是否已提交？</a><a href="/blog/dns-resolution-trust/" >DNS 解析與快取｜網站搬遷後，舊位址和查無紀錄會保留多久？</a><a href="/blog/http-etag-conditional-requests/" >HTTP 條件請求｜用 ETag 避免兩個分頁互相覆蓋筆記</a><a href="/blog/tls-https-service-identity/" >HTTPS 如何驗證網站身分？從 TLS 1.3 交握、憑證鏈到主機名稱</a><a href="/blog/cookies-sessions-jwt/" >Cookie、工作階段與 JWT｜登入仍有效，編輯權何時失效？</a><a href="/blog/security-research-mindset/" >資安研究如何驗證權限規則？從 GitHub 公開金鑰事件看存取控制</a><a href="/blog/xz-utils-backdoor/" >XZ Utils 後門事件｜從 SSH 延遲追查發行檔與主機影響範圍</a><a href="/blog/zero-day-cve-cwe-cvss/" >零時差漏洞公告怎麼讀？用 Log4Shell 分辨 CVE、CWE 與 CVSS</a><a href="/blog/browser-navigation-timing/" >瀏覽器載入時間怎麼量？從網址解析到第一批內容出現</a><a href="/blog/google-project-zero/" >Google Project Zero 修補研究｜如何區分修補完整性、發版與安裝延遲？</a><a href="/blog/spannercg/" >Google SpannerCG 呼叫圖｜如何核對函式變更影響的程式與測試？</a><a href="/blog/immersive-section-skill/" >Immersive Section 捲動動畫｜如何用 AI 設計畫面並驗收減少動態模式？</a><a href="/blog/claude-red/" >Claude-Red 權限審查｜從 79 份第三方技能辨認 AI 代理的資料風險</a><a href="/blog/openai-cookbook/" >OpenAI Cookbook 文件搜尋｜90.48% 衡量命中率、精確率還是召回率？</a><a href="/blog/google-research-2026/" >Google Research 2026 年報怎麼讀？核對 AI 檢索、洪水預警與教育實驗</a><a href="/blog/google-deep-review/" >Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%</a><a href="/blog/distributed-graphflow/" >GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？</a><a href="/blog/rattle-vs-rust/" >Anthropic Rattle 與 Rust 比較｜記憶體安全能保證取到正確資料嗎？</a><a href="/blog/openai-skydive/" >OpenAI Skydive 效率怎麼量？從操作速度到試算表驗收工時</a><a href="/blog/meta-muse-privacy/" >Meta Muse 隱私檢查｜從連接器、通知與螢幕確認資料可見範圍</a><a href="/blog/ai-agent-permissions/" >AI 代理權限比較｜誰能讀檔、改行事曆或寄出邀請？</a><a href="/blog/qa-mfq-ppdcs-sbe/" >測試分析與實例化需求｜用 MFQ、PPDCS 與 SBE 驗收免費匯出額度</a><a href="/blog/ai-open-source-rebuild/" >AI 重寫軟體的證據怎麼查？比較 GTA 6 移植與 ArtCraft 相容性</a><a href="/blog/seo-aio-geo/" >SEO、AIO、GEO 怎麼衡量？分開追蹤搜尋曝光、AI 引用與點擊</a><a href="/blog/rust-rewrite/" >Rust 重寫值得嗎？從 Python 效能實測估算加速上限與遷移成本</a><a href="/blog/security-incidents-2026/" >2026 資安事件時間軸｜從 43 筆紀錄核對損害範圍與 AI 角色</a><a href="/blog/quant-backtest/" >量化回測如何避免前視偏誤？用五天行情重算成交時間與成本</a><a href="/blog/prediction-markets/" >預測市場的 62% 怎麼讀？從中間價算到實際買入成本</a><a href="/blog/shioaji-order-agent/" >Shioaji 下單助手設計｜臺指選擇權預算預檢與斷線後對帳</a><a href="/blog/temporal-gnn/" >時空圖神經網路如何預測步態？比較固定骨架與動態關節關係</a><a href="/blog/ai-tool-playbook/" >Claude Code 實作｜從需求訪談到可重複執行的驗收技能</a><a href="/blog/txo-first-order/" >臺指選擇權入門｜從權利金報價、模擬委託到平倉與結算</a><a href="/blog/txo-greeks/" >臺指選擇權希臘字母｜指數上漲，買權為何從 120 點跌到 113 點？</a><a href="/blog/txo-open-interest/" >臺指選擇權買賣權比率｜成交量與未平倉量為何傳達不同訊息？</a><a href="/blog/risk-drawdown/" >最大回撤與年化波動率怎麼算？比較兩條同樣上漲 10% 的價格路徑</a><a href="/blog/jobs-vintages/" >美國非農就業修正｜如何用初值和市場預期還原公布日資訊？</a><a href="/blog/bitcoin-fees/" >比特幣手續費怎麼算？從費率到 15 個區塊的礦工獎勵</a><a href="/blog/ai-agent-workflows/" >AI 代理與固定流程怎麼選？用教室查詢比較決策與驗收</a><a href="/blog/ai-coding-evidence/" >AI 程式設計評測｜SWE-bench 分數能換算成開發工時嗎？</a><a href="/blog/ai-inference-cost/" >AI 推論成本怎麼算？從模型單價算到每份合格報告</a><a href="/blog/architecture-cache/" >多層快取的資料時效｜30 秒的回應為何顯示一分鐘前的名額？</a><a href="/blog/architecture-queue/" >訊息佇列如何防止重複出票？從重送到資料庫唯一性約束</a><a href="/blog/architecture-request-path/" >網頁載入變慢怎麼查？用 Chrome 網路面板追蹤海報與名額請求</a><a href="/blog/architecture-tail-latency/" >尾端延遲與 p99 怎麼看？平均 59.2 毫秒，有人卻等了一秒</a><a href="/blog/security-cloud-access/" >OAuth 授權撤銷後還要查什麼？從 Drift 事件追蹤客服工單與憑證</a><a href="/blog/security-prompt-injection/" >間接提示注入防護｜AI 郵件助理如何分開讀信、擬稿與寄送權限？</a><a href="/blog/security-supply-chain/" >Axios 供應鏈事件｜如何用安裝紀錄和執行證據判斷影響？</a><a href="/blog/system-design-trade-pipeline/" >交易資料管線怎麼續傳？用檢查點與冪等寫入防止漏算、重算</a><a href="/blog/mcp-server-first-tool/" >MCP 伺服器入門｜實作跨日出門時間工具，驗證參數與回傳值</a><a href="/blog/grok-bot-tools/" >Grok Bot 工具呼叫｜如何區分最新成交、過期資料與查詢失敗？</a><a href="/blog/qa-example-mapping/" >範例對照法怎麼用？用 30 分鐘造訪規則寫出可驗收需求</a><a href="/blog/qa-pirate-tco/" >收藏功能怎麼測？從畫面回饋、資料保存到多分頁衝突</a><a href="/blog/ai-sdlc-change/" >AI 協作開發如何驗收上線？用旅遊網站檢查公開資料與發布責任</a><a href="/blog/shared-markets/" >共同交易網絡能辨認跟單嗎？從市場重疊到交易先後</a><a href="/blog/sqlite-query-plan/" >SQLite 查詢最佳化｜用執行計畫檢查 LIMIT、排序與複合索引</a><a href="/blog/security/">資訊安全系列</a><a href="/blog/questions/">按問題找筆記</a><a href="/#about" >關於我</a><a href="/#experience" >經歷與方向</a><a href="/finance/" >金融研究</a><a href="/cabin/" >小屋</a><a href="/projects/otoha/" >音葉 OTOHA</a><a href="/projects/encore/" data-words="Flutter PWA IndexedDB 演唱會 演出 票根 限時動態 限動工坊 海報原色 歌單 安可 場館 座位 視野 TICC 本機 免費 免登入">Encore｜演出手帳</a><a href="/projects/yoin-graph/" >餘韻 Yoin｜Anime 探索地圖</a><a href="/projects/aji-graph/" >味旅 AJI｜世界美食地圖</a><a href="/projects/chunbi/" >一筆迎春｜手寫春聯</a><a href="/projects/kyushu/" >九州旅行規劃工具</a><a href="/projects/yunxiao-xiamen/" >金廈小三通旅遊企劃</a><a href="/projects/night-market/" >今晚逛夜市</a><a href="/projects/crewinvest/" >CrewInvest AI</a><a href="/projects/ai-interview/" >資人知面｜AI 面試訓練系統</a></div></dialog><script type="module" src="/assets/explore.js?v=3d46cbd83056"></script><script type="module" src="/assets/seasons.js?v=bde150651e49"></script></body>
+</html>

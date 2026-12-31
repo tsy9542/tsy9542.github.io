@@ -1,4 +1,14 @@
-const finder=document.querySelector('#finder'), query=finder.querySelector('input'), list=[...finder.querySelectorAll('a')]
+const finder=document.querySelector('#finder'), query=finder.querySelector('input')
+// Older notes ship a static list of projects. Reuse this link on updated pages.
+const firstProject=finder.querySelector('a[href="/en/projects/otoha/"]')
+if(firstProject && !finder.querySelector('a[href="/en/projects/encore/"]')){
+ const link=document.createElement('a')
+ link.href='/en/projects/encore/'
+ link.textContent='Encore | Concert journal'
+ link.dataset.words='Flutter PWA IndexedDB concert tickets playlist setlist stories story editor poster view venue seats TICC local free'
+ firstProject.after(link)
+}
+const list=[...finder.querySelectorAll('a')]
 // Article controls and title search work without loading the full-text index.
 let indexTask
 function loadWords(){
