@@ -95,9 +95,101 @@ body:has(:is(#card,#shows,#trips,#work,#slip,#tune,#bar,#scroll):not([hidden]),#
 @media(max-aspect-ratio:19/20){body>header{transition:opacity .3s,visibility .3s}body:has(:is(#card,#shows,#trips,#work,#slip,#tune,#bar,#scroll):not([hidden]),#player:not([hidden],.mini))>header{opacity:0;visibility:hidden}
   .sheet{--rise:56dvh;inset:auto 0 0;width:auto;height:var(--rise);border-width:1px 0 0;border-radius:20px 20px 0 0;transition:opacity .28s,translate .36s cubic-bezier(.2,.75,.25,1),height .34s cubic-bezier(.2,.75,.25,1),display .36s allow-discrete}.sheet.tall{--rise:90dvh}.sheet.pull{transition:none}.sheet[hidden]{translate:0 40%}@starting-style{.sheet{translate:0 40%}}
   .sheet header{padding:22px 10px 12px 20px;touch-action:none;position:relative}.grip{display:block;position:absolute;left:50%;top:0;width:96px;height:26px;translate:-50% 0;padding:0;border:0;background:none}.grip::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:4px;border-radius:4px;translate:-50% 0;background:rgba(214,176,106,.6)}.rows{padding:0 14px calc(20px + env(safe-area-inset-bottom))}
-  #player{--rise:62dvh}#player.live{--rise:86dvh}#player header{padding-bottom:10px}#screen iframe{height:max(200px,calc(100vw*.5625))}#crate{grid-template-columns:100px 1fr}#songs{padding:2px 12px 12px 10px}#keys{padding:8px 16px calc(10px + env(safe-area-inset-bottom))}#hint{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  #player{--rise:62dvh}#player header{padding-bottom:10px}#screen iframe{height:max(200px,calc(100vw*.5625))}#crate{grid-template-columns:100px 1fr}#songs{padding:2px 12px 12px 10px}#keys{padding:8px 16px calc(10px + env(safe-area-inset-bottom))}#hint{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   #player.mini{inset:16px 12px auto auto;width:236px}body:not(:has(:is(#card,#shows,#trips,#work,#slip,#tune,#bar,#scroll):not([hidden]))) #player.mini{top:112px}#player.mini~#scroll{top:316px;--h:calc(100dvh - 316px - 120px)}
   #tour button{top:auto;bottom:calc(var(--low) + 78px);margin:0}#tour.side button{bottom:calc(56dvh + 14px)}#tour.side.high button{bottom:calc(62dvh + 14px)}body:has(#card:not([hidden]) #acts:not([hidden])) #tour button{bottom:calc(var(--low) + 150px)}body:has(.sheet:is(.tall,.live):not([hidden],.mini)) #tour{display:none}}
+
+/* 唱片封套把歌手和選曲說明分開排，窄螢幕也不拆開日文名字。 */
+#tip:has(.artist),#tip:has(bdi){container-type:inline-size}
+#tip .artist,#tip bdi{display:inline-block;white-space:nowrap;font-size:min(20px,9.2cqi)}
+#tip .artist+span{font-size:13px;text-wrap:balance;word-break:keep-all}
+@media(max-width:375px){
+  #bar:has(.artist){column-gap:2px;padding-inline:6px}
+  #bar:has(.artist) .pill{padding-inline:10px;font-size:14px}
+}
+#singers span{word-break:keep-all;overflow-wrap:anywhere}
+#queue{display:none}
+#keys .mid{grid-column:2}
+
+/* 手機選完歌讓出空間給唱盤。歌單仍能從把手拉起，影片一直留在原本的 iframe。 */
+@media(max-aspect-ratio:19/20),(max-height:640px){
+  #player.live:not(.mini) header{align-items:center;gap:0 8px;padding:14px 10px 6px 18px}
+  #player.live:not(.mini) .grip{height:22px}
+  #player.live:not(.mini) .grip::before{width:32px;height:3px;top:7px}
+  #player.live:not(.mini) .shut svg{width:17px;height:17px}
+  #player.live:not(.mini) #now{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+  #player.live:not(.mini) #now b{font-size:17px;line-height:1.4}
+  #player.live:not(.mini) #hint{font-size:12px;line-height:1.45;padding:1px 12px 6px;border:0;text-align:center;background:rgba(5,9,22,.35)}
+  #player.live:not(.mini) #keys{padding:4px 14px 6px}
+  #player.live:not(.mini) #keys .mid{gap:4px}
+  #player.live:not(.mini) #keys svg{width:18px;height:18px}
+  #player.live:not(.mini) #queue{display:inline-flex;align-items:center;gap:5px;justify-self:start;min-width:44px;min-height:44px;padding:0 4px;color:var(--soft);font-size:13px;border:0;background:none}
+  #player.live:not(.mini) #queue svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  #player.live:not(.mini) #queue[aria-expanded=true]{color:var(--lamp)}
+  /* 金色按鈕視覺直徑 36px，觸控範圍維持 44px。 */
+  #player.live:not(.mini) #toggle{width:44px;height:44px;background:radial-gradient(circle closest-side,#ffe1ad,var(--lamp) 80%,transparent 83% 89%,#ffd08a66 91% 93%,transparent 95%)}
+  #player.live:not(.mini) #toggle:active{filter:brightness(.9)}
+  #player.live:not(.mini) #hush{color:var(--soft)}
+  #player.live:not(.mini) #time{font-size:12px;line-height:1;gap:10px;margin:0 4px}
+  #seek::-webkit-slider-runnable-track{height:3px}
+  #seek::-moz-range-track{height:3px}
+  #seek::-webkit-slider-thumb{width:11px;height:11px;margin-top:-4px}
+  #seek::-moz-range-thumb{width:11px;height:11px}
+  #player.live:not(.mini) .disc{width:36px;height:36px}
+  #player.live:not(.mini) #singers button{padding:7px 4px;gap:4px}
+  #player.live:not(.mini) #songs button{min-height:44px;padding:6px 4px;grid-template-columns:22px 1fr}
+  #player.live:not(.mini) #songs b{font-size:16px;overflow-wrap:anywhere}
+  #player.mini header{padding:6px 12px!important}
+  #player.mini #now{font-size:12px;line-height:1.5}
+  #player.mini #now b{display:block;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:15px}
+  #player.mini #keys .mid{gap:0}
+  #player.mini #keys{grid-template-columns:1fr auto 44px;padding:3px 6px}
+  #player.mini #reopen{padding:0 5px;min-width:44px;min-height:44px;font-size:12px}
+}
+@media(max-aspect-ratio:19/20){
+  #player.tall{--rise:82dvh}
+  #player.live{--rise:auto}
+  #player.live:not(.mini,.pull){max-height:min(94dvh,max(82dvh,calc(454px + env(safe-area-inset-bottom))))}
+  #player.live:not(.mini,.pull) #crate{max-height:32dvh;overflow:hidden;transition:max-height .3s ease,visibility .3s}
+  #player.live:not(.mini,.pull,.tall) #crate{max-height:0;visibility:hidden}
+  #player.live:not(.mini) #screen iframe{height:clamp(200px,min(56.25vw,32dvh),360px)}
+  #player.live:not(.mini){padding-bottom:env(safe-area-inset-bottom);background-color:var(--deep)}
+  #player.live:not(.mini):has(#hint:not(:empty)) #keys{padding-bottom:0}
+}
+@media(min-aspect-ratio:19/20) and (max-height:640px){
+  body:has(#player:not([hidden],.mini))>header{visibility:hidden}
+  body:has(#player:not([hidden],.mini)) #tour{display:none}
+  #player.mini{inset:auto auto max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));max-height:calc(100dvh - 6px);overflow-y:auto}
+  #player:not(.mini){--pane:clamp(300px,44vw,394px);inset:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) auto;width:var(--pane)}
+  #player.live:not(.mini){
+    display:grid;align-content:start;margin-block:auto;height:fit-content;max-height:calc(100dvh - 16px);overflow-y:auto;
+    grid-template-columns:minmax(0,1fr) calc(var(--pane) - 2px);grid-template-rows:auto auto auto auto
+  }
+  #player.live:not(.mini)>*{grid-column:2}
+  #player.live.tall:not(.mini){width:min(calc(var(--pane) + clamp(210px,32vw,310px)),calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+  #player.live:not(.mini,.tall) #crate{display:none}
+  #player.live:not(.mini) #crate{grid-area:1/1/-1/2;contain:size;grid-template-columns:min(100px,48%) 1fr;overflow:hidden}
+  #player.live:not(.mini) #singers button{font-size:12px}
+  #player.live:not(.mini) #songs{padding:4px}
+  #player.live:not(.mini) header{padding:2px 6px 2px 14px}
+  #player.live:not(.mini) #now b{font-size:clamp(14px,2.1vw,17px)}
+  #player.live:not(.mini) #screen iframe{height:max(200px,calc(var(--pane)*.5625))}
+  #player.live:not(.mini) #keys{padding:0 8px 2px}
+  #player.live:not(.mini) #queue{gap:4px;padding:0 2px;font-size:12px}
+  #player.live:not(.mini) #hint{padding:0 6px 3px}
+}
+@media(min-aspect-ratio:19/20) and (max-height:365px){
+  #player.live:not(.mini){--pane:300px;inset-block:2px;max-height:calc(100dvh - 4px)}
+  #player.live:not(.mini) header{padding-block:0}
+  #player.live:not(.mini) #hint{padding-block:0;font-size:11px}
+  #player.live:not(.mini) #keys{grid-template-columns:44px 1fr auto 44px;padding:0 4px}
+  #player.live:not(.mini) #queue{grid-area:1/1;font-size:0;gap:0;justify-content:center}
+  #player.live:not(.mini) #time{grid-area:1/2;gap:0;font-size:11px;grid-template-columns:1fr 1fr}
+  #player.live:not(.mini) #seek{grid-area:1/1/2/-1}
+  #player.live:not(.mini) #t1{text-align:right}
+  #player.live:not(.mini) #keys .mid{grid-area:1/3;gap:0}
+}
+
 
 /* 卡片上的動作 */
 #acts{display:flex;flex-wrap:wrap;gap:8px}#card:has(#acts:not([hidden])){padding:10px 10px 10px 24px;max-width:min(680px,calc(100vw - 28px))}#card:has(#acts:not([hidden])) p{flex:1 1 auto}.pill:disabled{opacity:.5;cursor:default}

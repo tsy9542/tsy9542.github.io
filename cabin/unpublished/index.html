@@ -8,13 +8,14 @@
   <meta name="robots" content="noindex">
   <title>未刊號 · Seren</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/cabin/voyage-screen.css?v=17b1ce4a79d8">
-  <script src="/assets/cabin/voyage-entry.js?v=ec49cc80ce82" type="module"></script>
+  <link rel="stylesheet" href="/assets/cabin/voyage-screen.css?v=db8ec19fd4be">
+  <script src="/assets/cabin/voyage-entry.js?v=2d584f04ce79" type="module"></script>
 </head>
 <body>
 <main aria-labelledby="name">
   <canvas id="scene" aria-label="未刊號第三人稱探索" aria-describedby="controls"></canvas>
   <div id="veil" aria-hidden="true"></div>
+  <button id="glint" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2C13 9 15 11 22 12C15 13 13 15 12 22C11 15 9 13 2 12C9 11 11 9 12 2Z"/></svg></button>
   <header>
     <a id="returnCabin" href="/cabin/#from-unpublished" aria-keyshortcuts="Escape" title="返回小屋" aria-label="返回小屋"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12 H4 M11 5l-7 7 7 7"/></svg><span>小屋</span></a>
     <h1 id="name">未刊號</h1><span id="place" hidden aria-live="polite"></span>
@@ -22,20 +23,51 @@
   <nav id="actions" aria-label="探索工具" hidden>
     <button id="issue" hidden aria-haspopup="dialog" aria-controls="panel" title="閱讀未刊號第〇期" aria-label="閱讀未刊號第〇期"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/><path d="m7 8 1 2 1 1-1 1-1 2-1-2-1-1 1-1Z"/></svg></button>
     <button id="orbit" aria-keyshortcuts="V" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 15 9-3 9 3-3 5H6ZM12 2v10M12 3l7 8-7-2ZM10 5v5l-5 2Z"/></svg><span id="orbitText">看全船</span></button>
+    <button id="leaveCar" hidden aria-keyshortcuts="V" title="返回第〇月台" aria-label="返回第〇月台"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3H4v18h6m-1-9h13l-5 5m5-5-5-5"/></svg><span>回月台</span></button>
+    <button id="salute" hidden aria-pressed="false" aria-keyshortcuts="G"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-13 12 12)"><path d="M2 9v4m0-2h8m-4 0V7m3 4V7m1 3q7 0 11-5v12q-4-5-11-5ZM21 4v14M6 11v5a3 3 0 0 0 3 3h3a3 3 0 0 0 0-6h-2"/></g></svg><span>鳴笛</span></button>
     <button id="portrait" title="近看精靈" aria-label="近看精靈" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12 12 2l5 10c3 5 2 9-5 9s-8-4-5-9ZM7 12q5 2 10 0M12 2 6 9l-2 6"/><path d="M10.5 16v1m3-1v1" stroke-width="1.8"/></svg></button>
+    <button id="camera" aria-keyshortcuts="P" title="留影，製作明信片" aria-label="留影，製作明信片"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h4l2-3h6l2 3h4v13H3ZM4 10h3"/><circle cx="12" cy="13" r="4.2"/></svg></button>
     <button id="sound" title="環境音" aria-label="環境音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4Z"/><path id="audioIcon" d="m16 10 5 5m0-5-5 5"/></svg></button>
     <button id="help" aria-haspopup="dialog" aria-controls="panel" aria-keyshortcuts="H" title="航行指南" aria-label="航行指南"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m7 17 3.4-6.6L17 7l-3.4 6.6Z"/><circle cx="12" cy="12" r=".7"/></svg></button>
   </nav>
   <div id="stick" aria-hidden="true" hidden><div id="thumb"></div></div>
   <p id="controls" class="sr">用方向鍵或 WASD 移動。Q 和 R 轉向。按 H 查看指南，按 Esc 回小屋。</p>
+  <div id="itinerary" hidden>
+    <button id="follow" aria-pressed="false"></button>
+    <button id="endRoute" title="停止引路" aria-label="停止引路"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10M7 17 17 7"/></svg></button>
+  </div>
+  <button id="seaGauge" hidden aria-haspopup="dialog" aria-controls="panel">
+    <span>四方燈</span><i></i><i></i><i></i><i></i>
+  </button>
   <div id="discovery" role="status" hidden></div>
   <div id="hint" role="status"></div>
-  <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="panel" hidden></button>
+  <div id="choices">
+    <button id="poseSpirit" aria-keyshortcuts="E" hidden></button>
+    <button id="pair" aria-keyshortcuts="F" hidden></button>
+    <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" aria-controls="panel" hidden></button>
+    <button id="alt" aria-keyshortcuts="F" hidden></button>
+    <button id="nextView" aria-keyshortcuts="N" hidden>下一景<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+  </div>
   <dialog id="panel" aria-labelledby="heading" aria-describedby="text">
+    <div id="illustration" hidden>
+      <button id="plate" aria-pressed="false">
+        <canvas id="etching" width="0" height="0" aria-hidden="true"></canvas>
+        <span id="asideNote" hidden></span>
+        <span id="flipLabel"></span>
+      </button>
+      <button id="pursue" hidden></button>
+    </div>
     <div id="mark"></div><h2 id="heading"></h2>
+    <div id="guideTabs" hidden role="group" aria-label="指南分頁">
+      <button id="routes">航圖</button>
+      <button id="souvenir">船票</button>
+      <button id="manual">操作</button>
+    </div>
     <div id="leaves" tabindex="0" role="region" aria-labelledby="heading">
-      <figure id="chart" hidden>
+      <section id="destinations" hidden>
+        <figure id="chart" hidden>
     <svg viewBox="-56 -13.5 106 30" aria-hidden="true">
+      <g id="shipPlan">
       <g stroke="#947754" stroke-width=".19">
         <path d="M-52-8h11M-42 6.6h-10m5 1.4h10M37-8h11M41 7h6m-9 1.4h6"/>
         <path d="M-54 0Q-43-9-21-10.3Q9-11.5 28-10.1Q46-8.8 48 0Q46 8.8 28 10.1Q9 11.5-21 10.3Q-43 9-54 0Z" fill="#101d21" stroke="#d8ba84" stroke-width=".31"/>
@@ -69,21 +101,143 @@
       <g fill="#d3b785" stroke="none" font-size="3.3" text-anchor="middle" letter-spacing=".36">
         <text x="-46.5" y="-9.4">船首</text><text x="42.5" y="-9.4">船尾</text>
       </g>
+      </g>
+      <g id="railPlan" stroke="#e2c28b" stroke-width=".36">
+        <rect x="-45" y="-10.6" width="90" height="21.2" rx="4.2" fill="#1e3032"/>
+        <path d="M-46-5h-5V5h5M46-5h5V5h-5M-44-3H44V3H-44Z" fill="#6c3426"/>
+        <path d="M-15-10V-3M-15 10V3M15-10V-3M15 10V3M-37-9H-42V9H-37ZM-6-9H6V-5H-6Z" fill="#36847b"/>
+        <path d="M23-4h2v-5h-2zm0 8h2v5h-2zm12-8h2v-5h-2zm0 8h2v5h-2Z" fill="#6c3426"/>
+        <path d="M-36-11h12m2 0h12m2 0h16m2 0h12m2 0h12M-36 11h12m2 0h12m2 0h16m2 0h12m2 0h12" stroke-width="1"/>
+      </g>
+      <g id="enginePlan" fill="none" stroke="#e2c28b" stroke-width=".32">
+        <path d="M-21-12.6H21V12.6H-21ZM-22-13.4H22V13.4H-22Z" fill="#152525" fill-rule="evenodd"/>
+        <path d="M-20-12H20V12H-20ZM-9-6.8H9V6.8H-9Z" fill="#423127" fill-rule="evenodd"/>
+        <path d="M-12-9H12V9H-12Z" stroke-dasharray=".91 .72"/>
+        <path d="M22-3H29V3H22M24-2L27 0L24 2M-9-1.9H-7V1.9H-9"/>
+        <circle r="5.3" stroke="#b46e42"/><circle r="5.9" stroke="#794733"/>
+        <path d="M0 3.6Q-6-1-3-3Q-1-4 0-2Q1-4 3-3Q6-1 0 3.6" fill="#ab4930"/>
+        <path d="M-4 .13H-1.5L-.88-1.11L.3 1.62L1-.14H4"/>
+        <path d="M-43 0H-28L-33-4M-40 0L-36 4M44 0H32L37 4M41 0L37-4" stroke="#846546"/>
+      </g>
+      <path id="chartTrace" stroke="#ffdf93" stroke-width=".64" stroke-dasharray="1.33 1.22"/>
+      <g id="chartStops"></g>
       <g id="chartPoint" stroke="#191615" stroke-width=".37" fill="#fff3bd">
         <circle r="2.9" opacity=".28"/><circle r="1.32" fill="#fffbe5"/>
         <path d="M-1.42-1.91L0-4.87L1.42-1.91L0-2.46Z"/>
       </g>
     </svg>
-    <figcaption id="where"></figcaption>
+    <figcaption><span id="where"></span><button id="mapCall" type="button" hidden></button></figcaption>
   </figure>
+        <div id="directory">
+          <div id="floors" role="group" aria-label="選擇區域">
+            <button>兩舷</button>
+            <button>船艙</button>
+            <button>上層</button>
+            <button id="outings">奇遇</button>
+          </div>
+          <div id="stops"></div>
+        </div>
+      </section>
+      <section id="channel" hidden aria-label="提燈艇領航圖">
+        <figure>
+          <svg id="soundings" viewBox="-99 -95 198 190" aria-hidden="true">
+            <defs><pattern id="bearings" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" stroke="#9bc2bd" stroke-opacity=".14" stroke-width=".48"/></pattern></defs>
+            <rect x="-99" y="-95" width="198" height="190" fill="url(#bearings)"/>
+            <g stroke-width=".6" stroke="#c69f5a">
+              <circle r="90" stroke-dasharray="1 4" stroke-width="3"/>
+              <circle r="86"/><circle r="81.5" cx="4" cy="3" opacity=".34"/><circle r="54" opacity=".43"/>
+              <path d="M0-82V82M-86 0H86" opacity=".35"/>
+              <path d="M-40 71L-33 73L-4 22L-1 11H-6L-12 18Z" fill="#61533e"/>
+              <path d="M-54 0Q-43-13-12-12H31L48-6V6L31 12H-12Q-43 13-54 0Z" fill="#493e30" stroke="#efc377"/>
+              <path d="M-38 0H42M-29-4H35V4H-29Z"/>
+              <path d="M-2-76L0-83L2-76Z" fill="#efc377"/>
+            </g>
+            <g id="soundMarks"></g>
+            <g id="tenderPoint" fill="#fbffec" stroke="#94e5d7" stroke-width=".9">
+              <circle r="7" fill="#121e22"/><path d="M0-5L3.6 4 0 2-3.6 4Z"/>
+            </g>
+          </svg>
+          <figcaption id="lightsCount"></figcaption>
+        </figure>
+        <div>
+          <p>選一盞燈領航，抵達後親手點亮。途中可隨時接手。</p>
+          <div id="seaPorts"></div>
+        </div>
+      </section>
+      <section id="stub" hidden>
+        <canvas id="ticket" role="img" aria-describedby="receipt"></canvas>
+        <div id="receipt"></div>
+        <button id="nextPunch" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 14l3-3-4-6-6 4-6-4-4 6 3 3-2 4 4 1 5-4 5 4 4-1ZM12 9v9"/></svg><span id="punchName"></span></button>
+        <button id="saveTicket" title="存下船票圖片" aria-label="存下船票圖片"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>存圖</button>
+        <button id="ribbonToggle" aria-expanded="false" aria-controls="ribbon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14v19l-7-5-7 5z"/></svg>書籤</button>
+        <section id="ribbon" aria-labelledby="ribbonTitle" hidden>
+          <h3 id="ribbonTitle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14v19l-7-5-7 5zM12 6v7m-3-3h6"/></svg>夜航書籤</h3>
+          <div id="ribbonInfo" role="status" aria-atomic="true"></div>
+          <div id="ribbonTools">
+            <button id="ribbonLoad" hidden>從書籤續航</button>
+            <button id="ribbonSave"></button>
+            <button id="ribbonRemove" hidden>移除</button>
+          </div>
+          <div id="ribbonCheck" hidden>
+            <button id="ribbonConfirm"></button>
+            <button id="ribbonCancel">取消</button>
+          </div>
+        </section>
+      </section>
+      <label id="glintOption" hidden><input id="glints" type="checkbox" checked>用微光標記還沒探索的物件</label>
       <div id="text"></div>
+      <section id="workbench" hidden>
+        <p id="legend"></p>
+        <div id="apparatus"></div>
+        <div id="auxiliary"></div>
+        <p id="result" role="status"></p>
+      </section>
+    </div>
+    <div id="guideFoot" hidden>
+      <span>選一處，請紙蛾引路</span>
+      <label><input id="escort" type="checkbox" checked> 自動跟隨</label>
     </div>
     <footer>
+      <div id="leafNav" hidden>
+        <button id="previousLeaf" aria-keyshortcuts="ArrowLeft" title="上一頁" aria-label="上一頁"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+        <span id="folioIndex" aria-hidden="true"></span><span id="folioTitle" class="sr" aria-live="polite"></span>
+        <button id="nextLeaf" aria-keyshortcuts="ArrowRight" title="下一頁" aria-label="下一頁"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+      </div>
       <button id="restart">回到石階</button>
       <button id="board">前往甲板</button>
       <button id="stairs">前往樓梯</button>
+      <button id="platform" hidden>回到月台</button>
       <button id="close" autofocus>繼續</button>
     </footer>
+  </dialog>
+  <section id="finder" hidden aria-label="相機">
+    <div id="sights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="finishPhoto" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19"/></svg>結束留影</button>
+    <p id="compose">拖曳構圖　·　雙指或滾輪縮放</p>
+    <button id="angle" aria-pressed="false" aria-keyshortcuts="F"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5h20v14H2Zm1 13 6-8 4 5 3-4 5 7"/><circle cx="15" cy="8" r="1"/></svg><span id="angleName"></span></button>
+    <button id="shutter" title="按下快門" aria-label="按下快門" aria-haspopup="dialog" aria-controls="proof" aria-keyshortcuts="E"></button>
+  </section>
+  <dialog id="proof" aria-labelledby="printTitle">
+    <h2 id="printTitle">夜航留影</h2>
+    <canvas id="photoPrint" role="img" width="0" height="0"></canvas>
+    <p id="paperError" role="status" hidden></p>
+    <div id="formats" role="group" aria-label="相片格式">
+      <button id="plainPrint">原景</button>
+      <button id="cardPrint">明信片</button>
+    </div>
+    <footer>
+      <button id="retake">重拍</button>
+      <a id="savePhoto" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>儲存圖片</a>
+      <button id="donePrint" autofocus>完成</button>
+    </footer>
+  </dialog>
+  <dialog id="turnstile" aria-labelledby="boarding">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14V6q0-3 8-3t8 3v8q0 3-3 3H7q-3 0-3-3ZM4 7h16M4 12h16M7 15h1m8 0h1m-5-8v5M4 22l4-5m12 5-4-5"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v12M12 3l6 8-6-2M2 15l10-3 10 3-4 5H6ZM1 22q2-1 5 0t6 0 6 0 5 0"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21Q1 14 2 8A5.4 5.4 0 0 1 12 6A5.4 5.4 0 0 1 22 8Q23 14 12 21ZM5 11H9L11 8L13 15L15 11H19"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19L2 5l10 5 10-5-7 11-3 3Zm0 0v-9M2 5l7 8m13-8-7 8M7 17l-4 3m5-1-2 3"/></svg>
+    <p id="boarding" role="status"></p>
+    <button id="stay" autofocus></button>
   </dialog>
   <div id="curtain">
     <div>
