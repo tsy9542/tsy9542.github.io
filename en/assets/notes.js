@@ -1,57 +1,28 @@
 const one=s=>document.querySelector(s)
 const many=s=>[...document.querySelectorAll(s)]
-if(one('#entries')){
-  const rows=many('.entry'), buttons=many('[data-topic-filter]'), field=one('#note-query')
-  const links=new Map(many('#finder a').map(a=>[a.href,a]))
-  let text,ready=false
-  function index(){
-    text=new Map(rows.map(row=>{
-      const link=links.get(row.href)
-      return [row,[row.textContent,link?.textContent,link?.dataset.words].join(' ').toLowerCase()]
-    }))
-  }
-  index()
-  function requestTerms(){
-    if(!ready)document.dispatchEvent(new Event('tsy-terms-needed'))
-  }
-  document.addEventListener('tsy-terms-ready',()=>{
-    ready=true
-    index()
-    refresh()
-  },{once:true})
-  field.addEventListener('focus',requestTerms)
-  let topic=''
-  function refresh(write=false){
-    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.topicFilter===topic))
-    const q=field.value.trim(), terms=q.toLowerCase().split(/\s+/)
-    if(q)requestTerms()
-    let count=0
-    for(const row of rows){
-      const content=text.get(row)
-      row.hidden=Boolean((topic&&row.dataset.topic!==topic)||!terms.every(term=>content.includes(term)))
-      if(!row.hidden)count++
-    }
-    one('#note-count').textContent=(topic||q?'Matches '+count:'Total '+count)+' notes'
-    one('#no-match').hidden=!!count
-    if(write){
-      const url=new URL(location.href)
-      for(const [name,value] of Object.entries({q,topic})) value?url.searchParams.set(name,value):url.searchParams.delete(name)
-      history.replaceState(null,'',url)
-    }
-  }
-  function init(){
-    const p=new URLSearchParams(location.search)
-    field.value=p.get('q')||''
-    topic=buttons.some(b=>b.dataset.topicFilter===p.get('topic'))?p.get('topic'):''
-    refresh()
-  }
-  for(const button of buttons)button.onclick=()=>{topic=button.dataset.topicFilter;refresh(true)}
-  field.oninput=()=>refresh(true)
-  one('#no-match button').onclick=()=>{field.value='';topic='';refresh(true);field.focus()}
-  addEventListener('pageshow',init);init()
-}
 if(one('.reader')){
   const sections=many('.article-content h2'), links=many('.contents nav a'), panel=one('.contents')
+  const end=sections.at(-1)
+  const tools=one('.note-meta .reading-tools')
+  const first=one('.article-content a[href^="https://"]')
+  if(end?.id&&tools&&first){
+    const en=document.documentElement.lang.startsWith('en')
+    const section=/參考|來源|文獻|延伸閱讀|sources|references/i.test(end.textContent)
+    let item=end.nextElementSibling
+    while(item&&!item.querySelector('a[href^="https://"]'))item=item.nextElementSibling
+    const sources=document.createElement('a')
+    sources.className='note-sources'
+    if(section&&item){
+      sources.href='#'+end.id
+      sources.textContent=en?'Sources':'查閱來源'
+    }else{
+      // Some notes cite original documents directly in the text.
+      first.id ||= 'note-first-link'
+      sources.href='#'+first.id
+      sources.textContent=en?'First link':'首筆文內連結'
+    }
+    tools.append(sources)
+  }
   const compact=matchMedia('(max-width: 900px), (max-width: 1024px) and (pointer:coarse) and (max-height:540px)')
   function layout(){panel.open=!compact.matches}
   layout();compact.addEventListener('change',layout)

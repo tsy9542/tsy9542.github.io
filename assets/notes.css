@@ -390,3 +390,13 @@
   overflow-wrap:anywhere;
   vertical-align:top;
 }
+
+/* These filters only use attributes from the visible article list. */
+#note-tools{display:flex;gap:0 1.35rem;align-items:center;flex-wrap:wrap;padding-top:.45rem;font-size:.9rem;color:var(--dim)}
+#note-tools label,#note-tools button,.note-sources{display:inline-flex;gap:.48rem;align-items:center;cursor:pointer;min-height:44px}
+#note-tools input{width:1rem;height:1rem;margin:0;accent-color:var(--note)}
+#note-tools button,.note-sources{background:transparent;border:none;color:var(--note);padding:0;text-decoration:underline;text-underline-offset:4px}
+#note-tools:not([hidden])+.note-matches{padding-top:.35rem;gap:.75rem;flex-wrap:wrap}
+.note-meta .reading-tools{flex-wrap:wrap;align-items:center}
+.note-meta .note-sources{font-size:.9rem;white-space:nowrap;padding:0 .4rem}
+@media(max-width:600px){#note-tools{gap:0 .9rem;font-size:.875rem}#note-tools label{gap:.35rem}.note-meta .note-sources{padding:0 .2rem}}

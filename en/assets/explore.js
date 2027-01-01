@@ -1,28 +1,73 @@
-const finder=document.querySelector('#finder'), query=finder.querySelector('input'), list=[...finder.querySelectorAll('a')]
-// Article controls and title search work without loading the full-text index.
-let indexTask
-function loadWords(){
- if(!indexTask)indexTask=import('./search-data.js?v=ff2d66783ab1').then(({default:words})=>{
-  for(const a of list){
-   const body=words[a.getAttribute('href')]
-   if(body)a.dataset.words=[a.dataset.words,body].filter(Boolean).join(' ')
-  }
-  searchable=null
-  if(finder.open)filter()
- }).catch(()=>{indexTask=null})
- return indexTask
+// Older pages have a local title list. Merge new notes by path when a query needs full text.
+const finder=document.querySelector('#finder'),query=finder.querySelector('input')
+const list=[...finder.querySelectorAll('a')]
+const en=document.documentElement.lang.startsWith('en')
+const base=en?'/en/':'/'
+let task, words, failed=false
+let local
+function prepare(){
+  local=new Map(list.map(a=>[a,(a.textContent+' '+(a.dataset.words||'')).toLowerCase()]))
 }
-let searchable
+prepare()
+export function loadWords(){
+  if(!task){
+    failed=false
+    task=fetch(base+'assets/search-data.json').then(response=>{
+      if(!response.ok)throw Error('Search unavailable')
+      return response.json()
+    }).then(data=>{
+      if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length||
+        Object.values(data).some(value=>typeof value!=='string'))throw Error('Invalid search data')
+      const byPath=new Map(list.map(a=>[a.pathname,a]))
+      const fragment=document.createDocumentFragment()
+      const fresh=[]
+      for(const [path,text] of Object.entries(data)){
+        if(!path.startsWith(base+'blog/')||!/^\/(?:en\/)?blog\/[a-z0-9_-]+\/$/.test(path)||!text.includes('\n'))continue
+        const title=text.slice(0,text.indexOf('\n'))
+        let link=byPath.get(path)
+        if(!link){
+          link=document.createElement('a')
+          link.href=path
+          fresh.push(link)
+          fragment.append(link)
+        }
+        if(link.textContent!==title)link.textContent=title
+      }
+      if(fresh.length){
+        list[0].before(fragment)
+        list.unshift(...fresh)
+      }
+      prepare()
+      for(const path of Object.keys(data))data[path]=data[path].toLowerCase()
+      words=data
+      if(finder.open)filter()
+      return words
+    }).catch(()=>{
+      task=null
+      failed=true
+      if(finder.open)filter()
+      return null
+    })
+  }
+  return task
+}
 function filter(){
- if (!searchable) searchable=new Map(list.map(a=>[a,(a.textContent+' '+(a.dataset.words||'')).toLowerCase()]))
- const terms=query.value.toLowerCase().trim().split(/\s+/)
- let count=0
- for(const a of list){
-   const hidden=!terms.every(t=>searchable.get(a).includes(t))
-   if (hidden!==a.hidden) a.hidden=hidden
-   if(!a.hidden)count++
- }
- finder.querySelector('output').textContent=count?count+' results':'No results. Try “networks” or “SQLite”.'
+  const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  let count=0
+  for(const a of list){
+    const hidden=!terms.every(t=>local.get(a).includes(t)||words?.[a.getAttribute('href')]?.includes(t))
+    if(hidden!==a.hidden)a.hidden=hidden
+    if(!hidden)count++
+  }
+  const status=finder.querySelector('output')
+  if(terms.length&&!words){
+    status.textContent=failed?(en?'Full text unavailable. Local matches '+count:'全文暫時無法載入，本頁符合 '+count+' 筆'):(en?'Searching full text…':'正在搜尋全文…')
+  }else status.textContent=count?(en?count+(count===1?' result':' results'):count+' 筆結果'):(en?'No results. Try “networks” or “SQLite”.':'找不到符合的內容，試試「網絡」或「SQLite」。')
+}
+function search(){
+  if(query.value.trim())loadWords()
+  filter()
+  finder.scrollTop=0
 }
 // Keep the query in sight when the on-screen keyboard reduces the visual viewport.
 const compactSearch=matchMedia('(max-width:900px), (pointer:coarse) and (max-width:1024px)')
@@ -45,8 +90,10 @@ function openSearch(){
   finder.showModal()
   finder.scrollTop=0
   query.select()
-  loadWords()
-  filter()
+  activate()
+}
+export function activate(){
+  search()
   fitFinder()
   window.visualViewport?.addEventListener('resize',queueFit)
   window.visualViewport?.addEventListener('scroll',queueFit)
@@ -61,11 +108,14 @@ finder.addEventListener('close',()=>{
 document.querySelector('#search-open').onclick=openSearch
 finder.querySelector('button').onclick=()=>finder.close()
 finder.onclick=e=>{if(e.target===finder||e.target.closest('a'))finder.close()}
-query.oninput=()=>{filter();finder.scrollTop=0}
-query.onkeydown=e=>{
+query.oninput=e=>{if(!e.isComposing)search()}
+query.oncompositionend=search
+query.onkeydown=async e=>{
  if(e.key==='Enter' && !e.isComposing && e.keyCode!==229){
    e.preventDefault()
-   list.find(a=>!a.hidden)?.click()
+   const value=query.value
+   if(value.trim())await loadWords()
+   if(finder.open&&value===query.value)list.find(a=>!a.hidden)?.click()
  }
 }
 document.addEventListener('keydown',e=>{
@@ -95,6 +145,3 @@ if(article && document.querySelector('#reading')){
  try{setSize(localStorage.getItem('large-type')==='1')}catch{}
  size.onclick=()=>{setSize(!article.classList.contains('large'));try{localStorage.setItem('large-type',article.classList.contains('large')?'1':'0')}catch{}}
 }
-
-// The notes index builds its own search cache as soon as this module resolves.
-if(document.querySelector('#entries') || finder.open)await loadWords()
