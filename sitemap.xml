@@ -17,7 +17,7 @@
   <url><loc>https://madebyseren.com/finance/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madebyseren.com/rss/</loc></url>
   <url><loc>https://madebyseren.com/blog/questions/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://madebyseren.com/blog/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/blog/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/blog/aws-azure-google-cloud/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/github-trending-45/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/backend-engineering-handbook/</loc><lastmod>2026-12-29</lastmod></url>
@@ -34,8 +34,8 @@
   <url><loc>https://madebyseren.com/blog/claude-red/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/openai-cookbook/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/google-research-2026/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/blog/google-deep-review/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/blog/distributed-graphflow/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://madebyseren.com/blog/google-deep-review/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://madebyseren.com/blog/distributed-graphflow/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/blog/rattle-vs-rust/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/openai-skydive/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/meta-muse-privacy/</loc><lastmod>2026-12-29</lastmod></url>
@@ -48,7 +48,7 @@
   <url><loc>https://madebyseren.com/blog/quant-backtest/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/blog/prediction-markets/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/shioaji-order-agent/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/blog/temporal-gnn/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://madebyseren.com/blog/temporal-gnn/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/blog/ai-tool-playbook/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/txo-first-order/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/blog/txo-greeks/</loc><lastmod>2026-12-29</lastmod></url>
@@ -88,7 +88,7 @@
   <url><loc>https://madebyseren.com/en/finance/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madebyseren.com/en/rss/</loc></url>
   <url><loc>https://madebyseren.com/en/blog/questions/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://madebyseren.com/en/blog/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://madebyseren.com/en/blog/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/aws-azure-google-cloud/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/github-trending-45/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/backend-engineering-handbook/</loc><lastmod>2026-12-29</lastmod></url>
@@ -105,8 +105,8 @@
   <url><loc>https://madebyseren.com/en/blog/claude-red/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/openai-cookbook/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/google-research-2026/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/en/blog/google-deep-review/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/en/blog/distributed-graphflow/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://madebyseren.com/en/blog/google-deep-review/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://madebyseren.com/en/blog/distributed-graphflow/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/rattle-vs-rust/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/openai-skydive/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/meta-muse-privacy/</loc><lastmod>2026-12-29</lastmod></url>
@@ -119,7 +119,7 @@
   <url><loc>https://madebyseren.com/en/blog/quant-backtest/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/prediction-markets/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/shioaji-order-agent/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://madebyseren.com/en/blog/temporal-gnn/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://madebyseren.com/en/blog/temporal-gnn/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/ai-tool-playbook/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/txo-first-order/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://madebyseren.com/en/blog/txo-greeks/</loc><lastmod>2026-12-29</lastmod></url>

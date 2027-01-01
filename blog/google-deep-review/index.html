@@ -16,7 +16,7 @@
   <meta property="og:title" content="Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7% · Seren">
   <meta property="og:description" content="89.7% 來自 PAT 研究找回的 26 個已知錯誤，分母是 29 個錯誤。這個比例能說明找回多少，還無法估計審稿意見有幾成正確。">
   <meta property="og:url" content="https://madebyseren.com/blog/google-deep-review/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%","description":"89.7% 來自 PAT 研究找回的 26 個已知錯誤，分母是 29 個錯誤。這個比例能說明找回多少，還無法估計審稿意見有幾成正確。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["Google Research","Deep Review","PAT","同儕審查"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/google-deep-review/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/google-deep-review/","@id":"https://madebyseren.com/blog/google-deep-review/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-29","citation":["https://research.google/deepreview/","https://research.google/blog/analyzing-technical-documents-with-deep-review/","https://arxiv.org/html/2606.28277v1","https://blog.icml.cc/2026/03/30/retrospective-on-pat-x-icml-2026-ai-paper-assistant-program/","https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%","description":"89.7% 來自 PAT 研究找回的 26 個已知錯誤，分母是 29 個錯誤。這個比例能說明找回多少，還無法估計審稿意見有幾成正確。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["Google Research","Deep Review","PAT","同儕審查"],"timeRequired":"PT6M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/google-deep-review/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/google-deep-review/","@id":"https://madebyseren.com/blog/google-deep-review/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2027-01-01","citation":["https://research.google/deepreview/","https://research.google/blog/analyzing-technical-documents-with-deep-review/","https://arxiv.org/html/2606.28277v1","https://blog.icml.cc/2026/03/30/retrospective-on-pat-x-icml-2026-ai-paper-assistant-program/","https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/","https://arxiv.org/pdf/2505.11855#page=4"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -182,7 +182,7 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a><a  href="/cabin/">小屋</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/google-deep-review/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a></nav>
     <h1>Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%</h1><p>89.7% 來自 PAT 研究找回的 26 個已知錯誤，分母是 29 個錯誤。這個比例能說明找回多少，還無法估計審稿意見有幾成正確。</p>
-    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-29">更新於 2026-12-29</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2027-01-01">更新於 2027-01-01</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
    <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>Deep Review 與正式同儕審查有何差別？</a><a href="#part-2"><span>02</span>長篇論文如何分工檢查？</a><a href="#part-3"><span>03</span>PAT 找回 89.7% 已知錯誤，分母有多大？</a><a href="#part-4"><span>04</span>ICML 試辦中的作者如何回應審稿意見？</a><a href="#part-5"><span>05</span>投稿前如何核對影響結論的主張？</a><a href="#part-6"><span>06</span>論文上傳前的保存期限與使用權限</a><a href="#part-7"><span>07</span>AI 審稿意見應優先處理哪些問題？</a><a href="#part-8"><span>08</span>參考文獻</a></nav>
    <div class="note-keywords"><a href="/blog/?q=Google%20Research">#Google Research</a><a href="/blog/?q=Deep%20Review">#Deep Review</a><a href="/blog/?q=PAT">#PAT</a><a href="/blog/?q=%E5%90%8C%E5%84%95%E5%AF%A9%E6%9F%A5">#同儕審查</a></div></details></aside>
@@ -242,18 +242,23 @@ window.tsyMotion = (() => {
 <td style="text-align:right">26／29</td>
 </tr>
 </tbody>
-</table></div><p>依論文表 2 公布的百分比換算，PAT 多找回約 10 個錯誤，相差 34.5 個百分點。團隊讓語言模型判斷審查意見是否與已知錯誤在邏輯上等價，再由一位作者逐項核對。這和原版 SPOT 的嚴格關鍵字比對不同。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+</table></div><p>依論文表 2 公布的百分比換算，PAT 多找回約 10 個錯誤，相差 34.5 個百分點。團隊讓語言模型判斷審查意見是否與已知錯誤在邏輯上等價，再由一位作者逐項核對。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
+<p>回查 SPOT 原論文第 2.3 節，判對一項錯誤有兩個條件。先比對出錯位置，再由 GPT-4.1 核對描述是否指向同一個錯誤。原論文表 2 的 21.1% 是 o3 在 83 篇論文、91 個錯誤上做八次試驗的平均召回率。樣本和判定規則都變了，不能直接拿 89.7% 減去 21.1% 當成 PAT 的提升幅度。<a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
 <p><strong>找回 26 個已知錯誤，還缺一個數字。</strong> 系統一共提出多少條指控，其中有幾條經查證成立？這才是<a href="#term-precision" class="note-term" aria-describedby="term-precision">精確率</a>要回答的問題。只靠上表，無法估計作者得花多少時間排除誤報，也不能把 89.7% 當作目前公開版對所有學科的準確率。</p>
-<p>換成自己的稿件，先把意見逐條編號，標記「已確認」「查證後排除」「尚待查證」。假設收到 10 條，確認 4 條、排除 3 條，另有 3 條未決。此時可以回報查核進度 7/10，直接把 4/10 寫成最終精確率會把未決項目全算錯。</p>
-
-<p>從表 2 換算，兩種方法分別找到 16 和 26 個已知錯誤。總共只有 29 個，因此至少 13 個、至多 16 個兩邊都找到。只有 PAT 找到的可能是 10 到 13 個。要知道它是否也漏掉單次審查找出的錯誤，還需要逐項配對結果。</p>
+<p>兩種方法都找到的錯誤至少有 16 + 26 − 29 = 13 個，最多有 16 個。只有 PAT 找到的有 10 到 13 個，只有單次呼叫找到的有 0 到 3 個。要知道哪幾個被漏掉，還需要逐項配對結果。</p>
+<p>換成自己的稿件，先合併重複意見，把每個能單獨查證的問題編號。假設有 10 個問題，確認 4 個、排除 3 個、待查 3 個。</p>
+<details class="self-check"><summary><span>查完 7 個問題，能說精確率是 4/7 嗎？</span></summary><div>
+<p>查核進度是 7/10。已查的問題中有 4/7 成立，約 57.1%。若先查的是最明顯的問題，這個比例就未必適用於其餘項目。</p>
+<p>保留全部 10 個問題當分母。待查的 3 個若全排除，精確率是 4/10 = 40%。若全成立，就是 7/10 = 70%。這是這份稿件目前能確定的上下界，無法推估其他稿件的表現。</p>
+</div></details>
 <h2 id="part-4">ICML 試辦中的作者如何回應審稿意見？</h2>
-<p>ICML 2026 的 PAT 試辦處理約 4,500 篇論文，平均約 30 分鐘回覆。會後的一週問卷收到 869 份回覆，以下數字各有不同的分母。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
+<p>ICML 2026 的 PAT 試辦處理約 4,500 篇論文，平均約 30 分鐘回覆。試辦結束後，問卷開放一週，收到 869 份回覆。以下採用 ICML 官方回顧的數字。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
 <ul>
 <li><strong>92.1%</strong> 的回覆者願意再用，<strong>73.3%</strong> 認為意見非常有幫助或大致有幫助。</li>
-<li>在有理論內容的論文作者中，<strong>35.4%</strong> 回報工具找出需花一小時以上修正的重大理論缺口。</li>
-<li>在有實驗結果的論文作者中，<strong>31%</strong> 表示回饋促使他們追加實驗。</li>
+<li>在論文含理論內容的填答者中，<strong>35.4%</strong> 回報工具找出需花超過一小時修正的重大理論缺口。</li>
+<li>在論文含實驗結果的填答者中，<strong>31%</strong> 表示回饋促使他們追加實驗。</li>
 </ul>
+<p><strong>同一題有兩個數字。</strong> PAT 預印本表 3 的 ICML 樣本為 733 人，認為意見非常有幫助或大致有幫助的占 90.7%。兩份資料沒有交代樣本數和比例為何不同。引用時請把來源和樣本數一起列出。試辦採用 Gemini 2.5 Deep Think，上面的 89.7% 則來自 Gemini 3.1 Pro 的測試。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a><a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
 <p>後來在 STOC 2027 投稿前，另有 578 篇稿件的作者選用 Deep Review。Google 公布當時收到的 70 份問卷，其中 90% 表示願意再用。這些是自願填答者的經驗，無法估計所有投稿者的錄取率會提高多少。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
 <h2 id="part-5">投稿前如何核對影響結論的主張？</h2>
 <p><strong class="tip-label">用途</strong>　檢查摘要裡最強的主張，能否由方法與結果支持。第一次使用時，先選自己有權分享的稿件。</p>
@@ -273,13 +278,14 @@ window.tsyMotion = (() => {
 <h2 id="part-7">AI 審稿意見應優先處理哪些問題？</h2>
 <p>我會先處理三種問題。樣本選錯、時間順序顛倒、結論超出證據。這些問題可能讓整張結果表失效。等它們查清楚，再花時間修改用字，才不會把一個還站不住腳的結論寫得更有說服力。</p>
 <p>延伸閱讀：<a href="/blog/google-research-2026/">Google Research 2026 年度回顧</a>。</p>
-<p>查核於 2026 年 12 月 19 日。依官方文件、PAT 預印本與會議問卷整理，未上傳稿件或實測審查服務。</p>
+<p>2027 年 1 月 1 日核對官方文件、PAT 預印本、SPOT 原論文與會議問卷。未上傳稿件或實測審查服務。</p>
 <details class="term-bank"><summary>名詞解釋 <span>3 則</span></summary><dl><dt>同儕審查 <span lang="en">Peer review</span></dt><dd id="term-peer">由同領域的研究者評估研究方法、證據與學術貢獻。</dd><dt>召回率 <span lang="en">Recall</span></dt><dd id="term-recall">所有已知錯誤中，工具成功指出的比例。</dd><dt>精確率 <span lang="en">Precision</span></dt><dd id="term-precision">工具指出的所有疑似錯誤中，經查證確實成立的比例。</dd></dl></details><h2 id="part-8">參考文獻</h2>
 <ol>
 <li id="ref-1" style="scroll-margin-top:7rem"><a href="https://research.google/blog/analyzing-technical-documents-with-deep-review/">Google Research · Analyzing technical documents with Deep Review, 2026-10-14</a></li>
-<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://arxiv.org/html/2606.28277v1">Towards Automating Scientific Review with Google’s Paper Assistant Tool · Section 2.1, Table 2, arXiv v1</a></li>
+<li id="ref-2" style="scroll-margin-top:7rem"><a href="https://arxiv.org/html/2606.28277v1">Towards Automating Scientific Review with Google’s Paper Assistant Tool · Sections 2.1 and 3, Tables 2 and 3, arXiv v1</a></li>
 <li id="ref-3" style="scroll-margin-top:7rem"><a href="https://blog.icml.cc/2026/03/30/retrospective-on-pat-x-icml-2026-ai-paper-assistant-program/">ICML · Retrospective on PAT × ICML 2026 AI Paper Assistant Program</a></li>
 <li id="ref-4" style="scroll-margin-top:7rem"><a href="https://research.google/blog/advancing-science-engineering-with-antigravitys-teamwork-feature/">Google Research · Advancing science and engineering with Antigravity’s /teamwork, STOC 2027 author survey</a></li>
+<li id="ref-5" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2505.11855#page=4">Son et al. · When AI Co-Scientists Fail, SPOT, Section 2.3 and Table 2, arXiv v1</a></li>
 </ol>
 </div>
    <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/google-research-2026/">Google Research 2026 年報怎麼讀？核對 AI 檢索、洪水預警與教育實驗<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a><a href="/blog/distributed-graphflow/">GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a></footer>

@@ -16,7 +16,7 @@
   <meta property="og:title" content="GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？ · Seren">
   <meta property="og:description" content="用五筆合成資料重現 GraphFlow 0.3.0 按筆數切分時的時間重疊。比較三種切法，再核對預測市場的特徵與標籤在何時才可用。">
   <meta property="og:url" content="https://madebyseren.com/blog/distributed-graphflow/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？","description":"用五筆合成資料重現 GraphFlow 0.3.0 按筆數切分時的時間重疊。比較三種切法，再核對預測市場的特徵與標籤在何時才可用。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["GraphFlow","Google Research","Temporal GNN","社會網絡分析","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/distributed-graphflow/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/distributed-graphflow/","@id":"https://madebyseren.com/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-29","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？","description":"用五筆合成資料重現 GraphFlow 0.3.0 按筆數切分時的時間重疊。比較三種切法，再核對預測市場的特徵與標籤在何時才可用。","datePublished":"2026-12-19","articleSection":"研究方法","keywords":["GraphFlow","Google Research","Temporal GNN","社會網絡分析","Python"],"timeRequired":"PT7M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/distributed-graphflow/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/distributed-graphflow/","@id":"https://madebyseren.com/blog/distributed-graphflow/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2027-01-01","citation":["https://github.com/google/distributed_graph_flow","https://google.github.io/distributed_graph_flow/","https://google.github.io/distributed_graph_flow/api/","https://ogb.stanford.edu/docs/nodeprop/","https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/","https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383","https://pypi.org/project/dgf/0.3.0/","https://arxiv.org/pdf/2005.00687#page=11"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -182,7 +182,7 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a><a  href="/cabin/">小屋</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/distributed-graphflow/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a></nav>
     <h1>GraphFlow 時間切分｜如何避免同一秒的交易分到訓練集與驗證集？</h1><p>用五筆合成資料重現 GraphFlow 0.3.0 按筆數切分時的時間重疊。比較三種切法，再核對預測市場的特徵與標籤在何時才可用。</p>
-    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-29">更新於 2026-12-29</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2027-01-01">更新於 2027-01-01</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
    <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>Distributed GraphFlow 適合哪種圖資料？</a><a href="#part-2"><span>02</span>圖預測目標如何對應學習函式？</a><a href="#part-3"><span>03</span>官方範例的評分為何不能直接與論文比較？</a><a href="#part-4"><span>04</span>五筆資料重現同秒重疊與切分比例變化</a><a href="#part-5"><span>05</span>預測市場如何核對特徵可見時間與標籤完成時間？</a><a href="#part-6"><span>06</span>時間切分前要記錄哪三個時點？</a><a href="#part-7"><span>07</span>參考文獻</a></nav>
    <div class="note-keywords"><a href="/blog/?q=GraphFlow">#GraphFlow</a><a href="/blog/?q=Google%20Research">#Google Research</a><a href="/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/blog/?q=%E7%A4%BE%E6%9C%83%E7%B6%B2%E7%B5%A1%E5%88%86%E6%9E%90">#社會網絡分析</a><a href="/blog/?q=Python">#Python</a></div></details></aside>
@@ -218,7 +218,8 @@ window.tsyMotion = (() => {
 </table></div><p>三個函式都在 <code>dgf.learning</code> 下。前兩種需要定義要學習的結果，第三種可以用圖本身的結構來學表示。向量相近，仍可能只代表兩個錢包都參與熱門市場。<a href="#ref-3" aria-label="參考文獻 3">〔3〕</a></p>
 <h2 id="part-3">官方範例的評分為何不能直接與論文比較？</h2>
 <p>先看資料怎麼切。GraphFlow 的入門範例載入 <code>ogbn-arxiv</code>，範例輸出列出 152,409 個訓練節點與 16,934 個驗證節點。兩數相加就是資料集的全部 169,343 篇論文。<a href="#ref-2" aria-label="參考文獻 2">〔2〕</a></p>
-<p>原始基準 Open Graph Benchmark（OGB）則規定，2017 年以前及當年發表的論文用於訓練，2018 年用於驗證，2019 年起用於測試。兩份文件用的是同一個資料集，評分對象卻不同。若要和排行榜比較，必須沿用官方切分和評分規則。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>原始基準 Open Graph Benchmark（OGB）則規定，2017 年以前及當年發表的論文用於訓練，2018 年用於驗證，2019 年起用於測試。兩份文件用的是同一個資料集，評分對象卻不同。用 <code>dataset.get_idx_split()</code> 取出官方的訓練、驗證與測試索引，逐組比對論文編號。<a href="#ref-4" aria-label="參考文獻 4">〔4〕</a></p>
+<p>以 OGB 原論文表 6 為例。作者把引用圖轉成無向圖，圖卷積網路（Graph Convolutional Network，GCN）的平均準確率在驗證集為 73.00%，在測試集為 71.74%。同一列就差了 1.26 個百分點。拿別人的測試分數和自己的驗證分數相減，無法判斷模型進步了多少。<a href="#ref-8" aria-label="參考文獻 8">〔8〕</a></p>
 <p>另一份 DGF 時序教學示範了 <code>time_aware=True</code>。在該節點預測設定下，程式依目標節點的建立時間排序，再依 <code>validation_ratio</code> 切出較晚的資料。這裡值得多問一句。<strong>如果剛好有兩筆資料的時間相同，切分點會落在哪裡？</strong> <a href="#ref-5" aria-label="參考文獻 5">〔5〕</a></p>
 <h2 id="part-4">五筆資料重現同秒重疊與切分比例變化</h2>
 <p><strong class="tip-label">用途</strong>　確認同一個<a href="#term-ts" class="note-term" aria-describedby="term-ts">時間戳記</a>是否同時出現在訓練集與驗證集。資料只記到秒、同一批事件卻在一秒內寫入時，這項檢查特別有用。</p>
@@ -248,6 +249,7 @@ window.tsyMotion = (() => {
 <th>切分方式</th>
 <th>訓練時間</th>
 <th>驗證時間</th>
+<th>驗證占比</th>
 </tr>
 </thead>
 <tbody>
@@ -255,27 +257,37 @@ window.tsyMotion = (() => {
 <td>先排序再按筆數切</td>
 <td>10、11、12</td>
 <td>12、13</td>
+<td>2/5 = 40%</td>
 </tr>
 <tr>
-<td>同一秒全部留在驗證集</td>
+<td>第 12 秒全部留在驗證集</td>
 <td>10、11</td>
 <td>12、12、13</td>
+<td>3/5 = 60%</td>
+</tr>
+<tr>
+<td>第 12 秒全部留在訓練集</td>
+<td>10、11、12、12</td>
+<td>13</td>
+<td>1/5 = 20%</td>
 </tr>
 </tbody>
-</table></div><p>第一次的交集是 <code>[12]</code>。我對照了 0.3.0 安裝檔和原始碼，函式會穩定排序，再按筆數切開。相同時間的列會保留輸入順序，程式沒有承諾把它們分到同一邊。第二次只剩兩筆訓練資料，驗證比例從 40% 變成 60%。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+</table></div><p>第一次的交集是 <code>[12]</code>。我對照了 0.3.0 安裝檔和原始碼，函式會穩定排序，再按筆數切開。相同時間的列會保留輸入順序，程式沒有承諾把它們分到同一邊。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
 <p>時間重疊本身不能證明發生了<a href="#term-leak" class="note-term" aria-describedby="term-leak">資料洩漏</a>。若有可靠的事件序號，或同一秒內的資料彼此獨立，仍可能有合理的切法。若所有紀錄都在同一秒，這個例子的第二種切法會讓訓練集變空。此時需要更細的時間資訊或更長的觀測期間。</p>
-<p>再做一個對照。把時間 12 的兩筆都留在訓練集，驗證集就只剩時間 13 的一筆，占 20%。同樣沒有時間交集，卻和前面的 60% 評估了不同樣本。比較模型時先凍結切點和驗證列，再換模型，才不會把題目變化算成模型進步。</p>
-
-<p>在 DGF 0.3.0 對五筆時間戳設定 40% 驗證比例，兩筆時間 12 的紀錄分別進了訓練集和驗證集。改用「小於 12 才能訓練」後，驗證集由 2 筆增至 3 筆，占比變為 60%。要讓同一時刻的事件留在同側，就要同時報告實際切分比例。</p>
+<p>後兩種切法都沒有時間交集，驗證集卻相差兩筆。比較模型前先固定切點和驗證列，並記下實際比例。</p>
+<details class="self-check"><summary><span>把驗證比例改成 20%，為什麼還會切出兩筆？</span></summary><div>
+<p>將上方函式的 <code>validation_ratio</code> 改成 <code>0.2</code>，先看第一次列印的兩組時間。預設批次大小（batch size）為 1，驗證集只有第 13 秒。再加上 <code>batch_size=2</code> 重跑，驗證集會變成第 12、13 秒，兩邊又都有 12。</p>
+<p>這裡沒有設定驗證筆數上限。函式至少保留一批，取 <code>max(2, int(5 * 0.2)) = 2</code> 筆，實際占 40%。<a href="#ref-6" aria-label="參考文獻 6">〔6〕</a></p>
+</div></details>
 <h2 id="part-5">預測市場如何核對特徵可見時間與標籤完成時間？</h2>
 <p>以「每週一預測錢包接下來七天會不會交易某個市場」為例。可以保留錢包和市場兩類節點，讓每筆成交帶著時間連接兩端。這是研究設計示例，沒有使用實際帳戶資料。</p>
 <p><strong>資料何時可用？</strong> 某個錢包今天顯示的歷史勝率，可能包含上週一還沒結算的市場。即使先把成交紀錄按時間切好，再把今天的勝率接回舊資料，模型還是看見了未來。每個預測時點都要重算當時可取得的特徵。</p>
-<p><strong>結果何時才知道？</strong> 一筆訓練樣本要等七天才能確認沒有交易。若在這七天結束前就開始驗證，當時的研究者還拿不到完整標籤。可先移除尚未走完觀察期的訓練樣本，再檢查兩邊是否共用了同一筆成交。</p>
+<p><strong>結果何時才知道？</strong> 一筆訓練樣本要等七天才能確認沒有交易。若在這七天結束前就開始驗證，當時的研究者還拿不到完整標籤。假設每週一 09:00 開始預測，觀察到下週一 09:00 之前。若成交固定延遲 15 分鐘入庫，08:59 的交易要到 09:14 才看得到。若 09:00 就凍結訓練資料，應先排除上週那筆樣本，等到 09:15 資料到齊再判定。</p>
 <p>最後用相同的時間切分、候選市場與評分方式，比較只看交易次數、再加入<a href="/blog/shared-markets/">共同市場統計</a>、最後加入圖模型的表現。若第二步已經解釋了大部分差距，就有理由保留較容易解讀的做法。</p>
 <h2 id="part-6">時間切分前要記錄哪三個時點？</h2>
 <p>訓練之前，先列出三個時間。哪一刻做預測、最後一項輸入何時可用、結果何時才能確認。把這三欄印出來檢查幾筆跨界樣本，往往比先換一個模型更能說明分數從哪裡來。</p>
 <p>延伸閱讀：<a href="/blog/temporal-gnn/">時間 GNN 如何預測走路的下一步？</a>與 <a href="/blog/google-research-2026/">Google Research 2026 年度回顧</a>。</p>
-<p>查核於 2026 年 12 月 19 日。實測範圍為套件安裝、五筆合成資料的切分與檢查式。未重訓引用網絡模型，也未估計交易預測績效。</p>
+<p>2027 年 1 月 1 日核對 OGB 原論文，並用文獻〔6〕的切分函式重跑五筆合成資料。套件安裝測試沿用 2026 年 12 月 19 日的紀錄。未重訓引用網絡模型，也未估計交易預測績效。</p>
 <details class="term-bank"><summary>名詞解釋 <span>4 則</span></summary><dl><dt>圖神經網路 <span lang="en">Graph neural network</span></dt><dd id="term-gnn">把節點本身和相鄰節點的資訊合起來學習的模型。</dd><dt>節點嵌入 <span lang="en">Node embedding</span></dt><dd id="term-embedding">用一組數字表示圖中的節點，讓模型能比較它與其他節點的相似程度。</dd><dt>時間戳記 <span lang="en">Timestamp</span></dt><dd id="term-ts">標記事件時間的值。若只記到秒，同一秒內的先後順序就需要其他欄位判斷。</dd><dt>資料洩漏 <span lang="en">Data leakage</span></dt><dd id="term-leak">模型在訓練或評估時，取得實際預測當下無法使用的資訊。</dd></dl></details><h2 id="part-7">參考文獻</h2>
 <ol>
 <li id="ref-1" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow">Google · Distributed Graph Flow, GitHub</a></li>
@@ -285,6 +297,7 @@ window.tsyMotion = (() => {
 <li id="ref-5" style="scroll-margin-top:7rem"><a href="https://google.github.io/distributed_graph_flow/tutorial/timeseries_node_prediction/">Graph Flow · Temporal node prediction with timeseries data</a></li>
 <li id="ref-6" style="scroll-margin-top:7rem"><a href="https://github.com/google/distributed_graph_flow/blob/131751c04397c6cead7083763851635b1adb56d7/dgf/src/util/util.py#L286-L383">Google · split_train_valid_temporal, util.py, lines 286–383</a></li>
 <li id="ref-7" style="scroll-margin-top:7rem"><a href="https://pypi.org/project/dgf/0.3.0/">PyPI · dgf 0.3.0</a></li>
+<li id="ref-8" style="scroll-margin-top:7rem"><a href="https://arxiv.org/pdf/2005.00687#page=11">Hu et al. · Open Graph Benchmark, Section 4.3, Table 6, arXiv v7</a></li>
 </ol>
 </div>
    <footer class="more-notes"><div><h2>延伸閱讀</h2><a href="/blog/">全部筆記 →</a></div><a href="/blog/shared-markets/">共同交易網絡能辨認跟單嗎？從市場重疊到交易先後<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 7 分鐘</span></a><a href="/blog/google-deep-review/">Google Deep Review 如何審稿？從 PAT 的 29 個已知錯誤解讀 89.7%<span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 6 分鐘</span></a></footer>

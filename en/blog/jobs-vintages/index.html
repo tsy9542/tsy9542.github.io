@@ -350,7 +350,7 @@ window.tsyMotion = (() => {
 <span class="line"><span style="color:#9D7CD8;font-style:italic">  PRIMARY KEY</span><span style="color:#A9B1D6"> (series, reference_month, announced_at)</span></span>
 <span class="line"><span style="color:#A9B1D6">);</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#51597D;font-style:italic">-- 以指定時點重建當時已公開的統計版本</span></span>
+<span class="line"><span style="color:#51597D;font-style:italic">-- Select the latest vintage available to the public at the cutoff.</span></span>
 <span class="line"><span style="color:#7DCFFF">SELECT DISTINCT</span><span style="color:#89DDFF"> ON</span><span style="color:#A9B1D6"> (series, reference_month) </span><span style="color:#89DDFF">*</span></span>
 <span class="line"><span style="color:#7DCFFF">FROM</span><span style="color:#A9B1D6"> releases</span></span>
 <span class="line"><span style="color:#7DCFFF">WHERE</span><span style="color:#A9B1D6"> announced_at </span><span style="color:#BB9AF7">&#x3C;=</span><span style="color:#A9B1D6"> $</span><span style="color:#FF9E64">1</span></span>

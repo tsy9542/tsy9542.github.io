@@ -14,6 +14,11 @@
     "zh": "0638b8e07e96afd865cb307325bc9dd72a8a3cddf094c5ed742665adbf28f9d0",
     "en": "a0a2b9affd0ddc0f344d9715ff9cb369ffe5ea312164f79dd402469eb40b16b5"
   },
+  "google-research-2026": {
+    "output": "e7ab4d59b4cd074e2e7c070d4a111a493d4b49ad0bcf849033595ace4ee1f058",
+    "zh": "2cf9c5af5d30239577777c37b104b95cb2337e10ed89049745cda4fd8ac416ca",
+    "en": "475709e2eb096217cd1f6efba2ed5b732438218eaedb315cd28a0f1a995d2739"
+  },
   "kubernetes-intro": {
     "output": "d7fd5d4ff01f64c419a7ed8c28b95bae6314b45b93aa48ea893e61ae2941a23a",
     "zh": "19707e4dfaf71eb5fbb58076e5e80a39a233a729a308c22983c7aa59ffda14e9",

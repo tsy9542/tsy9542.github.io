@@ -114,7 +114,7 @@ query.onkeydown=async e=>{
  if(e.key==='Enter' && !e.isComposing && e.keyCode!==229){
    e.preventDefault()
    const value=query.value
-   if(value.trim())await loadWords()
+   if(value.trim()&&!await loadWords())return
    if(finder.open&&value===query.value)list.find(a=>!a.hidden)?.click()
  }
 }

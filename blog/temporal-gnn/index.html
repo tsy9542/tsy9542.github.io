@@ -16,7 +16,7 @@
   <meta property="og:title" content="時空圖神經網路如何預測步態？比較固定骨架與動態關節關係 · Seren">
   <meta property="og:description" content="只看一張照片，難以判斷手臂正往哪裡擺。用步行資料比較時空圖神經網路（Spatiotemporal GNN）與神經關係推論，檢查預測步數和關節連線如何影響誤差。">
   <meta property="og:url" content="https://madebyseren.com/blog/temporal-gnn/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時空圖神經網路如何預測步態？比較固定骨架與動態關節關係","description":"只看一張照片，難以判斷手臂正往哪裡擺。用步行資料比較時空圖神經網路（Spatiotemporal GNN）與神經關係推論，檢查預測步數和關節連線如何影響誤差。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/temporal-gnn/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/temporal-gnn/","@id":"https://madebyseren.com/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2026-12-29","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"時空圖神經網路如何預測步態？比較固定骨架與動態關節關係","description":"只看一張照片，難以判斷手臂正往哪裡擺。用步行資料比較時空圖神經網路（Spatiotemporal GNN）與神經關係推論，檢查預測步數和關節連線如何影響誤差。","datePublished":"2026-12-17","articleSection":"研究方法","keywords":["Temporal GNN","GAT","GRU","NRI","圖神經網路"],"timeRequired":"PT8M","author":{"@type":"Person","@id":"https://madebyseren.com/#author","name":"Seren","url":"https://madebyseren.com/#about","sameAs":["https://github.com/tsy9542","https://www.linkedin.com/in/shan-ying-tsai-000227299"]},"mainEntityOfPage":{"@type":"WebPage","@id":"https://madebyseren.com/blog/temporal-gnn/"},"inLanguage":"zh-TW","url":"https://madebyseren.com/blog/temporal-gnn/","@id":"https://madebyseren.com/blog/temporal-gnn/#article","isPartOf":{"@type":"Blog","name":"Seren 研究筆記","url":"https://madebyseren.com/blog/"},"dateModified":"2027-01-01","citation":["https://proceedings.mlr.press/v80/kipf18a/kipf18a-supp.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=4","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7","https://proceedings.mlr.press/v80/kipf18a.html","https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8","https://creativecommons.org/licenses/by/4.0/","https://www.manning.com/books/graph-neural-networks-in-action","https://github.com/keitabroadwater/gnns_in_action","https://arxiv.org/abs/1710.10903","https://arxiv.org/abs/1611.01144","https://mocap.cs.cmu.edu/"]}</script>
   <link rel="stylesheet" href="/assets/style.css">
   
   <link rel="stylesheet" href="/assets/theme.css?v=yoin3">
@@ -182,7 +182,7 @@ window.tsyMotion = (() => {
 </script><a href="#main" class="skip">跳到主要內容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Seren 首頁">Seren<span class="wordmark-dot" aria-hidden="true"></span></a><nav aria-label="主要導覽"><a  href="/">首頁</a><a  href="/projects/">作品</a><a aria-current="page" href="/blog/">筆記</a><a  href="/finance/">金融研究</a><a  href="/cabin/">小屋</a></nav><a class="header-cta" href="/#about">關於我</a><a href="#contact" class="contact-jump" aria-label="聯絡我，洽談合作與交流"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7"/></svg><span>聯絡我</span></a><a class="lang-switch" href="/en/blog/temporal-gnn/" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>EN</a><button id="search-open" aria-label="站內搜尋" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜尋</span></button></div></header><main id="main"><article class="reader shell"><progress id="reading" aria-label="閱讀進度" max="1" value="0"></progress>
    <header class="note-head"><nav aria-label="筆記分類"><a href="/blog/">研究筆記</a>　/　<a href="/blog/?topic=%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95">研究方法</a><a class="question-index" href="/blog/questions/#markets">同主題問答 →</a></nav>
     <h1>時空圖神經網路如何預測步態？比較固定骨架與動態關節關係</h1><p>只看一張照片，難以判斷手臂正往哪裡擺。用步行資料比較時空圖神經網路（Spatiotemporal GNN）與神經關係推論，檢查預測步數和關節連線如何影響誤差。</p>
-    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2026-12-29">更新於 2026-12-29</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
+    <div class="note-meta"><a rel="author" href="/#about">Seren</a><time datetime="2027-01-01">更新於 2027-01-01</time><span class="duration" title="依內文字數、程式碼行數和圖表估算"><svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> 約 8 分鐘</span><div class="reading-tools"><button id="size" type="button">放大字級</button><button data-copy type="button">複製連結</button></div></div>
    </header>
    <aside class="outline"><details class="contents" open><summary>文章目錄</summary><nav aria-label="本文目錄"><a href="#part-1"><span>01</span>單張影格為何看不出手臂移動方向？</a><a href="#part-2"><span>02</span>步態資料如何轉成關節圖？</a><a href="#part-3"><span>03</span>時間資訊如何加入節點特徵與跨影格連線？</a><a href="#part-4"><span>04</span>神經關係推論（NRI）如何學習未知的關節關係？</a><a href="#part-5"><span>05</span>單步與多步預測的均方誤差如何比較？</a><a href="#part-6"><span>06</span>手臂轉向如何檢驗模型的時間記憶？</a><a href="#part-7"><span>07</span>參考來源</a></nav>
    <div class="note-keywords"><a href="/blog/?q=Temporal%20GNN">#Temporal GNN</a><a href="/blog/?q=GAT">#GAT</a><a href="/blog/?q=GRU">#GRU</a><a href="/blog/?q=NRI">#NRI</a><a href="/blog/?q=%E5%9C%96%E7%A5%9E%E7%B6%93%E7%B6%B2%E8%B7%AF">#圖神經網路</a></div></details></aside>
@@ -191,7 +191,7 @@ window.tsyMotion = (() => {
 <p>《Graph Neural Networks in Action》第 6 章用這個問題介紹時空圖神經網路（Spatiotemporal GNN）。<strong>同一個關節前後怎麼動，是時間依賴。同一格裡哪些關節會一起動，是空間依賴。</strong> 模型要從已觀察到的動作，推測接下來幾格的姿態。</p>
 <h2 id="part-2">步態資料如何轉成關節圖？</h2>
 <p>Kipf 等人（2018，第 5.2 節）以 CMU 動作捕捉資料中的 31 個關節為節點，每一格記錄各關節的三維位置與三維速度。沿骨架連起相鄰關節，就得到一張圖。即使整段影片的骨架都相同，節點特徵仍會逐格改變。</p>
-<p>以連續 10 格為例，輸入可以排成 <code>10 × 31 × 6</code>。要預測第 11 格，就先藏起那一格的 31 組位置和速度。只取手肘和手腕來看，訊息可以沿兩條路傳遞。</p>
+<p>先用 10 格示範。每個關節有 6 個數值，輸入可以排成 <code>10 × 31 × 6</code>。要預測第 11 格，就先藏起那一格的 31 組位置和速度。只取手肘和手腕來看，訊息可以沿兩條路傳遞。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="橫向箭頭連接同一關節的前後狀態，直線連接同一格的兩個關節" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 633.236 151.5" width="633.236" height="151.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:634px;max-width:748px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -233,7 +233,9 @@ window.tsyMotion = (() => {
   <rect x="503.18600000000004" y="46.45" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
   <text x="561.211" y="64.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">待預測手腕</text>
 </g>
-</svg></div><figcaption><span>圖 01</span>橫向箭頭連接同一關節的前後狀態，直線連接同一格的兩個關節</figcaption></figure><p>圖中保留了第 11 格的骨架，因為事先知道手腕連著手肘。真正未知的是它們會移到哪裡。如果速度是從位置差分算出來的，還要檢查第 10 格的速度有沒有用到第 11 格的位置，否則答案會從輸入洩漏。</p>
+</svg></div><figcaption><span>圖 01</span>橫向箭頭連接同一關節的前後狀態，直線連接同一格的兩個關節</figcaption></figure><p>第 11 格仍可畫出骨架，因為手腕連著手肘。未知的是位置。即使已藏起第 11 格，前一格的速度也可能洩漏答案。</p>
+<p><strong>手算速度，找出資料洩漏（data leakage）。</strong> 假設手腕在第 9、10、11 格的水平座標依序為 2、5、4，時間間隔為 1。這組數字只用來示範。用後向差分（backward difference）估計第 10 格速度，得到 <code>5 − 2 = 3</code>。若維持等速，第 11 格預測為 8，平方誤差為 <code>(8 − 4)² = 16</code>。</p>
+<details class="self-check"><summary><span>換成中央差分（central difference），平方誤差降到 4。這個預測能採用嗎？</span></summary><div>不能。中央差分用 <code>(4 − 2) ÷ 2 = 1</code> 算出速度，所以預測為 6，平方誤差為 <code>(6 − 4)² = 4</code>。它用到了第 11 格的真值。只把真值從 4 改成 8，中央差分的預測就從 6 變成 8。後向差分的預測始終是 8。固定模型與隨機種子後，改動未來資料不應改變當下的預測。</div></details>
 <h2 id="part-3">時間資訊如何加入節點特徵與跨影格連線？</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
 <tr>
@@ -244,14 +246,14 @@ window.tsyMotion = (() => {
 </thead>
 <tbody>
 <tr>
-<td>RNN、GRU</td>
+<td>循環神經網路（RNN）、閘控循環單元（GRU）</td>
 <td>逐格更新隱藏狀態，GRU 用閘門控制保留哪些記憶</td>
 <td>書中的基準模型沒有明確指定骨架連線</td>
 </tr>
 <tr>
-<td>展開時空圖，再用 GAT</td>
+<td>展開時空圖，再用圖注意力網路（GAT）</td>
 <td>讓注意力機制分配鄰居訊息的權重</td>
-<td>跨越多格要經過多次訊息傳遞</td>
+<td>只連相鄰影格時，跨越多格需要多次訊息傳遞</td>
 </tr>
 <tr>
 <td>神經關係推論（NRI）</td>
@@ -262,7 +264,7 @@ window.tsyMotion = (() => {
 </table></div><p>把每一格的鄰接矩陣沿大矩陣的對角線排列，就能保存各格的骨架。<strong>只排對角線，各格仍然互不相通。</strong> 要讓第 9 格的手肘傳訊息給第 10 格的手肘，還要在對角區塊之外加入跨時間的邊。</p>
 <p>展開 10 格會得到 310 個節點，展開 100 格就有 3,100 個。若要看很長的歷史，可以改用循環模型逐步更新隱藏狀態。代價是過去的細節必須壓縮進有限的記憶裡。</p>
 <h2 id="part-4">神經關係推論（NRI）如何學習未知的關節關係？</h2>
-<p>走路時，右手與左腳常有規律地一起擺動。它們之間沒有直接的骨骼連接，但左腳的軌跡可能有助於預測右手。這正好說明了為什麼值得讓模型自己推斷關係。</p>
+<p>走路時，右手與左腳常有規律地一起擺動。它們之間沒有直接的骨骼連接，但左腳的軌跡可能有助於預測右手。神經關係推論（neural relational inference, NRI）讓模型從動作中學習這類關係。</p>
 <figure class="diagram"><div class="diagram-scroll" tabindex="0" role="region" aria-label="圖表，可左右捲動"><svg role="img" aria-label="NRI 的兩條輸入路徑。解碼器同時需要節點間的關係與當前的動作狀態" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.61 404.5" width="369.61" height="404.5" style=" --_text: var(--fg); --_text-sec: var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg))); --_text-muted: var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg))); --_text-faint: color-mix(in srgb, var(--fg) 25%, var(--bg)); --_line: var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg))); --_arrow: var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg))); --_node-fill: var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg))); --_node-stroke: var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg))); --_group-fill: var(--bg); --_group-hdr: color-mix(in srgb, var(--fg) 5%, var(--bg)); --_inner-stroke: color-mix(in srgb, var(--fg) 12%, var(--bg)); --_key-badge: color-mix(in srgb, var(--fg) 10%, var(--bg)); ;min-width:370px;max-width:437px;--bg:#182638;--fg:#e7efff;--line:#83a4ce;--accent:#9ac1f0;--muted:#b2c7e6">
 
 <defs>
@@ -305,16 +307,16 @@ window.tsyMotion = (() => {
 </g>
 </svg></div><figcaption><span>圖 02</span>NRI 的兩條輸入路徑。解碼器同時需要節點間的關係與當前的動作狀態</figcaption></figure><p><strong>圖 02 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=3">圖 3，PDF 第 3 頁</a> 的模型架構改繪。這裡用人體關節取代一般物體，省略重複的訊息傳遞步驟。編碼器與解碼器一起訓練。</p>
 <ol>
-<li><strong>編碼器估計連線機率。</strong> 先把不同感測器之間的有向連線都列為候選，再透過節點與邊之間的訊息傳遞，估計每條邊存在或不存在的機率。</li>
-<li><strong>用 Gumbel-Softmax 學習離散選擇。</strong> 訓練時用連續近似，讓預測誤差能透過取樣步驟回傳到編碼器。</li>
-<li><strong>解碼器推進時間。</strong> 各關節沿推斷出的邊收集訊息，GRU 結合先前的記憶更新狀態，預測下一格。把預測值送回模型，就能繼續往後推。</li>
+<li><strong>編碼器估計邊類型的機率。</strong> 31 個關節各有 30 個可能的訊息接收端，共 <code>31 × 30 = 930</code> 條候選有向邊。步行實驗比較了 2 種與 4 種邊類型的設定，兩者都保留一類代表「不傳訊息」。</li>
+<li><strong>用 Gumbel-Softmax 學習離散選擇。</strong> 步行實驗在前向傳播時抽出離散的邊類型，反向傳播時用連續近似計算梯度。</li>
+<li><strong>解碼器推進時間。</strong> 各關節收集傳入的訊息，GRU 結合當前狀態與先前的記憶，<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=4">估計下一格的變化量</a>。把變化量加回當前狀態，就能用預測結果繼續往後推。</li>
 </ol>
-<p>訓練時，負對數概似衡量模型對觀測資料的擬合程度，KL 散度則衡量推斷出的邊類型分布與先驗分布相差多遠。固定關係模型在一段動作內保持連線不變，隨時間更新的是節點狀態。即使模型學到右手與左腳之間有邊，也只能說這條關係有助於預測，還不能據此推論因果。</p>
+<p>訓練時，負對數概似（negative log-likelihood）衡量模型對觀測資料的擬合程度，KL 散度（KL divergence）衡量推斷出的邊類型分布與先驗分布的差異。<strong>原論文在訓練時固定每段序列的關係圖，測試時才嘗試逐格重新推斷。</strong>兩種設定都更新節點狀態。僅憑右手與左腳之間出現一條邊，無法確認它對預測的貢獻，也不能推論因果。</p>
 <h2 id="part-5">單步與多步預測的均方誤差如何比較？</h2>
 <p>均方誤差（mean squared error, MSE）保留誤差大小。要改算「準確率」，得先定義一個關節偏離多少才算命中，以及分母用關節數還是影格數。例如兩次偏差各為 1、1，和兩次偏差為 0、√2，均方誤差同為 1。若命中門檻設為偏差不超過 1，兩組命中率卻分別為 100% 與 50%。</p>
-<p><strong>表 1　走路時，固定關係和逐格更新關係差多少？</strong></p>
-<p>Kipf 等人的原論文用 CMU 第 35 號受試者的步行紀錄，分成 11 段訓練、4 段驗證、7 段測試。下表選取四種 NRI 設定，在相同的預測步數下比較測試集均方誤差（MSE）。數值越小，預測越接近實際動作。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table><thead>
+<p><strong id="walking-mse">表 1　走路時，固定關係和逐格更新關係差多少？</strong></p>
+<p>Kipf 等人只用 CMU 第 35 號受試者的步行紀錄，依試次分成 11 次訓練、4 次驗證、7 次測試。依<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a-supp.pdf#page=7">補充資料 D.2</a>，每個測試樣本有 99 格，模型先看 49 格，再預測後 50 格。位置與速度經過正規化（normalization），最大絕對值為 1。表中每一步代表往後預測一格。沿著同一欄往下比，均方誤差越小，預測越接近真值。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="資料表，可左右捲動"><table aria-labelledby="walking-mse"><thead>
 <tr>
 <th>關節間的連線方式</th>
 <th style="text-align:right">10 步</th>
@@ -349,21 +351,23 @@ window.tsyMotion = (() => {
 </tr>
 </tbody>
 </table></div><p><strong>表 1 來源</strong>　依 Kipf 等人（2018），<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=7">圖 6 左圖及第 5.2 節，PDF 第 7 頁</a> 整理。依原圖縱軸 0 與 0.005 校準，讀取橫軸對應標記的中心位置。表中近似值列至小數第五位，未列陰影區間。這些近似值來自論文的步行實驗，不能直接換算成命中率。</p>
-<p>預測 10 步時，四種設定的誤差很接近。到 40 步時，逐步更新關係的誤差約為 0.0022，固定學到的關係則約為 0.0033。為什麼每一步都重新推斷關係會有幫助？先看下圖每組左側的骨架，再看右側紅色箭頭的尖端落在哪裡。</p>
+<p><strong>逐格更新，誤差少了多少？</strong> 看橫軸 40 的位置。用表中「學出關係後固定」作基準，均方誤差相差約 <code>0.00325 − 0.00218 = 0.00107</code>，相對降幅約 <code>0.00107 ÷ 0.00325 ≈ 33%</code>。這是該處的讀圖估計，無法推論整段 50 格的平均改善幅度。</p>
+<details class="self-check"><summary><span>同一欄怎麼也能算出約 58%？</span></summary><div>改用人體骨架作基準，就得到 <code>(0.00513 − 0.00218) ÷ 0.00513 ≈ 58%</code>。這個比較同時改變了關係的來源和更新方式。若想知道重新推斷有多少幫助，應比較表中最後兩列。</div></details>
+<p>逐格重估時，哪個關節收到的訊息會改變？先看下圖每組左側的骨架，再看右側紅色箭頭的尖端落在哪裡。</p>
 <p><a href="https://madebyseren.com/assets/kipf-2018-figure-7.png"><img src="https://madebyseren.com/assets/kipf-2018-figure-7.png" alt="兩組步行姿態各自對照骨架與推斷圖。紅色箭頭在（a）集中於右手，在（b）集中於左手。"></a></p>
 <p><strong>圖 03　擺臂時，哪一隻手接收較多訊息？</strong></p>
 <p>紅色箭頭表示模型學到的訊息傳遞方向，手的移動方向則無法從箭頭判斷。在（a）中，許多來自其他肢端的箭頭指向右手。換到（b）的步態，箭頭轉而集中在左手。兩個姿態的骨架連接方式相同，模型卻會隨擺臂階段改變接收訊息的關節。圖中只展示四種邊類型中的一種。</p>
 <p><strong>圖 03 來源</strong>　Kipf、Fetaya、Wang、Welling 與 Zemel（2018），<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML，PMLR 80，頁 2688–2697，<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a.pdf#page=8">Figure 7（PDF 第 8 頁）</a>。依 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 引用，從原頁擷取圖版，保留原標籤，中文解說另撰。</p>
-<p>要分辨進步來自時間還是關節關係，可以安排兩組消融實驗（ablation study），每次只改動一個因素。先固定骨架，只改可見的歷史長度。再固定歷史長度，比較固定骨架和可更新的連線。兩組都使用相同測試片段，另列轉向附近的誤差。這是延伸實驗設計，原表沒有直接回答這兩個問題。</p>
+<p>要區分歷史長度和關係更新的效果，可以安排兩組消融實驗（ablation study）。先固定骨架，只改可見的歷史長度。再用同一個訓練好的 NRI 和相同的觀察長度，只改測試時是否逐格重估關係。兩組都使用相同測試片段，另列轉向附近的誤差。這是延伸實驗設計。</p>
 
-<p>讀取圖 6 左圖的向量標記後，第 40 步的動態與固定關係模型，均方誤差相差約 0.00108。這個差來自同一張步行實驗圖。原文使用 11 段訓練、4 段驗證、7 段測試，不能把每個關節和每一格都當作獨立樣本，據此宣稱差異達統計顯著。</p>
+<p>先在每個測試試次內算出兩種設定的誤差差值，再列出 7 個配對差值，才能看出結果是否由少數試次主導。原圖沒有提供這些差值。把同一人的每個關節和每一格都當成獨立樣本，會高估證據強度。</p>
 <h2 id="part-6">手臂轉向如何檢驗模型的時間記憶？</h2>
 <p>要猜手肘下一步往哪裡走，前幾格告訴我們移動方向，其他關節則提供姿勢線索。這名受試者的步行資料裡，逐步更新關係的模型在預測 40 步時誤差較低。要知道它對另一個人是否也有用，得把沒參與訓練的人留到最後測試。</p>
-<p>要重做這個比較，可以固定同一組測試片段、觀察長度和座標尺度，分別列出第 1、10、20、40 格的關節位置誤差。再加入一個簡單基準，讓每個關節按最後觀察到的速度繼續移動。當手臂擺到最高點、準備反向時，哪個模型能先預測出轉折？這比只看整段平均值更容易看出時間記憶的作用。</p>
+<p>固定測試片段、觀察長度與座標尺度，分別列出往後第 1、10、20、40 格的關節位置誤差。用等速預測當基準，速度只由最後兩格已知位置估計。手臂到達最高點前，哪個模型能先預測出反向？把轉向附近的誤差和全段平均並列，就能檢查整體進步是否也出現在轉折處。</p>
 <h2 id="part-7">參考來源</h2>
 <ul>
 <li>Keita Broadwater、Namid Stillman，<a href="https://www.manning.com/books/graph-neural-networks-in-action">Graph Neural Networks in Action</a>，Manning，第 6 章〈Dynamic graphs: Spatiotemporal GNNs〉，第 199–243 頁。<a href="https://github.com/keitabroadwater/gnns_in_action">作者隨書程式碼</a></li>
-<li>Thomas Kipf、Ethan Fetaya、Kuan-Chieh Wang、Max Welling、Richard Zemel，<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML 2018，PMLR 80，頁 2688–2697。本文圖 02、表 1 及擺臂案例分別參照原論文圖 3、6、7。</li>
+<li>Thomas Kipf、Ethan Fetaya、Kuan-Chieh Wang、Max Welling、Richard Zemel，<a href="https://proceedings.mlr.press/v80/kipf18a.html">Neural Relational Inference for Interacting Systems</a>，ICML 2018，PMLR 80，頁 2688–2697。本文圖 02、表 1 及擺臂案例分別參照原論文圖 3、6、7。<a href="https://proceedings.mlr.press/v80/kipf18a/kipf18a-supp.pdf#page=7">補充資料 D.2，PDF 第 7 頁</a>列出正規化、測試樣本長度與訓練取樣方法。</li>
 <li>Petar Veličković 等人，<a href="https://arxiv.org/abs/1710.10903">Graph Attention Networks</a>，ICLR 2018。圖上鄰居的注意力權重。</li>
 <li>Eric Jang、Shixiang Gu、Ben Poole，<a href="https://arxiv.org/abs/1611.01144">Categorical Reparameterization with Gumbel-Softmax</a>，ICLR 2017。離散取樣的可微分近似。</li>
 <li>Carnegie Mellon University，<a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>。人體動作捕捉資料。</li>
