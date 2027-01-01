@@ -3,69 +3,99 @@ const finder=document.querySelector('#finder'),query=finder.querySelector('input
 const list=[...finder.querySelectorAll('a')]
 const en=document.documentElement.lang.startsWith('en')
 const base=en?'/en/':'/'
-let task, words, failed=false
-let local
+// A whitespace-delimited word containing both character classes can match
+// either one. The common file includes those words, titles and other sections.
+const tasks=new Map(), loaded=new Set(), words=Object.create(null)
+let revision, full=false, failed=false, local
+function parts(q){
+  const need=['data']
+  if(!en&&!full){
+    if(q===undefined||q.toLowerCase().split(/\s+/).some(t=>/^[\x00-\x7f]+$/.test(t)))need.push('ascii')
+    if(q===undefined||q.toLowerCase().split(/\s+/).some(t=>/^[^\x00-\x7f]+$/.test(t)))need.push('unicode')
+  }
+  return need
+}
+export function available(q){
+  return parts(q).every(name=>loaded.has(name))?words:null
+}
 function prepare(){
   local=new Map(list.map(a=>[a,(a.textContent+' '+(a.dataset.words||'')).toLowerCase()]))
 }
 prepare()
-export function loadWords(){
-  if(!task){
-    failed=false
-    task=fetch(base+'assets/search-data.json').then(response=>{
-      if(!response.ok)throw Error('Search unavailable')
-      return response.json()
-    }).then(data=>{
-      if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length||
-        Object.values(data).some(value=>typeof value!=='string'))throw Error('Invalid search data')
-      const byPath=new Map(list.map(a=>[a.pathname,a]))
-      const fragment=document.createDocumentFragment()
-      const fresh=[]
-      for(const [path,text] of Object.entries(data)){
-        if(!path.startsWith(base+'blog/')||!/^\/(?:en\/)?blog\/[a-z0-9_-]+\/$/.test(path)||!text.includes('\n'))continue
-        const title=text.slice(0,text.indexOf('\n'))
-        let link=byPath.get(path)
-        if(!link){
-          link=document.createElement('a')
-          link.href=path
-          fresh.push(link)
-          fragment.append(link)
-        }
-        if(link.textContent!==title)link.textContent=title
-      }
-      if(fresh.length){
-        list[0].before(fragment)
-        list.unshift(...fresh)
-      }
-      prepare()
-      for(const path of Object.keys(data))data[path]=data[path].toLowerCase()
-      words=data
-      if(finder.open)filter()
-      return words
-    }).catch(()=>{
-      task=null
-      failed=true
-      if(finder.open)filter()
-      return null
-    })
+function restoreTitles(data){
+  const byPath=new Map(list.map(a=>[a.pathname,a]))
+  const fragment=document.createDocumentFragment()
+  const fresh=[]
+  for(const [path,text] of Object.entries(data)){
+    if(!path.startsWith(base+'blog/')||!/^\/(?:en\/)?blog\/[a-z0-9_-]+\/$/.test(path)||!text.includes('\n'))continue
+    const title=text.slice(0,text.indexOf('\n'))
+    let link=byPath.get(path)
+    if(!link){
+      link=document.createElement('a')
+      link.href=path
+      fresh.push(link)
+      fragment.append(link)
+    }
+    if(link.textContent!==title)link.textContent=title
   }
-  return task
+  if(fresh.length){
+    list[0].before(fragment)
+    list.unshift(...fresh)
+  }
+  prepare()
+}
+async function readPart(name){
+  const response=await fetch(base+'assets/search-'+name+'.json')
+  if(!response.ok)throw Error('Search unavailable')
+  const data=await response.json()
+  if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length||
+     Object.entries(data).some(([k,v])=>!/^\/(?!\/)[\w/#-]*$/.test(k)||typeof v!=='string'))throw Error('Invalid search data')
+  const id=data['/#search-parts']
+  if(name==='data'){
+    if(!Object.values(data).some(t=>t.includes('\n')))throw Error('Missing titles')
+    revision=id
+    full=!id
+    restoreTitles(data)
+  }else if(!id||id!==revision)throw Error('Search version changed')
+  delete data['/#search-parts']
+  for(const [path,text] of Object.entries(data)){
+    words[path]=(words[path]?words[path]+' ':'')+text.toLowerCase()
+  }
+  loaded.add(name)
+}
+function fetchPart(name){
+  if(!tasks.has(name)){
+    tasks.set(name,readPart(name).catch(error=>{tasks.delete(name);throw error}))
+  }
+  return tasks.get(name)
+}
+export function loadWords(q){
+  failed=false
+  return fetchPart('data').then(()=>Promise.all(parts(q).map(fetchPart))).then(()=>{
+    if(finder.open)filter()
+    return words
+  }).catch(()=>{
+    failed=true
+    if(finder.open)filter()
+    return null
+  })
 }
 function filter(){
+  const data=available(query.value)
   const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
   let count=0
   for(const a of list){
-    const hidden=!terms.every(t=>local.get(a).includes(t)||words?.[a.getAttribute('href')]?.includes(t))
+    const hidden=!terms.every(t=>local.get(a).includes(t)||data?.[a.getAttribute('href')]?.includes(t))
     if(hidden!==a.hidden)a.hidden=hidden
     if(!hidden)count++
   }
   const status=finder.querySelector('output')
-  if(terms.length&&!words){
+  if(terms.length&&!data){
     status.textContent=failed?(en?'Full text unavailable. Local matches '+count:'全文暫時無法載入，本頁符合 '+count+' 筆'):(en?'Searching full text…':'正在搜尋全文…')
   }else status.textContent=count?(en?count+(count===1?' result':' results'):count+' 筆結果'):(en?'No results. Try “networks” or “SQLite”.':'找不到符合的內容，試試「網絡」或「SQLite」。')
 }
 function search(){
-  if(query.value.trim())loadWords()
+  if(query.value.trim()&&!available(query.value))loadWords(query.value)
   filter()
   finder.scrollTop=0
 }
@@ -114,7 +144,7 @@ query.onkeydown=async e=>{
  if(e.key==='Enter' && !e.isComposing && e.keyCode!==229){
    e.preventDefault()
    const value=query.value
-   if(value.trim())await loadWords()
+   if(value.trim()&&!await loadWords(value))return
    if(finder.open&&value===query.value)list.find(a=>!a.hidden)?.click()
  }
 }
