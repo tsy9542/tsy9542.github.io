@@ -212,6 +212,9 @@ body[data-voyage] > :not(#stage,#passage),body[data-voyage] #stage > :not(canvas
 #passage{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;touch-action:none;outline:none}
 #passage > button{position:absolute;left:50%;bottom:max(5vh,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 20px}
 #voyage-host{position:absolute;inset:0;opacity:0}
+#passage.descent{background:radial-gradient(ellipse at 50% 0%,#182227,#080c0e 70%);color:#ead5b5}
+#passage.descent p{position:absolute;top:50%;width:100%;margin:0;text-align:center;font:15px/1.7 var(--serif);letter-spacing:.08em}
+#passage.descent p::before{content:'✧';display:block;color:#c6a36d;font-size:30px;margin-top:-52px}
 
 #stage > canvas.winter-air {
   position: absolute;
